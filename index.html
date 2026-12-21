@@ -312,7 +312,7 @@ function mk(k,frames=1){const n=[],hurt=[],can=[];for(let f=0;f<frames;f++){seed
   return{n,hurt,can,dead:new Uint32Array(dc.getContext('2d').getImageData(0,0,64,64).data.buffer)}}
 const SP={g:mk('g'),m:mk('m',2),d:mk('d',2),c:mk('c',2),h:mk('h'),a:mk('a'),t:mk('t',3),b:mk('b'),T:mk('T',2),B:mk('B'),K:mk('K'),L:mk('L'),N:mk('N'),s:mk('s',2),w:mk('w',2),u:mk('u',2),r:mk('r',2),pz:mk('pz',3),bt:mk('bt'),ba:mk('ba'),bx:mk('bx'),lp:mk('lp'),mk:mk('mk'),cn:mk('cn'),mz:mk('mz'),fe:mk('fe'),pm:mk('pm'),vs:mk('vs'),ln:mk('ln')};
 // ================= cities =================
-const MW=32,MH=28,TR=14;
+let MW=32,MH=28,TR=14;
 let C,map,FT,CELLTEX,WT,ARCH,SHOPS,WH;
 const BEH={m:'m',d:'d',c:'c',s:'m',w:'w',u:'c',r:'d'};   // behaviour family of each enemy kind
 const ground=k=>BEH[k]==='m'||BEH[k]==='w'||BEH[k]==='i'||BEH[k]==='k'||BEH[k]==='v';
@@ -676,7 +676,7 @@ Object.assign(SP,{cg:mk('cg',2),ga:mk('ga',2),ce:mk('ce',2),gu:mk('gu',3),gs:mk(
 Object.assign(BEH,{cg:'k',ga:'c',ce:'w'});
 Object.assign(ST,{cg:{hp:4,sp:1.9,dmg:14,z:0,hs:.6,ws:.8},ga:{hp:2,sp:2.5,dmg:7,z:1.3,hs:.55,ws:.75},ce:{hp:3,sp:2.0,dmg:3,z:0,hs:1,ws:.6}});
 // the Colosseo's footprint: an ellipse of cells around (21.5,22.5)
-const rmColo=(x,y)=>((x+.5-21.5)/5.3)**2+((y+.5-22.5)/4.4)**2<=1;
+const rmColo=(x,y)=>((x+.5-C.colo[0])/5.3)**2+((y+.5-C.colo[1])/4.4)**2<=1;
 CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'colosseo',X:'colosseo'},colCol:0xe8d8b8,day:true,fog:[236,214,186],fogD:30,sunA:2.2,fogC:0xead8bc,fogN:12,fogF:52,bgC:0xa8c8e8,sunI:3.1,hemiI:1.6,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,V:4.6,K:5,X:5,W:.4},facades:'abcd',hazard:'traffico',noBalu:true,
   lanes:[{y:15.5,dir:1},{y:16.5,dir:-1}],carTypes:['taxirm','taxirm','panda','taxirm','suv','taxirm'],laneMid:16,laneSafe:[14.45,17.55],taxiRage:true,trafficKill:'Il tassinaro ha fatto giustizia',ammoN:30,drop:.4,
@@ -828,7 +828,7 @@ Object.assign(SP,{mf:mk('mf',2),pc:mk('pc',2),mt:mk('mt',2),tf:mk('tf'),ar:mk('a
 Object.assign(BEH,{mf:'i',pc:'w',mt:'v'});
 Object.assign(ST,{mf:{hp:4,sp:1.6,dmg:8,z:0,hs:1,ws:.62},pc:{hp:2,sp:2.4,dmg:4,z:0,hs:.95,ws:.6},mt:{hp:2,sp:3.4,dmg:14,z:0,hs:.85,ws:.95}});
 // the Fontana Pretoria's footprint: an ellipse of cells around (21.5,20)
-const paFont=(x,y)=>((x+.5-21.5)/2.2)**2+((y+.5-20)/2.0)**2<=1;
+const paFont=(x,y)=>((x+.5-C.pret[0])/2.2)**2+((y+.5-C.pret[1])/2.0)**2<=1;
 CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:{T:'teatro',X:'teatro',F:'pretoria',n:'pnuova',f:'pfelice'},colCol:0xe2cfa6,day:true,fog:[240,222,192],fogD:30,sunA:2.4,fogC:0xf0dcbc,fogN:12,fogF:52,bgC:0x9cc8ec,sunI:3.3,hemiI:1.55,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,T:4.2,X:4.2,F:1,n:4,f:4},facades:'abcd',hazard:'traffico',noBalu:true,
   lanes:[{y:13.5,dir:1},{y:14.5,dir:-1}],carTypes:['ape','panda','suv','ape','taxi','panda','ape'],laneMid:14,laneSafe:[12.45,15.55],rageAll:true,trafficKill:'Il traffico di Palermo ha fatto giustizia',ammoN:30,drop:.4,
@@ -1079,7 +1079,7 @@ let VTOUR=[],VGOND=[],VSOUV=[],VALTA=null;
 
 const WAKE={m:()=>snd(150,.15,'square',.05,200),d:()=>snd(260,.15,'square',.05,200),c:()=>snd(1100,.15,'square',.05,-500),
   s:()=>{for(const t of[0,.17]){snd(420,.12,'square',.06,0,t);snd(525,.12,'square',.05,0,t)}},w:()=>{snd(1800,.08,'sine',.08);snd(1500,.14,'sine',.08,0,.1)},u:()=>snd(1300,.35,'sawtooth',.05,-700),r:()=>noise(.4,.1,6000,3000)};
-function loadCity(id){C=CITIES[id];WH=C.wh;
+function loadCity(id){C=CITIES[id];WH=C.wh;setDims(C);CLIP[1].constant=MW-1.02;
   if(!C.T){C.T=C.tex();const m=C.build();C.ct=new Map();const T=C.T;
     for(const [x,y,l]of placeSigns(m,C.signs,C.facades))C.ct.set(y*MW+x,T.plaque(l));for(const [x,y,l]of placeSigns(m,C.graf,C.facades))C.ct.set(y*MW+x,T.graffiti(l));if(C.extraTex)C.extraTex(C.ct)}
   WT=C.T.WT;ARCH=C.T.ARCH;SHOPS=C.T.SHOPS;CELLTEX=C.ct;DAY=!!C.day;[FR,FG,FB]=C.fog||[24,12,34];FOGD=C.fogD||17;LMO=DAY?1:0;LC=DAY?[.6,.62,.64,.52,.74,.36]:[.74,1.05,.74,.7,.76,.22];SA=C.sunA||0;SUX=Math.cos(SA);SUY=Math.sin(SA);document.body.classList.toggle('day',DAY);
@@ -1120,7 +1120,7 @@ function newGame(){
   P={x:C.start.x,y:C.start.y,a:C.start.a,hp:100,ammo:OPT.easy?90:60,cd:0,flash:0,bob:0,tramCd:0};
   seed=12345;foes=C.foes.map(([k,x,y])=>({k,x:x+.5,y:y+.5,...ST[k],cd:1+rnd()*2,hurt:0,awake:false,dead:false,ph:rnd()*6,vz:0,see:false,seeT:rnd()*.1,wind:0,diving:false,flee:0}));
   items=C.pick.map(([k,x,y])=>({k,x:x+.5,y:y+.5}));for(const [x,y] of C.col.pts)items.push({k:'q',x:x+.5,y:y+.5});
-  NPCS=(C.npcs||[]).map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,u:(i*.37)%1,dir:1,pause:0,x:x0,y:y0}));CARS=[];if(C.lanes)C.lanes.forEach((L,li)=>{for(let k=0;k<4;k++)CARS.push({lane:li,y:L.y,dir:L.dir,x:L.dir>0?2+k*8:29-k*8,v:3,vmax:2.6+Math.random()*3.2,type:pick(C.carTypes||['taxi','suv','panda','lambo','taxi','panda']),on:true,honk:0})});
+  NPCS=(C.npcs||[]).map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,u:(i*.37)%1,dir:1,pause:0,x:x0,y:y0}));CARS=[];if(C.lanes)C.lanes.forEach((L,li)=>{for(let k=0;k<4;k++)CARS.push({lane:li,y:L.y,dir:L.dir,x:L.dir>0?2+k*(MW-3)/4:MW-3-k*(MW-3)/4,v:3,vmax:2.6+Math.random()*3.2,type:pick(C.carTypes||['taxi','suv','panda','lambo','taxi','panda']),on:true,honk:0})});
   obs=[];const ob=(k,x,y,r,hs,ws,z=0)=>obs.push({k,x,y,r,hs,ws,z});C.obs(ob);
   shots=[];bolts=[];parts=[];kills=0;total=foes.length;need=C.col.pts.length;coll=0;doorOpen=false;
   tram={x:-10,dir:1,on:false,t:6,bell:false};VES={t:11,warned:false,rocks:[],glow:0};if(C.onNew)C.onNew();t0=performance.now();FLOW.cell=-1;bakeLight();buildFlow();if(RND){if(WORLDC!==C.id)buildWorld();buildEnts()}trauma=0;updHud();for(const k in prevHud)delete prevHud[k];
@@ -1182,7 +1182,7 @@ let msgT=0;function say(t,d=2){$('msg').textContent=t;$('msg').style.opacity=1;m
 function updHud(){popBox('hp',Math.max(0,Math.ceil(P.hp)));popBox('ammo',P.ammo);popBox('foes',coll+'/'+need);$('lowhp').classList.toggle('on',P.hp>0&&P.hp<30);$('hp').textContent=Math.max(0,Math.ceil(P.hp));$('hpfill').style.width=Math.max(0,P.hp)+'%';$('ammo').textContent=P.ammo;$('foes').textContent=coll+'/'+need;
   $('obj').textContent=doorOpen?C.txt.open:C.txt.obj(Math.max(0,need-coll))}
 const mm=$('mm'),mg=mm.getContext('2d');
-function drawMini(){mm.style.display=showMap?'block':'none';if(!showMap)return;const s=3;mg.clearRect(0,0,96,84);
+function drawMini(){mm.style.display=showMap?'block':'none';if(!showMap)return;const s=Math.min(96/MW,84/MH);mg.clearRect(0,0,96,84);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=FT[y*MW+x];if(t===9)continue;mg.fillStyle=['#5a5260','#c98a3a','#b0928a','#8a2a2a','#2a5a8a'][t];mg.fillRect(x*s,y*s,s,s)}
   C.mini(mg,s);
   if(tram.on){mg.fillStyle='#ff3030';mg.fillRect(Math.min(tram.x,tram.x-tram.dir*3.15)*s|0,(C.tramRow||TR)*s,13,s)}
@@ -1305,7 +1305,7 @@ function update(dt){
     if(Math.hypot(b.x-P.x,b.y-P.y)<.4&&Math.abs(b.z-.5)<.5){b.dead=true;burst(b.x,b.y,b.z,14,COLS[C.bolt],1.8,.5);boom(false);hurtP(8,b.sx,b.sy,.45)}}
   bolts=bolts.filter(b=>!b.dead);
   // the Red Line tram
-  if(C.hazard==='tram'||C.tramRow){const TR=C.tramRow||14,nearTrack=Math.abs(P.y-(TR+.5))<5;
+  if(C.hazard==='tram'||C.tramRow){const TR=C.tramRow||C.tr,nearTrack=Math.abs(P.y-(TR+.5))<5;
   if(!tram.on){tram.t-=dt;if(tram.t<2.6&&!tram.bell){tram.bell=true;if(nearTrack){bell();say('Din din! Arriva il tram',2)}}
     if(tram.t<=0){tram.on=true;tram.dir=rnd()<.5?1:-1;tram.x=tram.dir>0?-2:MW+2;tram.bell=false}}
   else{tram.x+=tram.dir*7.5*dt;if((tram.dir>0&&tram.x>MW+6)||(tram.dir<0&&tram.x<-6)){tram.on=false;tram.t=9+rnd()*6}
@@ -1382,7 +1382,7 @@ function init3d(){
   SCN=new THREE.Scene();SCN.background=new THREE.Color(0x0b0a24);SCN.fog=new THREE.Fog(0x2c1832,5,27);
   CAM=new THREE.PerspectiveCamera(72,1,.03,90);CAM.rotation.order='YXZ';
   HEMI=new THREE.HemisphereLight(0x8c7ad0,0x3a2216,1.25);SCN.add(HEMI);
-  const moon=MOON=new THREE.DirectionalLight(0xc0c8ff,1.5);moon.position.set(34,30,-4);moon.target.position.set(16,0,14);moon.castShadow=true;const sc=moon.shadow.camera;sc.left=-26;sc.right=26;sc.top=26;sc.bottom=-26;sc.near=1;sc.far=100;
+  const moon=MOON=new THREE.DirectionalLight(0xc0c8ff,1.5);moon.position.set(34,30,-4);moon.target.position.set(16,0,14);moon.castShadow=true;const sc=moon.shadow.camera;sc.left=-20;sc.right=20;sc.top=20;sc.bottom=-20;sc.near=1;sc.far=100;
   const lowEnd=matchMedia('(pointer:coarse)').matches;moon.shadow.mapSize.set(lowEnd?1024:2048,lowEnd?1024:2048);moon.shadow.bias=-.0005;moon.shadow.normalBias=.03;SCN.add(moon,moon.target);
   PLIGHT=new THREE.PointLight(0xffc48a,1.6,4.5,1.4);SCN.add(PLIGHT);MUZ=new THREE.PointLight(0xffd27a,0,7,1.4);SCN.add(MUZ);
   const sky=new THREE.CylinderGeometry(60,60,90,48,1,true);SKYM=new THREE.Mesh(sky,new THREE.MeshBasicMaterial({map:skyTex(SKY),side:THREE.BackSide,fog:false,depthWrite:false}));SKYM.renderOrder=-1;SCN.add(SKYM);
@@ -1402,7 +1402,7 @@ function fBox(b,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col,cb){const cx=x+.5+dx*.5,cz=y+.5+
   gq(b,[P(u0,v0,d0),P(u1,v0,d0),P(u1,v0,d1),P(u0,v0,d1)],[0,-1,0],sh(.55));gq(b,[P(u0,v0,d0),P(u0,v0,d1),P(u0,v1,d1),P(u0,v1,d0)],R.map(c=>-c),sh(.8));gq(b,[P(u1,v0,d0),P(u1,v0,d1),P(u1,v1,d1),P(u1,v1,d0)],R,sh(.8))}
 function fQuad(b,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col,uvs){const cx=x+.5+dx*.5,cz=y+.5+dy*.5,rx=dy,rz=-dx,P=(u,v,d)=>[cx+rx*(u-.5)+dx*d,v,cz+rz*(u-.5)+dy*d];b.quad(P(u0,v0,d0),P(u1,v0,d0),P(u1,v1,d1),P(u0,v1,d1),uvs||[[0,0],[1,0],[1,1],[0,1]],[col,col,col,col])}
 const mulC=(a,w)=>a.map((c,i)=>c*w[i]);
-function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){const w=warm(l),st=mulC([.93,.88,.78],w),dk=mulC([.62,.56,.5],w),gr=mulC([.2,.42,.27],w),h2=hsh(x*3+dx,y*5+dy);
+function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){if(C.det&&lay===C.lay){C.det(D,RL,RF,x,y,dx,dy,h,l,eave);return}const w=warm(l),st=mulC([.93,.88,.78],w),dk=mulC([.62,.56,.5],w),gr=mulC([.2,.42,.27],w),h2=hsh(x*3+dx,y*5+dy);
   for(let k=1;k<Math.floor(h);k++){const yt=k+1;
     if(lay==='bo'){for(const wx of[8,38]){const a=wx/64,b=(wx+18)/64;
         fBox(D,x,y,dx,dy,a-.04,b+.04,yt-.71,yt-.68,0,.07,st);fBox(D,x,y,dx,dy,a-.03,b+.03,yt-.31,yt-.27,0,.05,st);
@@ -1428,15 +1428,15 @@ const NRMC=new Map();function NRM(t){let tx=NRMC.get(t.c);if(tx)return tx;const 
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(xx,yy)=>L[((yy+h)%h)*w+(xx+w)%w],nx=(a(x-1,y)-a(x+1,y))*S,ny=(a(x,y+1)-a(x,y-1))*S,l=Math.hypot(nx,ny,1),i=(y*w+x)*4;q[i]=(nx/l*.5+.5)*255;q[i+1]=(ny/l*.5+.5)*255;q[i+2]=(1/l*.5+.5)*255;q[i+3]=255}
   g.putImageData(o,0,0);tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;NRMC.set(t.c,tx);return tx}
 function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geometry)o.geometry.dispose()})}WORLD=new THREE.Group();SCN.add(WORLD);WORLDC=C.id;
-  const day=DAY;HEMI.color.set(day?0xd8e8ff:0x8c7ad0);HEMI.groundColor.set(day?0xa08a68:0x3a2216);HEMI.intensity=day?(C.hemiI||1.55):1.25;MOON.color.set(day?0xfff0d8:0xc0c8ff);MOON.intensity=day?(C.sunI||3.3):1.5;
-  if(day)MOON.position.set(16+SUX*30,24,14+SUY*30);else MOON.position.set(34,30,-4);SCN.background.set(day?(C.bgC||0x86b8ea):0x0b0a24);SCN.fog.color.set(day?(C.fogC||0xc8daee):0x2c1832);SCN.fog.near=day?(C.fogN||12):5;SCN.fog.far=day?(C.fogF||55):27;
-  RND.toneMappingExposure=day?1.02:1.25;PLIGHT.intensity=day?0:1.6;SKYM.material.map=skyTex(C.sky);SKYM.material.needsUpdate=true;SCN.environment=envFor(day);SCN.environmentIntensity=day?.9:.55;if(WATER3){SCN.remove(WATER3);WATER3=null}
-  const groups=new Map(),grp=(t,opt={})=>{const k=t.c?t.c:t;let e=groups.get(k);if(!e){e={t,b:new GB(),opt};groups.set(k,e)}return e.b};
+  const day=DAY;HEMI.color.set(day?0xd8e8ff:0x8c7ad0);HEMI.groundColor.set(day?0xa08a68:0x3a2216);HEMI.intensity=C.hemiI||(day?1.55:1.25);MOON.color.set(day?0xfff0d8:0xc0c8ff);MOON.intensity=day?(C.sunI||3.3):1.5;
+  if(day)MOON.position.set(16+SUX*30,24,14+SUY*30);else MOON.position.set(34,30,-4);SCN.background.set(day?(C.bgC||0x86b8ea):0x0b0a24);SCN.fog.color.set(day?(C.fogC||0xc8daee):0x2c1832);SCN.fog.near=day?(C.fogN||12):5;SCN.fog.far=C.fogF||(day?55:27);
+  RND.toneMappingExposure=C.expo||(day?1.02:1.25);PLIGHT.intensity=day?0:1.6;SKYM.material.map=skyTex(C.sky);SKYM.material.needsUpdate=true;SCN.environment=envFor(day);SCN.environmentIntensity=day?.9:.55;if(WATER3){SCN.remove(WATER3);WATER3=null}
+  const groups=new Map(),mats=new Map();let CK=0;const grp=(t,opt={})=>{const k=t.c?t.c:t;let by=groups.get(k);if(!by){by=new Map();groups.set(k,by)}let e=by.get(CK);if(!e){e={t,b:new GB(),opt};by.set(CK,e)}return e.b};
   const open=c=>c==='.'||c==='q'||c==='='||c==='p',vH=(x,y)=>C.vaultH?C.vaultH(x,y):1;
   const face=(b,x,y,dx,dy,y0,y1,U,col0,col1,off=0,u0=0,u1=1)=>{const cx=x+.5+dx*(.5+off),cz=y+.5+dy*(.5+off),rx=dy,rz=-dx;
     const bl=[cx-rx*.5,y0,cz-rz*.5],br=[cx+rx*.5,y0,cz+rz*.5],tr=[cx+rx*.5,y1,cz+rz*.5],tl=[cx-rx*.5,y1,cz-rz*.5];b.quad(bl,br,tr,tl,[[u0,y0/U],[u1,y0/U],[u1,y1/U],[u0,y1/U]],[col0,col0,col1,col1])};
-  const eave=new GB(),cols=[],DET=new GB(),RAIL=new GB(),ROOF=new GB();
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const ch=map[y][x];
+  const cols=[],CHK=new Map(),chunk=()=>{let c=CHK.get(CK);if(!c){c=[new GB(),new GB(),new GB(),new GB()];CHK.set(CK,c)}return c};let eave,DET,RAIL,ROOF;
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const ch=map[y][x];CK=((y/13)|0)*16+((x/13)|0);[eave,DET,RAIL,ROOF]=chunk();
     if(!open(ch)){if(ch==='A'||ch==='G'||ch==='W'||ch==='B')continue;
       for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(open(n)||n==='W')||x+dx<0||y+dy<0||x+dx>=MW||y+dy>=MH)continue;
         const l=lmAt(x+.5+dx*.62,y+.5+dy*.62),c0=warm(l),c1=warm(l,.12);
@@ -1457,16 +1457,16 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
       for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(n==='p'||!open(n))continue;const raw=C.arch(x,y),nt=raw.noTall,at=nt?raw:tall(raw),ab=grp(at,{arch:true}),l=lmAt(x+.5,y+.5),cA=warm(l*.8+.15),cB=warm(.1);
         if(nt)face(ab,x,y,dx,dy,0,2,2,cA,cA,0);else{face(ab,x,y,dx,dy,0,3,3,cA,cB,0);if(raw.lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,3,raw.lay,l,true);face(ab,x,y,dx,dy,0,1.62,3,cA,cA,-.18)}
         const rx=dy*.5,rz=-dx*.5,cx=x+.5+dx*.41,cz=y+.5+dy*.41;cols.push([cx-rx,cz-rz],[cx+rx,cz+rz])}}}
-  for(const [k,e]of groups){let m;
+  for(const [k,by]of groups)for(const e of by.values()){let m;
     if(k==='glass'){m=e.b.mesh(new THREE.MeshLambertMaterial({map:T3(GLASS),transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,emissive:0x9cc8f0,emissiveIntensity:.25}));m.castShadow=false;WORLD.add(m);continue}
-    if(k==='X'){const ta=WT.X[0],tb=WT.X[1];XMAT=lam(0xffffff,{map:T3(ta),vertexColors:true});XMAT.userData={a:T3(ta),b:T3(tb)};m=e.b.mesh(XMAT)}
-    else{const g=GLOW(e.t);m=e.b.mesh(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,normalMap:NRM(e.t),normalScale:new THREE.Vector2(.8,.8),map:T3(e.t),vertexColors:true,...(g?{emissive:0xffffff,emissiveMap:g,emissiveIntensity:DAY?.3:.95}:{}),...(e.opt.arch?{alphaTest:.5,side:THREE.DoubleSide}:{})}))}
+    if(k==='X'){if(!mats.has(k)){const ta=WT.X[0],tb=WT.X[1];XMAT=lam(0xffffff,{map:T3(ta),vertexColors:true});XMAT.userData={a:T3(ta),b:T3(tb)};mats.set(k,XMAT)}m=e.b.mesh(mats.get(k))}
+    else{const g=GLOW(e.t);let mt=mats.get(k);if(!mt){mt=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,normalMap:NRM(e.t),normalScale:new THREE.Vector2(.8,.8),map:T3(e.t),vertexColors:true,...(g?{emissive:0xffffff,emissiveMap:g,emissiveIntensity:DAY?.3:.95}:{}),...(e.opt.arch?{alphaTest:.5,side:THREE.DoubleSide}:{})});mats.set(k,mt)}m=e.b.mesh(mt)}
     if(e.opt.arch)m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:T3(e.t),alphaTest:.5});
     WORLD.add(m)}
-  WORLD.add(eave.mesh(lam(0xffffff,{vertexColors:true})));
-  {const dm=DET.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0}));dm.castShadow=dm.receiveShadow=true;WORLD.add(dm);
-   const rt=ROOFT();rt.wrapS=rt.wrapT=THREE.RepeatWrapping;const rm=ROOF.mesh(new THREE.MeshStandardMaterial({map:rt,vertexColors:true,roughness:.75,side:THREE.DoubleSide}));rm.castShadow=true;rm.receiveShadow=true;WORLD.add(rm);
-   if(RAIL.p.length){const tr=RAILT();tr.wrapS=THREE.RepeatWrapping;const ra=RAIL.mesh(new THREE.MeshStandardMaterial({map:tr,alphaTest:.5,side:THREE.DoubleSide,roughness:.5,metalness:.6,color:0x666666}));ra.castShadow=true;WORLD.add(ra)}}
+  {const rt=ROOFT();rt.wrapS=rt.wrapT=THREE.RepeatWrapping;const tr=RAILT();tr.wrapS=THREE.RepeatWrapping;
+   const em=lam(0xffffff,{vertexColors:true}),dmat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0}),rmat=new THREE.MeshStandardMaterial({map:rt,vertexColors:true,roughness:.75,side:THREE.DoubleSide}),rlm=new THREE.MeshStandardMaterial({map:tr,alphaTest:.5,side:THREE.DoubleSide,roughness:.5,metalness:.6,color:0x666666});
+   for(const [ev,dt,rl,rf]of CHK.values()){if(ev.p.length)WORLD.add(ev.mesh(em));
+     if(dt.p.length){const m=dt.mesh(dmat);m.receiveShadow=true;m.castShadow=!matchMedia('(pointer:coarse)').matches;WORLD.add(m)}if(rf.p.length){const m=rf.mesh(rmat);m.castShadow=m.receiveShadow=true;WORLD.add(m)}if(rl.p.length){const m=rl.mesh(rlm);m.castShadow=true;WORLD.add(m)}}}
   // columns of the porticoes, one per joint between arches
   const seen=new Set(),pts=cols.filter(([a,b])=>{const k=Math.round(a*20)+','+Math.round(b*20);if(seen.has(k))return false;seen.add(k);return true});
   const shaft=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,1,.2),lam(C.colCol||0xd8a868),pts.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(.27,.07,.27),lam(0xe9dcc4),pts.length*2),M4=new THREE.Matrix4();
@@ -1481,18 +1481,18 @@ function glbStatic(key,keep=/^$/){const src=GLB[key];if(!src)return null;const r
 let PETRO=null,NCAS=null;const BOOMS=[];
 function buildBologna3d(){
   // the Two Towers: Asinelli straight and tall, Garisenda short and leaning
-  for(const [x,y,h,lean]of[[23,4,9,0],[25,5,5.5,.07]]){const tx=T3(towerTex).clone();tx.repeat.set(1,h);tx.needsUpdate=true;const g=new THREE.Group();
+  for(const [x,y,h,lean]of[[...C.towers[0],9,0],[...C.towers[1],5.5,.07]]){const tx=T3(towerTex).clone();tx.repeat.set(1,h);tx.needsUpdate=true;const g=new THREE.Group();
     const body=new THREE.Mesh(new THREE.BoxGeometry(1,h,1),lam(0xffffff,{map:tx}));body.position.y=h/2;g.add(body);
     if(!lean){const top=new THREE.Mesh(new THREE.BoxGeometry(1.25,.25,1.25),lam(0x6a3020));top.position.y=h-.6;g.add(top);for(let i=0;i<4;i++)for(let k=0;k<4;k++){if(i&&i<3&&k&&k<3)continue;const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.22,.16),lam(0x7a3a22));m.position.set(-.53+i*.353,h-.37,-.53+k*.353);g.add(m)}
       const shed=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,.6),lam(0x8a4a2a));shed.position.y=h+.25;g.add(shed);const rf=new THREE.Mesh(new THREE.ConeGeometry(.5,.35,4),lam(0x5a2416));rf.position.y=h+.67;rf.rotation.y=Math.PI/4;g.add(rf);
       const lamp=new THREE.Mesh(new THREE.SphereGeometry(.06),glowM(0xff3020));lamp.position.y=h+.9;g.add(lamp)}
     g.position.set(x+.5,0,y+.5);g.rotation.z=lean;g.rotation.x=lean*.5;g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});WORLD.add(g)}
   // San Petronio: gable on top of the unfinished facade
-  PETRO=glbStatic('petronio',/^(door_|glow_in)/);if(PETRO){PETRO.g.position.set(10.5,0,27.0);WORLD.add(PETRO.g);if(PETRO.nodes.glow_in)PETRO.nodes.glow_in.visible=false}
+  PETRO=glbStatic('petronio',/^(door_|glow_in)/);if(PETRO){PETRO.g.position.set(C.mpos[0],0,C.mpos[1]);WORLD.add(PETRO.g);if(PETRO.nodes.glow_in)PETRO.nodes.glow_in.visible=false}
   else{const gb=new THREE.Shape();gb.moveTo(0,0);gb.lineTo(9,0);gb.lineTo(4.5,1.6);gb.lineTo(0,0);const ge=new THREE.Mesh(new THREE.ExtrudeGeometry(gb,{depth:.6,bevelEnabled:false}),lam(0x9a5a3a));ge.position.set(6,4.4,27.05);ge.castShadow=true;WORLD.add(ge)}
   // overhead tram wire and its poles along Via Rizzoli
-  const wire=new THREE.Mesh(new THREE.BoxGeometry(31,.015,.015),lam(0x222222));wire.position.set(16,1.75,TR+.5);WORLD.add(wire);
-  for(let x=2;x<31;x+=4){const p=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.95,6),lam(0x2a2a30));p.position.set(x+.5,.97,TR-.6);const arm=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,1.15),lam(0x2a2a30));arm.position.set(x+.5,1.82,TR-.03);p.castShadow=true;WORLD.add(p,arm)}}
+  const wire=new THREE.Mesh(new THREE.BoxGeometry(C.wireX,.015,.015),lam(0x222222));wire.position.set(C.wireX/2+.5,1.75,TR+.5);WORLD.add(wire);
+  for(let x=2;x<C.wireX;x+=4){const p=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.95,6),lam(0x2a2a30));p.position.set(x+.5,.97,TR-.6);const arm=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,1.15),lam(0x2a2a30));arm.position.set(x+.5,1.82,TR-.03);p.castShadow=true;WORLD.add(p,arm)}}
 // ---------- props, enemies, pickups ----------
 const LBLC=new Map(),LBL=(s,w,h,bg,fg,size)=>{const key=[s,w,h,bg,fg,size].join();if(LBLC.has(key))return LBLC.get(key);const c=document.createElement('canvas');c.width=w*4;c.height=h*4;const g=c.getContext('2d');g.scale(4,4);g.fillStyle=bg;g.fillRect(0,0,w,h);txt(g,s,w/2,h/2+1,size,fg,'900');const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;LBLC.set(key,t);return t};
 const geo=(k,f)=>G3[k]||(G3[k]=f());
@@ -1555,11 +1555,11 @@ function buildNapoli3d(){
   // the gulf: one big shiny sea all the way to the horizon
   const wt=T3(WATER).clone();wt.repeat.set(120,60);wt.needsUpdate=true;
   WATER3=new THREE.Mesh(new THREE.PlaneGeometry(240,120),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:0xfff4d8,shininess:90,emissive:0x0a2a4a,emissiveIntensity:.35}));
-  WATER3.rotation.x=-Math.PI/2;WATER3.position.set(16,-.14,23+60);WATER3.receiveShadow=true;SCN.add(WATER3);
+  WATER3.rotation.x=-Math.PI/2;WATER3.position.set(MW/2,-.14,C.seaY+60);WATER3.receiveShadow=true;SCN.add(WATER3);
   // rocks under the castle and the causeway
-  for(const [x,z,s]of[[24.6,25.2,.5],[31.3,26,.6],[25,27.6,.55],[30.8,24.8,.4],[26.4,24.7,.3],[28.6,24.7,.32]]){const r=new THREE.Mesh(geo('rock',()=>new THREE.DodecahedronGeometry(1,0)),lam(0x6a6258));r.scale.set(s,s*.45,s);r.position.set(x,-.1,z);r.castShadow=true;WORLD.add(r)}
-  NCAS=null;const ch=glbStatic('church');if(ch){ch.g.position.set(3.0,0,17.5);WORLD.add(ch.g)}
-  NCAS=glbStatic('castle',/^(door_|glow_in)/);if(NCAS){NCAS.g.position.set(28,0,26.5);WORLD.add(NCAS.g);if(NCAS.nodes.glow_in)NCAS.nodes.glow_in.visible=false}
+  for(const [x,z,s]of[[19.6,47.2,.5],[29.3,48,.6],[20,49.6,.55],[28.8,46.8,.4],[21.4,46.7,.3],[26.6,46.7,.32]]){const r=new THREE.Mesh(geo('rock',()=>new THREE.DodecahedronGeometry(1,0)),lam(0x6a6258));r.scale.set(s,s*.45,s);r.position.set(x,-.1,z);r.castShadow=true;WORLD.add(r)}
+  NCAS=null;const ch=glbStatic('church');if(ch){ch.g.position.set(C.mpos.church[0],0,C.mpos.church[1]);WORLD.add(ch.g)}
+  NCAS=glbStatic('castle',/^(door_|glow_in)/);if(NCAS){NCAS.g.position.set(C.mpos.castle[0],0,C.mpos.castle[1]);WORLD.add(NCAS.g);if(NCAS.nodes.glow_in)NCAS.nodes.glow_in.visible=false}
   if(!VGLOW){VGLOW=glowS(0xff7a20,40);VGLOW.material.opacity=0;SCN.add(VGLOW)}}
 // tapered horn: rings along a curve
 function horn(mat,n,len,r0,bend){const g=new THREE.Group();for(let i=0;i<n;i++){const t=i/n,r=r0*(1-t*.92),seg=cyl(r*.92,r,len/n*1.08,mat,0,0,0,14);const a=t*bend;seg.position.set(Math.sin(a)*len*.45*t,len*t,0);seg.rotation.z=-a;g.add(seg)}return g}
@@ -1721,19 +1721,19 @@ Object.assign(CITIES.mi,{hit:{taxi:'Investito da un taxi: e ti ha pure chiesto 3
 function honk(t,v=1){const f={taxi:440,suv:330,panda:520,lambo:600}[t]||440;for(const d of[0,.2]){snd(f,.15,'square',.05*v,0,d);snd(f*1.26,.15,'square',.04*v,0,d)}}
 let DUOMO=null,TRAM3M=null;
 function buildMilano3d(){
-  DUOMO=glbStatic('duomo',/^(door_|glow_in)/);if(DUOMO){DUOMO.g.position.set(23,0,17.5);DUOMO.g.rotation.y=Math.PI;WORLD.add(DUOMO.g);if(DUOMO.nodes.glow_in){DUOMO.nodes.glow_in.visible=false;DUOMO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffb040})})}
+  DUOMO=glbStatic('duomo',/^(door_|glow_in)/);if(DUOMO){DUOMO.g.position.set(C.mpos[0],0,C.mpos[1]);DUOMO.g.rotation.y=Math.PI;WORLD.add(DUOMO.g);if(DUOMO.nodes.glow_in){DUOMO.nodes.glow_in.visible=false;DUOMO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffb040})})}
     const F=new THREE.Group(),halo=glowS(0xffa030,3.2);halo.position.set(22.6,1.3,17.5);const halo2=glowS(0xffd080,1.6);halo2.position.set(22.4,.9,17.5);F.add(halo,halo2);
     const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a});const cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(21.9,3.3,17.5);F.add(ar);
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(21.9,4.3,17.5);F.add(sg);
     const lt=new THREE.PointLight(0xffa040,6,7,1.5);lt.position.set(22.2,1.2,17.5);F.add(lt);
     for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.6,.25),new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.55-k*.07,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(22.6-k*.45,.02,17.5);F.add(s)}
-    F.userData={ar,halo};F.visible=false;WORLD.add(F);DUOMO.fx=F}
-  const TRy=C.tramRow+.5,rl=std(0x9a9aa2,.35,.8);for(const dz of[-.2,.2])WORLD.add(box(29.8,.025,.05,rl,15.9,.013,TRy+dz));
-  WORLD.add(box(31,.015,.015,lam(0x222222),16,1.75,TRy));for(let x=2;x<31;x+=4){const p=cyl(.035,.045,1.95,lam(0x2a2a30),x+.5,.97,26.6,6);p.castShadow=true;WORLD.add(p,box(.03,.03,1.15,lam(0x2a2a30),x+.5,1.82,26.05))}
-  const wh=lam(0xf0f0ee);for(let x=1.3;x<30.8;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,24));for(const z of[23.03,24.97])WORLD.add(box(29.8,.01,.04,wh,15.9,.006,z));
-  for(const x0 of[8.5,20.5])for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,23.15+k*.32));
+    F.position.set(C.mpos[0]-23,0,C.mpos[1]-17.5);F.userData={ar,halo};F.visible=false;WORLD.add(F);DUOMO.fx=F}
+  const TRy=C.tramRow+.5,rl=std(0x9a9aa2,.35,.8);for(const dz of[-.2,.2])WORLD.add(box(MW-2.2,.025,.05,rl,MW/2-.1,.013,TRy+dz));
+  WORLD.add(box(MW-1,.015,.015,lam(0x222222),MW/2,1.75,TRy));for(let x=2;x<MW-1;x+=4){const p=cyl(.035,.045,1.95,lam(0x2a2a30),x+.5,.97,TRy+1.1,6);p.castShadow=true;WORLD.add(p,box(.03,.03,1.15,lam(0x2a2a30),x+.5,1.82,TRy+.55))}
+  const wh=lam(0xf0f0ee);for(let x=1.3;x<MW-1.2;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,C.laneMid-1+.0));for(const z of[C.laneMid-1.97,C.laneMid-.03])WORLD.add(box(MW-2.2,.01,.04,wh,MW/2-.1,.006,z));
+  for(const x0 of C.zebra)for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,C.laneMid-1.85+k*.32));
   // a few cars parked in second row along the apse street, because of course
-  for(const [x,z,ty,r]of[[30.5,14.2,'suv',Math.PI/2],[30.5,19.6,'taxi',-Math.PI/2],[21.6,11.5,'lambo',0]]){const c=carModel(ty);c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
+  for(const [x,z,ty,r]of C.parked){const c=carModel(ty);c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
 function mkSfoglia(){const g=new THREE.Group(),gold=new THREE.MeshStandardMaterial({color:0xd89a48,roughness:.45,emissive:0x2a1400});g.add(cyl(.2,.2,.02,lam(0xf4f0ea),0,.01,0,24));for(let i=0;i<7;i++){const r=.16-i*.017,t=new THREE.Mesh(new THREE.TorusGeometry(r,.022,8,20,Math.PI),gold);t.rotation.x=-Math.PI/2;t.rotation.z=0;t.scale.set(1,1.35,1);t.position.set(0,.04+i*.012,-.06+i*.018);g.add(t)}for(let i=0;i<9;i++)g.add(sph(.012,lam(0xffffff,{emissive:0x505050}),(rnd()-.5)*.2,.12,(rnd()-.3)*.12));return bake(g)}
 function mkColl(){const S=glbStatic(C.col.mdl,C.col.keep);let g;if(S){g=S.g;g.scale.setScalar(C.col.sc);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}else{g=new THREE.Group();g.add(sph(.15,lam(0xffd040,{emissive:0x604000}),0,.15,0))}const w=new THREE.Group();w.add(g);const halo=glowS(0xffe070,1.3);halo.position.y=.25;w.add(halo);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,3,16,1,true),new THREE.MeshBasicMaterial({color:0xffe070,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1.5;w.add(beam);w.userData.coll=1;w.userData.nodes=S?S.nodes:{};return w}
 function mkItem3(it){if(it.k==='q'){it.m=mkColl();ENTS.add(it.m);return}it.m=C.id==='ve'?mkVeItem(it.k):C.id==='pa'?mkPaItem(it.k):C.id==='rm'?mkRomaItem(it.k):C.id==='mi'?(it.k==='a'?mkCotoBox():it.k==='r'?mkRisotto():mkPanettone()):C.id==='na'?(it.k==='h'?mkBaba():it.k==='r'?mkSfoglia():mkPizzaBox()):(it.k==='h'?mkMorta():bake(mkBox()));it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k!=='a'?0xff90a0:0xffc060,.6);gs.position.y=.15;it.m.add(gs);ENTS.add(it.m)}
@@ -1807,22 +1807,22 @@ Object.assign(PROPS,{
     const d=new THREE.Mesh(geo('fmD',()=>new THREE.BoxGeometry(.42,.1,.04)),[p,p,p,p,new THREE.MeshBasicMaterial({map:LBL('ATTESA 47 MIN',96,22,'#111','#ffa020',11)}),new THREE.MeshBasicMaterial({map:LBL('ATTESA 47 MIN',96,22,'#111','#ffa020',11)})]);d.position.y=1.05;g.add(d);return g}});
 let TREVI=null,COLO=null,ARCO=null;
 function buildRoma3d(){
-  TREVI=glbStatic('trevi',/^(water|cascade)$/);if(TREVI){TREVI.g.position.set(6,0,1);WORLD.add(TREVI.g);
+  TREVI=glbStatic('trevi',/^(water|cascade)$/);if(TREVI){TREVI.g.position.set(C.trevi[0],0,C.trevi[1]);WORLD.add(TREVI.g);
     const wt=T3(WATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(3,1.2);wt.needsUpdate=true;
     if(TREVI.nodes.water)TREVI.nodes.water.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({map:wt,color:0x9ae4f0,roughness:.06,metalness:.15,transparent:true,opacity:.9,emissive:0x0a3a48,emissiveIntensity:.5});o.receiveShadow=true;o.castShadow=false}});
     const ct=ctex('cascT',32,64,(g,w,h)=>{g.fillStyle='rgba(220,245,255,.55)';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle=`rgba(255,255,255,${.4+Math.random()*.5})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,6+Math.random()*14)}});ct.wrapS=ct.wrapT=THREE.RepeatWrapping;
     if(TREVI.nodes.cascade)TREVI.nodes.cascade.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide});o.castShadow=false}});TREVI.wt=wt;TREVI.ct=ct}
-  ARCO=glbStatic('arco');if(ARCO){ARCO.g.position.set(10.5,0,21.5);WORLD.add(ARCO.g)}
-  COLO=glbStatic('colosseo',/^(door_|glow_in)/);if(COLO){COLO.g.position.set(21.5,0,22.5);WORLD.add(COLO.g);if(COLO.nodes.glow_in){COLO.nodes.glow_in.visible=false;COLO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffb040})})}
+  ARCO=glbStatic('arco');if(ARCO){ARCO.g.position.set(C.arco[0],0,C.arco[1]);WORLD.add(ARCO.g)}
+  COLO=glbStatic('colosseo',/^(door_|glow_in)/);if(COLO){COLO.g.position.set(C.colo[0],0,C.colo[1]);WORLD.add(COLO.g);if(COLO.nodes.glow_in){COLO.nodes.glow_in.visible=false;COLO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffb040})})}
     const F=new THREE.Group(),halo=glowS(0xffa030,3.2);halo.position.set(16.2,1.1,22.5);const halo2=glowS(0xffd080,1.6);halo2.position.set(16.3,.8,22.5);F.add(halo,halo2);
     const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a});const cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(15.7,2.6,22.5);F.add(ar);
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(15.7,3.6,22.5);F.add(sg);
     const lt=new THREE.PointLight(0xffa040,6,7,1.5);lt.position.set(15.9,1.1,22.5);F.add(lt);
     for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.6,.25),new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.55-k*.07,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(15.9-k*.45,.02,22.5);F.add(s)}
-    F.userData={ar,halo};F.visible=false;WORLD.add(F);COLO.fx=F}
+    F.position.set(C.colo[0]-21.5,0,C.colo[1]-22.5);F.userData={ar,halo};F.visible=false;WORLD.add(F);COLO.fx=F}
   // Via dei Fori Imperiali: lane lines and zebra crossings nobody respects
-  const wh=lam(0xf0f0ee);for(let x=1.3;x<30.8;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,16));for(const z of[15.03,16.97])WORLD.add(box(29.8,.01,.04,wh,15.9,.006,z));
-  for(const x0 of[13,23])for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,15.15+k*.32));
+  const wh=lam(0xf0f0ee);for(let x=1.3;x<MW-1.2;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,C.laneMid));for(const z of[C.laneMid-.97,C.laneMid+.97])WORLD.add(box(MW-2.2,.01,.04,wh,MW/2-.1,.006,z));
+  for(const x0 of C.zebra)for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,C.laneMid-.85+k*.32));
   // the potholes: dark craters, muddy water, chunks of asphalt; some fenced off since 2009
   const crM=std(0x141214,.95),muM=std(0x46525e,.08,.35),chM=std(0x4a484c,.9);
   for(const [x,y]of C.buche){const sh=new THREE.Shape();for(let i=0;i<=16;i++){const a=i/16*6.283,r=.3+((hsh(x*10|0,i)%100)/100)*.1;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
@@ -1831,7 +1831,7 @@ function buildRoma3d(){
     for(let i=0;i<5;i++){const a=i*1.3+x,ch=box(.07,.03,.05,chM,x+Math.cos(a)*.36,.015,y+Math.sin(a)*.36);ch.rotation.y=a;WORLD.add(ch)}}
   for(const [i,k]of[[0,'B'],[5,'K'],[9,'K'],[13,'B']]){const b=C.buche[i];if(!b||!PROPS[k])continue;const p=PROPS[k]();p.position.set(b[0]+.42,0,b[1]-.3);p.rotation.y=.6;p.scale.setScalar(.8);WORLD.add(p)}
   // a few parked cars in double row, of course
-  for(const [x,z,ty,r]of[[30.5,11.5,'taxirm',-Math.PI/2],[12.4,12.3,'panda',Math.PI/2],[1.5,18.6,'suv',0]]){const c=carModel(ty);c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
+  for(const [x,z,ty,r]of C.parked){const c=carModel(ty);c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
 CITIES.rm.onNew=function(){for(const f of foes)if(f.k===C.hideIn)f.hid=true;P.bucaCd=0;P.dip=0};
 CITIES.rm.onUpdate=function(dt){if(P.bucaCd>0)P.bucaCd-=dt;else for(const [x,y]of C.buche)if(Math.hypot(P.x-x,P.y-y)<.34){P.bucaCd=1.5;hurtP(8,x,y,.4);noise(.3,.25,500,80);snd(70,.28,'sine',.2,-30);burst(x,y,.05,18,[0xff5e5248,0xff3a3a3a,0xff8a9aa8],1.7,.5);say(pick(C.bucaTxt),2.2);P.dip=1;break}};
 CITIES.rm.onRender=function(t){if(P.dip>0){CAM.position.y-=Math.sin(P.dip*Math.PI)*.16;P.dip=Math.max(0,P.dip-.05)}
@@ -1895,31 +1895,31 @@ Object.assign(PROPS,{
 // ---- the city in 3D
 let TEATRO=null,PRET=null,PSEA=null;
 function buildPalermo3d(){
-  TEATRO=glbStatic('teatro',/^(door_|glow_in)/);if(TEATRO){TEATRO.g.position.set(16,0,6);WORLD.add(TEATRO.g);if(TEATRO.nodes.glow_in){TEATRO.nodes.glow_in.visible=false;TEATRO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffc060})})}
+  TEATRO=glbStatic('teatro',/^(door_|glow_in)/);if(TEATRO){TEATRO.g.position.set(C.teatro[0],0,C.teatro[1]);WORLD.add(TEATRO.g);if(TEATRO.nodes.glow_in){TEATRO.nodes.glow_in.visible=false;TEATRO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffc060})})}
     const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(16,1.3,4.2);const halo2=glowS(0xffd080,1.1);halo2.position.set(16,.9,4.5);F.add(halo,halo2);
     const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a});const cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(16,2.6,6.5);F.add(ar);
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(16,3.6,6.5);F.add(sg);
     const lt=new THREE.PointLight(0xffa040,6,7,1.5);lt.position.set(16,1.2,5.6);F.add(lt);
     for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.25,.6),new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.55-k*.07,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(16,.02,6.4+k*.45);F.add(s)}
-    F.userData={ar,halo};F.visible=false;WORLD.add(F);TEATRO.fx=F}
-  for(const [x,z,r]of[[14.5,11.5,Math.PI/4],[17.5,11.5,-Math.PI/4],[14.5,16.5,Math.PI*3/4],[17.5,16.5,-Math.PI*3/4]]){const Q=glbStatic('qcanti');if(Q){Q.g.position.set(x,0,z);Q.g.rotation.y=r;WORLD.add(Q.g)}}
-  PRET=glbStatic('pretoria',/^water$/);if(PRET){PRET.g.position.set(21.5,0,20);WORLD.add(PRET.g);const wt=T3(WATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(3,3);wt.needsUpdate=true;PRET.wt=wt;
+    F.position.set(C.teatro[0]-16,0,C.teatro[1]-6);F.userData={ar,halo};F.visible=false;WORLD.add(F);TEATRO.fx=F}
+  for(const [x,z,r]of[[-1.5,-2.5,Math.PI/4],[1.5,-2.5,-Math.PI/4],[-1.5,2.5,Math.PI*3/4],[1.5,2.5,-Math.PI*3/4]]){const Q=glbStatic('qcanti');if(Q){Q.g.position.set(C.qc[0]+x,0,C.qc[1]+z);Q.g.rotation.y=r;WORLD.add(Q.g)}}
+  PRET=glbStatic('pretoria',/^water$/);if(PRET){PRET.g.position.set(C.pret[0],0,C.pret[1]);WORLD.add(PRET.g);const wt=T3(WATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(3,3);wt.needsUpdate=true;PRET.wt=wt;
     if(PRET.nodes.water)PRET.nodes.water.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({map:wt,color:0x9ae4f0,roughness:.06,metalness:.15,transparent:true,opacity:.88,emissive:0x0a3a48,emissiveIntensity:.45});o.castShadow=false}})}
-  const PN=glbStatic('pnuova');if(PN){PN.g.position.set(1,0,14);WORLD.add(PN.g)}
-  const PF=glbStatic('pfelice');if(PF){PF.g.position.set(31,0,14);WORLD.add(PF.g)}
+  const PN=glbStatic('pnuova');if(PN){PN.g.position.set(1,0,C.laneMid);WORLD.add(PN.g)}
+  const PF=glbStatic('pfelice');if(PF){PF.g.position.set(MW-1,0,C.laneMid);WORLD.add(PF.g)}
   // behind Porta Felice: the Foro Italico and the sea, with Monte Pellegrino on the left
   {const t=ctex('paSea',256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7ab4e4');gr.addColorStop(.55,'#cfe4f2');gr.addColorStop(.56,'#2a74b0');gr.addColorStop(1,'#1a5a90');g.fillStyle=gr;g.fillRect(0,0,w,h);
       g.fillStyle='#a8927a';g.beginPath();g.moveTo(0,72);g.lineTo(30,40);g.lineTo(70,30);g.lineTo(110,46);g.lineTo(130,72);g.fill();for(let i=0;i<60;i++){g.fillStyle='#ffffff55';g.fillRect(Math.random()*w,74+Math.random()*50,4+Math.random()*8,1)}
       g.fillStyle='#f4f4f4';g.beginPath();g.moveTo(180,70);g.lineTo(200,70);g.lineTo(196,76);g.lineTo(182,76);g.fill();g.fillRect(189,58,1,12);g.beginPath();g.moveTo(190,58);g.lineTo(198,68);g.lineTo(190,68);g.fill();
       g.fillStyle='#d8c8a0';g.fillRect(0,110,w,18);for(let x=6;x<w;x+=26){g.fillStyle='#4a6a2a';g.fillRect(x,96,3,14);g.beginPath();g.ellipse(x+1,95,9,3,0,0,7);g.fill()}});
-    PSEA=new THREE.Mesh(new THREE.PlaneGeometry(7,3.6),new THREE.MeshBasicMaterial({map:t,fog:false}));PSEA.position.set(34.5,1.8,14);PSEA.rotation.y=-Math.PI/2;WORLD.add(PSEA);
-    WORLD.add(box(4,.02,4,std(0x8a8478,.9),33,0,14))}
+    PSEA=new THREE.Mesh(new THREE.PlaneGeometry(7,3.6),new THREE.MeshBasicMaterial({map:t,fog:false}));PSEA.position.set(MW+2.5,1.8,C.laneMid);PSEA.rotation.y=-Math.PI/2;WORLD.add(PSEA);
+    WORLD.add(box(4,.02,4,std(0x8a8478,.9),MW+1,0,C.laneMid))}
   // the Corso: dashed centre line, edge lines and zebra crossings nobody respects
-  const wh=lam(0xf0f0ee);for(let x=1.3;x<30.8;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,14));for(const z of[13.03,14.97])WORLD.add(box(29.8,.01,.04,wh,15.9,.006,z));
-  for(const x0 of[8,15.9,24])for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,13.15+k*.32));
+  const wh=lam(0xf0f0ee);for(let x=1.3;x<MW-1.2;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,C.laneMid));for(const z of[C.laneMid-.97,C.laneMid+.97])WORLD.add(box(MW-2.2,.01,.04,wh,MW/2-.1,.006,z));
+  for(const x0 of[10,24,40])for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,C.laneMid-.85+k*.32));
   // luminarie for Santa Rosalia over Via Maqueda
-  const bulbs=[0xfff0b0,0xffc0e0,0xa0e0ff,0xffe060];for(const z of[18.5,21.5,24.5]){const arc=new THREE.Mesh(new THREE.TorusGeometry(1.05,.03,6,24,Math.PI),std(0xf0f0f0,.4,.3));arc.position.set(16,1.9,z);WORLD.add(arc);
-    for(let i=0;i<=12;i++){const a=i/12*Math.PI;WORLD.add(sph(.045,new THREE.MeshBasicMaterial({color:bulbs[i%4]}),16+Math.cos(a)*1.05,1.9+Math.sin(a)*1.05,z))}for(const s of[-1,1])WORLD.add(cyl(.025,.03,1.9,std(0xf0f0f0,.4,.3),16+s*1.05,.95,z,6))}
+  const bulbs=[0xfff0b0,0xffc0e0,0xa0e0ff,0xffe060];for(const z of C.lum){const arc=new THREE.Mesh(new THREE.TorusGeometry(1.05,.03,6,24,Math.PI),std(0xf0f0f0,.4,.3));arc.position.set(C.qc[0],1.9,z);WORLD.add(arc);
+    for(let i=0;i<=12;i++){const a=i/12*Math.PI;WORLD.add(sph(.045,new THREE.MeshBasicMaterial({color:bulbs[i%4]}),C.qc[0]+Math.cos(a)*1.05,1.9+Math.sin(a)*1.05,z))}for(const s of[-1,1])WORLD.add(cyl(.025,.03,1.9,std(0xf0f0f0,.4,.3),C.qc[0]+s*1.05,.95,z,6))}
   // two Apes parked any old how
   for(const [x,z,r]of C.apes){const c=carModel('ape');c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
 // ---- the stray dogs: idle where you find them, then a wagging line behind you
@@ -1936,7 +1936,7 @@ CITIES.pa.onNew=function(){PADOG=[];P.trail=[];P.dogSay=0;let k=0;for(const it o
   for(const c of CARS){c.ly=C.lanes[c.lane].y;c.ph=Math.random()*6;c.t2=Math.random()*3}};
 CITIES.pa.onUpdate=function(dt){
   // chaos on the Corso: everyone swerves, brakes and floors it for no reason
-  for(const c of CARS){c.t2-=dt;if(c.t2<=0){c.t2=1.2+Math.random()*2.6;c.vmax=1.6+Math.random()*5.6;if(Math.random()<.25&&Math.abs(P.y-14)<6)honk(c.type,.5)}c.y=c.ly+Math.sin(c.x*.7+c.ph)*.17}
+  for(const c of CARS){c.t2-=dt;if(c.t2<=0){c.t2=1.2+Math.random()*2.6;c.vmax=1.6+Math.random()*5.6;if(Math.random()<.25&&Math.abs(P.y-C.laneMid)<6)honk(c.type,.5)}c.y=c.ly+Math.sin(c.x*.7+c.ph)*.17}
   // adopted dogs follow your footsteps
   const tr=P.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(P.x-lp[0],P.y-lp[1])>.12){tr.push([P.x,P.y]);if(tr.length>600)tr.shift()}
   for(const it of items)if(it.k==='q'&&it.got&&!it.fol){it.fol={it,x:it.x,y:it.y,v:0,h:0};PADOG.push(it.fol);woof(1);woof(.8,.45);burst(it.x,it.y,.5,30,[0xffb070ff,0xff8a50ff,0xffffffff],2.4,.9);P.dogSay=4}
@@ -2030,19 +2030,19 @@ function veBackdrop(kind){return ctex('veBack'+kind,512,192,(g,w,h)=>{const gr=g
 // ---- the city in 3D
 const VSOUP={};let BASIL=null,VFLOOD=null,VWATER=null,VDUCK=[];
 function buildVenezia3d(){
-  BASIL=glbStatic('basilica',/^(door_|glow_in)/);if(BASIL){BASIL.g.position.set(24,0,21);WORLD.add(BASIL.g);if(BASIL.nodes.glow_in){BASIL.nodes.glow_in.visible=false;BASIL.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffc060})})}
+  BASIL=glbStatic('basilica',/^(door_|glow_in)/);if(BASIL){BASIL.g.position.set(C.bpos[0],0,C.bpos[1]);WORLD.add(BASIL.g);if(BASIL.nodes.glow_in){BASIL.nodes.glow_in.visible=false;BASIL.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffc060})})}
     const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(23.6,1.0,21);const halo2=glowS(0xffd080,1.1);halo2.position.set(23.4,.8,21);F.add(halo,halo2);
     const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a});const cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(23.1,2.5,21);F.add(ar);
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(23.1,3.5,21);F.add(sg);
     const lt=new THREE.PointLight(0xffa040,6,7,1.5);lt.position.set(23.2,1.2,21);F.add(lt);
     for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.25,.6),new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.55-k*.07,depthWrite:false}));s.rotation.x=-Math.PI/2;s.rotation.z=Math.PI/2;s.position.set(23.6-k*.45,.02,21);F.add(s)}
-    F.userData={ar,halo};F.visible=false;WORLD.add(F);BASIL.fx=F}
+    F.position.set(C.bpos[0]-24,0,C.bpos[1]-21);F.userData={ar,halo};F.visible=false;WORLD.add(F);BASIL.fx=F}
   const put=(k,x,z,ry=0)=>{const S=glbStatic(k);if(S){S.g.position.set(x,0,z);S.g.rotation.y=ry;WORLD.add(S.g)}return S};
-  put('campanile',20.5,23.5);put('ducale',24,26);put('orologio',18.5,19);put('rialto',16,12.5);put('accademia',5.5,12.5);put('colonne',22,26);put('sospiri',30.5,24);
-  for(const b of VBR)if(b.k==='ponte')put('ponte',b.cx,b.cy,Math.PI/2);
+  put('campanile',31.5,28);put('ducale',34,32);put('orologio',33.5,21);put('rialto',25,11.5,Math.PI/2);put('accademia',9.5,37.5,Math.PI/2);put('colonne',32.5,33);put('sospiri',40.5,29);
+  for(const b of VBR)if(b.k==='ponte')put('ponte',b.cx,b.cy,b.rot?0:Math.PI/2);
   // the water: one big sheet under the city, lower than the fondamenta
   const wt=veWaterT();VWATER=new THREE.Mesh(new THREE.PlaneGeometry(120,90),new THREE.MeshStandardMaterial({map:wt,color:0x4a9a8c,roughness:.22,metalness:.08,emissive:0x0a3a34,emissiveIntensity:.45}));
-  VWATER.rotation.x=-Math.PI/2;VWATER.position.set(16,-.3,20);VWATER.receiveShadow=true;WORLD.add(VWATER);
+  VWATER.rotation.x=-Math.PI/2;VWATER.position.set(MW/2,-.3,MH/2);VWATER.receiveShadow=true;WORLD.add(VWATER);
   // canal walls: brick, white Istrian coping, green algae down to the water; and the white curb along every fondamenta
   const wet=(x,y)=>{const c=cell(x,y);return c==='W'||c==='B'},inside=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH,CW=new GB(),cur=[];const wc=[1,1,1];
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(!wet(x,y))continue;for(const [dx,dy]of N4){const nx=x+dx,ny=y+dy;if(!inside(nx,ny)||wet(nx,ny))continue;
@@ -2064,28 +2064,28 @@ function buildVenezia3d(){
       w.position.set(x+.5,0,y+.5);w.rotation.y=ew?0:Math.PI/2;w.updateMatrixWorld(true);w.traverse(o=>{if(o.isMesh)list.push([o,o.matrixWorld.clone()])})}
     for(const m of mergeByMat(list)){m.castShadow=false;WORLD.add(m)}}
   // mooring poles along the Canal Grande and in the Bacino
-  for(const [x,z]of[[2.3,11.3],[9.4,11.3],[21.3,11.3],[27.4,11.3],[7.3,13.7],[24.3,13.7],[29.3,13.7],[6.4,27.3],[12.6,27.3],[18.6,27.3],[25.4,27.3]])WORLD.add(vePali(x,z,2+(x|0)%2));
+  for(const [x,z]of C.poles)WORLD.add(vePali(x,z,2+(x|0)%2));
   // far away: the canal goes on beyond the map, and the lagoon opens to the south with San Giorgio
-  for(const [x,z,ry,w,h,k]of[[-6,12.5,Math.PI/2,14,5.2,'can'],[38,12.5,-Math.PI/2,14,5.2,'can'],[16,34,Math.PI,60,10,'lag']]){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:veBackdrop(k),fog:false}));p.position.set(x,h/2-.6-(k==='lag'?1.4:.4),z);p.rotation.y=ry;WORLD.add(p)}
+  for(const [x,z,ry,w,h,k]of[[17,-7,0,14,5.2,'can'],[MW+7,39,-Math.PI/2,22,5.2,'can'],[MW/2,MH+8,Math.PI,90,12,'lag']]){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:veBackdrop(k),fog:false}));p.position.set(x,h/2-.6-(k==='lag'?1.4:.4),z);p.rotation.y=ry;WORLD.add(p)}
   // the acqua alta: a sheet of water that rises over the Piazza, the Piazzetta and the Molo
   {const fg=new GB(),fc=[1,1,1];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(VFLOODC(x,y))fg.quad([x,0,y+1],[x+1,0,y+1],[x+1,0,y],[x,0,y],[[x/4,y/4],[(x+1)/4,y/4],[(x+1)/4,(y+1)/4],[x/4,(y+1)/4]],[fc,fc,fc,fc]);
     const ft=veWaterT();ft.repeat.set(1,1);VFLOOD=fg.mesh(new THREE.MeshStandardMaterial({map:ft,color:0x9ad0c4,roughness:.08,metalness:.3,transparent:true,opacity:.72,emissive:0x0a3a34,emissiveIntensity:.5,depthWrite:false}));VFLOOD.castShadow=false;VFLOOD.receiveShadow=false;VFLOOD.visible=false;VFLOOD.position.y=-.05;WORLD.add(VFLOOD)}
   // moored gondolas in front of the Molo, bows to the lagoon
-  VDUCK=[];for(let i=0;i<7;i++){const S=glbStatic('gondola');if(!S)break;S.g.position.set(7.2+i*1.05+(i>3?6:0),-.3,29.3);S.g.rotation.y=-Math.PI/2+(Math.random()-.5)*.06;S.g.scale.setScalar(.9);WORLD.add(S.g);VDUCK.push(S.g)}}
-const VFLOODC=(x,y)=>{const c=cell(x,y);return(c==='q'&&y>=18&&x>=6&&x<=27)||(c==='.'&&y===26&&x>=4)||(c==='.'&&(x===28||x===29)&&y>=19)};
+  VDUCK=[];for(let i=0;i<7;i++){const S=glbStatic('gondola');if(!S)break;S.g.position.set(23+i*1.05+(i>3?8:0),-.3,35.3);S.g.rotation.y=-Math.PI/2+(Math.random()-.5)*.06;S.g.scale.setScalar(.9);WORLD.add(S.g);VDUCK.push(S.g)}}
+const VFLOODC=(x,y)=>C.flood(x,y);
 // ---- tourists: groups led by a guide with an umbrella, they stop for photos and fill the calli
-const VSIGHTS=[[16,12.5],[16.5,8],[5,4],[12,21],[22,24.5],[14,26.5],[16,15.5],[24,6.5],[5.5,12.5],[25,16],[26,18.5],[29,26.5],[19,21],[9,21.5]];
+const VSIGHTS={get length(){return C.sights.length},at:i=>C.sights[i]};
 function veWalk(x,y){const c=cell(x,y);return c==='.'||c==='q'||c==='B'}
 function vePath(ax,ay,bx,by){const W=MW,H=MH,s=(ay|0)*W+(ax|0),t=(by|0)*W+(bx|0),prev=new Int32Array(W*H).fill(-1),q=[s];prev[s]=s;
   while(q.length){const c=q.shift();if(c===t)break;const cx=c%W,cy=c/W|0;for(const [dx,dy]of N4){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(prev[n]>=0||!veWalk(nx,ny))continue;prev[n]=c;q.push(n)}}
   if(prev[t]<0)return null;const out=[];for(let c=t;c!==s;c=prev[c])out.push([(c%W)+.5,(c/W|0)+.5]);out.reverse();return out}
-function veTourNew(){VTOUR=[];const G=[[12,21,'guida'],[16,8,'guida'],[16,15.5,'guida'],[22,24.5,'guida']];let gi=0;
+function veTourNew(){VTOUR=[];const G=C.tourG;let gi=0;
   for(const [x,y]of G){const grp={gx:x,gy:y,path:[],wait:2+gi*1.7,trail:[],sight:-1,id:gi};const lead={grp,lead:true,x:x+.5,y:y+.5,h:0,k:'guida',mv:0,say:0,ph:Math.random()*6};VTOUR.push(lead);grp.lead=lead;
     const n=gi%2?3:4;for(let i=0;i<n;i++)VTOUR.push({grp,lead:false,idx:i,x:x+.5-(i+1)*.3,y:y+.5,h:0,k:i%2?'turista2':'turista',mv:0,flash:0,fcd:3+Math.random()*6,ph:Math.random()*6,tint:(gi*5+i)%TOURC.length});gi++}}
 const TOURC=[0xf0602a,0x3aa0e8,0xe8d040,0x58c060,0xe85aa0,0xf4f4f4,0x8a5ae8,0xe83a3a];
 function veTourUpdate(dt){let slow=1,bump=null;
   for(const t of VTOUR){const g=t.grp;
-    if(t.lead){if(g.wait>0){g.wait-=dt;t.mv=0;if(g.wait<=0){let k;do k=Math.random()*VSIGHTS.length|0;while(k===g.sight);g.sight=k;g.path=vePath(t.x,t.y,VSIGHTS[k][0],VSIGHTS[k][1])||[]}}
+    if(t.lead){if(g.wait>0){g.wait-=dt;t.mv=0;if(g.wait<=0){let k;do k=Math.random()*VSIGHTS.length|0;while(k===g.sight);g.sight=k;g.path=vePath(t.x,t.y,VSIGHTS.at(k)[0],VSIGHTS.at(k)[1])||[]}}
       else if(g.path.length){const [tx,ty]=g.path[0],ex=tx-t.x,ey=ty-t.y,e=Math.hypot(ex,ey),sp=.85*dt;if(e<sp){t.x=tx;t.y=ty;g.path.shift()}else{t.x+=ex/e*sp;t.y+=ey/e*sp;t.h=Math.atan2(ey,ex)}t.mv=1}
       else g.wait=4+Math.random()*4;
       const tr=g.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(t.x-lp[0],t.y-lp[1])>.1){tr.push([t.x,t.y]);if(tr.length>80)tr.shift()}}
@@ -2101,9 +2101,11 @@ function veTourUpdate(dt){let slow=1,bump=null;
   return slow}
 // ---- gondolas: up and down the canals, the gondolier ducks under the small bridges
 const VGROUTES=[[[-4,11.75],[36,11.75]],[[36,12.65],[-4,12.65]],[[11.5,3.2],[11.5,8.6]],[[3.5,16.2],[3.5,25]]];
-function veGondNew(){VGOND=VGROUTES.map((R,i)=>({R,u:(i*.37)%1,dir:1,pz:0,x:R[0][0],y:R[0][1],h:Math.atan2(R[1][1]-R[0][1],R[1][0]-R[0][0]),say:0,ph:i*1.3,rev:i>1}))}
-function veGondUpdate(dt){for(const g of VGOND){const [a,b]=g.R,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(g.pz>0){g.pz-=dt;if(g.pz<=0)g.dir*=-1}else{g.u+=g.dir*dt*.7/L;if(g.u>=1||g.u<=0){g.u=Math.max(0,Math.min(1,g.u));g.pz=2.2}}
-    g.x=a[0]+(b[0]-a[0])*g.u;g.y=a[1]+(b[1]-a[1])*g.u;const th=g.rev?Math.atan2(b[1]-a[1],b[0]-a[0]):Math.atan2((b[1]-a[1])*g.dir,(b[0]-a[0])*g.dir);let da=th-g.h;da=Math.atan2(Math.sin(da),Math.cos(da));g.h+=da*Math.min(1,dt*(g.pz>0?1.2:3));
+function veGondAt(R,u){let t=u*R.len;for(let i=0;i+1<R.pts.length;i++){const [ax,ay]=R.pts[i],[bx,by]=R.pts[i+1],l=Math.hypot(bx-ax,by-ay);if(t<=l||i+2===R.pts.length){const k=t/l;return[ax+(bx-ax)*k,ay+(by-ay)*k,Math.atan2(by-ay,bx-ax)]}t-=l}}
+function veGondNew(){const Rs=C.gond.map(pts=>({pts,len:pts.slice(1).reduce((a,p,i)=>a+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0)}));
+  VGOND=[Rs[0],Rs[0],Rs[0],...Rs.slice(1)].map((R,i)=>{const u=i<3?i/3+.1:(i*.37)%1,[x,y,h]=veGondAt(R,u);return{R,u,dir:1,pz:0,x,y,h,say:0,ph:i*1.3}})}
+function veGondUpdate(dt){for(const g of VGOND){if(g.pz>0){g.pz-=dt;if(g.pz<=0)g.dir*=-1}else{g.u+=g.dir*dt*.7/g.R.len;if(g.u>=1||g.u<=0){g.u=Math.max(0,Math.min(1,g.u));g.pz=2.2}}
+    const [x,y,th0]=veGondAt(g.R,g.u);g.x=x;g.y=y;const th=g.dir>0?th0:th0+Math.PI;let da=th-g.h;da=Math.atan2(Math.sin(da),Math.cos(da));g.h+=da*Math.min(1,dt*(g.pz>0?1.2:3));
     g.say-=dt;const d=Math.hypot(P.x-g.x,P.y-g.y);if(g.say<=0&&d<3.2&&msgT<=0){g.say=11;const q=pick(C.gline);talk(q,'gd');say('Il gondoliere: «'+q+'»',2)}}}
 // ---- acqua alta
 function veAltaUpdate(dt){const A=VALTA;A.t-=dt;
@@ -2222,7 +2224,7 @@ function render3d(now){if(!RND)return;const t=now/1000;
   if(PR.last){PR.acc+=now-PR.last;PR.n++;if(PR.acc>2000){const avg=PR.acc/PR.n,pr=RND.getPixelRatio();if(avg>26&&pr>.7){RND.setPixelRatio(pr*.8);resize3d()}else if(avg<14&&pr<Math.min(devicePixelRatio,1.75)*.99){RND.setPixelRatio(Math.min(devicePixelRatio,1.75,pr*1.15));resize3d()}PR.acc=PR.n=0}}PR.last=now;
   if(WORLDC!==C.id)buildWorld();if(XMAT)XMAT.map=doorOpen?XMAT.userData.b:XMAT.userData.a;if(PETRO&&C.id==='bo'&&PETRO.nodes.door_l){const n=PETRO.nodes,tg=doorOpen?1.25:0;n.door_l.rotation.y+=(tg-n.door_l.rotation.y)*.04;n.door_r.rotation.y=-n.door_l.rotation.y;if(n.glow_in)n.glow_in.visible=doorOpen}if(NCAS&&C.id==='na'&&NCAS.nodes.door_l){const n=NCAS.nodes,tg=doorOpen?1.3:0;n.door_l.rotation.y+=(tg-n.door_l.rotation.y)*.04;n.door_r.rotation.y=-n.door_l.rotation.y;if(n.glow_in)n.glow_in.visible=doorOpen}
   const bob=Math.abs(Math.sin(P.bob))*.018;CAM.position.set(P.x,.5+bob,P.y);CAM.rotation.set(0,-P.a-Math.PI/2,0);
-  SKYM.position.set(P.x,41,P.y);PLIGHT.position.set(P.x+Math.cos(P.a)*.3,.85,P.y+Math.sin(P.a)*.3);
+  SKYM.position.set(P.x,41,P.y);{const tx=Math.round(P.x),tz=Math.round(P.y);MOON.target.position.set(tx,0,tz);if(DAY)MOON.position.set(tx+SUX*30,24,tz+SUY*30);else MOON.position.set(tx+18,30,tz-18)}PLIGHT.position.set(P.x+Math.cos(P.a)*.3,.85,P.y+Math.sin(P.a)*.3);
   MUZ.intensity=P.flash>0&&!OPT.noflash?5:0;MUZ.position.set(P.x+Math.cos(P.a)*.5,.5,P.y+Math.sin(P.a)*.5);
   if(ENTS){
     for(let i=BOOMS.length-1;i>=0;i--){const B=BOOMS[i],e=(t-B.t0)/.6;if(e>=1||!B.b[0].parent){for(const b of B.b){if(b.parent)b.parent.remove(b);b.material.dispose()}BOOMS.splice(i,1);continue}const [a,b]=B.b;a.scale.setScalar(.4+e*2.4);a.material.opacity=1-e;b.scale.setScalar(.2+e*1.2);b.material.opacity=Math.max(0,1-e*2.2)}
@@ -2280,6 +2282,377 @@ function buildCards(){const bo=CITIES.bo,leg=l=>`<span class="legend">${l.map(([
   document.querySelectorAll('.city .legend span').forEach(s=>s.prepend(canvasOf(64,64,g=>g.drawImage(SP[s.dataset.k].can[0],0,0))));
   document.querySelectorAll('.city').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.href)location.href=b.dataset.href;else start(b.dataset.city)}))}
 $('again').addEventListener('click',()=>start());$('restart').addEventListener('click',()=>{$('pause').classList.add('hide');start()});$('menu1').addEventListener('click',toMenu);$('menu2').addEventListener('click',toMenu);$('resume').addEventListener('click',()=>pause(false));$('pauseBtn').addEventListener('click',()=>pause(true));$('pauseBtn').addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});renderOpts();
+// ================= v21: town plans after the real street maps, bigger cities =================
+// All plans are north-up (Roma and Palermo are turned so that the Fori and the Cassaro run west-east).
+const OPEN=c=>c==='.'||c==='p'||c==='q'||c==='='||c==='B';
+function pen(){const m=blank(),set=(x,y,c)=>{if(x>=0&&y>=0&&x<MW&&y<MH)m[y][x]=c},rect=(x0,y0,x1,y1,c='.')=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,c)};
+  const along=(pts,r,fn)=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)for(let i=0;i+1<pts.length;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1)));
+      if(Math.hypot(x-ax-vx*u,y-ay-vy*u)<=r){fn(x,y);break}}};
+  const street=(pts,w=1,c='.')=>along(pts,Math.max((w-1)/2+.25,.72),(x,y)=>set(x,y,c));
+  // a porticoed street: the covered band only takes walls, never an open street that is already there
+  const portico=(pts,w=2)=>{along(pts,(w-1)/2+1.3,(x,y)=>{if(x>0&&y>0&&x<MW-1&&y<MH-1&&m[y][x]==='#')m[y][x]='p'});street(pts,w)};
+  return{m,set,rect,street,portico}}
+const skin=(m,sd,a,b,c,d,t1=.3,t2=.55,t3=.8)=>{seed=sd;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<t1?a:r<t2?b:r<t3?c:d}return m};
+// cells the player can actually walk to
+function reachable(m,sx,sy){const seen=new Set([(sy|0)*MW+(sx|0)]),q=[[sx|0,sy|0]];for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=ny*MW+nx;if(nx<0||ny<0||nx>=MW||ny>=MH||seen.has(k)||!OPEN(m[ny][nx]))continue;seen.add(k);q.push([nx,ny])}}return q}
+const nearest=(cells,x,y,used)=>{let best=null,bd=1e9;for(const [cx,cy]of cells){if(used&&used.has(cy*MW+cx))continue;const d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=[cx,cy]}}if(used)used.add(best[1]*MW+best[0]);return best};
+// n cells as far from each other (and from what is already there) as the streets allow
+function spread(cells,n,near,ok){const out=[],pool=cells.filter(c=>!ok||ok(c)),d=pool.map(([x,y])=>Math.min(1e9,...near.map(([a,b])=>(x-a)**2+(y-b)**2)));
+  for(let k=0;k<n&&pool.length;k++){let bi=0,bv=-1;for(let i=0;i<pool.length;i++){const v=d[i]*(.6+.4*rnd());if(v>bv){bv=v;bi=i}}const [x,y]=pool[bi];out.push([x,y]);for(let i=0;i<pool.length;i++)d[i]=Math.min(d[i],(pool[i][0]-x)**2+(pool[i][1]-y)**2)}return out}
+function setDims(c){MW=c.w;MH=c.h;TR=c.tr||14}
+// populate a city from its plan: foes and pickups spread over the streets, named things snapped to real street cells
+function furnish(c,o){Object.assign(c,o.props);setDims(c);C=c;const m=c.build(),cells=reachable(m,c.start.x,c.start.y),used=new Set([(c.start.y|0)*MW+(c.start.x|0)]);
+  c.col.pts=o.coll.map(([x,y])=>nearest(cells,x,y,used));
+  const solid=(o.props_||[]).map(([k,x,y,r,hs,ws,z])=>{const [a,b]=nearest(cells,Math.floor(x),Math.floor(y),used);return[k,a+x%1,b+y%1,r,hs,ws,z||0]});
+  seed=o.seed;const kinds=[];for(const [k,n]of o.foes)for(let i=0;i<n;i++)kinds.push(k);
+  for(let i=kinds.length-1;i>0;i--){const j=rnd()*(i+1)|0;[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+  const road=y=>c.laneMid?Math.abs(y+.5-c.laneMid)<2.5:c.hazard==='tram'&&Math.abs(y-TR)<2;
+  const far=([x,y])=>Math.hypot(x+.5-c.start.x,y+.5-c.start.y)>11&&!used.has(y*MW+x)&&!road(y);
+  const fc=spread(cells,kinds.length,[[c.start.x|0,c.start.y|0]],far);c.foes=fc.map(([x,y],i)=>[kinds[i],x,y]);for(const [x,y]of fc)used.add(y*MW+x);
+  const pk=[];for(const [k,n]of o.pick){const pc=spread(cells,n,c.col.pts.concat(pk.map(p=>[p[1],p[2]]),[[c.start.x|0,c.start.y|0]]),([x,y])=>!used.has(y*MW+x));for(const [x,y]of pc){pk.push([k,x,y]);used.add(y*MW+x)}}c.pick=pk;
+  // street lamps hug a wall, so even a one-cell alley stays passable
+  const sides=[];for(const [x,y]of cells){if(used.has(y*MW+x)||m[y][x]==='B'||Math.hypot(x+.5-c.exit.x,y+.5-c.exit.y)<3||(c.tramRow||c.hazard==='tram')&&Math.abs(y-(c.tramRow||TR))<2)continue;for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=(m[y+dy]||[])[x+dx];if(n&&!OPEN(n)&&n!=='W'){sides.push([x,y,dx,dy]);break}}}
+  const lamps=spread(sides.map(s=>[s[0],s[1]]),o.lamps||22,[],null).map(([x,y])=>{const s=sides.find(q=>q[0]===x&&q[1]===y);return[x+.5+s[2]*.37,y+.5+s[3]*.37]});
+  c.lampAt=lamps;c.solid=solid;c.cells=cells;
+  c.obs=ob=>{for(const [x,y]of lamps)ob(c.lamp||'L',x,y,.12,1.8,.45);for(const s of solid){ob(...s)}if(o.obs)o.obs(ob)};
+  c.T=null}
+const miniDoor=(mg,s,c)=>{mg.fillStyle=doorOpen?'#2fd27a':'#a06a2a';mg.fillRect((c.exit.x|0)*s-1,(c.exit.y|0)*s-1,s+3,s+3)};
+const miniCars=(mg,s)=>{mg.fillStyle='#ffffff';for(const c of CARS)if(c.on)mg.fillRect(c.x*s-2,c.y*s-1,4,2)};
+// ================= v21: one architecture per city (upper floors drawn over the ground floors we already had) =================
+function upper(t,base,fn){const g=t.c.getContext('2d');g.save();g.setTransform(TS,0,0,TS,0,0);g.clearRect(0,0,64,64);g.fillStyle=base;g.fillRect(0,0,64,64);speck(g,0,0,64,64,420,['#0002','#fff2']);fn(g);g.restore();return t}
+const R0=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+// Venezia: Gothic ogee arches, the quadrifora of the piano nobile, white Istrian stone, brick showing through
+{const old=veFacade_;veFacade_=(base,lower)=>upper(old(base,lower),base,g=>{
+  for(let i=0;i<3;i++){const x=rnd()*48|0,y=rnd()*52|0;for(let j=0;j<4;j++)R0(g,'#9a4a34',x+(j%2)*3,y+j*3,8,2)}
+  R0(g,'#f0ebdf',0,0,64,2);R0(g,'#f0ebdf',0,33,64,2);
+  const ogee=(x,y,w,h)=>{const path=(d)=>{g.beginPath();g.moveTo(x-d,y+h+d);g.lineTo(x-d,y+w*.6);g.quadraticCurveTo(x-d,y+w*.1,x+w/2,y-w*.45-d*1.6);g.quadraticCurveTo(x+w+d,y+w*.1,x+w+d,y+w*.6);g.lineTo(x+w+d,y+h+d);g.closePath()};
+    g.fillStyle='#f4efe4';path(1.6);g.fill();g.fillStyle=rnd()<.25?'#f0b860':'#1c2a34';path(0);g.fill();R0(g,'#f4efe4',x+w/2-.4,y+2,.8,h-2)};
+  R0(g,'#f4efe4',9,9,46,2);for(const x of[11,22.5,34,45.5])ogee(x,14,8,15);R0(g,'#f4efe4',8,29,48,3);for(let x=10;x<56;x+=4)R0(g,'#b8b0a0',x,30,1.4,2);
+  for(const x of[9,43]){ogee(x,44,11,14);R0(g,'#f4efe4',x-3,58,17,2.5);if(rnd()<.45){R0(g,'#8a2a22',x-4.5,45,3,13);R0(g,'#8a2a22',x+12.5,45,3,13)}}
+  g.fillStyle='#f4efe4';g.beginPath();g.arc(32,48,5,0,7);g.fill();g.fillStyle='#1c2a34';g.beginPath();g.arc(32,48,3.4,0,7);g.fill();R0(g,'#f4efe4',31.6,44.6,.8,6.8);R0(g,'#f4efe4',28.6,47.6,6.8,.8)})}
+// Milano: sober stone palazzi, three tall windows per floor, rustication and heavy cornices
+const MIC={'#e2b866':'#c9b48a','#c8c2b6':'#b9b8b4','#dca690':'#bfae9c','#e8dcc4':'#d6cfc0'};
+{const old=miFacade_;miFacade_=(base,lower)=>{const b=MIC[base]||base;return upper(old(b,lower),b,g=>{
+  for(let y=3;y<64;y+=5)R0(g,'#0000001c',0,y,64,.7);R0(g,'#eae6dc',0,0,64,4);R0(g,'#0004',0,4,64,1);R0(g,'#eae6dc',0,32,64,3);R0(g,'#0003',0,35,64,1);
+  for(const y of[10,41])for(const x of[7,27,47]){R0(g,'#e8e3d8',x-2,y-2,14,22);g.fillStyle='#e8e3d8';g.beginPath();g.moveTo(x-3,y-2);g.lineTo(x+5,y-6);g.lineTo(x+13,y-2);g.fill();R0(g,'#26333f',x,y,10,19);R0(g,'#7c94a8',x,y,10,5);R0(g,'#e8e3d8',x+4.6,y,.8,19);R0(g,'#e8e3d8',x,y+7,10,.8);
+    for(let i=0;i<=10;i+=2)R0(g,'#2a2a2c',x+i,y+13,.6,6);R0(g,'#2a2a2c',x-1,y+13,12,.8)}})}}
+// Roma: warm ochre and terracotta, travertine frames, green persiane, the odd ivy
+{const old=rmFacade_;rmFacade_=(base,lower)=>upper(old(base,lower),base,g=>{
+  for(let i=0;i<7;i++){g.fillStyle=rnd()<.5?'#0000000f':'#ffffff14';g.beginPath();g.ellipse(rnd()*64,rnd()*64,5+rnd()*9,3+rnd()*7,0,0,7);g.fill()}
+  R0(g,'#efe4cc',0,0,64,5);R0(g,'#c8b894',0,5,64,1.5);R0(g,'#efe4cc',0,33,64,2);
+  for(const y of[11,40])for(const x of[11,40]){R0(g,'#efe4cc',x-3,y-5,19,3);R0(g,'#efe4cc',x-1.5,y-2,16,22);const shut=rnd()<.3;R0(g,shut?'#3f6a48':'#2a2420',x,y,13,19);
+    if(shut){for(let i=y+1;i<y+19;i+=2)R0(g,'#2c4c34',x,i,13,.8);R0(g,'#24402c',x+6,y,1,19)}else{R0(g,'#e8dcc0',x+6,y,1,19);R0(g,'#e8dcc0',x,y+8,13,1);for(const sx of[x-6.5,x+14.5]){R0(g,'#3f6a48',sx,y,5,19);for(let i=y+1;i<y+19;i+=2)R0(g,'#2c4c34',sx,i,5,.8)}}
+    R0(g,'#efe4cc',x-3,y+20,19,2.5)}
+  if(rnd()<.45){const x=rnd()<.5?2:58;for(let i=0;i<110;i++){g.fillStyle=rnd()<.5?'#3c6a2a':'#58883a';g.fillRect(x+rnd()*6-2+Math.sin(i*.1)*2,rnd()*64,2.2,2.2)}}})}
+// Palermo: peeling plaster over tufa, tall balcony doors, pot-bellied wrought iron, washing
+{const old=paFacade_;paFacade_=(base,lower)=>upper(old(base,lower),base,g=>{
+  for(let i=0;i<4;i++){const x=rnd()*52,y=rnd()*52;g.save();g.beginPath();g.ellipse(x+6,y+6,4+rnd()*8,3+rnd()*6,rnd()*3,0,7);g.clip();R0(g,'#b89a6a',x-8,y-8,30,30);for(let j=-6;j<22;j+=4)for(let k=-8;k<22;k+=7)R0(g,'#a2845a',x+k+(j%8?3:0),y+j,6,3);g.restore()}
+  R0(g,'#e8d8b4',0,0,64,3);
+  for(const y of[6,37])for(const x of[10,40]){R0(g,'#e6d4ae',x-2,y-2,18,27);R0(g,rnd()<.5?'#5a7a5a':'#6a4a30',x,y,14,24);for(let i=y+2;i<y+24;i+=2.4)R0(g,'#0005',x,i,14,.7);R0(g,'#1c140c',x+6.6,y,.8,24);
+    g.strokeStyle='#1a1a1c';g.lineWidth=.8;for(let i=-4;i<=18;i+=2.6){g.beginPath();g.moveTo(x+i,y+13);g.bezierCurveTo(x+i,y+17,x+i+(i<7?-3:3),y+22,x+i,y+25);g.stroke()}R0(g,'#1a1a1c',x-5,y+12.5,24,1);R0(g,'#cbb890',x-6,y+25,26,2)
+    if(rnd()<.35)for(let k=0;k<4;k++){g.fillStyle=['#e84a4a','#4a8ae8','#f4f4f4','#f0d040'][rnd()*4|0];g.fillRect(x-2+k*5,y+14,3.6,5+rnd()*4)}}})}
+// ---- the matching relief
+const floors=(h,fn)=>{for(let k=1;k<Math.floor(h);k++)fn(k+1,k)};
+CITIES.ve.lay=CITIES.mi.lay=CITIES.rm.lay=CITIES.pa.lay='na';
+const eaveBrackets=(D,x,y,dx,dy,h,col)=>{for(let i=0;i<6;i++){const u=(i+.5)/6;fBox(D,x,y,dx,dy,u-.022,u+.022,h-.2,h-.1,0,.12,col)}};
+const tiles=(D,RF,x,y,dx,dy,h,w,h2)=>{fQuad(RF,x,y,dx,dy,-.02,1.02,h+.015,h+.42,.17,-.5,mulC([1,1,1],w),[[0,0],[2,0],[2,1.4],[0,1.4]]);if(h2%5===0){const u=.3+(h2>>4)%4*.12;fBox(D,x,y,dx,dy,u-.06,u+.06,h+.1,h+.72,-.42,-.3,mulC([.62,.3,.2],w))}};
+CITIES.ve.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.97,.95,.9],w),h2=hsh(x*3+dx,y*5+dy);
+  floors(h,yt=>{fBox(D,x,y,dx,dy,0,1,yt-.04,yt,0,.035,st);fBox(D,x,y,dx,dy,.12,.88,yt-.52,yt-.47,0,.13,st);
+    for(let u=.15;u<.86;u+=.1)fBox(D,x,y,dx,dy,u,u+.03,yt-.47,yt-.37,.09,.12,st);fBox(D,x,y,dx,dy,.12,.88,yt-.37,yt-.345,.08,.13,st);
+    for(const a of[9/64,43/64])fBox(D,x,y,dx,dy,a-.05,a+.22,yt-.945,yt-.915,0,.07,st)});
+  if(eave){eaveBrackets(D,x,y,dx,dy,h,st);tiles(D,RF,x,y,dx,dy,h,w,h2)}};
+CITIES.mi.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.92,.9,.86],w),ir=mulC([.14,.14,.15],w);
+  floors(h,yt=>{fBox(D,x,y,dx,dy,0,1,yt-.52,yt-.47,0,.07,st);for(const r of[10,41])for(const wx of[7,27,47]){const a=wx/64,b=(wx+10)/64,top=yt-(r-2)/64;fBox(D,x,y,dx,dy,a-.04,b+.04,top,top+.035,0,.06,st);fBox(D,x,y,dx,dy,a-.035,b+.035,yt-(r+21)/64,yt-(r+19)/64,0,.05,st);
+      fBox(D,x,y,dx,dy,a-.02,b+.02,yt-(r+13)/64,yt-(r+12)/64,.04,.055,ir)}});
+  if(eave){fBox(D,x,y,dx,dy,0,1,h-.12,h,0,.16,st);fBox(D,x,y,dx,dy,0,1,h,h+.3,-.1,.02,st);fBox(D,x,y,dx,dy,0,1,h+.3,h+.34,-.12,.05,st)}};
+CITIES.rm.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.95,.9,.78],w),gr=mulC([.24,.42,.28],w),h2=hsh(x*3+dx,y*5+dy);
+  floors(h,yt=>{for(const r of[11,40])for(const wx of[11,40]){const a=wx/64,b=(wx+13)/64,top=yt-(r-2)/64,bot=yt-(r+20)/64;fBox(D,x,y,dx,dy,a-.05,b+.05,top+.02,top+.06,0,.08,st);fBox(D,x,y,dx,dy,a-.04,b+.04,bot-.035,bot,0,.07,st);
+      if((h2>>(r+wx))&1){fBox(D,x,y,dx,dy,a-.11,a-.02,bot,top-.03,0,.035,gr);fBox(D,x,y,dx,dy,b+.02,b+.11,bot,top-.03,0,.035,gr)}}});
+  if(eave){fBox(D,x,y,dx,dy,0,1,h-.14,h-.02,0,.14,st);eaveBrackets(D,x,y,dx,dy,h-.04,st);tiles(D,RF,x,y,dx,dy,h,w,h2)}};
+CITIES.pa.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.9,.82,.64],w),ir=mulC([.13,.12,.12],w),h2=hsh(x*3+dx,y*5+dy);
+  floors(h,yt=>{for(const r of[6,37])for(const wx of[10,40]){const a=wx/64-.08,b=(wx+14)/64+.08,by=yt-(r+27)/64,m=(a+b)/2;if(((h2>>(r+wx))&7)===0)continue;
+      fBox(D,x,y,dx,dy,a,b,by-.03,by,0,.17,st);for(const s of[-.55,.55])fBox(D,x,y,dx,dy,m+s*(b-a)/2-.03,m+s*(b-a)/2+.03,by-.08,by-.03,0,.1,st);
+      // the railing swells out at knee height
+      const c=[1,1,1],rows=[[by,.15],[by+.05,.215],[by+.11,.2],[by+.19,.16]];for(let i=0;i<3;i++)fQuad(RL,x,y,dx,dy,a+.005,b-.005,rows[i][0],rows[i+1][0],rows[i][1],rows[i+1][1],c,[[0,i/3],[3,i/3],[3,(i+1)/3],[0,(i+1)/3]]);
+      fBox(D,x,y,dx,dy,a,b,by+.19,by+.205,0,.17,ir)}});
+  if(eave){fBox(D,x,y,dx,dy,0,1,h,h+.16,-.1,.04,st);if(h2%6===0)fBox(D,x,y,dx,dy,.3,.7,h+.16,h+.5,-.55,-.3,st)}};
+// ---- washing strung across the narrow alleys
+function panni(dens,sd){const list=[],line=std(0xdddddd,.6),lay=new Set(C.facades);seed=sd;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(map[y][x]!=='.'||rnd()>dens)continue;
+    const ew=lay.has(map[y][x-1])&&lay.has(map[y][x+1]),ns=lay.has(map[y-1][x])&&lay.has(map[y+1][x]);if(!ew&&!ns)continue;
+    const h=1.9+rnd()*.7,w=new THREE.Group();w.add(box(1,.008,.008,line,0,h,0));for(let i=0;i<4;i++){const ph=.18+rnd()*.14;w.add(box(.15,ph,.01,std(pick([0xf4f4f4,0xd83a3a,0x3a7ad8,0xf0d040,0xf0a0c0,0x3aa05a,0xf4f4f4]),.9),-.36+i*.24,h-ph/2,0))}
+    w.position.set(x+.5,0,y+.5);w.rotation.y=ew?0:Math.PI/2;w.updateMatrixWorld(true);w.traverse(o=>{if(o.isMesh)list.push([o,o.matrixWorld.clone()])})}
+  for(const m of mergeByMat(list)){m.castShadow=false;WORLD.add(m)}}
+{const o=buildNapoli3d;buildNapoli3d=()=>{o();panni(.42,616)}}
+{const o=buildPalermo3d;buildPalermo3d=()=>{o();panni(.14,617)}}
+// ---- Milano's skyline, above the roofs: the Unicredit spire, the Pirellone, the Bosco Verticale, Torre Velasca
+{const o=buildMilano3d;buildMilano3d=()=>{o();const flat=c=>new THREE.MeshBasicMaterial({color:c,fog:false}),glass=flat(0x8fa6bc),gl2=flat(0xa9bccd),conc=flat(0x9a948c),green=flat(0x6f8a6a),red=flat(0xa89088);
+  const tower=(x,z,fn)=>{const g=new THREE.Group();fn(g);g.position.set(x,0,z);WORLD.add(g)};
+  tower(20,-16,g=>{g.add(cyl(1.6,2.2,13,glass,0,6.5,0,18),cyl(.05,.5,6,gl2,0,16,0,8),cyl(1.4,1.8,9,gl2,3,4.5,1,14));for(let y=1;y<13;y+=1.1)g.add(cyl(2.15-y*.045,2.17-y*.045,.1,gl2,0,y,0,18))});
+  tower(42,-15,g=>{g.add(box(4.2,13,1.4,gl2,0,6.5,0),box(3.4,.2,1.8,conc,0,13.6,0));for(let x=-1.8;x<2;x+=.6)g.add(box(.07,13,1.45,glass,x,6.5,0))});
+  tower(2,-12,g=>{for(const [dx,h]of[[0,12],[3.4,9]]){g.add(box(2.4,h,2.4,conc,dx,h/2,0));for(let y=1;y<h;y+=.8)for(let k=0;k<6;k++){const s=((k*7+y*13)|0)%5;g.add(sph(.28+s*.04,green,dx-1.3+(k%3)*1.3,y+s*.08,k<3?1.35:-1.35))}}});
+  tower(60,18,g=>{g.add(box(2.6,9,2.6,red,0,4.5,0),box(3.8,4,3.8,red,0,11,0),cyl(0,2.6,2,conc,0,14,0,4));for(const s of[-1,1])g.add(box(.2,3,.2,conc,s*1.6,8.2,1.6),box(.2,3,.2,conc,s*1.6,8.2,-1.6))})}}
+// ---- and Roma's: the dome of San Pietro far to the west
+{const o=buildRoma3d;buildRoma3d=()=>{o();const m=new THREE.MeshBasicMaterial({color:0xc9b8a6,fog:false}),g=new THREE.Group();g.add(cyl(4,4.2,4,m,0,6,0,20),mesh(geo('spd',()=>new THREE.SphereGeometry(3.8,20,10,0,6.29,0,1.6)),m,0,8,0),cyl(.8,.8,1.8,m,0,12.4,0,10),cyl(0,.7,1.4,m,0,14,0,10),box(12,5,4,m,0,2.5,0));g.position.set(-28,0,10);WORLD.add(g)}}
+// ---- rubbish bags that look like rubbish bags, not cannonballs
+PROPS.mz=()=>{const g=new THREE.Group(),cols=[0x39566a,0x3f6a48,0x55565e,0x39566a],bag=(x,z,r,i)=>{const m=std(cols[i%4],.38,.15);const b=mesh(geo('bag'+r,()=>{const q=new THREE.IcosahedronGeometry(r,2),p=q.attributes.position;for(let k=0;k<p.count;k++){const vx=p.getX(k),vy=p.getY(k),vz=p.getZ(k),n=1+.13*Math.sin(vx*47+vz*31)*Math.cos(vy*39),top=vy>r*.55?1+(vy-r*.55)/r*.9:1;p.setXYZ(k,vx*n/top,Math.max(vy,-r*.7)*(vy>0?top:1),vz*n/top)}q.computeVertexNormals();return q}),m,x,r*.68,z);b.rotation.y=i*1.7;g.add(b);
+    const kn=cyl(r*.2,r*.06,r*.28,std(0xe8c020,.6),x,r*1.9,z,7);g.add(kn)};
+  bag(-.15,.05,.17,0);bag(.13,-.08,.19,1);bag(.03,.17,.14,2);bag(.24,.16,.12,3);g.add(box(.12,.04,.08,std(0xd03a2a,.6),-.3,.02,.2),box(.14,.1,.12,std(0xc8a070,.9),-.26,.05,-.18));return g};
+CITIES.mi.expo=.9;CITIES.mi.hemiI=1.45;CITIES.mi.sunI=2.1;
+// ---------- Bologna: Rizzoli and the tram, the Two Towers with the five streets fanning out, Piazza Maggiore, the Quadrilatero ----------
+furnish(CITIES.bo,{seed:101,props:{views:[[16.5,9,1.57],[25,17,0],[14.5,27,1.57],[36,18,-.3],[43,9.5,-.75],[24,25,0]],w:52,h:46,tr:17,ht:{N:4.4,X:4.4},
+  towers:[[37,14],[39,19]],mpos:[14.5,32],wireX:44,expo:1.68,hemiI:2.4,fogF:40,
+  build(){const {m,set,rect,street,portico}=pen();
+    portico([[16,1],[16,15]],3);                                   // Via dell'Indipendenza
+    portico([[9,13],[9,1]],1);street([[2,7],[16,7]],1);street([[2,2],[9,2]],1);   // Via Galliera, Via Monte Grappa
+    street([[17,10],[37,11]],1);street([[27,1],[26,15]],1);street([[32,1],[31,15]],2);street([[17,4],[31,3],[44,6]],1);  // Altabella, Oleari, Oberdan, Marsala
+    rect(1,16,36,18);                                               // Via Ugo Bassi and Via Rizzoli
+    rect(33,13,41,22);                                              // Piazza di Porta Ravegnana
+    portico([[39,13],[50,2]],2);                                    // Via Zamboni
+    rect(40,16,50,18);                                              // Via San Vitale
+    portico([[41,19],[50,29]],2);                                   // Strada Maggiore
+    portico([[38,22],[39,30],[46,42]],2);                           // Via Santo Stefano
+    street([[34,22],[34,42]],2);                                    // Via Castiglione
+    rect(13,19,18,23,'q');                                          // Piazza del Nettuno
+    rect(9,24,20,31,'q');rect(20,19,24,23,'#');rect(25,19,26,22,'q');   // Piazza Maggiore, Palazzo del Podestà, Piazza Re Enzo
+    rect(8,24,8,31,'p');rect(21,24,21,31,'p');rect(9,23,12,23,'p');  // the porticoes around the square
+    rect(9,32,19,39,'N');set(14,32,'X');                            // San Petronio, facade to the north
+    rect(20,32,20,40,'p');street([[21,32],[21,40]],1);              // the Pavaglione, along the Archiginnasio
+    // the Quadrilatero: the narrow market lanes east of the square
+    street([[22,21],[34,21]],1);street([[22,25],[34,25]],1);street([[22,29],[34,29]],1);street([[27,19],[27,33]],1);street([[31,19],[31,33]],1);
+    street([[6,19],[6,41]],2);portico([[7,34],[7,41]],1);street([[2,19],[2,41]],1);street([[2,26],[8,26]],1);street([[2,35],[6,35]],1);   // Via d'Azeglio, Via Battisti, Via IV Novembre
+    rect(19,42,26,44,'q');                                          // Piazza Galvani
+    street([[2,42],[46,42]],2);street([[21,40],[22,42]],1);         // Via Farini
+    return skin(m,4242,'o','y','#','o',.35,.6,.85)},
+  start:{x:16.5,y:2.5,a:Math.PI/2},menu:{x:14.5,y:25.5,a:Math.PI/2},exit:{x:14.5,y:32,label:'San Petronio'},
+  signs:[[18,8,['VIA','INDIPENDENZA']],[24,15,['VIA','RIZZOLI']],[10,15,['VIA UGO','BASSI']],[33,12,['PIAZZA','RAVEGNANA']],[47,15,['VIA','SAN VITALE']],[46,27,['STRADA','MAGGIORE']],[45,6,['VIA','ZAMBONI']],[43,33,['VIA SANTO','STEFANO']],[7,24,['PIAZZA','MAGGIORE']],[22,34,['VIA DELL’','ARCHIGINNASIO']],[29,20,['VIA DEGLI','OREFICI']],[29,26,['VIA','CLAVATURE']]],
+  graf:[[20,15,['BASTA','CANTIERI!']],[30,19,['TRAM?','NO GRAZIE']],[29,28,['VIVA LA','SFOGLIA']],[22,23,['UMARELL','APPROVA']],[3,15,['LAVORI','FINO AL 2030']],[10,8,['MORTE AI','MONOPATTINI']]],
+  lights:[[14.5,31,5,1],[37,17,5,.7],[15.5,21,4,.7],[14,27,6,.5]],
+  mini(mg,s){mg.fillStyle='#e0a070';for(const [x,y]of C.towers)mg.fillRect(x*s,y*s,s+1,s+1);miniDoor(mg,s,C)}},
+  coll:[[9,2],[46,5],[50,28],[46,41],[2,41],[31,29],[23,43]],
+  foes:[['m',11],['d',8],['c',10]],pick:[['h',13],['a',14]],lamps:34,
+  props_:[['N',15.5,21.5,1,2.3,1.9]],
+  obs(ob){const t=17;for(const x of[5,6,11,12,22,23,28,29])ob('B',x+.5,t-.7,.35,.75,1);for(const x of[3,8,9,19,20,25,26,31])ob('B',x+.5,t+1.7,.35,.75,1);
+    for(const [x,y]of[[14.4,16.3],[18.6,18.6],[27.4,16.4],[32.6,18.5]])ob('K',x,y,.25,.5,.4)}});
+
+// ---------- Napoli: Quartieri Spagnoli, Toledo, the Galleria, Plebiscito, the harbour and Castel dell'Ovo on its spit of land ----------
+furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.14],[23.5,40,1.57],[28,40,1.2],[20,31,3.14]],w:48,h:50,ht:{D:4,C:2.5,X:2.5,M:3.6},wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,M:3.6,W:.4},full:'DCXM',
+  mpos:{church:[10,31],castle:[24,48.5]},seaY:44,
+  vaultH:(x,y)=>x>=19&&y>=15&&y<=21?2.6:1,covSun:(x,y)=>x>=19&&y<=21?.62:.22,
+  build(){const {m,set,rect,street,portico}=pen();
+    for(const x of[3,6,9,12])street([[x,1],[x,19]]);for(const y of[2,5,8,11,14,17])street([[2,y],[15,y]]);   // the grid of the Quartieri Spagnoli
+    rect(15,1,17,23);                                               // Via Toledo
+    street([[17,3],[47,3]],1);street([[17,8],[29,8]],1);street([[24,3],[24,16]],1);street([[29,3],[31,11]],1);    // Spaccanapoli and Via Santa Brigida
+    rect(19,17,28,19,'p');rect(22,15,24,22,'p');street([[17,18],[19,18]],1);                                        // Galleria Umberto I
+    rect(31,10,41,17,'q');street([[29,3],[36,10]],2);                                                              // Piazza Municipio
+    rect(33,12,36,14,'M');                                                                                          // the Maschio Angioino
+    street([[17,23],[23,22],[31,17]],2);                                                                            // Via San Carlo
+    rect(15,23,21,25,'q');                                                                                          // Piazza Trieste e Trento
+    rect(11,26,22,35,'q');rect(10,27,10,34,'p');rect(11,26,13,26,'p');rect(11,35,13,35,'p');                       // Piazza del Plebiscito and its colonnade
+    rect(8,28,9,33,'D');set(10,30,'q');set(10,31,'q');                                                              // San Francesco di Paola
+    rect(24,26,29,34,'M');                                                                                          // Palazzo Reale
+    street([[36,17],[32,26],[31,37],[33,40]],2);                                                                    // Via Acton
+    street([[15,24],[10,23],[7,27],[2,33],[2,40]],1);street([[2,23],[2,33]],1);street([[7,27],[7,39]],1);street([[2,37],[7,37]],1);    // Via Chiaia and Pizzofalcone
+    street([[7,35],[17,38],[22,36]],1);street([[13,36],[13,42]],1);street([[18,36],[18,42]],1);
+    street([[21,35],[24,38],[24,42]],2);street([[22,35],[30,38],[33,40]],2);street([[29,37],[29,42]],1);           // Via Santa Lucia, Via Cesario Console
+    rect(1,42,33,43);                                                                                               // the Lungomare, Via Partenope
+    rect(0,44,47,49,'W');                                                                                           // the gulf
+    for(let y=18;y<=43;y++)for(let x=34;x<=47;x++)if(x>=34+(y<26?26-y:0))set(x,y,'W');                              // the harbour, Molo Beverello
+    rect(34,30,42,31,'.');                                                                                          // the Molo San Vincenzo
+    rect(20,47,28,49,'C');rect(23,44,25,46,'.');set(23,47,'X');                                                     // Castel dell'Ovo at the end of the causeway
+    return skin(m,777,'n','r','k','e')},
+  start:{x:6.5,y:2.5,a:Math.PI/2},menu:{x:19.5,y:31.5,a:Math.PI},exit:{x:23.5,y:47,label:"Castel dell'Ovo"},
+  signs:[[18,6,['VIA','TOLEDO']],[4,0,['QUARTIERI','SPAGNOLI']],[21,2,['SPACCA','NAPOLI']],[14,27,['PIAZZA DEL','PLEBISCITO']],[20,16,['GALLERIA','UMBERTO I']],[30,13,['PIAZZA','MUNICIPIO']],[4,30,['VIA','CHIAIA']],[26,37,['SANTA','LUCIA']],[16,41,['VIA','PARTENOPE']]],
+  graf:[[18,11,['FORZA','NAPOLI']],[7,6,['D10S','10']],[18,27,['IL CASCO?','NUN SERVE']],[20,40,['VEDI NAPOLI','E POI FUJE']],[30,20,['PARCHEGGIO','IN 3ª FILA']],[10,13,['O VESUVIO','RUTTA']]],
+  tex0:CITIES.na.tex0||CITIES.na.tex,
+  tex(){const T=this.tex0();T.WT.M=[napFacade('#b06a4a','shut')];return T},
+  extraTex(ct){for(let i=0;i<6;i++)ct.set((28+i)*MW+9,this._ch[Math.min(4,i)])},
+  arch:(x,y)=>x<18?ARCH[0]:ARCH[1],
+  lights:[[23.5,45.5,3.5,1.1],[23.5,18,6,.5],[16,31,4,.6]],
+  mini(mg,s){mg.fillStyle='#c9a86a';mg.fillRect(20*s,47*s,9*s,3*s);mg.fillStyle='#e8e0d0';mg.fillRect(8*s,28*s,2*s,6*s);mg.fillStyle='#8a7a6a';mg.fillRect(33*s,12*s,4*s,3*s);mg.fillRect(24*s,26*s,6*s,9*s);miniDoor(mg,s,C)}},
+  coll:[[3,17],[40,3],[40,11],[41,31],[2,40],[18,42],[25,17]],
+  foes:[['s',10],['w',7],['u',9],['r',6]],pick:[['h',7],['r',6],['a',13]],lamps:16,lamp:'L',
+  obs(ob){for(const [x,y]of[[3.8,3.5],[6.8,9.5],[9.8,6.5],[12.8,12.5],[2.2,14.8]])ob('mz',x,y,.22,.6,.9);
+    for(const [x,y]of[[12,27.6],[21.5,34.5]])ob('cn',x,y,.5,1.9,1);for(const [x,y]of[[5,42.2],[9,42.2],[14,42.2],[27,42.2],[31,42.2]])ob('pm',x,y,.2,2.3,1.4);
+    for(const y of[3.5,7.5,11.5,15.5,19.5])ob('fe',16.5,y,0,.45,3,1.6);
+    for(const y of[2,5,8,11,14,17])for(const x of[4.5,7.5,10.5,13.5])ob('ln',x,y+.5,0,.7,1,1.25)}});
+
+// ---------- Milano: the Duomo facing west onto its square, the Galleria up to La Scala, Cordusio, via Dante, via Torino ----------
+furnish(CITIES.mi,{seed:303,props:{views:[[23,31,0],[22,27,-1.57],[5,21,.9],[20,35,0],[45,22,-2.7],[22,13,-1.57]],w:52,h:48,tramRow:40,tr:40,
+  lanes:[{y:38.5,dir:1},{y:39.5,dir:-1}],laneMid:40,laneSafe:[37.55,41.45],
+  mpos:[31,31.5],parked:[[44.5,24.5,'suv',0],[34,35.4,'taxi',0],[18,36.4,'lambo',0]],zebra:[14.5,24.5,40.5],
+  vaultH:(x,y)=>((x>=21&&x<=23&&y>=17&&y<=26)||(y>=20&&y<=21&&x>=18&&x<=26))?2.8:1,
+  covSun:(x,y)=>((x>=21&&x<=23&&y>=17&&y<=26)||(y>=20&&y<=21&&x>=18&&x<=26))?.66:.25,
+  build(){const {m,set,rect,street,portico}=pen();
+    rect(19,11,26,15,'q');                                          // Piazza della Scala
+    rect(21,16,23,26,'p');rect(18,20,26,21,'p');                    // Galleria Vittorio Emanuele II, the glass cross
+    rect(17,27,29,27,'p');                                          // the northern porticoes
+    rect(18,28,30,36,'q');rect(31,27,40,36,'M');set(31,31,'X');rect(31,26,42,26,'.');rect(41,26,42,37,'.');rect(29,37,42,37,'.');   // Piazza del Duomo, the Duomo and the streets round it
+    portico([[30,25],[40,24],[47,22]],2);rect(46,19,50,24,'q');     // Corso Vittorio Emanuele to San Babila
+    street([[31,21],[48,21]],1);street([[30,13],[47,19]],1);street([[29,13],[29,25]],1);                      // the Matteotti quarter
+    street([[26,11],[34,2]],2);street([[47,19],[35,3]],2);street([[34,2],[36,3]],1);street([[36,10],[44,5]],1);street([[40,13],[48,8]],1);street([[31,7],[40,13]],1);   // Manzoni, Montenapoleone, Spiga
+    street([[20,12],[17,2]],2);street([[2,8],[17,7]],1);street([[9,2],[10,30]],1);street([[2,2],[25,2]],1);   // Brera, via Broletto, via Cusani
+    rect(10,28,15,32,'q');street([[15,30],[18,31]],3);              // Cordusio and via Mercanti
+    portico([[11,28],[3,19]],2);                                    // via Dante
+    street([[2,13],[9,19]],1);street([[2,19],[2,34]],1);street([[2,34],[11,30]],1);street([[2,25],[9,30]],1);   // via Meravigli and the banks
+    street([[15,13],[19,13]],1);street([[15,13],[12,28]],1);street([[10,21],[18,21]],1);   // Santa Margherita
+    street([[13,32],[21,38],[20,42],[11,46]],2);street([[4,46],[30,46]],1);street([[4,34],[4,46]],1);street([[13,33],[8,46]],1);   // via Torino and via Spadari
+    street([[27,36],[27,46]],2);street([[30,36],[34,46]],1);street([[41,37],[47,46]],2);street([[42,30],[50,30]],1);street([[50,24],[50,37]],1);street([[34,46],[47,46]],1);   // Mazzini, Larga, piazza Fontana
+    rect(1,37,50,37,'.');rect(1,38,50,40,'=');rect(1,41,50,41,'.'); // the tram street: two lanes of traffic
+    return skin(m,909,'f','j','v','b')},
+  start:{x:17.5,y:3,a:Math.PI/2},menu:{x:21.5,y:31.5,a:0},exit:{x:31,y:31.5,label:'Duomo'},
+  signs:[[41,8,['VIA','MONTENAPOLEONE']],[18,10,['PIAZZA','DELLA SCALA']],[24,27,['GALLERIA','V. EMANUELE II']],[17,30,['PIAZZA','DEL DUOMO']],[36,22,['CORSO','V. EMANUELE']],[33,5,['VIA','MANZONI']],[5,19,['VIA','DANTE']],[14,27,['PIAZZA','CORDUSIO']],[18,42,['VIA','TORINO']],[51,18,['PIAZZA','SAN BABILA']]],
+  graf:[[14,42,['MILANO','DA BERE']],[30,42,['FRA, CHE','GUARDI?']],[24,3,['APERITIVO','ALLE 18']],[11,10,['NEBBIA IN','VAL PADANA']],[46,9,['MILANO NON','SI FERMA']],[38,42,['SCIURA','ATTENTA']]],
+  lights:[[30,31.5,5,.6],[22,20,6,.5]],
+  npcs:[[35.5,4.5,44,17],[31,13.5,46,19],[32,24.5,45,23],[19,13,25,13],[22,17,22,26],[19,34,29,34]],
+  mini(mg,s){mg.fillStyle='#f0ece4';mg.fillRect(31*s,27*s,10*s,10*s);miniDoor(mg,s,C);miniCars(mg,s)}},
+  coll:[[48,9],[2,2],[2,34],[50,30],[47,46],[5,46],[22,20]],
+  foes:[['z',13],['i',10],['c',8]],pick:[['h',7],['r',6],['a',20]],lamps:30,
+  obs:null});
+
+// ---------- Roma: the Fori run west-east from Piazza Venezia to the Colosseum; the Corso climbs to Trevi ----------
+furnish(CITIES.rm,{seed:404,props:{views:[[15,13,-1.57],[30,29,0],[37,21,0],[25,35,.3],[4.5,5,1.57],[28,12,1.45]],w:54,h:46,
+  lanes:[{y:29.5,dir:1},{y:30.5,dir:-1}],laneMid:30,laneSafe:[28.45,31.55],
+  colo:[44.5,21.5],arco:[39,35.5],trevi:[15,8],parked:[[38.5,13.5,'taxirm',-Math.PI/2],[7,17,'panda',Math.PI/2],[20.5,32.6,'suv',0]],zebra:[9,22,37],
+  build(){const {m,set,rect,street,portico}=pen();
+    rect(11,8,18,13,'q');for(let x=11;x<=18;x++)set(x,7,'V');rect(12,8,17,9,'W');   // Fontana di Trevi
+    street([[11,24],[4,4]],2);street([[2,4],[30,3]],1);                              // Via del Corso, Via del Tritone
+    street([[9,19],[12,12]],1);street([[6,11],[11,11]],1);street([[18,11],[22,11],[22,3]],1);street([[14,13],[14,22]],1);street([[8,17],[20,17]],1);street([[20,11],[20,23]],1);   // the lanes of the centro storico
+    street([[2,5],[2,30]],1);street([[2,13],[7,13]],1);street([[2,22],[9,22]],1);
+    rect(8,22,16,28,'q');rect(9,31,15,34,'q');rect(5,31,7,40,'.');                    // Piazza Venezia and the Campidoglio side
+    rect(9,23,13,26,'M');                                                             // the Altare della Patria
+    street([[14,23],[28,14],[38,6]],2);                                               // Via Nazionale
+    for(const x of[24,28,32])street([[x,9],[x+3,27]]);for(const y of[12,18,23])street([[21,y],[37,y]],1);   // the vicoli of Monti
+    street([[18,27],[30,22],[37,18],[46,12],[52,10]],2);                              // Via Cavour
+    street([[30,3],[52,3]],1);street([[46,3],[46,16]],1);street([[38,6],[52,16]],1);street([[52,10],[52,27]],1);
+    rect(36,15,52,27,'q');for(let y=14;y<MH;y++)for(let x=34;x<MW;x++)if(rmColo(x,y))m[y][x]='K';set(39,21,'X');   // the Colosseum, its door facing the Fori
+    rect(1,28,52,28,'.');rect(1,29,52,30,'=');rect(1,31,52,31,'.');                   // Via dei Fori Imperiali
+    rect(17,33,33,42,'q');street([[5,40],[17,40]],2);street([[33,37],[43,37]],2);rect(36,33,42,39,'q');   // the Forum and the arch of Constantine
+    street([[25,31],[25,33]],2);street([[11,31],[11,33]],2);street([[39,31],[39,33]],2);
+    street([[42,36],[52,32]],1);street([[2,40],[2,44]],1);street([[2,44],[52,44]],1);street([[52,31],[52,44]],1);
+    return skin(m,1212,'a','b','c','d')},
+  start:{x:4.5,y:5,a:Math.PI/2},menu:{x:14.5,y:12.5,a:-Math.PI/2},exit:{x:39,y:21.5,label:'Colosseo'},
+  signs:[[6,7,['VIA','DEL CORSO']],[10,8,['FONTANA','DI TREVI']],[20,27,['VIA DEI FORI','IMPERIALI']],[24,10,['RIONE','MONTI']],[33,9,['VIA','NAZIONALE']],[44,11,['VIA','CAVOUR']],[7,24,['PIAZZA','VENEZIA']],[16,35,['FORO','ROMANO']]],
+  graf:[[22,27,['BUCHE: 3','ROMA: 0']],[21,19,['DAJE','ROMA']],[13,15,['LA CARBONARA','CO LA PANNA?']],[47,8,['ATAC:','FORSE PASSA']],[30,26,['IL 64','NUN PASSA']],[20,5,['AHÓ','GUARDA LÀ']]],
+  extraTex(ct){const M=this.T.WT.V[0];for(let y=23;y<=26;y++)for(let x=9;x<=13;x++)ct.set(y*MW+x,M);for(const y of[29,30])for(const x of[0,53])ct.set(y*MW+x,rmTunnel())},
+  tex0:CITIES.rm.tex0||CITIES.rm.tex,
+  tex(){const T=this.tex0();T.WT.M=[rmFacade('#f0e8d8','portone')];return T},
+  ht:{V:4.6,K:5,X:5,M:4.4},wh:{a:3,b:3,c:3,d:3,V:4.6,K:5,X:5,M:4.4,W:.4},full:'VKXM',
+  buche:[[5.4,9.2],[8.2,18.5],[14,19.5],[19.5,29.4],[26.6,30.5],[33.5,29.6],[45,30.4],[20,14.5],[25.4,20],[30.6,23],[5.5,33],[24,37],[38,37],[29,12],[12,29.6],[41,30.5]],
+  bins:[[20.6,11.6],[14.3,21.5],[3.5,13.3],[24.5,11.6],[33.6,23.3],[17.5,31.3],[35.5,31.4],[30.5,37.5],[47,31.3],[9,39.6]],
+  mini(mg,s){mg.fillStyle='#d8c8a0';for(let y=14;y<MH;y++)for(let x=34;x<MW;x++)if(rmColo(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e8dcc0';mg.fillRect(11*s,7*s,8*s,s);mg.fillRect(9*s,23*s,5*s,4*s);
+    mg.fillStyle='#1a1a1a';for(const [x,y]of C.buche)mg.fillRect(x*s-1,y*s-1,2,2);miniDoor(mg,s,C);miniCars(mg,s)}},
+  coll:[[52,3],[2,30],[52,44],[2,44],[37,6],[18,41],[46,16]],
+  foes:[['cg',11],['ce',9],['ga',12]],pick:[['h',5],['r',5],['e',4],['a',17]],lamps:22,
+  obs(ob){for(const [x,y]of CITIES.rm.bins)ob('cs',x,y,.3,.6,.8);
+    for(const [x,y]of[[11.4,13.4],[18.6,13.4],[15.5,28.2],[30,31.8],[2.3,4.3]])ob('ns',x,y,.12,.5,.4);
+    for(const [x,y]of[[36.6,16],[50,15.8],[50.5,26],[36.8,26.2],[18,34],[22,41],[28,34],[32,41],[15.5,32],[37,39],[9,33]])ob('pi',x,y,.18,3.2,2.4);
+    for(const x of[20,23,26,29])for(const y of[36.2,39.2])ob('cl',x,y,.2,1,1);
+    ob('fm',16,27.9,0,1.4,.5);ob('fm',34,31.9,0,1.4,.5);
+    for(const [x,y]of[[22,12.5],[28,18.5],[33,23.5],[14,11]])ob('ln',x,y,0,.7,1,1.25)}});
+
+// ---------- Palermo: the Cassaro crosses via Maqueda at the Quattro Canti; Teatro Massimo to the north, the Cala to the north-east ----------
+furnish(CITIES.pa,{seed:505,props:{views:[[24,31,-1.57],[19,13,-1.57],[14,39,-1.57],[24,42,-1.57],[10,22.5,0],[31,30,-.3]],w:52,h:48,
+  lanes:[{y:23.5,dir:1},{y:24.5,dir:-1}],laneMid:24,laneSafe:[22.45,25.55],
+  qc:[24,24],teatro:[19,8],pret:[31,30],seaX:52,lum:[29,33,37],apes:[[34,13,0],[13,39,0]],expo:.9,sunI:2.6,hemiI:1.35,fogC:0xe4d2b4,
+  build(){const {m,set,rect,street,portico}=pen();
+    rect(13,3,24,7,'T');set(18,7,'X');set(19,7,'X');rect(12,8,26,14,'q');            // Teatro Massimo and Piazza Verdi
+    rect(23,14,25,45);                                                                // Via Maqueda
+    rect(1,22,50,22,'.');rect(1,23,50,24,'=');rect(1,25,50,25,'.');                   // Corso Vittorio Emanuele, the Cassaro
+    for(const [x,y]of[[22,21],[26,21],[22,26],[26,26]])set(x,y,'.');                  // the four chamfered corners of the Quattro Canti
+    street([[26,26],[28,27]],2);rect(27,26,35,34,'q');for(let y=25;y<=35;y++)for(let x=26;x<=36;x++)if(paFont(x,y))m[y][x]='F';   // Piazza Pretoria
+    street([[35,3],[38,21],[40,45]],2);                                               // Via Roma
+    rect(31,13,36,19,'q');street([[33,19],[33,22]],1);street([[26,16],[31,16]],1);street([[29,8],[29,22]],1);street([[26,10],[35,10]],1);   // the Vucciria
+    rect(2,10,9,13,'q');street([[5,13],[5,22]],1);street([[9,11],[12,11]],1);street([[2,17],[23,17]],1);street([[13,14],[13,22]],1);street([[18,14],[19,22]],1);street([[9,2],[9,11]],1);street([[2,2],[9,2]],1);   // il Capo
+    rect(2,15,4,16,'q');                                                              // behind the Cathedral
+    rect(7,18,11,20,'M');rect(5,20,12,21,'q');                                        // the Cathedral on the Cassaro
+    rect(9,34,19,40,'q');street([[14,25],[14,34]],1);street([[2,30],[23,30]],1);street([[2,25],[2,45]],1);street([[2,37],[9,37]],1);street([[19,37],[23,37]],1);street([[19,30],[19,34]],1);street([[7,25],[7,45]],1);street([[2,45],[45,45]],1);   // l'Albergheria and Ballarò
+    street([[25,39],[40,39]],1);street([[31,34],[31,45]],1);street([[40,31],[50,31]],1);street([[46,25],[46,45]],1);street([[40,38],[50,38]],1);rect(43,33,49,36,'q');   // la Kalsa
+    for(let y=2;y<=20;y++)for(let x=43;x<=51;x++)if(x+(20-y)*.2>=45)set(x,y,'W');     // the Cala
+    rect(41,4,42,20,'.');street([[36,6],[41,6]],1);street([[38,16],[41,16]],1);street([[40,20],[50,20]],1);street([[50,20],[50,45]],1);
+    for(let y=22;y<=25;y++){m[y][0]='n';m[y][MW-1]='f'}                               // Porta Nuova and Porta Felice
+    return skin(m,4242,'a','b','c','d')},
+  start:{x:14.5,y:39.5,a:-Math.PI/2},menu:{x:24,y:29,a:-Math.PI/2},exit:{x:19,y:8.2,label:'Teatro Massimo'},
+  signs:[[19,8,['TEATRO','MASSIMO']],[22,16,['VIA','MAQUEDA']],[15,21,['CORSO','V. EMANUELE']],[26,20,['QUATTRO','CANTI']],[36,30,['PIAZZA','PRETORIA']],[15,35,['MERCATO','BALLARÒ']],[30,12,['VUCCIRIA','']],[6,9,['IL CAPO','']],[45,32,['LA KALSA','']],[42,10,['LA CALA','']],[37,27,['VIA','ROMA']]],
+  graf:[[10,16,['ADDIOPIZZO','']],[28,21,['ARANCINA','È FEMMINA']],[3,33,['PIZZO?','NO GRAZIE']],[21,29,['ROSANERO','PER SEMPRE']],[47,30,['SANTA ROSALIA','PENSACI TU']],[34,44,['TALÌA','CHI SUCCIRI']],[6,44,['CAMURRIA','']]],
+  tex0:CITIES.pa.tex0||CITIES.pa.tex,
+  tex(){const T=this.tex0();T.WT.M=[paFacade('#d8b880','portone')];return T},
+  extraTex(ct){},
+  ht:{T:4.2,X:4.2,F:1,n:4,f:4,M:4.6},wh:{a:3,b:3,c:3,d:3,T:4.2,X:4.2,F:1,n:4,f:4,M:4.6,W:.4},full:'TXFnfM',
+  moto:[[1.5,22.4,20.5,22.4],[50.5,25.6,28,25.6],[24.5,26.6,24.5,44.5],[13.5,9.5,25.5,9.5],[50.5,22.4,28,22.4],[1.5,25.6,20.5,25.6],[2.5,45.4,44.5,45.4]],
+  lights:[],
+  mini(mg,s){mg.fillStyle='#e8e2d6';for(let y=25;y<=35;y++)for(let x=26;x<=36;x++)if(paFont(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e2cfa6';mg.fillRect(13*s,3*s,12*s,5*s);mg.fillRect(7*s,18*s,5*s,3*s);miniDoor(mg,s,C);miniCars(mg,s);mg.fillStyle='#f0a060';for(const d of PADOG)mg.fillRect(d.x*s-1,d.y*s-1,3,3)}},
+  coll:[[2,2],[41,4],[50,45],[2,45],[46,38],[3,11],[34,18]],
+  foes:[['mf',11],['pc',10],['mt',7]],pick:[['h',6],['r',5],['e',3],['a',18]],lamps:26,
+  obs(ob){for(const [x,y]of[[13,9],[25,9],[13,13.6],[25,13.6],[27.4,26.4],[35.6,26.4],[27.4,34.6],[35.6,34.6]])ob('pa',x,y,.18,3.4,2.6);
+    for(const [x,y]of[[15.5,11.5],[22,11.5]])ob('ki',x,y,.55,2.2,1.4);
+    for(const [x,y,r]of[[32,14,0],[35.4,16,1.57],[32,18.4,0],[10.4,35,0],[18,35.4,1.57],[11,39.4,0],[17.6,39,1.57],[8.4,12.6,0]])ob('st',x,y,.5,1.3,1.4,0),obs[obs.length-1].rot=r;
+    for(const [x,y]of[[25.8,13.6],[14.2,14]])ob('tv',x,y,.35,.8,1);
+    for(const [x,y]of[[5,15],[9,3],[29,12],[29,19],[14,28],[18,37],[33,44]])ob('ln',x,y+.5,0,.7,1,1.25);
+    for(const [x,y]of[[2.5,27.5],[20,30.5],[46.5,43],[13,17.5],[30.5,45.5]])ob('mz',x,y,.22,.6,.9);
+    for(const [ox,oy]of[[-1.7,-2.7],[-1.35,-3],[-2,-2.4],[1.7,-2.7],[1.45,-2.9],[1.9,-2.45],[-1.7,2.7],[-1.9,2.45],[-1.45,2.9],[1.7,2.7],[1.9,2.45],[1.45,2.9]])ob('_qc',24+ox*.9,24+oy*.9,.26,1,1);
+    for(const [x,y]of CITIES.pa.apes)ob('_ap',x,y,.5,1,1)}});
+
+// ---------- Venezia: the reverse S of the Canal Grande, Rialto and Accademia, the rii, Piazza San Marco and the Bacino ----------
+const veFlood=(x,y)=>{const c=cell(x,y);return(c==='q'&&x>=21&&x<=37&&y>=21&&y<=32)||(c==='.'&&y>=32&&y<=33&&x>=21)};
+furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.57],[38,33,.15],[28,11.5,3.14],[11.5,6,1.57]],w:52,h:46,bpos:[34,24],
+  build(){const {m,set,rect,street,portico}=pen(),W='W';
+    const canal=[[17,-2],[25,8],[24.5,13],[18,16],[9,20],[4,24],[4,31],[7,36.5],[16,37],[27,37],[34,38]];
+    street(canal,3,W);
+    for(let y=30;y<MH;y++)for(let x=18;x<MW;x++)if(y>=34||(x>=48&&y>=33))set(x,y,W);                  // Bacino di San Marco
+    // calli and campi north of the canal: San Polo and the Rialto markets
+    street([[2,2],[14,2]],1);rect(5,8,13,13,'q');street([[2,2],[2,17],[9,13]],1);street([[9,2],[9,8]],1);street([[13,11],[20,11]],1);street([[13,2],[19,9],[20,11]],1);street([[2,8],[5,9]],1);street([[13,12],[14,16],[9,17],[2,17]],1);
+    street([[14,2],[14,7],[19,9]],1);rect(17,9,21,11,'q');                                            // the Erbaria
+    // east of the canal: Cannaregio's foot, Santa Maria Formosa, Castello
+    street([[30,3],[30,11],[29,20]],1);street([[30,4],[49,4]],1);street([[30,11],[38,11]],1);rect(38,14,45,19,'q');street([[37,11],[39,14]],1);street([[49,4],[49,32]],1);
+    street([[44,4],[43,14]],1);street([[45,16],[49,16]],1);street([[34,19],[40,18]],1);street([[45,19],[46,27],[48,32]],2);street([[29,5],[27,9],[27,13]],1);
+    street([[27,13],[31,15],[34,21]],1);                                                             // the Marzaria, from Rialto to the clock tower
+    street([[27,11],[30,11]],1);
+    // San Marco side
+    street([[22,19],[29,20],[31,15]],1);rect(17,26,23,31,'q');street([[11,23],[17,28]],1);street([[22,25],[24,24]],2);   // Campo Santo Stefano, Larga XXII Marzo
+    rect(8,27,13,32,'q');street([[11,23],[11,27]],1);street([[13,23],[22,19]],1);street([[9,34],[9,32]],1);street([[13,30],[17,30]],1);
+    street([[8,23],[13,23]],1);street([[16,20],[17,26]],1);street([[20,31],[20,33]],1);street([[13,32],[29,33]],1);
+    rect(22,22,33,26,'q');                                                                           // Piazza San Marco
+    rect(31,27,33,32,'q');set(31,27,'K');set(31,28,'K');                                              // the Piazzetta and the Campanile
+    rect(34,21,37,27,'T');set(34,23,'X');set(34,24,'X');rect(34,20,39,20,'q');set(33,21,'O');set(33,20,'O');   // the Basilica, the Leoncini, the clock tower
+    rect(34,28,39,31,'D');                                                                            // Palazzo Ducale
+    rect(22,32,49,33,'.');street([[38,20],[40,19]],1);
+    rect(40,19,40,31,W);set(40,32,'B');set(40,33,'B');                                                // Rio di Palazzo and the Ponte della Paglia
+    // the rii that cut the sestieri, each with its little bridges
+    rect(11,1,11,13,W);set(11,2,'B');set(11,9,'B');set(11,12,'B');                                    // Rio di San Polo
+    rect(15,19,15,33,W);for(const y of[23,30,32,33])set(15,y,'B');street([[15,30],[17,30]],1);        // Rio di San Moisè
+    rect(36,1,36,13,W);set(36,4,'B');set(36,11,'B');rect(36,12,37,13,W);                              // Rio di Santa Maria Formosa
+    rect(43,21,51,22,W);set(45,21,'B');set(45,22,'B');set(46,21,'B');set(46,22,'B');set(49,21,'B');set(49,22,'B');   // Rio dei Greci
+    // the two big bridges over the Canal Grande
+    rect(22,11,28,11,'B');set(21,11,'q');set(29,11,'.');
+    rect(9,34,9,40,'B');set(9,33,'.');
+    // Dorsoduro: the Accademia, the Zattere and the Salute
+    street([[9,40],[9,43],[27,43]],2);street([[3,40],[3,45]],1);street([[3,41],[9,41]],1);rect(22,40,26,42,'q');street([[16,40],[16,45]],1);street([[3,45],[30,45]],1);
+    return skin(m,7171,'a','b','c','d')},
+  start:{x:2.5,y:3,a:Math.PI/2},menu:{x:23.5,y:24.5,a:0},exit:{x:34,y:24,label:'Basilica di San Marco'},
+  signs:[[6,7,['CAMPO','SAN POLO']],[17,8,['ERBARIA','']],[20,13,['RIALTO','']],[31,13,['MARZARIA','S. ZULIAN']],[25,21,['PROCURATIE','VECIE']],[41,13,['CAMPO S. MARIA','FORMOSA']],[20,25,['CAMPO','S. STEFANO']],[10,26,['CAMPO','S. SAMUELE']],[19,21,['CALLE LARGA','XXII MARZO']],[45,31,['RIVA DEI','SCHIAVONI']],[24,39,['CAMPO DE','LA SALUTE']],[13,44,['DORSODURO','']]],
+  graf:[[20,12,['NO GRANDI NAVI','']],[8,6,['VENEXIA NO XE','DISNEYLAND']],[44,6,['TOURIST','GO HOME']],[18,24,['SPRITZ','O MORTE']],[47,12,['OSTREGA','']],[29,2,['W SAN MARCO','']],[12,42,['ACQUA ALTA?','BOH']]],
+  lights:[],
+  npcs:[[5.5,9,13,9],[38.5,15,45,15],[22.5,23,31,23],[22.5,25.5,31,25.5],[17.5,27,23,27],[22.5,32.6,38,32.6]],
+  flood:veFlood,
+  tourG:[[24,24],[40,16],[19,27],[44,32]],
+  sights:[[25,11.5],[9.5,10],[9.5,37],[27,24],[32,30],[44,32.6],[34,20],[41,16],[19,28],[10,29],[24,41],[40,33]],
+  gond:[[[17,-4],[25,8],[24.5,13],[18,16],[9,20],[4,24],[4,31],[7,36.5],[16,37],[27,37],[40,41]],[[11.3,1.2],[11.3,13]],[[15.3,19],[15.3,33]],[[40.3,19.5],[40.3,31]],[[24,39],[46,36],[56,37]]],
+  poles:[[19.5,3],[25.8,6],[22.6,9],[19,17.5],[10,21.8],[6,28],[12,36],[20,38.8],[30,39],[24,34.4],[31,34.4],[38,34.4],[46,34.4]],
+  mini(mg,s){mg.fillStyle='#d8b070';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(map[y][x]==='B')mg.fillRect(x*s,y*s,s,s);
+    mg.fillStyle='#f0e6d0';mg.fillRect(34*s,21*s,4*s,7*s);mg.fillStyle='#e8a090';mg.fillRect(34*s,28*s,6*s,4*s);mg.fillStyle='#b85a3a';mg.fillRect(31*s,27*s,s,2*s);miniDoor(mg,s,C);
+    mg.fillStyle='#ffd8b0';for(const t of VTOUR)mg.fillRect(t.x*s-1,t.y*s-1,2,2);mg.fillStyle='#111';for(const g of VGOND)mg.fillRect(g.x*s-2,g.y*s-1,4,2)}},
+  coll:[[13,2],[2,16],[49,4],[3,45],[30,45],[45,16],[49,31]],
+  foes:[['mv',11],['am',11],['c',7],['u',6]],pick:[['h',5],['r',5],['e',4],['a',19]],lamps:24,
+  obs(ob){for(const [x,y]of[[9,10.5],[41.5,16.5],[20,28.5],[10.5,29.5]])ob('vp',x,y,.42,.9,1);
+    for(const [x,y,r]of[[6,12,0],[12,9,1.57],[39,18,0],[22,30,1.57],[44,14.6,0],[18,10,0]])ob('vk',x,y,.5,1.3,1.4),obs[obs.length-1].rot=r;
+    for(const [x,y]of[[18,9.6],[20,9.6]])ob('vf',x,y,.5,1.2,1.4);
+    for(const [x,y]of[[8,8.4],[44,18.6],[13,27.4]])ob('vt',x,y,.4,.9,1);
+    ob('vg',24,29,.32,1.8,.6);
+    for(const [x,y]of[[31,33],[34,33]])ob('_cl',x,y,.3,4,.6);
+    for(const [x,y]of[[35.5,20],[37.5,20]])ob('vl',x,y,.28,.5,.8)}});
+VBR.length=0;VBR.push({k:'rialto',x0:21.6,x1:28.4,y0:10.5,y1:12.5,ax:'x',H:.75},{k:'accademia',x0:8.5,x1:10.5,y0:33.6,y1:40.9,ax:'y',H:.55});
+for(const [x,y,w,h,ax]of[[11,2,1,1,'x'],[11,9,1,1,'x'],[11,12,1,1,'x'],[15,23,1,1,'x'],[15,30,1,1,'x'],[15,32,1,2,'x'],[36,4,1,1,'x'],[36,11,1,1,'x'],[40,32,1,2,'x'],[45,21,2,2,'y'],[49,21,1,2,'y']])
+  VBR.push(ax==='x'?{k:'ponte',x0:x-.6,x1:x+w+.6,y0:y,y1:y+h,ax,H:.34,cx:x+w/2,cy:y+h/2,rot:0}:{k:'ponte',x0:x,x1:x+w,y0:y-.6,y1:y+h+.6,ax,H:.34,cx:x+w/2,cy:y+h/2,rot:1});
 await preloadGLB();init3d();loadCity('bo');buildCards();newGame();Object.assign(P,C.menu);requestAnimationFrame(frame);
 }
 </script>
