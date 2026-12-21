@@ -2038,8 +2038,8 @@ function buildVenezia3d(){
     for(let k=0;k<6;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(.25,.6),new THREE.MeshBasicMaterial({color:0xffc060,transparent:true,opacity:.55-k*.07,depthWrite:false}));s.rotation.x=-Math.PI/2;s.rotation.z=Math.PI/2;s.position.set(23.6-k*.45,.02,21);F.add(s)}
     F.position.set(C.bpos[0]-24,0,C.bpos[1]-21);F.userData={ar,halo};F.visible=false;WORLD.add(F);BASIL.fx=F}
   const put=(k,x,z,ry=0)=>{const S=glbStatic(k);if(S){S.g.position.set(x,0,z);S.g.rotation.y=ry;WORLD.add(S.g)}return S};
-  put('campanile',31.5,28);put('ducale',34,32);put('orologio',33.5,21);put('rialto',25,11.5,Math.PI/2);put('accademia',9.5,37.5,Math.PI/2);put('colonne',32.5,33);put('sospiri',40.5,29);
-  for(const b of VBR)if(b.k==='ponte')put('ponte',b.cx,b.cy,b.rot?0:Math.PI/2);
+  put('campanile',31.5,28);put('ducale',34,32);put('orologio',33.5,21);{const R=put('rialto',25.5,11.5,Math.PI/2);if(R)R.g.scale.z=7.8/4.4;const A=put('accademia',9.5,37.5,0);if(A)A.g.scale.z=7.8/4.4}put('colonne',32.5,33);put('sospiri',40.5,29);
+  for(const b of VBR)if(b.k==='ponte'){const S=put('ponte',b.cx,b.cy,b.rot?0:Math.PI/2);if(S){const L=b.rot?b.y1-b.y0:b.x1-b.x0,W=b.rot?b.x1-b.x0:b.y1-b.y0;S.g.scale.set(W,1,L/2.2)}}
   // the water: one big sheet under the city, lower than the fondamenta
   const wt=veWaterT();VWATER=new THREE.Mesh(new THREE.PlaneGeometry(120,90),new THREE.MeshStandardMaterial({map:wt,color:0x4a9a8c,roughness:.22,metalness:.08,emissive:0x0a3a34,emissiveIntensity:.45}));
   VWATER.rotation.x=-Math.PI/2;VWATER.position.set(MW/2,-.3,MH/2);VWATER.receiveShadow=true;WORLD.add(VWATER);
@@ -2650,7 +2650,7 @@ furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.5
     ob('vg',24,29,.32,1.8,.6);
     for(const [x,y]of[[31,33],[34,33]])ob('_cl',x,y,.3,4,.6);
     for(const [x,y]of[[35.5,20],[37.5,20]])ob('vl',x,y,.28,.5,.8)}});
-VBR.length=0;VBR.push({k:'rialto',x0:21.6,x1:28.4,y0:10.5,y1:12.5,ax:'x',H:.75},{k:'accademia',x0:8.5,x1:10.5,y0:33.6,y1:40.9,ax:'y',H:.55});
+VBR.length=0;VBR.push({k:'rialto',x0:21.6,x1:29.4,y0:10.5,y1:12.5,ax:'x',H:.75},{k:'accademia',x0:8.5,x1:10.5,y0:33.6,y1:41.4,ax:'y',H:.55});
 for(const [x,y,w,h,ax]of[[11,2,1,1,'x'],[11,9,1,1,'x'],[11,12,1,1,'x'],[15,23,1,1,'x'],[15,30,1,1,'x'],[15,32,1,2,'x'],[36,4,1,1,'x'],[36,11,1,1,'x'],[40,32,1,2,'x'],[45,21,2,2,'y'],[49,21,1,2,'y']])
   VBR.push(ax==='x'?{k:'ponte',x0:x-.6,x1:x+w+.6,y0:y,y1:y+h,ax,H:.34,cx:x+w/2,cy:y+h/2,rot:0}:{k:'ponte',x0:x,x1:x+w,y0:y-.6,y1:y+h+.6,ax,H:.34,cx:x+w/2,cy:y+h/2,rot:1});
 // ---- herring gull: long bent wings with black tips, big hooked yellow bill (a pigeon cannot look like this) ----
