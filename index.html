@@ -1438,7 +1438,7 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
   const cols=[],CHK=new Map(),chunk=()=>{let c=CHK.get(CK);if(!c){c=[new GB(),new GB(),new GB(),new GB()];CHK.set(CK,c)}return c};let eave,DET,RAIL,ROOF;
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const ch=map[y][x];CK=((y/13)|0)*16+((x/13)|0);[eave,DET,RAIL,ROOF]=chunk();
     if(!open(ch)){if(ch==='A'||ch==='G'||ch==='W'||ch==='B')continue;
-      for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(open(n)||n==='W')||x+dx<0||y+dy<0||x+dx>=MW||y+dy>=MH)continue;
+      for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(open(n)||n==='W'||n==='B')||x+dx<0||y+dy<0||x+dx>=MW||y+dy>=MH)continue;
         const l=lmAt(x+.5+dx*.62,y+.5+dy*.62),c0=warm(l),c1=warm(l,.12);
         if(n==='p'&&!(C.noShop||'').includes(ch)){const t=SHOPS[hsh(x,y)%SHOPS.length];face(grp(t),x,y,dx,dy,0,1,1,warm(l*1.2+.25),warm(l*1.2+.25));const vh=vH(x+dx,y+dy);if(vh>1){let tu=CELLTEX.get(y*MW+x)||WT[ch][hsh(x,y)%WT[ch].length];face(grp(tall(tu)),x,y,dx,dy,1,vh,3,warm(.5),warm(.6))}continue}
         let t=CELLTEX.get(y*MW+x);if(!t){const arr=WT[ch];t=ch==='X'?arr[0]:arr[hsh(x,y)%arr.length]}
