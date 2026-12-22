@@ -585,7 +585,6 @@ CITIES.mi={id:'mi',name:'Milano',ht:{M:5,X:5},full:'MX',mdl:{M:'duomo',X:'duomo'
 let CARS=[],NPCS=[],npcSay=0;
 // voices: the phone/browser speech synthesis reads the lines aloud, each character with its own pitch and speed
 let VOX=null,VCLIP=null,VBUF={},VEND=0;
-fetch('./models/voci.json').then(r=>r.ok?r.json():null).then(j=>{VCLIP=j}).catch(()=>{});
 function b64ab(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function playClip(k){const go=buf=>{if(buf)VBUF[k]=buf;if(!buf||AC.currentTime<VEND)return;const s=AC.createBufferSource();s.buffer=buf;const g=AC.createGain();g.gain.value=1.6;s.connect(g);g.connect(SFX);s.start();VEND=AC.currentTime+buf.duration+.15;
     if(DUCK){const t=AC.currentTime;DUCK.gain.cancelScheduledValues(t);DUCK.gain.setTargetAtTime(.35,t,.05);DUCK.gain.setTargetAtTime(1,t+buf.duration,.3)}};
@@ -2172,14 +2171,13 @@ CITIES.ve.onRender=function(t){
   for(const k of SOUVK){const list=by[k]||[],pool=VSOUP[k]||(VSOUP[k]=[]);while(pool.length<list.length){const m=veSouvModel(k,pool.length%5);ENTS.add(m);pool.push(m)}
     for(let i=0;i<pool.length;i++){const m=pool[i],s=list[i];if(!s||!m.parent){m.visible=false;continue}m.visible=true;const sc=Math.min(1,s.life/.6);m.scale.setScalar(Math.max(.01,sc));m.position.set(s.x,s.z+.02,s.y);if(!s.rest){s.rx+=s.sp*.016;s.ry+=s.sp*.012}m.rotation.set(s.rest?0:s.rx,s.ry,s.rest?0:s.rx*.5)}}};
 
-async function preloadGLB(){try{const {GLTFLoader}=await import('./three/GLTFLoader.js');const L=new GLTFLoader();
-  const names=['scooter','drone','rdrone','pigeon','gull','vespa','parking','petronio','neptune','church','castle','maranza','impr','modella','taxi','suv','panda','lambo','duomo','bici','cornetto','borsa','centurione','cinghiale','taxirm','colosseo','trevi','arco','biglietto','mafioso','picciotto','motorino','cane','ape','teatro','qcanti','pretoria','pnuova','pfelice','murano','ambulante','turista','turista2','guida','maschera','dama','gondoliere','basilica','campanile','ducale','rialto','ponte','accademia','colonne','sospiri','orologio','gondola','stivale'];
+const GLBP={};async function preloadGLB(names){try{const {GLTFLoader}=await import('./three/GLTFLoader.js');const L=new GLTFLoader();
   const toGLB=j=>{const u=j.buffers&&j.buffers[0]&&j.buffers[0].uri;let bin=new Uint8Array(0);if(u&&u.startsWith('data:')){const b=atob(u.slice(u.indexOf(',')+1));bin=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bin[i]=b.charCodeAt(i);delete j.buffers[0].uri}
     const js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);
     dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
     dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);return out.buffer};
   // buffers travel inside the JSON and are rebuilt as a GLB in memory: no data: URL fetch, which the app's sandbox blocks
-  await Promise.all(names.map(n=>fetch('./models/'+n+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>L.parseAsync(toGLB(j),'')).then(g=>{GLB[n]=g.scene}).catch(e=>console.warn('model',n,e))))}catch(e){console.warn('glb',e)}}
+  await Promise.all(names.map(n=>GLBP[n]||(GLBP[n]=fetch('./models/'+n+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>L.parseAsync(toGLB(j),'')).then(g=>{GLB[n]=g.scene}).catch(e=>{delete GLBP[n];console.warn('model',n,e)}))))}catch(e){console.warn('glb',e)}}
 const ANIM=/^(wheel|hub|prop|rotor|wing|arm|leg|rider)/;
 function fromGLB(key,ref,k=1,byH=false){const src=GLB[key];if(!src)return ref();
   const old=ref(),ob=new THREE.Box3().setFromObject(old),root=src.clone(true);root.updateMatrixWorld(true);
@@ -2261,7 +2259,7 @@ function render3d(now){if(!RND)return;const t=now/1000;
   const pp=PTS.geometry.attributes.position,pc=PTS.geometry.attributes.color,n=Math.min(parts.length,900);for(let i=0;i<n;i++){const p=parts[i],c=p.col;pp.array[i*3]=p.x;pp.array[i*3+1]=p.z;pp.array[i*3+2]=p.y;pc.array[i*3]=(c&255)/255;pc.array[i*3+1]=(c>>8&255)/255;pc.array[i*3+2]=(c>>16&255)/255}
   PTS.geometry.setDrawRange(0,n);pp.needsUpdate=pc.needsUpdate=true;
   // first-person launcher, drawn in its own pass so it never sinks into walls
-  const kq=P.kick||0,kk=(kq*kq*(2.7*kq-1.7))*.06+kq*.02,gu=GUN.userData;GUN.position.set(gu.bx+Math.cos(P.bob)*.006,-.115-bob*.5+Math.abs(Math.sin(P.bob))*.005,-.44+kk);GUN.rotation.set(.03+kq*.08,-.1,0);
+  const kq=P.kick||0,kk=(kq*kq*(2.7*kq-1.7))*.06+kq*.02,gu=GUN.userData;GUN.position.set(gu.bx+Math.cos(P.bob)*.006,-.1-bob*.5+Math.abs(Math.sin(P.bob))*.005,-.44+kk);GUN.rotation.set(.03+kq*.08,-.1,0);
   gu.band.forEach((b,i)=>b.material.color.set(C.band[i]));gu.ld.visible=P.ammo>0&&P.cd<.1;gu.fl.visible=P.flash>0&&!OPT.noflash;gu.fl.material.rotation=Math.random()*6;
   WTIME.value=t;if(PSEA)PSEA.visible=Math.abs(P.y-C.laneMid)<4;blobs();present()}
 
@@ -2783,26 +2781,55 @@ let BLOB=null;function blobs(){if(!BLOB||BLOB.parent!==SCN){const c=document.cre
   let n=0;const M=new THREE.Matrix4(),put=(x,y,s,z=0)=>{if(n>=160||Math.hypot(x-P.x,y-P.y)>16)return;const g=C.id==='ve'?veBH(x,y):0;M.makeScale(s,1,s);M.setPosition(x,g+.014,y);BLOB.setMatrixAt(n++,M)};
   for(const f of foes)if(!f.dead&&!f.hid)put(f.x,f.y,(f.ws||.5)*Math.max(.55,1.25-f.z*.5));for(const v of NPCS)put(v.x,v.y,.62);if(C.id==='ve')for(const v of VTOUR)put(v.x,v.y,.6);for(const i of items)if(!i.got)put(i.x,i.y,.5);for(const o of obs)if(PROPS[o.k]&&!o.z)put(o.x,o.y,Math.min(1.9,o.r*3.4));
   BLOB.count=n;BLOB.instanceMatrix.needsUpdate=true}
+// ---- a hand modelled as one continuous skin: rounded bones blended together, then turned into a mesh
+function blobMesh(sdf,paint,lo,hi,st,mat){const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/st)+1),[X,Y,Z]=n,V=new Float32Array(X*Y*Z),id=(x,y,z)=>(z*Y+y)*X+x;
+  const K=5;   // blocks far from the surface are filled with one sample
+  for(let z=0;z<Z;z+=K)for(let y=0;y<Y;y+=K)for(let x=0;x<X;x+=K){const c=sdf(lo[0]+(x+2)*st,lo[1]+(y+2)*st,lo[2]+(z+2)*st),far=Math.abs(c)>st*6;
+    for(let k=z;k<Math.min(Z,z+K);k++)for(let j=y;j<Math.min(Y,y+K);j++)for(let i=x;i<Math.min(X,x+K);i++)V[id(i,j,k)]=far?c:sdf(lo[0]+i*st,lo[1]+j*st,lo[2]+k*st)}
+  const at=new Int32Array(X*Y*Z).fill(-1),P=[],N=[],C=[],I=[],E=[];for(let a=0;a<8;a++)for(const b of[1,2,4])if(!(a&b))E.push([a,a|b]);const e=st*.6;
+  for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0;x<X-1;x++){const v=[];let m=0;for(let k=0;k<8;k++){v[k]=V[id(x+(k&1),y+(k>>1&1),z+(k>>2))];if(v[k]<0)m|=1<<k}if(m===0||m===255)continue;
+    let s=[0,0,0],c=0;for(const [a,b]of E)if((m>>a&1)!==(m>>b&1)){const t=v[a]/(v[a]-v[b]);for(let i=0;i<3;i++){const p=a>>i&1,q=b>>i&1;s[i]+=p+(q-p)*t}c++}
+    const p=[lo[0]+(x+s[0]/c)*st,lo[1]+(y+s[1]/c)*st,lo[2]+(z+s[2]/c)*st],g=[sdf(p[0]+e,p[1],p[2])-sdf(p[0]-e,p[1],p[2]),sdf(p[0],p[1]+e,p[2])-sdf(p[0],p[1]-e,p[2]),sdf(p[0],p[1],p[2]+e)-sdf(p[0],p[1],p[2]-e)],l=Math.hypot(...g)||1;
+    at[id(x,y,z)]=P.length/3;P.push(...p);N.push(g[0]/l,g[1]/l,g[2]/l);C.push(...paint(p[0],p[1],p[2]))}
+  const D=[1,X,X*Y];for(let z=1;z<Z-1;z++)for(let y=1;y<Y-1;y++)for(let x=1;x<X-1;x++){const o=id(x,y,z),q=V[o]<0;for(let i=0;i<3;i++){if(q===(V[o+D[i]]<0))continue;const u=D[(i+1)%3],w=D[(i+2)%3],a=at[o-u-w],b=at[o-w],c=at[o],d=at[o-u];if(q)I.push(a,b,c,a,c,d);else I.push(a,c,b,a,d,c)}}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.setIndex(I);return new THREE.Mesh(G,mat)}
+function handMeshes(){const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25},
+    cone=(x,y,z,a,b,ra,rb)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],t=Math.max(0,Math.min(1,(px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz)));return Math.hypot(px-bx*t,py-by*t,pz-bz*t)-ra-(rb-ra)*t},
+    chain=(x,y,z,f)=>{let d=1;for(let i=0;i+1<f.length;i++)d=smin(d,cone(x,y,z,f[i],f[i+1],f[i][3],f[i+1][3]),.003);return d};
+  // each finger: knuckle, two joints, tip (x, y, z, radius); the index rests on the trigger, the others close round the grip
+  const F=[[[.031,-.057,.112,.0135],[.036,-.056,.07,.0118],[.022,-.06,.046,.0105],[.002,-.062,.042,.0088]]];
+  for(let i=1;i<4;i++){const y=-.058-.0235*i,z=.104+.0235*i*.36,k=i===3?.88:1;F.push([[.034,y,z+.012,.0136*k],[.03,y-.002,z-.024,.0122*k],[.0,y-.004,z-.034,.0112*k],[-.0245,y-.005,z-.016,.0102*k],[-.027,y-.005,z-.004,.0088*k]])}
+  const T=[[.012,-.098,.176,.02],[-.017,-.07,.148,.0165],[-.031,-.053,.112,.0136],[-.034,-.05,.082,.0104]],W=[.036,-.122,.212],
+    palm=(x,y,z)=>{let d=cone(x,y,z,[.026,-.075,.158],[.026,-.128,.17],.022,.019);for(const f of F)d=smin(d,cone(x,y,z,[.028,f[0][1]*.75-.03,.17],f[0],.017,.0132),.012);d=smin(d,cone(x,y,z,W,[.024,-.1,.17],.0235,.024),.016);return smin(d,cone(x,y,z,W,[.085,-.19,.33],.0235,.031),.012)},
+    skinD=(x,y,z)=>{let f=1;for(const q of F)f=smin(f,chain(x,y,z,q),.0028);let d=smin(palm(x,y,z),f,.009);return smin(d,chain(x,y,z,T),.011)},
+    joints=[...F.flatMap(q=>q.slice(0,3)),T[2]],
+    paint=(x,y,z)=>{let r=0;for(const j of joints)r=Math.max(r,1-Math.hypot(x-j[0],y-j[1],z-j[2])/.021);r=Math.max(0,r);const v=.5+.5*Math.sin(x*190+Math.sin(z*130)*1.7)*Math.sin(y*170+x*60);let c=[.5+.035*v-.03*r,.225-.075*r+.025*v,.13-.05*r+.018*v];return c};
+  const hand=blobMesh(skinD,paint,[-.055,-.215,.022],[.115,-.028,.29],.0036,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,envMapIntensity:.7}));
+  // shirt sleeve with folds and a turned cuff
+  const A=[.043,-.135,.227],B=[.135,-.262,.47],ax=B.map((v,i)=>v-A[i]),L=Math.hypot(...ax),sl=(x,y,z)=>((x-A[0])*ax[0]+(y-A[1])*ax[1]+(z-A[2])*ax[2])/L;
+  const sleeve=blobMesh((x,y,z)=>{const s=sl(x,y,z),cuff=s<.034?.0035:0,fold=s>.036?(Math.sin(s*150+Math.sin(x*70+y*40)*1.6)*.0022+Math.sin(s*63+x*45)*.002):0,px=x-A[0]-ax[0]*s/L,py=y-A[1]-ax[1]*s/L,pz=z-A[2]-ax[2]*s/L,r=Math.hypot(px,py,pz);return Math.max(r-(.036+s*.075)-cuff-fold,.0305-Math.max(0,s-.018)-r,-s)},
+    (x,y,z)=>{const s=sl(x,y,z);return s<.034?[.34,.04,.028]:[.42,.05,.035]},[-.01,-.35,.2],[.2,-.08,.43],.0046,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,envMapIntensity:.5,side:THREE.DoubleSide}));
+  const grip=blobMesh((x,y,z)=>cone(x*1.15,y,z,[0,-.035,.098],[0,-.143,.134],.0165,.0205)-.0012*Math.sin((y+z*.3)*420)*.5,()=>[.16,.06,.022],[-.03,-.18,.07],[.03,-.02,.17],.004,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45}));
+  // nails and the gold piping of the cuff are separate smooth pieces
+  const nm=new THREE.MeshStandardMaterial({color:0xe3b09c,roughness:.3}),gm=new THREE.MeshStandardMaterial({color:0xd8a848,metalness:.6,roughness:.4}),nail=(p,n,u,w,l)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),nm),N=new THREE.Vector3(...n).normalize(),U=new THREE.Vector3(...u);U.addScaledVector(N,-U.dot(N)).normalize();m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(U,N),U,N));m.position.set(p[0],p[1],p[2]).addScaledVector(N,p[3]-.0009);m.scale.set(w,l,.0019);return m};
+  const nails=[nail(T[3],[-.75,.62,-.1],[0,0,1],.0062,.0078),...F.slice(1).map(q=>nail(q[4],[-.93,.12,.3],[.15,0,1],.0052,.0062))];
+  const dir=new THREE.Vector3(...ax).normalize(),pipe=[.004,.03].map(s=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.0397+s*.075,.0017,8,40),gm);m.position.set(...A).addScaledVector(dir,s);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);return m});
+  return[hand,sleeve,grip,...nails,...pipe]}
 // ---- the launcher: turned walnut and brass, held by a real hand
 buildGun=()=>{const g=new THREE.Group(),S=(c,r,m,o)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),brass=S(0xe0b25a,.24,1),dark=S(0x2a2420,.45,.7),wood=S(0x7a4522,.42,0),wood2=S(0x5a3016,.5,0),skin=S(0xdd9a76,.62,0),skin2=S(0xc98261,.65,0),cloth=S(0x8f2a1a,.9,0),
     add=(ge,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(ge,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o},lathe=pts=>new THREE.LatheGeometry(pts.slice().sort((a,b)=>a[1]-b[1]).map(p=>new THREE.Vector2(p[0],p[1])),28),X=-Math.PI/2;
   add(lathe([[.044,.215],[.05,.2],[.047,.185],[.037,.165],[.034,.12],[.0335,-.02]]),brass,0,0,0,X);                       // flared muzzle and barrel
   add(lathe([[.026,.214],[.025,.0]]),S(0x0c0806,.9,0,{side:THREE.BackSide}),0,0,0,X);add(new THREE.CircleGeometry(.026,24),S(0x060403,1,0),0,0,-.1,0,Math.PI);
-  add(lathe([[.034,.0],[.042,-.005],[.044,-.05],[.043,-.13],[.036,-.16],[.022,-.168],[.0,-.169]]),wood,0,0,0,X);                                     // walnut breech
+  add(lathe([[.034,.0],[.042,-.005],[.044,-.05],[.043,-.125],[.04,-.142],[.034,-.15],[.0,-.152]]),wood,0,0,0,X);                                     // walnut breech
+  add(lathe([[.0,-.1575],[.02,-.157],[.0255,-.154],[.026,-.15]]),brass,0,0,0,X);add(new THREE.TorusGeometry(.0125,.0016,8,24),dark,0,0,.1575);add(new THREE.SphereGeometry(.004,10,8),dark,0,0,.157);   // butt plate
   for(const z of[-.115,.0,.128])add(new THREE.TorusGeometry(z<0?.0365:.043,.0045,10,28),brass,0,0,z);
   const band=[];for(let i=0;i<3;i++)band.push(add(new THREE.CylinderGeometry(.0455,.0455,.022,28),S(0xffffff,.55,0),0,0,.032+i*.0222,Math.PI/2));
   add(new THREE.BoxGeometry(.007,.017,.012),brass,0,.05,-.185);add(new THREE.BoxGeometry(.02,.012,.012),dark,0,.046,.11);                 // sights
   add(new THREE.CylinderGeometry(.016,.022,.03,16),brass,-.02,.05,.06,0,0,.25);                                                          // feed cap
   const cr=add(new THREE.CylinderGeometry(.005,.005,.05,8),dark,.058,.0,.07,0,0,Math.PI/2);add(new THREE.CylinderGeometry(.004,.004,.045,8),dark,.082,-.02,.07);add(new THREE.SphereGeometry(.011,12,10),wood2,.082,-.045,.07);
   const cap=(r,l,m,x,y,z,rx,ry,rz)=>add(new THREE.CapsuleGeometry(r,l,6,14),m,x,y,z,rx,ry,rz);
-  cap(.021,.075,wood2,0,-.078,.085,.28);                                                                                                  // grip
-  // the hand: back of the hand under the breech, four fingers round the right side, thumb along the left
-  const el=(m,x,y,z,sx,sy,sz,rx=0,rz=0)=>{const o=add(new THREE.SphereGeometry(1,24,18),m,x,y,z,rx,0,rz);o.scale.set(sx,sy,sz);return o};
-  el(skin,.004,-.07,.128,.047,.036,.052,-.5);el(skin,.03,-.052,.112,.022,.034,.042,-.3,.35);
-  for(let i=0;i<4;i++){const z=.128-i*.0255,r=.0142-(i===3?.0018:0);el(skin,.05,-.03,z,r*1.12,r*1.15,r);cap(r,.026,skin,.0535,-.008,z,.0,0,.12);cap(r*.94,.018,skin2,.0465,.0225,z-.002,0,0,.75)}
-  cap(.0155,.03,skin,-.046,-.034,.1,-1.15,0,-.12);cap(.014,.026,skin,-.0475,-.018,.062,-1.35,0,-.05);el(S(0xf2c4aa,.35,0),-.058,-.009,.05,.004,.0085,.011,-.2);    // thumb and nail
-  const arm=add(lathe([[.034,0],[.0325,.04],[.036,.1],[.04,.15]]),skin,.006,-.082,.145,2.05,0,.1),slv=add(lathe([[.05,.055],[.052,.06],[.049,.07],[.053,.12],[.062,.24]]),cloth,.006,-.082,.145,2.05,0,.1);slv.material.side=THREE.DoubleSide;
-  const cf=new THREE.Mesh(new THREE.TorusGeometry(.0505,.0052,10,28),S(0xe3a43c,.55,0));cf.rotation.x=Math.PI/2;cf.position.y=.06;slv.add(cf);
+  handMeshes().forEach(m=>g.add(m));
+  add(new THREE.TorusGeometry(.021,.0028,8,24),brass,.002,-.066,.052,0,Math.PI/2);cap(.0028,.02,dark,.002,-.06,.05,.35);                    // trigger guard and trigger
   const ld=add(new THREE.TorusGeometry(.024,.014,10,20,Math.PI*1.7),S(0xe8a12a,.5,0,{emissive:0x5a3008}),0,0,-.222);
   const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT(),color:0xffe0a0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));fl.scale.set(.26,.26,1);fl.position.z=-.27;g.add(fl);
   g.userData={band,ld,fl,bx:.15};return g};
@@ -2832,7 +2859,28 @@ CITIES.bo.wet=1;CITIES.mi.wet=.35;CITIES.ve.wet=.55;CITIES.na.wet=.2;CITIES.pa.w
 for(const k of['na','rm','pa','ve'])CITIES[k].hemiI=(CITIES[k].hemiI||1.55)*1.28;CITIES.mi.hemiI*=1.15;
 for(const k of['mi','rm','ve'])CITIES[k].start.y+=.03;   // not exactly on a cell edge: the wall beside you was cut there
 let FTH=null;function gullWingT(){if(FTH)return FTH;const c=canvasOf(128,128,g=>{for(let i=0;i<8;i++){const y=i*16,gr=g.createLinearGradient(0,y,0,y+16);gr.addColorStop(0,'#566b85');gr.addColorStop(.8,'#4c617b');gr.addColorStop(1,'#33465c');g.fillStyle=gr;g.fillRect(0,y,128,16);}});FTH=new THREE.CanvasTexture(c);FTH.colorSpace=THREE.SRGBColorSpace;FTH.wrapS=FTH.wrapT=THREE.RepeatWrapping;FTH.repeat.set(4,4.2);return FTH}
-await preloadGLB();init3d();loadCity('bo');buildCards();newGame();Object.assign(P,C.menu);requestAnimationFrame(frame);
+// ================= loading: the menu comes first, each city brings only its own models =================
+const CGLB={bo:['petronio','neptune','pigeon','scooter','drone','bici'],
+  na:['church','castle','vespa','rdrone','drone','parking','cornetto'],
+  mi:['duomo','suv','taxi','lambo','panda','maranza','impr','modella','pigeon','borsa'],
+  rm:['trevi','colosseo','arco','taxirm','panda','suv','centurione','cinghiale','biglietto'],
+  pa:['teatro','pnuova','pfelice','pretoria','qcanti','ape','taxi','panda','suv','mafioso','picciotto','motorino','cane'],
+  ve:['orologio','basilica','campanile','ducale','rialto','accademia','colonne','sospiri','ponte','gondola','gondoliere','murano','ambulante','parking','pigeon','turista','turista2','guida','maschera','dama','stivale']};
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),cityGLB=(id,tick)=>{let n=0;const L=CGLB[id];return Promise.all(L.map(k=>preloadGLB([k]).then(()=>tick&&tick(++n/L.length))))};
+let VOXP=null;const loadVoices=()=>VOXP||(VOXP=fetch('./models/voci.json').then(r=>r.ok?r.json():null).then(j=>{VCLIP=j}).catch(()=>{VOXP=null}));
+let wanted=null;const boot3d=id=>{init3d();loadCity(id);newGame();Object.assign(P,C.menu);requestAnimationFrame(frame)};
+{const start0=start,bar=document.createElement('div'),css=document.createElement('style');bar.id='ld';bar.className='hide';bar.setAttribute('role','status');bar.innerHTML='<i></i><span></span>';
+  css.textContent=`#ld{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,86vw);height:46px;border-radius:23px;background:#2a1020;border:2px solid #e8a83a;box-shadow:0 6px 20px #000a;overflow:hidden;z-index:99;font:800 16px/42px Rubik,system-ui,sans-serif;color:#fff;text-align:center;pointer-events:none}
+#ld.hide{display:none}#ld i{position:absolute;inset:0;background:#d8622a;transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}#ld span{position:relative}`;document.head.appendChild(css);document.body.appendChild(bar);
+  start=async id=>{initAudio();id=id||C.id;if(wanted===id)return;wanted=id;const tick=k=>{if(wanted===id)bar.firstChild.style.transform=`scaleX(${k})`};
+    if(state==='menu'){tick(0);bar.lastChild.textContent=`Carico ${document.querySelector(`.city[data-city=${id}] .cn`).textContent.replace(' 3D','')}…`;bar.classList.remove('hide')}
+    await cityGLB(id,tick);if(wanted!==id)return;if(state==='menu')await nap(60);if(wanted!==id)return;   // let the bar show before the city is built
+    if(!RND)boot3d(id);wanted=null;bar.classList.add('hide');start0(id);loadVoices()}}
+buildCards();
+(async()=>{await nap(60);await cityGLB('bo');if(!RND&&!wanted)boot3d('bo');
+  // the rest arrives quietly while the menu is open, never during a game
+  const calm=async()=>{while(state==='play'||wanted)await nap(500)};await calm();await loadVoices();
+  for(const id of['na','mi','rm','pa','ve'])for(const k of CGLB[id]){await calm();await preloadGLB([k])}})();
 }
 </script>
 </body>
