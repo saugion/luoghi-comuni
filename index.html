@@ -2492,14 +2492,14 @@ furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.1
 // ---------- Milano: the Duomo facing west onto its square, the Galleria up to La Scala, Cordusio, via Dante, via Torino ----------
 furnish(CITIES.mi,{seed:303,props:{views:[[23,31,0],[22,27,-1.57],[5,21,.9],[20,35,0],[45,22,-2.7],[22,13,-1.57]],w:52,h:48,tramRow:40,tr:40,
   lanes:[{y:38.5,dir:1},{y:39.5,dir:-1}],laneMid:40,laneSafe:[37.55,41.45],
-  mpos:[31,31.5],parked:[[44.5,24.5,'suv',0],[34,35.4,'taxi',0],[18,36.4,'lambo',0]],zebra:[14.5,24.5,40.5],
+  mpos:[31,31],parked:[[44.5,24.5,'suv',0],[34,35.4,'taxi',0],[18,36.4,'lambo',0]],zebra:[14.5,24.5,40.5],
   vaultH:(x,y)=>((x>=21&&x<=23&&y>=17&&y<=26)||(y>=20&&y<=21&&x>=18&&x<=26))?2.8:1,
   covSun:(x,y)=>((x>=21&&x<=23&&y>=17&&y<=26)||(y>=20&&y<=21&&x>=18&&x<=26))?.66:.25,
   build(){const {m,set,rect,street,portico}=pen();
     rect(19,11,26,15,'q');                                          // Piazza della Scala
     rect(21,16,23,26,'p');rect(18,20,26,21,'p');                    // Galleria Vittorio Emanuele II, the glass cross
     rect(17,27,29,27,'p');                                          // the northern porticoes
-    rect(18,28,30,36,'q');rect(31,27,40,36,'M');set(31,31,'X');rect(22,34,29,36,'Z');rect(31,26,42,26,'.');rect(41,26,42,37,'.');rect(29,37,42,37,'.');   // Piazza del Duomo, the Duomo and the streets round it
+    rect(18,28,30,36,'q');rect(31,27,36,34,'M');set(31,31,'X');rect(22,34,29,36,'Z');rect(31,25,42,26,'.');rect(37,27,42,37,'.');rect(30,35,42,37,'.');   // Piazza del Duomo, the Duomo and the streets round it
     portico([[30,25],[40,24],[47,22]],2);rect(46,19,50,24,'q');     // Corso Vittorio Emanuele to San Babila
     street([[31,21],[48,21]],1);street([[30,13],[47,19]],1);street([[29,13],[29,25]],1);                      // the Matteotti quarter
     street([[26,11],[34,2]],2);street([[47,19],[35,3]],2);street([[34,2],[36,3]],1);street([[36,10],[44,5]],1);street([[40,13],[48,8]],1);street([[31,7],[40,13]],1);   // Manzoni, Montenapoleone, Spiga
@@ -2518,7 +2518,7 @@ furnish(CITIES.mi,{seed:303,props:{views:[[23,31,0],[22,27,-1.57],[5,21,.9],[20,
   graf:[[14,42,['MILANO','DA BERE']],[30,42,['FRA, CHE','GUARDI?']],[24,3,['APERITIVO','ALLE 18']],[11,10,['NEBBIA IN','VAL PADANA']],[46,9,['MILANO NON','SI FERMA']],[38,42,['SCIURA','ATTENTA']]],
   lights:[[30,31.5,5,.6],[22,20,6,.5]],
   npcs:[[35.5,4.5,44,17],[31,13.5,46,19],[32,24.5,45,23],[19,13,25,13],[22,17,22,26],[19,33,29,33]],
-  mini(mg,s){mg.fillStyle='#f0ece4';mg.fillRect(31*s,27*s,10*s,10*s);miniDoor(mg,s,C);miniCars(mg,s)}},
+  mini(mg,s){mg.fillStyle='#f0ece4';mg.fillRect(31*s,27*s,6*s,8*s);miniDoor(mg,s,C);miniCars(mg,s)}},
   coll:[[48,9],[2,2],[2,34],[50,30],[47,46],[5,46],[22,20]],
   foes:[['z',13],['i',10],['c',8]],pick:[['h',7],['r',6],['a',20]],lamps:30,
   obs:null});
@@ -3684,6 +3684,15 @@ const MON={
    for(const x of[-W/2+.5,W/2-.5]){block(g,.8,.8,1.5,wh,st,x,D/2-.45,2.8);for(let i=0;i<4;i++){const a=i*Math.PI/2,o=box(.22,.4,.04,dark,x+Math.sin(a)*.4,3.7,D/2-.45+Math.cos(a)*.4);o.rotation.y=a;g.add(o)}dome(g,x,4.35,D/2-.45,.34,gr,wh)}
    for(const x of[-.8,0,.8])arch(g,x,0,D/2-.02,.46,.65,st);g.add(box(1.8,.4,.14,st,0,3,D/2-.12))}},
 };
+// the Duomo a little smaller, so that a street runs along each of its flanks (inside buildMilano3d: the player's collisions are read afterwards)
+{const o=buildMilano3d;buildMilano3d=()=>{o();if(DUOMO)DUOMO.g.scale.setScalar(.78)}}
+// where the road or the tram rails reach the edge of the town they go into an underpass, not into a house
+function underpass(z0,z1,h,label,off=1.16){const st=M(0xb9b2a4),black=new THREE.MeshBasicMaterial({color:0x07060a}),w=z1-z0,zc=(z0+z1)/2;
+  const plate=new THREE.MeshBasicMaterial({map:LBL(label,128,24,'#1a3a8a','#ffffff',16)});
+  for(const [x,d]of[[off,1],[MW-off,-1]]){const g=new THREE.Group();g.position.set(x,0,zc);g.rotation.y=d*Math.PI/2;WORLD.add(g);
+    g.add(mesh(geo('up'+w+h,()=>new THREE.PlaneGeometry(w,h)),black,0,h/2,0),box(.22,h+.1,.2,st,-w/2-.11,(h+.1)/2,.08),box(.22,h+.1,.2,st,w/2+.11,(h+.1)/2,.08),box(w+.5,.46,.22,st,0,h+.23,.08),
+      mesh(geo('upl'+w,()=>new THREE.PlaneGeometry(Math.min(w,1.9),.34)),plate,0,h+.23,.2))}}
+{const mi=MON.mi;MON.mi=()=>{mi();underpass(38,41,2.3,'SOTTOPASSO',1.34)};MON.bo=()=>underpass(28.75,30.25,2.3,'TRAM')}
 {const bw=buildWorld;buildWorld=function(){bw();if(MON[C.id])MON[C.id]()}}
 }
 buildCards();
