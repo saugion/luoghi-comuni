@@ -1305,7 +1305,7 @@ function update(dt){
   }
   for(const s of shots){for(let i=0;i<3&&!s.dead;i++){s.x+=s.vx*dt/3;s.y+=s.vy*dt/3;s.z+=s.vz*dt/3;
       const ch=cell(s.x,s.y);if((isSolid(ch)&&!(ch==='W'&&s.z>(C.wz||.45)))||(ch==='p'&&s.z>1)||s.z<0){s.dead=true;burst(s.x-s.vx*.01,s.y-s.vy*.01,Math.max(.05,s.z),8,COLS[C.shot],1.5,.4);snd(300,.05,'triangle',.04);break}
-      for(const f of foes){if(f.dead||f.hid)continue;if(Math.hypot(f.x-s.x,f.y-s.y)<.4&&Math.abs(s.z-(f.z+f.hs/2))<f.hs*.6+.12){s.dead=true;f.hp--;f.hurt=.15;f.awake=true;burst(s.x,s.y,s.z,8,COLS[C.shot],1.8,.4);tryMove(f,s.vx*.012,s.vy*.012,.25,!ground(f.k));
+      for(const f of foes){if(f.dead||f.hid)continue;if(Math.hypot(f.x-s.x,f.y-s.y)<.4&&Math.abs(s.z-(f.z+f.hs/2))<f.hs*.6+.12){s.dead=true;f.hp-=s.dmg||1;f.hurt=.15;f.awake=true;burst(s.x,s.y,s.z,8,COLS[C.shot],1.8,.4);tryMove(f,s.vx*.012,s.vy*.012,.25,!ground(f.k));
           if(f.hp<=0)killFoe(f);else snd(700,.06,'square',.07);break}}}
     s.f+=dt*14;s.life-=dt;if(s.life<0)s.dead=true}
   shots=shots.filter(s=>!s.dead);
@@ -1482,7 +1482,7 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
   const shaft=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,1,.2),lam(C.colCol||0xd8a868),pts.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(.27,.07,.27),lam(0xe9dcc4),pts.length*2),M4=new THREE.Matrix4();
   pts.forEach(([a,b],i)=>{shaft.setMatrixAt(i,M4.makeTranslation(a,.5,b));cap.setMatrixAt(i*2,M4.makeTranslation(a,.035,b));cap.setMatrixAt(i*2+1,M4.makeTranslation(a,.82,b))});
   for(const m of[shaft,cap]){m.castShadow=m.receiveShadow=true;WORLD.add(m)}
-  if(C.id==='bo')buildBologna3d();if(C.id==='na')buildNapoli3d();if(C.id==='mi')buildMilano3d();if(C.id==='rm')buildRoma3d();if(C.id==='pa')buildPalermo3d();if(C.id==='ve')buildVenezia3d()}
+  if(C.id==='bo')buildBologna3d();if(C.id==='na')buildNapoli3d();if(C.id==='mi')buildMilano3d();if(C.id==='rm')buildRoma3d();if(C.id==='pa')buildPalermo3d();if(C.id==='ve')buildVenezia3d();if(C.id==='ca')buildCagliari3d()}
 
 // a sculpted landmark: static parts merged per material, named nodes kept for animation
 function glbStatic(key,keep=/^$/){const src=GLB[key];if(!src)return null;const root=src.clone(true);root.updateMatrixWorld(true);const g=new THREE.Group(),st=[],nodes={};
@@ -1746,7 +1746,7 @@ function buildMilano3d(){
   for(const [x,z,ty,r]of C.parked){const c=carModel(ty);c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
 function mkSfoglia(){const g=new THREE.Group(),gold=new THREE.MeshStandardMaterial({color:0xd89a48,roughness:.45,emissive:0x2a1400});g.add(cyl(.2,.2,.02,lam(0xf4f0ea),0,.01,0,24));for(let i=0;i<7;i++){const r=.16-i*.017,t=new THREE.Mesh(new THREE.TorusGeometry(r,.022,8,20,Math.PI),gold);t.rotation.x=-Math.PI/2;t.rotation.z=0;t.scale.set(1,1.35,1);t.position.set(0,.04+i*.012,-.06+i*.018);g.add(t)}for(let i=0;i<9;i++)g.add(sph(.012,lam(0xffffff,{emissive:0x505050}),(rnd()-.5)*.2,.12,(rnd()-.3)*.12));return bake(g)}
 function mkColl(){const S=glbStatic(C.col.mdl,C.col.keep);let g;if(S){g=S.g;g.scale.setScalar(C.col.sc);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}else{g=new THREE.Group();g.add(sph(.15,lam(0xffd040,{emissive:0x604000}),0,.15,0))}const w=new THREE.Group();w.add(g);const halo=glowS(0xffe070,1.3);halo.position.y=.25;w.add(halo);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,3,16,1,true),new THREE.MeshBasicMaterial({color:0xffe070,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1.5;w.add(beam);w.userData.coll=1;w.userData.nodes=S?S.nodes:{};return w}
-function mkItem3(it){if(it.k==='q'){it.m=mkColl();ENTS.add(it.m);return}it.m=C.id==='ve'?mkVeItem(it.k):C.id==='pa'?mkPaItem(it.k):C.id==='rm'?mkRomaItem(it.k):C.id==='mi'?(it.k==='a'?mkCotoBox():it.k==='r'?mkRisotto():mkPanettone()):C.id==='na'?(it.k==='h'?mkBaba():it.k==='r'?mkSfoglia():mkPizzaBox()):(it.k==='h'?mkMorta():bake(mkBox()));it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k!=='a'?0xff90a0:0xffc060,.6);gs.position.y=.15;it.m.add(gs);ENTS.add(it.m)}
+function mkItem3(it){if(it.k==='q'){it.m=mkColl();ENTS.add(it.m);return}it.m=C.id==='ca'?mkCaItem(it.k):C.id==='ve'?mkVeItem(it.k):C.id==='pa'?mkPaItem(it.k):C.id==='rm'?mkRomaItem(it.k):C.id==='mi'?(it.k==='a'?mkCotoBox():it.k==='r'?mkRisotto():mkPanettone()):C.id==='na'?(it.k==='h'?mkBaba():it.k==='r'?mkSfoglia():mkPizzaBox()):(it.k==='h'?mkMorta():bake(mkBox()));it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k!=='a'?0xff90a0:0xffc060,.6);gs.position.y=.15;it.m.add(gs);ENTS.add(it.m)}
 const CLIP=[new THREE.Plane(new THREE.Vector3(1,0,0),-1.02),new THREE.Plane(new THREE.Vector3(-1,0,0),MW-1.02)];
 function carModel(type){const w=new THREE.Group(),src=GLB[type];w.userData={type,wheels:[]};if(RND)RND.localClippingEnabled=true;
   if(!src){w.add(box(1.1,.35,.48,lam(0x888888),0,.28,0));return w}
@@ -2249,8 +2249,8 @@ function render3d(now){if(!RND)return;const t=now/1000;
     for(const c of CARS){if(!c.obj||c.obj.userData.type!==c.type){if(c.obj)ENTS.remove(c.obj);c.obj=carModel(c.type);ENTS.add(c.obj)}const o=c.obj;o.visible=c.x>-2.5&&c.x<MW+2.5;o.position.set(c.x,0,c.y);o.rotation.y=c.dir>0?0:Math.PI;for(const w of o.userData.wheels)w.rotation.z-=c.v*.06}
     if(DUOMO&&C.id==='mi'&&DUOMO.fx){const F=DUOMO.fx;F.visible=doorOpen;if(doorOpen){F.userData.ar.position.y=3.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}}if(DUOMO&&C.id==='mi'&&DUOMO.nodes.door_l){const n=DUOMO.nodes,tg=doorOpen?-1.3:0;n.door_l.rotation.y+=(tg-n.door_l.rotation.y)*.04;n.door_r.rotation.y=-n.door_l.rotation.y;if(n.glow_in)n.glow_in.visible=doorOpen}
     for(const it of items){it.m.visible=!it.got;if(!it.got){if(it.k==='q'&&C.col.live)C.col.live(it,t);else if(it.k==='q'){it.m.position.set(it.x,.12+Math.sin(t*2.4+it.x)*.06,it.y);it.m.children[0].rotation.y=t*1.6+it.y;it.m.children[1].material.opacity=.7+.3*Math.sin(t*5+it.x)}else{it.m.position.set(it.x,.06+Math.sin(t*2.4+it.x)*.04,it.y);it.m.rotation.y=t*1.2+it.y}}}
-    const S=pool(ENTS.userData.shots,shots.length,C.shot==='pz'?mkPizzaShot:C.shot==='ct'?mkCotoShot:C.shot==='gu'?mkGuaShot:C.shot==='ar'?mkArShot:C.shot==='ci'?mkCiShot:mkShot);shots.forEach((s,i)=>{S[i].position.set(s.x,s.z,s.y);S[i].rotation.set(t*9,t*7,0)});
-    const B=pool(ENTS.userData.bolts,bolts.length,C.bolt==='bt'?mkBotto:C.bolt==='bn'?mkBanco:C.bolt==='pl'?mkPallini:C.bolt==='mg'?mkMurano:mkBolt);bolts.forEach((b,i)=>{B[i].position.set(b.x,b.z,b.y);B[i].rotation.y=t*3});
+    const S=pool(ENTS.userData.shots,shots.length,C.shot==='pz'?mkPizzaShot:C.shot==='ct'?mkCotoShot:C.shot==='gu'?mkGuaShot:C.shot==='ar'?mkArShot:C.shot==='ci'?mkCiShot:C.shot==='mur'?mkMurShot:mkShot);shots.forEach((s,i)=>{S[i].position.set(s.x,s.z,s.y);S[i].rotation.set(t*9,t*7,0)});
+    const B=pool(ENTS.userData.bolts,bolts.length,C.bolt==='bt'?mkBotto:C.bolt==='bn'?mkBanco:C.bolt==='pl'?mkPallini:C.bolt==='mg'?mkMurano:C.bolt==='sa'?mkSandBall:mkBolt);bolts.forEach((b,i)=>{B[i].position.set(b.x,b.z,b.y);B[i].rotation.y=t*3});
     // lapilli: glowing rocks with a red ring where each will land
     const vr=C.hazard==='vesuvio'?VES.rocks:[],live=vr.filter(r=>r.delay<=0),ring=vr.filter(r=>cell(r.tx,r.ty)!=='p'&&cell(r.tx,r.ty)!=='W');
     const RK2=pool(RK,live.length,()=>{const g=new THREE.Group();g.add(sph(.13,new THREE.MeshBasicMaterial({color:0xff8a2a})),glowS(0xff6a1a,1.1));return g});live.forEach((r,i)=>{RK2[i].position.set(r.x,r.z,r.y);RK2[i].rotation.y=t*5});
@@ -2709,7 +2709,8 @@ buildCards=function(){
     ['mi','Milano','Ritrova le <em>7 borse rubate</em>, poi entra in Duomo.',[['z','Maranza col borsello'],['i','Imprenditore sborone'],['c','Piccione del Duomo']],'Il traffico. Le modelle non si toccano.',[['pt','Panettone'],['rs','Risotto']],['ct','Cotolette']],
     ['rm','Roma','Trova i <em>7 biglietti dell\'autobus</em>, poi entra nel Colosseo.',[['cg','Cinghiale da cassonetto'],['ga','Gabbiano reale'],['ce','Centurione (foto 10 €)']],'Tassinari e buche.',[['kc','Carbonara'],['ka','Amatriciana'],['kp','Cacio e pepe']],['gu','Guanciale']],
     ['pa','Palermo','Adotta i <em>7 cani randagi</em>, poi portali al Teatro Massimo.',[['mf','Mafioso con la lupara'],['pc','Picciotto del pizzo'],['mt','Motorino sul marciapiede']],'Il traffico caotico.',[['cno','Cannolo'],['gra','Granita']],['ar','Arancine']],
-    ['ve','Venezia','Trova i <em>7 stivali di gomma</em>, poi entra in San Marco.',[['mv','Venditore di "vetro di Murano"'],['am','Ambulante di gondole luminose'],['c','Piccione'],['u','Gabbiano']],'Acqua alta. Ai turisti non si spara.',[['spz','Spritz']],['ci','Cicchetti']]];
+    ['ve','Venezia','Trova i <em>7 stivali di gomma</em>, poi entra in San Marco.',[['mv','Venditore di "vetro di Murano"'],['am','Ambulante di gondole luminose'],['c','Piccione'],['u','Gabbiano']],'Acqua alta. Ai turisti non si spara.',[['spz','Spritz']],['ci','Cicchetti']],
+    ['ca','Cagliari','Ritrova le <em>7 bottiglie di sabbia rubata</em>, poi entra nel Bastione.',[['pe','Pecora (carica a testa bassa)'],['pn','Pecora nera'],['ls','Turista ladro di sabbia']],'Il maestrale. Il pastore è innocuo, anche se urla.',[['fil','Filu ’e ferru']],['mur','La murra: gridi un numero']]];
   const it=([k,t])=>`<span class="it" data-k="${k}">${t}</span>`,sec=(h,x)=>`<span class="sec"><b>${h}</b>${x}</span>`;
   $('cities').innerHTML=L.map(([id,n,goal,foes,haz,hp,am])=>`<button class="city" data-city="${id}"><span class="cn">${n} 3D</span><small>${CITIES[id].txt.tag}</small>${sec('Obiettivo',goal)}${sec('Nemici',foes.map(it).join('')+`<span class="note">Occhio anche a: ${haz}</span>`)}${sec('Vite (salute)',hp.map(it).join(''))}${sec('Colpi',it(am))}</button>`).join('');
   document.querySelectorAll('.city .it').forEach(s=>{const sp=SP[s.dataset.k];if(sp)s.prepend(canvasOf(64,64,g=>g.drawImage(sp.can[0],0,0)))});
@@ -2838,7 +2839,7 @@ buildGun=()=>{const g=new THREE.Group(),S=(c,r,m,o)=>new THREE.MeshStandardMater
   const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT(),color:0xffe0a0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));fl.scale.set(.26,.26,1);fl.position.z=-.27;g.add(fl);
   g.userData={band,ld,fl,bx:.15};return g};
 // ---- bloom and colour grading, drawn by hand so nothing has to be downloaded; dropped by itself on slow phones
-const FXG={bo:{b:.62,th:.85,lift:[.016,.008,.026],gain:[1.06,1,1.02],sat:1.02,vig:.5},na:{b:.22,th:1.25,lift:[.004,.005,.008],gain:[1.05,1.015,.97],sat:1.08,vig:.26},mi:{b:.24,th:1.2,lift:[.005,.006,.009],gain:[1,1.01,1.04],sat:1.1,vig:.28},rm:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.07,1.01,.94],sat:1.05,vig:.3},pa:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.06,1.01,.95],sat:1.06,vig:.28},ve:{b:.26,th:1.2,lift:[.005,.006,.008],gain:[1.03,1.01,.99],sat:1.06,vig:.26}};
+const FXG={ca:{b:.2,th:1.25,lift:[.004,.005,.008],gain:[1.04,1.02,.98],sat:1.1,vig:.24},bo:{b:.62,th:.85,lift:[.016,.008,.026],gain:[1.06,1,1.02],sat:1.02,vig:.5},na:{b:.22,th:1.25,lift:[.004,.005,.008],gain:[1.05,1.015,.97],sat:1.08,vig:.26},mi:{b:.24,th:1.2,lift:[.005,.006,.009],gain:[1,1.01,1.04],sat:1.1,vig:.28},rm:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.07,1.01,.94],sat:1.05,vig:.3},pa:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.06,1.01,.95],sat:1.06,vig:.28},ve:{b:.26,th:1.2,lift:[.005,.006,.008],gain:[1.03,1.01,.99],sat:1.06,vig:.26}};
 let FX=null,FXOFF=false;function fxInit(){const vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(f,un)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:f,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false}),rt=(s=0)=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:s,depthBuffer:s>0});
   const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),sc=new THREE.Scene();q.frustumCulled=false;sc.add(q);
   FX={w:0,h:0,q,sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),A:rt(LOWGPU?2:4),B:[rt(),rt(),rt(),rt()],
@@ -2992,6 +2993,260 @@ const COVER=$('boot'),settled=()=>new Promise(res=>{const end=performance.now()+
 {const s1=start;start=async function(id){const menu=state==='menu';if(menu)COVER.classList.remove('hide');try{await s1(id);if(menu&&state==='play')await settled()}finally{if(menu&&!wanted)COVER.classList.add('hide')}}}
 // the background picture of the menu rests while a finger is moving the list
 {const f1=frame;frame=function(now){if(state==='menu'&&now<MHOLD){PR.last=0;last=now;requestAnimationFrame(frame)}else f1(now)}}
+// ================= Cagliari: textures, sprites and the city =================
+const caShut=['#2f6a52','#6a4024','#2a5a78','#7a2e22'];
+function caUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,900,['#0002','#fff2','#0001','#7a4a2a14']);
+  for(let i=0;i<5;i++){g.fillStyle=rnd()<.6?'#00000010':'#ffffff18';g.beginPath();g.ellipse(rnd()*64,rnd()*64,5+rnd()*12,4+rnd()*9,rnd()*3,0,7);g.fill()}
+  g.fillStyle='#efe6d2';g.fillRect(0,0,64,4);g.fillStyle='#0003';g.fillRect(0,4,64,1.5);g.fillStyle='#efe6d2';g.fillRect(0,32,64,2);
+  for(const y of[10,41]){const sc=caShut[rnd()*4|0];for(const x of[10,40]){g.fillStyle='#f2ead6';g.fillRect(x-1.5,y-2,17,23);const shut=rnd()<.3;g.fillStyle=shut?sc:'#1e2630';g.fillRect(x,y,14,21);
+      if(shut){g.fillStyle='#0004';for(let i=y+1;i<y+21;i+=2)g.fillRect(x,i,14,.7);g.fillRect(x+6.6,y,.8,21)}else{g.fillStyle='#8fb0c8';g.fillRect(x+1,y+1,5,6);g.fillStyle='#f2ead6';g.fillRect(x+6.6,y,.8,21);g.fillStyle=sc;g.fillRect(x-6,y,4.5,21);g.fillRect(x+15.5,y,4.5,21)}
+      // wrought iron balcony
+      g.fillStyle='#1c1c20';g.fillRect(x-4,y+13,22,1);for(let i=x-4;i<=x+18;i+=2.4)g.fillRect(i,y+13,.6,9);g.fillStyle='#efe6d2';g.fillRect(x-5,y+22,24,2);
+      if(rnd()<.35){g.fillStyle='#b8602a';g.fillRect(x+1,y+18,4,4);g.fillStyle=pick2(['#e8304a','#f07ab0','#f0a020']);g.fillRect(x,y+15,6,3)}
+      else if(rnd()<.2)for(let k=0;k<4;k++){g.fillStyle=pick2(['#f4f4f4','#d83a3a','#3a7ad8','#f0d040']);g.fillRect(x-3+k*5,y+14,4,6+rnd()*3)}}}}
+function caFacade(base,lower){const t=texOf(64,128,g=>{caUpper(g,base);
+  g.fillStyle=hex(base,-18);g.fillRect(0,64,64,64);speck(g,0,64,64,64,300,['#0003','#fff1']);g.fillStyle='#efe6d2';g.fillRect(0,64,64,3);
+  const shop=(bg,title,fg,fill)=>{g.fillStyle='#efe6d2';g.fillRect(7,73,50,55);g.fillStyle='#1a120c';g.fillRect(10,82,44,46);fill();g.fillStyle=bg;g.fillRect(6,70,52,9);txt(g,title,32,74.8,title.length>10?4.6:5.6,fg,'900')};
+  if(lower==='bar')shop('#1a6a4a','BAR SA MURRA','#ffe8a0',()=>{const gr=g.createLinearGradient(0,82,0,128);gr.addColorStop(0,'#ffe0a0');gr.addColorStop(1,'#a8682a');g.fillStyle=gr;g.fillRect(12,84,40,44);g.fillStyle='#5a3418';g.fillRect(12,104,40,5);for(let i=0;i<8;i++){g.fillStyle=pick2(['#3a6a2a','#7a1a2a','#c8a040']);g.fillRect(14+i*4.8,90,2.6,10);g.fillRect(14.8+i*4.8,87,1,3)}});
+  else if(lower==='pane')shop('#8a4a1a','PANE CARASAU','#fff',()=>{g.fillStyle='#f0d8a0';g.fillRect(12,84,40,44);for(let i=0;i<9;i++){g.fillStyle=pick2(['#d8a850','#e8c070','#c89040']);g.beginPath();g.ellipse(20+(i%3)*12,94+(i/3|0)*11,6,3.6,0,0,7);g.fill()}});
+  else if(lower==='sughero')shop('#7a2a1a','SOUVENIR SARDI','#fff',()=>{g.fillStyle='#e8dcc0';g.fillRect(12,84,40,44);for(let i=0;i<12;i++){g.fillStyle=pick2(['#a8703a','#c82a3a','#2a6a8a','#f0c040','#1a1a1a']);g.fillRect(14+(i%4)*10,87+(i/4|0)*13,7,9)}g.fillStyle='#fff';g.fillRect(14,119,36,7);txt(g,'NO SABBIA!',32,122.6,4,'#c8102e','900')});
+  else if(lower==='gelati')shop('#d8408a','GELATI DEL POETTO','#fff',()=>{g.fillStyle='#bfe8ee';g.fillRect(12,84,40,44);g.fillStyle='#f4f4f4';g.fillRect(12,104,40,24);for(let i=0;i<5;i++){g.fillStyle=pick2(['#8ad86a','#f0a0c0','#8a5a3a','#f8e080','#f07a3a']);g.beginPath();g.arc(17+i*7.5,103,3.6,Math.PI,0);g.fill()}});
+  else if(lower==='portone'){g.fillStyle='#e8ddc0';g.fillRect(14,78,36,50);g.beginPath();g.arc(32,90,18,Math.PI,0);g.fill();g.fillStyle='#3a2a1a';g.fillRect(18,90,28,38);g.beginPath();g.arc(32,90,14,Math.PI,0);g.fill();g.fillStyle='#1e140c';g.fillRect(31,78,2,50);g.fillStyle='#c9a24a';g.beginPath();g.arc(28,106,1.6,0,7);g.arc(36,106,1.6,0,7);g.fill()}
+  else{g.fillStyle='#6a7078';g.fillRect(8,76,48,52);g.fillStyle='#585e66';for(let y=78;y<128;y+=3)g.fillRect(8,y,48,1);if(rnd()<.7){g.save();g.translate(32,100);g.rotate(-.1);const w=pick2(['AJÒ','EJA','CASTEDDU','AFFITTASI','TORNO SUBITO']);txt(g,w,0,0,w.length>6?6:10,'#111','900');txt(g,w,-1,-1,w.length>6?6:10,pick2(['#f0d040','#f05a5a','#60d0f0']),'900');g.restore()}}
+  g.fillStyle='#8a8272';g.fillRect(0,124,64,4)});t.lay='na';return t}
+function caArch(base){const t=texOf(64,128,g=>{caUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle=hex(base,-10);g.fillRect(0,64,64,64);g.fillStyle='#efe6d2';g.fillRect(0,64,64,4);g.fillRect(0,123,10,5);g.fillRect(54,123,10,5);
+  g.fillStyle='#e8ddc6';g.beginPath();g.arc(32,94,27,Math.PI,0);g.lineTo(59,128);g.lineTo(5,128);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(32,94,23,Math.PI,0);g.lineTo(55,128);g.lineTo(9,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='na';return t}
+// the pale limestone of Castello, in big weathered blocks
+function caStone(tone,extra){return texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128);for(let y=0;y<128;y+=8)for(let x=((y/8)%2)*-8;x<64;x+=16){g.fillStyle=hex(tone,(rnd()*26-15)|0);g.fillRect(x+.5,y+.5,15,7)}speck(g,0,0,64,128,900,['#0002','#fff2','#6a5a3a18']);
+  for(let i=0;i<6;i++){g.fillStyle='#4a5a2a40';g.beginPath();g.ellipse(rnd()*64,100+rnd()*26,2+rnd()*5,1+rnd()*3,0,0,7);g.fill()}if(extra)extra(g)})}
+const caDoor=open=>caStone('#d9bd84',g=>{g.fillStyle='#f6ecd2';g.fillRect(6,52,52,76);g.beginPath();g.arc(32,62,26,Math.PI,0);g.fill();
+  g.fillStyle=open?'#ffc060':'#3a2414';g.fillRect(12,66,40,62);g.beginPath();g.arc(32,66,20,Math.PI,0);g.fill();
+  if(open){g.fillStyle='#fff0c0';g.fillRect(24,70,16,58);g.fillStyle='#3a2414';g.fillRect(12,66,7,62);g.fillRect(45,66,7,62)}else{g.fillStyle='#1e120a';g.fillRect(31,48,2,80);for(const y of[72,92,112]){g.fillStyle='#4a3020';g.fillRect(16,y,12,12);g.fillRect(36,y,12,12)}g.fillStyle='#c9a24a';g.beginPath();g.arc(27,100,2,0,7);g.arc(37,100,2,0,7);g.fill()}});
+const caPisan=door=>caStone('#efe4c8',g=>{const arc=(x,y,w,h)=>{g.fillStyle='#8a7a58';g.fillRect(x,y+w/2,w,h-w/2);g.beginPath();g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.fill()};
+  g.fillStyle='#fbf4e0';for(const y of[20,46,72])g.fillRect(0,y,64,3);for(const y of[24,50])for(let x=3;x<60;x+=12){arc(x,y,9,20);g.fillStyle='#fbf4e0';g.fillRect(x+10,y,2,22)}
+  if(door){g.fillStyle='#fbf4e0';g.fillRect(16,84,32,44);arc(20,88,24,40);g.fillStyle='#4a2a16';g.fillRect(23,100,18,28);g.fillStyle='#d8b048';g.beginPath();g.arc(32,94,6,0,7);g.fill()}else{for(const x of[10,40])arc(x,88,14,34)}
+  g.fillStyle='#8a7a58';g.beginPath();g.arc(32,11,7,0,7);g.fill();g.fillStyle='#e8c050';g.beginPath();g.arc(32,11,4,0,7);g.fill()});
+const caFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){g.fillStyle=hex(tone,(rnd()*22-11)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2);if(y%2&&x===cells-1)g.fillRect(.6-s/2+s/2,y*s+.6,s/2-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff2'])});
+const CAWATER=texOf(64,64,g=>{g.fillStyle='#1c7a9a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3ab0c8':'#14607e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
+const CASKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f86d8');gr.addColorStop(.55,'#86c4ee');gr.addColorStop(.88,'#e4f2f6');gr.addColorStop(1,'#efe6cc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const sx=1.9/6.2832*w,sg=g.createRadialGradient(sx,40,2,sx,40,80);sg.addColorStop(0,'rgba(255,250,230,1)');sg.addColorStop(.2,'rgba(255,240,200,.6)');sg.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sg;g.fillRect(sx-80,0,160,128);
+  for(let i=0;i<8;i++){g.fillStyle=`rgba(255,255,255,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,40+rnd()*60,4+rnd()*6,0,0,7);g.fill()}
+  const hz=h-8;g.fillStyle='#2f86a8';g.fillRect(0,hz-2,w,10);
+  // the Sella del Diavolo, the saddle-shaped headland of the Poetto
+  g.fillStyle='#7a8a70';g.beginPath();g.moveTo(560,hz+2);g.lineTo(585,hz-18);g.quadraticCurveTo(605,hz-30,625,hz-16);g.quadraticCurveTo(645,hz-9,662,hz-20);g.quadraticCurveTo(680,hz-31,700,hz-14);g.lineTo(726,hz+2);g.fill();
+  g.fillStyle='#8a9ab0';g.beginPath();g.moveTo(0,hz+2);for(let x=0;x<=360;x+=30)g.lineTo(x,hz-6-rnd()*14);g.lineTo(390,hz+2);g.fill();
+  g.fillStyle='#d8ccb0';for(let x=380;x<550;x+=7+(rnd()*8|0))g.fillRect(x,hz-3-rnd()*7,7,9);
+  g.fillStyle='#f08aa8';for(let i=0;i<9;i++){const x=800+i*11+(i%2)*4,y=hz-24-Math.abs(i-4)*3;g.fillRect(x,y,5,2);g.fillRect(x+4,y-2,4,1.4);g.fillRect(x-3,y+2,4,1)}
+  g.fillStyle='#e4d6b0';g.fillRect(0,hz+2,w,8)});
+Object.assign(DRAW,{
+ pe:(g,f)=>{g.fillStyle='#2a1c18';for(const x of[18,26,38,46])g.fillRect(x,44+(f&&(x%20>10)?-3:0),4,14);g.fillStyle='#f2ecdc';for(const [x,y]of[[20,34],[30,28],[40,28],[46,36],[36,40],[26,42]]){g.beginPath();g.arc(x,y,11,0,7);g.fill()}
+   g.fillStyle='#3a2620';g.beginPath();g.ellipse(14,28,8,11,.4,0,7);g.fill();g.fillStyle='#f2ecdc';g.beginPath();g.arc(17,18,7,0,7);g.fill();g.fillStyle='#fff';g.fillRect(9,23,4,4);g.fillStyle='#000';g.fillRect(9,24,2,2);g.fillStyle='#d8a030';g.fillRect(17,39,7,7)},
+ pn:(g,f)=>{g.fillStyle='#1a1010';for(const x of[18,26,38,46])g.fillRect(x,44+(f&&(x%20>10)?-3:0),4,14);g.fillStyle='#26222a';for(const [x,y]of[[20,34],[30,28],[40,28],[46,36],[36,40],[26,42]]){g.beginPath();g.arc(x,y,11,0,7);g.fill()}
+   g.fillStyle='#120c0c';g.beginPath();g.ellipse(14,28,8,11,.4,0,7);g.fill();g.strokeStyle='#d8c088';g.lineWidth=3.4;g.beginPath();g.arc(21,23,8,3.6,7.6);g.stroke();g.fillStyle='#ff3020';g.fillRect(9,24,4,4);g.fillStyle='#d8a030';g.fillRect(17,39,7,7)},
+ ls:(g,f)=>{g.fillStyle='#f2a088';g.fillRect(24,42,6,16);g.fillRect(34,42,6,16);g.fillStyle='#1a6ab8';g.fillRect(22,36,20,9);g.fillStyle='#f07a1a';g.fillRect(38,18,16,24);g.fillStyle='#e8cc80';g.beginPath();g.arc(46,19,8,Math.PI,0);g.fill();g.fillStyle='#f6f6f2';g.beginPath();g.ellipse(32,28,12,11,0,0,7);g.fill();
+   g.fillStyle='#f2a088';g.beginPath();g.arc(32,11,7,0,7);g.fill();g.fillStyle='#eecf80';g.fillRect(21,5,22,3);g.fillRect(26,1,12,5);g.fillStyle='#111';g.fillRect(27,10,10,2);g.fillStyle='#e82a2a';g.fillRect(10,30,11,12);g.fillStyle='#e8cc80';g.beginPath();g.arc(f?14:15.5,f?14:29,5,0,7);g.fill()},
+ psb:g=>{g.fillStyle='#2a1c10';g.fillRect(23,42,7,18);g.fillRect(34,42,7,18);g.fillStyle='#f0ead8';g.beginPath();g.ellipse(32,30,14,13,0,0,7);g.fill();g.fillStyle='#3a2410';g.fillRect(20,22,8,22);g.fillRect(36,22,8,22);g.fillStyle='#b87850';g.beginPath();g.arc(32,13,7,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.ellipse(33,6,11,4,0,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(25,15,14,4);g.fillStyle='#6a4018';g.fillRect(50,10,3,48)},
+ mur:(g,f)=>{g.fillStyle='#ffd23a';g.strokeStyle='#8a2a10';g.lineWidth=4;g.lineCap='round';const F=[[22,30,12,14],[29,28,25,7],[36,28,39,7],[43,31,51,16],[20,44,8,35]];for(const [w,c]of[[13,'#8a2a10'],[8,'#ffd23a']]){g.strokeStyle=c;g.lineWidth=w;for(const [a,b,x,y]of F){g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}g.beginPath();g.moveTo(30,40);g.lineTo(36,52);g.lineWidth=w+14;g.stroke()}},
+ can:g=>{g.fillStyle='#e8f4f8';g.beginPath();g.moveTo(16,12);g.lineTo(36,12);g.lineTo(34,34);g.lineTo(18,34);g.fill();g.fillStyle='#8a1030';g.beginPath();g.moveTo(17,19);g.lineTo(35,19);g.lineTo(34,33);g.lineTo(18,33);g.fill();g.fillStyle='#e8f4f8';g.fillRect(24,34,4,18);g.fillRect(17,52,18,3);g.fillStyle='#20401c';g.fillRect(41,20,14,36);g.fillRect(45,8,6,14);g.fillStyle='#f4ecd8';g.fillRect(42,32,12,13);g.fillStyle='#8a1030';g.fillRect(44,36,8,3)},
+ fil:g=>{g.fillStyle='#d8f0f4';g.fillRect(21,20,22,40);g.fillRect(27,8,10,13);g.fillStyle='#9ad0d8';g.fillRect(23,28,18,30);g.fillStyle='#a8703a';g.fillRect(28,4,8,6);g.strokeStyle='#555';g.lineWidth=2;g.beginPath();g.moveTo(27,18);g.lineTo(44,22);g.lineTo(48,34);g.stroke();g.fillStyle='#f4ecd8';g.fillRect(22,34,20,14);txt(g,'FILU E',32,38.5,5,'#8a1a10','900');txt(g,'FERRU',32,44.5,5,'#8a1a10','900')},
+ sab:g=>{g.fillStyle='#d8f0f4';g.fillRect(20,18,24,40);g.fillRect(27,8,10,11);g.fillStyle='#e8c878';g.fillRect(22,44,20,12);g.fillStyle='#f0a898';g.fillRect(22,36,20,8);g.fillStyle='#fbf0d8';g.fillRect(22,28,20,8);g.fillStyle='#8a5a2a';g.fillRect(28,4,8,6)}});
+Object.assign(SP,{pe:mk('pe',2),pn:mk('pn',2),ls:mk('ls',2),psb:mk('psb'),mur:mk('mur'),can:mk('can'),fil:mk('fil'),sab:mk('sab')});
+Object.assign(BEH,{pe:'k',pn:'k',ls:'i'});
+Object.assign(ST,{pe:{hp:3,sp:1.7,dmg:9,z:0,hs:.6,ws:.8},pn:{hp:4,sp:2.2,dmg:11,z:0,hs:.62,ws:.8},ls:{hp:3,sp:1.7,dmg:6,z:0,hs:1,ws:.6}});
+Object.assign(COLS,{pe:[0xfff4f8fc,0xffdce8f0,0xffc8d8e0,0xff18202a],pn:[0xff201c22,0xff3a343c,0xff2030d0,0xff101014],ls:[0xff80c8f0,0xff1a7af0,0xfff4f4f4,0xff58a8e0],mur:[0xff30d8ff,0xff20a0ff,0xffffffff,0xff2040e0],sa:[0xff78c4ec,0xff60a8d8,0xffa0d8f8]});
+function baa(v=1,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain(),f=300+Math.random()*130,d=.45+Math.random()*.25;
+  o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.86,t+d);l.frequency.value=17;lg.gain.value=f*.09;l.connect(lg);lg.connect(o.frequency);fl.type='bandpass';fl.frequency.value=950;fl.Q.value=1.6;
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16*v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl);fl.connect(g);g.connect(SFX);o.start(t);o.stop(t+d+.05);l.start(t);l.stop(t+d+.05)}
+Object.assign(WAKE,{pe:()=>baa(1),pn:()=>{baa(1.2);snd(1500,.12,'triangle',.07);snd(1500,.12,'triangle',.06,0,.2)},ls:()=>{const q=pick(C.brag);talk(q,'i');if(msgT<=0)say('«'+q+'»',2.2)}});
+{const g0=grunt;grunt=function(v){if(C.id==='ca')baa(v);else g0(v)}}
+
+CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,w:3.6,M:5,X:5,T:4.8,W:.4},full:'wMXT',noShop:'wMXT',colCol:0xe8ddc4,day:true,fog:[216,234,238],fogD:34,sunA:.9,
+  fogC:0xdcecf0,fogN:14,fogF:52,bgC:0x86c4ee,sunI:2.5,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'maestrale',wz:.3,ammoN:30,drop:.4,w:50,h:48,tr:14,
+  build(){const {m,set,rect,street,portico}=pen();
+    // ---- Castello, the walled town on the hill
+    rect(13,1,34,18,'w');
+    street([[19,3],[19,17]],1);street([[27,3],[27,17]],1);street([[16,3],[16,17]],1);street([[16,3],[32,3]],1);street([[16,10],[27,10]],1);street([[16,17],[32,17]],1);
+    rect(27,6,31,14,'q');rect(32,7,34,13,'T');street([[32,3],[32,6]],1);street([[32,14],[32,17]],1);rect(20,6,23,8,'q');street([[23,3],[23,6]],1);
+    street([[16,17],[12,20],[10,22]],2);street([[32,17],[35,19],[35,24]],2);
+    // ---- the Bastione di Saint Remy and Piazza Costituzione below it
+    rect(20,19,29,21,'M');set(24,21,'X');rect(19,22,33,26,'q');
+    // ---- Piazza Yenne, Via Manno, the Largo Carlo Felice going down to the port
+    rect(7,21,12,26,'q');street([[12,25],[19,24]],2);rect(8,27,11,37,'q');
+    // ---- Stampace
+    street([[2,16],[2,37]],1);street([[5,20],[5,37]],1);street([[2,20],[7,22]],1);street([[2,29],[8,29]],1);street([[2,35],[8,35]],1);street([[2,16],[11,16]],1);street([[10,16],[10,21]],1);street([[2,10],[11,10]],1);street([[2,3],[2,16]],1);street([[7,3],[7,16]],1);street([[2,3],[13,3]],1);
+    // ---- the Marina: straight narrow lanes
+    for(const x of[14,18,22,26,30])street([[x,27],[x,37]],1);street([[12,28],[33,28]],1);street([[12,33],[33,33]],1);rect(20,30,24,31,'q');
+    // ---- Villanova
+    for(const x of[37,42,47])street([[x,3],[x,37]],1);for(const y of[3,9,16,23,30,37])street([[35,y],[47,y]],1);rect(39,25,45,28,'q');street([[33,24],[37,23]],1);street([[33,33],[37,33]],1);
+    // ---- Via Roma, its porticoes, the quay and the sea
+    rect(1,38,48,39,'p');rect(1,40,48,43,'.');rect(1,44,48,44,'.');rect(0,45,49,47,'W');
+    return skin(m,2606,'a','b','c','d')},
+  signs:[[8,37,['VIA','ROMA']],[11,30,['LARGO','CARLO FELICE']],[7,22,['PIAZZA','YENNE']],[15,25,['VIA','MANNO']],[18,22,['PIAZZA','COSTITUZIONE']],[17,9,['CASTELLO','']],[26,8,['PIAZZA','PALAZZO']],[20,29,['LA MARINA','']],[4,28,['STAMPACE','']],[40,24,['VILLANOVA','']],[21,18,['BASTIONE','SAINT REMY']]],
+  graf:[[30,38,['AJÒ','MOVIDÌ!']],[13,30,['LA SABBIA','RESTA QUI']],[36,12,['FORZA','CASTEDDU']],[3,12,['SU PASTORI','HAT ARRAXONI']],[23,11,['CAGLIARI','O MURRA']],[44,20,['MAESTRALE','BASTARDO']],[6,33,['EJA','']],[31,30,['PECORE','IN CENTRO?']]],
+  tex(){seed=44;const F=b=>[caFacade(b,'bar'),caFacade(b,'pane'),caFacade(b,'portone'),caFacade(b,'sughero'),caFacade(b,'gelati'),caFacade(b,'shut')];
+    return{WT:{a:F('#e8b45a'),b:F('#dc8a62'),c:F('#efd8a0'),d:F('#d8a08a'),w:[caStone('#dfcc9e'),caStone('#d8c393'),caStone('#e4d3a8')],M:[caStone('#d9bd84',g=>{g.fillStyle='#f6ecd2';g.fillRect(0,0,64,6);g.fillRect(0,56,64,4);g.fillStyle='#8a7650';g.fillRect(22,14,20,28);g.beginPath();g.arc(32,14,10,Math.PI,0);g.fill()})],X:[caDoor(false),caDoor(true)],T:[caPisan(false),caPisan(true),caPisan(false)]},
+      ARCH:[caArch('#e8b45a'),caArch('#efd8a0')],SHOPS:[texOf(64,64,g=>{g.drawImage(caFacade('#efd8a0','bar').c,0,0,64,128);const c=caFacade('#efd8a0',pick2(['bar','pane','gelati','sughero'])).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)}),texOf(64,64,g=>{const c=caFacade('#e8b45a','gelati').c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)}),texOf(64,64,g=>{const c=caFacade('#dc8a62','pane').c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})],
+      water:[caFacade('#e8b45a','shut')],
+      plaque:l=>texOf(64,128,g=>{const t=caFacade('#efd8a0','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4f0ea';g.fillRect(6,41,52,l[1]?19:12);g.strokeStyle='#8a2a1a';g.strokeRect(7.5,42.5,49,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#2a1a10','900'))}),
+      graffiti:l=>texOf(64,128,g=>{const t=caFacade('#dc8a62','shut');g.drawImage(t.c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.09);l.forEach((s,i)=>{if(!s)return;const z=s.length>9?5.6:s.length>6?7:11;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#f0d040':'#f4f4f4','900')});g.restore()})}},
+  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[caFloor('#a8a296','#7a746a',5),caFloor('#cbb894','#9a8a6c',4),caFloor('#d8ccb0','#a89c84',4),caFloor('#a8a296','#7a746a',5),CAWATER],outFloor:0,vault:VAULT,sky:CASKY,
+  start:{x:9.5,y:36.5,a:-Math.PI/2},menu:{x:24.5,y:25.8,a:-Math.PI/2},exit:{x:24.5,y:21.4,label:'Bastione di Saint Remy'},
+  npcs:[[9.3,33.6,9.3,28.6]],
+  lights:[],shot:'mur',bolt:'sa',hpS:'fil',amS:'can',icon:'pe',band:['#c8102e','#f4f4f2','#1a1a1a'],noCorpse:'',
+  mus:{bpm:132,bass:[48,48,53,55,48,48,55,48],arp:[[72,76,79,76],[72,76,81,79],[72,77,81,77],[74,79,83,79],[72,76,79,84],[76,79,84,79],[74,79,83,86],[72,76,79,76]]},
+  mini(mg,s){mg.fillStyle='#e8d8a8';mg.fillRect(20*s,19*s,10*s,3*s);mg.fillRect(32*s,7*s,3*s,7*s);mg.fillStyle=doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(24*s-1,21*s-1,s+3,s+3)},
+  legend:[['pe','Pecora in centro'],['pn','Pecora nera'],['ls','Turista ladro di sabbia']],
+  kill:{pe:['Beee... sparita in una nuvola di lana','Una pecora in meno in Castello','Lana vergine per tutti'],pn:['La pecora nera della famiglia è sistemata','Il campanaccio ha smesso di suonare'],ls:['La sabbia torna al Poetto','Ladro di sabbia fermato: niente souvenir','Multa incassata!']},
+  brag:['È solo un ricordino!','Tanto ne avete così tanta!','La metto nel mio acquario!','Non è rubare, è un souvenir!','Che spiaggia! Me la porto a casa!','Solo una bottiglietta, giuro!'],
+  boarHit:['Caricato da una pecora!','La pecora non ha gradito!','Testata di lana!'],
+  pline:['Ajò! Cosa stai facendo alle mie pecore?! ... Hai mangiato, almeno?','Guarda che mi arrabbio sul serio! ... Ma va, sto scherzando.','Le pecore le ho contate tutte, eh! Tanto a casa tornano.','Ma tu di chi sei figlio?! ... Salutami tanto tua madre.','Oh! Piano con quelle mani! ... Vieni a pranzo domenica.'],
+  pgift:'Tò, un goccio di filu ferru. Offro io, ajò!',phit:'A me no, eh! Io non ho fatto niente!',
+  chic:['Cincu!','Otu!','Ses!','Murra!','Tres!','Seti!'],
+  col:{mdl:'sabbia',sc:.72,lab:'Sabbia',emo:'⏳',one:'Bottiglia di sabbia rubata',many:'bottiglie di sabbia',pts:[[22,3],[28,12],[2,4],[2,35],[47,10],[45,37],[30,44]],
+    got:n=>n?`Sabbia del Poetto recuperata! Ne mancano ${n}`:'',lines:['Questa torna in spiaggia','Era già in valigia!','Granello per granello','Sabbia rosa, roba fine']},
+  txt:{tag:'Pecore, murra e filu ’e ferru',blurb:'Trova le 7 bottiglie di sabbia rubata e il portone del Bastione si aprirà.',
+    go:'Ajò, andiamo!',coverS:'Sotto i portici',coverT:'Al riparo dal maestrale',ammo:'Fiato',noAmmo:'Sei senza fiato! Cerca un bicchiere di Cannonau',ammoPick:'Un bicchiere di Cannonau: fiato +30',hpPick:'Filu ’e ferru! +30 salute',
+    obj:n=>`Trova ancora ${n} bottiglie di sabbia per aprire il Bastione`,open:'Il Bastione è aperto: entra dal portone',opened:'Tutta la sabbia recuperata! Il Bastione di Saint Remy si è aperto',all:'Tutte le pecore sono tornate all’ovile!',
+    winT:'Cagliari è salva',win:(tm,k,t)=>`Sei entrato nel Bastione in ${tm}, con le 7 bottiglie di sabbia e ${k} nemici eliminati su ${t}. La sabbia torna al Poetto e il pastore ti aspetta a pranzo.`,
+    lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. Il pastore scuote la testa: «E te l’avevo detto». Riprova, ajò.`}};
+furnish(CITIES.ca,{seed:808,props:{views:[[24.5,25.8,-1.57]]},
+  coll:[[22,3],[28,12],[2,4],[2,35],[47,10],[45,37],[30,44]],
+  foes:[['pe',14],['pn',5],['ls',9]],pick:[['h',11],['a',18]],lamps:28,
+  obs(ob){
+    for(const y of[28.6,31.5,34.5])for(const x of[8.35,11.65])ob('pal',x,y,.16,2.6,1.2);
+    for(const x of[4.5,12.5,20.5,28.5,36.5,44.5])ob('pal',x,43.5,.16,2.6,1.2);
+    ob('cf',9.5,23.5,.42,1.9,1);                                  // the statue of Carlo Felice in Piazza Yenne
+    for(const [x,y]of[[20.4,23.4],[21.4,7],[41,26.4],[23.4,30.6],[11.2,21.8]])ob('tmur',x,y,.55,1.1,1.2);   // old men playing murra
+    ob('tosp',22.5,1.9,0,9,2);ob('tele',18.5,18.55,0,8,2);
+    for(const [x,y]of[[2.3,24.5],[18.4,36.4],[42.4,12.5],[30.4,26.6],[47.4,33.5]])ob('mz',x,y,.22,.6,.9)}});
+// ---------- Cagliari: models, props, pickups, the murra hand, the sheep, the shepherd and the maestrale ----------
+CGLB.ca=['pecora','pecoranera','ladro','pastore','anziano','sabbia'];
+{const PW=MODELS.w,sheepM=key=>{const w=fromGLB(key,()=>{const g=new THREE.Group();g.add(box(.88,.62,.42,lam(key==='pecora'?0xf2ecdc:0x222026),0,.31,0));return g});w.userData.quad=['leg_fl','leg_br','leg_fr','leg_bl'].map(n=>w.getObjectByName(n)).filter(Boolean);return w};
+  Object.assign(MODELS,{pe:()=>sheepM('pecora'),pn:()=>sheepM('pecoranera'),ls:()=>fromGLB('ladro',PW,1.02,true)})}
+// ---- health: filu 'e ferru, the grappa that was hidden underground with a wire to find it again; breath: Cannonau
+const caGlass=()=>new THREE.MeshStandardMaterial({color:0xddf2f6,roughness:.05,metalness:.15,transparent:true,opacity:.45});
+function caLabel(s,w,y,z){const m=new THREE.Mesh(geo('cal'+w,()=>new THREE.PlaneGeometry(w,w*.42)),new THREE.MeshLambertMaterial({map:LBL(s,96,40,'#f6f0de','#7a1a10',s.length>9?11:14),emissive:0x302418}));m.position.set(0,y,z);return m}
+function mkFilu(){const g=new THREE.Group(),gl=caGlass(),wire=std(0x8a8c90,.35,.9);g.add(cyl(.085,.085,.24,std(0xbfeaf2,.1,.1,{emissive:0x2a6a78,emissiveIntensity:.5,transparent:true,opacity:.85}),0,.13,0,18),cyl(.092,.092,.27,gl,0,.14,0,18),cyl(.032,.085,.07,gl,0,.3,0,14),cyl(.032,.032,.07,gl,0,.36,0,12),cyl(.036,.036,.05,std(0x9a6a38,.9),0,.41,0,12));
+  g.add(caLabel('FILU E FERRU',.17,.14,.094));const t=mesh(geo('cawt',()=>new THREE.TorusGeometry(.062,.007,6,20)),wire,0,.34,0);t.rotation.x=1.35;g.add(t,box(.008,.17,.008,wire,.1,.37,0),box(.05,.008,.008,wire,.08,.45,0));return bake(g)}
+function mkCannonau(){const g=new THREE.Group(),gl=caGlass(),wine=std(0x7a0c28,.2,0,{emissive:0x50041a,emissiveIntensity:.55}),green=std(0x1c3a1a,.15,.3);g.add(cyl(.16,.15,.02,std(0x9a6a3a,.75),0,.01,0,22));
+  g.add(cyl(.055,.055,.23,green,-.06,.135,-.02,14),cyl(.022,.055,.05,green,-.06,.275,-.02,12),cyl(.022,.022,.09,green,-.06,.34,-.02,10),cyl(.025,.025,.02,std(0x8a1030,.4,.5),-.06,.39,-.02,10));
+  const l=caLabel('CANNONAU',.1,.13,.037);l.position.x=-.06;g.add(l,cyl(.052,.038,.07,wine,.075,.14,.04,14),cyl(.062,.042,.1,gl,.075,.155,.04,14),cyl(.008,.008,.08,gl,.075,.065,.04,8),cyl(.042,.042,.008,gl,.075,.024,.04,14));return bake(g)}
+const mkCaItem=k=>k==='a'?mkCannonau():mkFilu();
+// ---- the flying numbers of the murra and the handfuls of sand
+const CANUM=new Map(),numTex=n=>{let t=CANUM.get(n);if(!t){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d'),s=n===10?'MURRA!':String(n);g.font=`900 ${n===10?62:108}px Rubik,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#5a1408';g.strokeText(s,128,68);g.fillStyle=n===10?'#ff5a2a':'#ffd23a';g.fillText(s,128,68);
+    t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;CANUM.set(n,t)}return t};
+const mkMurShot=()=>{const g=new THREE.Group(),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(5),depthWrite:false,transparent:true,fog:false}));sp.scale.set(.46,.23,1);g.add(sp,glowS(0xffc040,.3));return g};
+const mkSandBall=()=>{const g=new THREE.Group(),m=std(0xe8c474,1,0,{emissive:0x5a3a10,emissiveIntensity:.6});for(let i=0;i<7;i++)g.add(sph(.03+(i%3)*.012,m,Math.cos(i*2.4)*.06,Math.sin(i*1.7)*.05,Math.sin(i*2.4)*.06));g.add(glowS(0xffd070,.45));return g};
+// ---- the hand that plays murra: one smooth sculpted hand for every count of fingers
+function caHand(n){const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25},
+    cone=(x,y,z,a,b,ra,rb)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],t=Math.max(0,Math.min(1,(px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz)));return Math.hypot(px-bx*t,py-by*t,pz-bz*t)-ra-(rb-ra)*t};
+  // which fingers are out for 0..5: thumb, index, middle, ring, little
+  const OUT=[[0,0,0,0,0],[0,1,0,0,0],[0,1,1,0,0],[1,1,1,0,0],[0,1,1,1,1],[1,1,1,1,1]][n],F=[];
+  [-.034,-.012,.012,.034].forEach((x,i)=>{const len=[.078,.086,.08,.062][i],base=[x,.004,-.004];
+    F.push(OUT[i+1]?[base,[x*1.3,len*.55+.004,-.012],[x*1.55,len+.008,-.02]]:[base,[x,.012,-.038],[x*.95,-.018,-.03]])});
+  F.push(OUT[0]?[[-.036,-.05,0],[-.072,-.028,-.012],[-.096,-.002,-.02]]:[[-.036,-.05,0],[-.038,-.018,-.03],[-.006,-.012,-.038]]);
+  const sdf=(x,y,z)=>{let d=cone(x,y,z,[0,-.07,.004],[0,-.008,-.002],.028,.022);for(const bx of[-.03,-.01,.01,.03])d=smin(d,cone(x,y,z,[bx*.5,-.072,.006],[bx,.0,-.004],.022,.015),.012);
+    F.forEach((f,i)=>{const th=i===4;let q=smin(cone(x,y,z,f[0],f[1],th?.017:.0122,th?.0132:.0108),cone(x,y,z,f[1],f[2],th?.0132:.0108,th?.0108:.0088),.004);d=smin(d,q,th?.012:.005)});
+    return smin(d,cone(x,y,z,[0,-.066,.004],[.004,-.13,.014],.027,.03),.014)};
+  const paint=(x,y,z)=>{const v=.5+.5*Math.sin(x*190+Math.sin(z*130)*1.7)*Math.sin(y*170+x*60);return[.42+.04*v,.17+.025*v,.09+.018*v]};
+  const g=new THREE.Group();g.add(blobMesh(sdf,paint,[-.115,-.145,-.062],[.07,.102,.045],.0042,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,envMapIntensity:.7})));return g}
+let MUR=null;const CAHANDS=[];
+function buildMur(){MUR=new THREE.Group();for(let n=0;n<6;n++){const h=caHand(n);h.visible=false;MUR.add(h);CAHANDS.push(h)}
+  // shirt cuff, and the sleeve of a brown velvet jacket
+  const white=new THREE.MeshStandardMaterial({color:0xf2eee2,roughness:.85}),velvet=new THREE.MeshStandardMaterial({color:0x4a2a16,roughness:.95}),gold=new THREE.MeshStandardMaterial({color:0xd8a848,metalness:.8,roughness:.3});
+  const sl=(r0,r1,a,b,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,d.length(),24),m);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());MUR.add(o)};
+  sl(.033,.035,[.004,-.118,.012],[.01,-.158,.024],white);sl(.042,.07,[.009,-.15,.022],[.06,-.42,.2],velvet);
+  for(const y of[-.19,-.22])MUR.add(new THREE.Mesh(new THREE.SphereGeometry(.006,10,8),gold).translateX(-.028).translateY(y).translateZ(.074));
+  GSCN.add(MUR)}
+{const r3=render3d;render3d=function(now){if(RND){const ca=C.id==='ca';if(ca&&!MUR)buildMur();if(GUN)GUN.visible=!ca;if(MUR){MUR.visible=ca;
+    if(ca){const k=Math.min(1,(P.kick||0)),n=k>.12?(P.mur||5):0,bob=Math.abs(Math.sin(P.bob))*.008;CAHANDS.forEach((h,i)=>h.visible=i===n);
+      // the arm swings down and forward, as when you slap your number on the table
+      MUR.position.set((GUN?GUN.userData.bx:.13)+.005+Math.cos(P.bob)*.006-k*.035,-.07-bob+k*.012,-.42-k*.07);MUR.rotation.set(-.5-k*.35,-.18,.12)}}}r3(now)}}
+// ---- the voice of the murra: its own channel, so it never silences the others
+const CASH={2:'Dus!',3:'Tres!',4:'Cuatru!',5:'Cincu!',6:'Ses!',7:'Seti!',8:'Otu!',9:'Noi!',10:'Murra!'};let CAEND=0;
+function murSay(n){if(!OPT.voci||!OPT.audio||!AC||!VCLIP)return;const k=CASH[n];if(!VCLIP[k])return;const go=b=>{if(!b)return;VBUF[k]=b;if(AC.currentTime<CAEND)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g);g.connect(SFX);s.start();CAEND=AC.currentTime+Math.max(.42,b.duration)};
+  if(VBUF[k])go(VBUF[k]);else{const p=AC.decodeAudioData(b64ab(VCLIP[k]),go,()=>{});if(p&&p.catch)p.catch(()=>{})}}
+{const sh=shoot;shoot=function(){const before=shots.length;sh();if(C.id!=='ca'||shots.length<=before)return;const a=1+(Math.random()*5|0),b=1+(Math.random()*5|0),murra=Math.random()<.13,mine=murra?5:a,tot=murra?10:Math.min(9,a+b),s=shots[shots.length-1];
+  P.mur=mine;s.num=tot;s.dmg=tot===10?2:1;murSay(tot)}}
+// ---- props
+Object.assign(PROPS,{
+  pal(){const g=new THREE.Group(),tr=std(0x7a5a34,.95),lf=std(0x3a7a2a,.8,0,{side:THREE.DoubleSide});for(let i=0;i<9;i++)g.add(cyl(.075-i*.003,.09-i*.003,.25,tr,0,.125+i*.24,0,9));
+    for(let i=0;i<9;i++){const a=i/9*6.28,p=new THREE.Group();const l1=box(.5,.012,.17,lf,.25,0,0),l2=box(.42,.01,.1,lf,.66,-.1,0);l2.rotation.z=-.55;p.add(l1,l2);p.position.y=2.25;p.rotation.y=a;p.rotation.z=.25-(i%2)*.2;g.add(p)}
+    g.add(sph(.14,std(0x8a6a2a,.9),0,2.22,0),cyl(.24,.27,.14,std(0xd8ccb0,.9),0,.07,0,14));return g},
+  cf(){const g=new THREE.Group(),st=std(0xd8d0be,.75),br=std(0x5a7a68,.4,.7);g.add(box(.62,.2,.62,st,0,.1,0),box(.46,.7,.46,st,0,.55,0),box(.58,.08,.58,st,0,.94,0));
+    const skin=std(0x6a8a76,.4,.7);for(const s of[-.07,.07])g.add(cyl(.05,.045,.34,br,s,1.15,0,8));g.add(cyl(.13,.17,.2,br,0,1.38,0,12),cyl(.15,.12,.3,br,0,1.62,0,12),sph(.1,skin,0,1.87,0),cyl(.105,.1,.05,br,0,1.96,0,12));
+    const cape=box(.34,.7,.04,br,0,1.42,-.13);cape.rotation.x=.14;g.add(cape);const a=cyl(.035,.03,.42,br,.27,1.83,0,8);a.rotation.z=-.95;g.add(a,sph(.045,skin,.44,1.96,0),cyl(.03,.035,.4,br,-.19,1.53,.03,8));
+    const pl=new THREE.Mesh(geo('cfpl',()=>new THREE.PlaneGeometry(.4,.14)),new THREE.MeshLambertMaterial({map:LBL('CARLO FELICE',96,32,'#e8e0cc','#3a2a1a',11)}));pl.position.set(0,.6,.232);g.add(pl);return g},
+  tmur(){const g=new THREE.Group(),wood=std(0x8a5a2e,.75),dk=std(0x5a3a1c,.8);g.add(cyl(.27,.27,.035,wood,0,.47,0,20),cyl(.03,.03,.46,dk,0,.23,0,8),cyl(.14,.16,.03,dk,0,.015,0,14));
+    g.add(cyl(.028,.028,.12,std(0x1c3a1a,.2,.3),.06,.55,.05,10),cyl(.024,.019,.05,std(0x7a0c28,.2),-.07,.51,-.04,10),cyl(.024,.019,.05,std(0x7a0c28,.2),-.02,.51,.09,10));
+    for(const s of[-1,1]){const S=glbStatic('anziano');if(S){S.g.scale.setScalar(.52);S.g.position.set(s*.46,0,0);S.g.rotation.y=s<0?0:Math.PI;g.add(S.g)}else g.add(box(.2,.9,.24,std(0x2a2018,.9),s*.45,.45,0))}return g},
+  tosp(){return caTower(5.6,0)},tele(){return caTower(5,1)}});
+// the two Pisan towers of Castello: three sides of white stone, the fourth open with its wooden galleries
+function caTower(h,eleph){const g=new THREE.Group(),st=std(0xe6d8b0,.9),edge=std(0xf2e8c8,.85),wood=std(0x5a3418,.8),dark=std(0x2a1c10,.95);
+  g.add(box(1.5,h,.16,st,0,h/2,-.67),box(.16,h,1.5,st,-.67,h/2,0),box(.16,h,1.5,st,.67,h/2,0),box(1.2,h-.3,.08,dark,0,h/2-.15,.42),box(1.5,3.0,.16,st,0,1.5,.67));
+  for(let y=3.05;y<h-.4;y+=.75){g.add(box(1.34,.07,.5,wood,0,y,.55),box(1.34,.04,.04,wood,0,y+.3,.78));for(let x=-.6;x<=.61;x+=.2)g.add(box(.03,.3,.03,wood,x,y+.15,.78));g.add(box(.06,.72,.06,wood,-.62,y+.36,.7),box(.06,.72,.06,wood,.62,y+.36,.7))}
+  g.add(box(1.7,.1,1.7,edge,0,h+.05,0),box(1.6,.09,1.6,edge,0,3.0,0));for(let i=-2;i<=2;i++)for(const [x,z]of[[i*.37,-.74],[i*.37,.74],[-.74,i*.37],[.74,i*.37]])g.add(box(.17,.24,.17,st,x,h+.22,z));
+  if(eleph){const s=std(0xcfc0a0,.8);const b=mesh(sphG(.17,14,10),s,0,2.42,.86);b.scale.set(1.35,.9,.8);g.add(b,sph(.11,s,.24,2.5,.88),box(.34,.07,.2,edge,0,2.17,.84));const t=cyl(.025,.04,.24,s,.36,2.38,.88,8);t.rotation.z=.35;g.add(t);for(const x of[-.13,.1])g.add(cyl(.04,.045,.16,s,x,2.26,.86,8))}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
+// ---- the city in 3D
+let CAFX=null,CAFLAM=null;
+function buildCagliari3d(){const st=std(0xf2e8ca,.82),st2=std(0xdccda2,.9),list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()])};
+  // the sea beyond the quay, with a few boats and the masts of the port
+  const wt=T3(CAWATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(50,30);wt.needsUpdate=true;const sea=new THREE.Mesh(new THREE.PlaneGeometry(140,60),new THREE.MeshStandardMaterial({map:wt,roughness:.2,metalness:.1,emissive:0x063a48,emissiveIntensity:.5}));sea.rotation.x=-Math.PI/2;sea.position.set(25,-.08,75);sea.receiveShadow=true;WORLD.add(sea);CAFX={wt};
+  const hull=std(0xf4f4f2,.4),blue=std(0x1a4a8a,.5);for(const [x,z,s]of[[6,46.4,1],[13,47.3,.7],[22,46.2,.85],[33,47.6,1.2],[41,46.3,.8],[48,47,1]]){put(box(1.6*s,.22*s,.55*s,hull,x,.04,z));put(box(1.5*s,.07,.58*s,blue,x,-.02,z));put(box(.6*s,.2*s,.36*s,hull,x-.2*s,.24*s,z));put(cyl(.015,.02,1.8*s,st2,x+.25*s,.9*s,z,6))}
+  // Bastione di Saint Remy: the great arch with its twin columns, the two flights of steps and the terrace above
+  const col=(x,z,h)=>{put(box(.3,.16,.24,st,x,.08,z));put(cyl(.085,.105,h,st,x,.16+h/2,z,14));put(box(.28,.2,.24,st,x,h+.26,z))};
+  for(const x of[23.55,23.85,25.15,25.45])col(x,22.1,3.2);
+  put(box(2.5,.3,.34,st,24.5,3.72,22.12));put(box(2.1,.18,.3,st2,24.5,3.96,22.1));
+  {const a=new THREE.Mesh(new THREE.TorusGeometry(.66,.09,10,28,Math.PI),st);a.position.set(24.5,2.3,22.06);put(a);const s=new THREE.Shape();s.moveTo(-1.15,0);s.lineTo(1.15,0);s.lineTo(0,.6);s.lineTo(-1.15,0);const p=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.24,bevelEnabled:false}),st);p.position.set(24.5,4.05,21.96);put(p)}
+  put(box(10.1,.22,.3,st,25,5.02,21.98));for(let x=20.15;x<30;x+=.24)put(cyl(.035,.05,.34,st,x,5.3,22.02,6));put(box(10,.09,.14,st,25,5.5,22.02));
+  for(const x of[20.1,22,27,29.9]){put(box(.2,.56,.2,st2,x,5.4,22.02));put(sph(.12,st,x,5.78,22.02))}
+  for(const dir of[-1,1])for(let i=0;i<12;i++){const x=24.5+dir*(1.2+i*.33);put(box(.34,.57+i*.33,.14,i%2?st:st2,x,(.57+i*.33)/2,22.05));put(box(.36,.07,.18,st,x,.57+i*.33,22.07));put(box(.04,.34,.04,st,x,.77+i*.33,22.13))}
+  // white coping on the walls of Castello
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(map[y][x]!=='w')continue;for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(n==='.'||n==='q'))continue;put(box(dx?.18:1.02,.16,dx?1.02:.18,st,x+.5+dx*.52,3.62,y+.5+dy*.52));for(const u of[-.3,.2])put(box(dx?.16:.22,.24,dx?.22:.16,st2,x+.5+dx*.5+(dx?0:u),3.82,y+.5+dy*.5+(dx?u:0)))}}
+  // the cathedral's bell tower and dome
+  put(box(1.3,7.4,1.3,st2,33.6,3.7,7.2));for(const y of[3.6,5.2,6.6])put(box(1.42,.12,1.42,st,33.6,y,7.2));{const c=new THREE.Mesh(new THREE.ConeGeometry(.9,1.1,4),std(0xc86a40,.8));c.position.set(33.6,7.95,7.2);c.rotation.y=Math.PI/4;put(c)}
+  put(cyl(1.2,1.2,1.0,st,33.6,5.2,10.6,8));{const d=mesh(sphG(1.15,20,14),std(0xd8743a,.6),33.6,5.7,10.6);d.scale.set(1,.85,1);put(d)}put(box(.05,.5,.05,st2,33.6,6.85,10.6));
+  for(const m of mergeByMat(list))WORLD.add(m);
+  // the open door: glow, arrow and sign
+  {const F=new THREE.Group(),halo=glowS(0xffa030,2.4);halo.position.set(24.5,1.0,22.2);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(24.5,2.3,22.7);
+    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(24.5,3.3,22.7);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);CAFX.door=F}
+  panni(.16,919);
+  // flamingos from the Molentargius ponds, flying over in a V
+  {const fl=new THREE.Group(),pink=new THREE.MeshLambertMaterial({color:0xf49ab4,emissive:0x50202c,side:THREE.DoubleSide}),dark=new THREE.MeshLambertMaterial({color:0x2a1a20}),wings=[];
+    for(let i=0;i<9;i++){const b=new THREE.Group(),body=sph(.1,pink);body.scale.set(2.2,.8,.8);b.add(body,box(.34,.03,.03,pink,.32,.04,0),sph(.045,pink,.5,.06,0),box(.08,.025,.025,dark,.56,.045,0),box(.4,.015,.015,pink,-.38,-.04,0));
+      for(const s of[-1,1]){const w=new THREE.Group(),m=box(.2,.012,.42,pink,0,0,s*.24);w.add(m,box(.14,.012,.12,dark,-.02,0,s*.5));b.add(w);wings.push([w,s,i])}
+      const k=Math.ceil(i/2),sd=i%2?1:-1;b.position.set(-k*.62,(i%3)*.06,sd*k*.55);fl.add(b)}
+    fl.traverse(o=>{if(o.isMesh)o.castShadow=false});WORLD.add(fl);CAFLAM={g:fl,wings}}}
+// ---- the shepherd, the men at the bar, the maestrale and the sand in your eyes
+let CAW={st:'calm',t:14},CASH2=null,CAPS=null;
+CITIES.ca.npcMdl=()=>fromGLB('pastore',MODELS.w,1.06,true);
+CITIES.ca.onNew=function(){CAW={st:'calm',t:16+Math.random()*8};CAPS={say:0,gift:false,hit:0};P.blind=0;P.mur=5;for(const n of NPCS)n.m=null};
+const caLine=(q,who,d=2.6)=>{talk(q,who);say('«'+q+'»',d)};
+{const h0=hurtP;hurtP=function(n,sx,sy,tier){if(C.id==='ca'&&n===8&&state==='play'){P.blind=1;if(msgT<=0||Math.random()<.5)say('Sabbia negli occhi! Ma dai!',1.4)}h0(n,sx,sy,tier)}}
+let CAEYE=null;function caEyes(a){if(!CAEYE){CAEYE=document.createElement('div');CAEYE.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,#e8c47455 0,#d8a850cc 70%,#b8883aee 100%);opacity:0';document.body.appendChild(CAEYE)}CAEYE.style.opacity=a}
+CITIES.ca.onUpdate=function(dt){
+  const W=CAW;W.t-=dt;const under=covered(P.x,P.y);
+  if(W.t<=0){if(W.st==='calm'){W.st='warn';W.t=2;noise(2.2,.2,300,1600);say('Arriva il maestrale! Riparati sotto i portici',2)}else if(W.st==='warn'){W.st='blow';W.t=4.5;noise(4.5,.32,1500,400);noise(4.5,.16,700,900)}else{W.st='calm';W.t=18+Math.random()*12}}
+  if(W.st==='blow'){const wx=.75,wy=.66;if(!under)tryMove(P,wx*.95*dt,wy*.95*dt,.22,false);
+    for(const s of shots){s.vx+=wx*3.5*dt;s.vy+=wy*3.5*dt}
+    if(Math.random()<dt*34){const x=P.x-wx*3+(Math.random()-.5)*6,y=P.y-wy*3+(Math.random()-.5)*6;if(cell(x,y)!=='p')parts.push({x,y,z:.1+Math.random()*.9,vx:wx*(5+Math.random()*3),vy:wy*(5+Math.random()*3),vz:Math.random()*1.2-.2,life:.9,col:[0xfff4f4f4,0xff58a8d8,0xff3a8a5a,0xff9ad0f0][Math.random()*4|0],g:1})}}
+  // the shepherd: furious words, kind heart
+  const n=NPCS[0];if(n&&CAPS){CAPS.say-=dt;CAPS.hit-=dt;const d=Math.hypot(n.x-P.x,n.y-P.y);
+    if(d<2.4&&CAPS.say<=0){CAPS.say=9;if(!CAPS.gift){CAPS.gift=true;caLine(C.pgift,'ps');const it={k:'h',x:n.x+(P.x-n.x)*.45,y:n.y+(P.y-n.y)*.45};items.push(it);if(ENTS)mkItem3(it)}else caLine(pick(C.pline),'ps',3.4)}
+    if(CAPS.hit<=0&&shots.some(s=>Math.hypot(s.x-n.x,s.y-n.y)<.4&&s.z<1.2)){CAPS.hit=6;CAPS.say=4;caLine(C.phit,'ps')}}
+  // the old men at the bar shout their own numbers
+  P.barSay=(P.barSay||2)-dt;if(P.barSay<=0){P.barSay=1.6+Math.random()*2;if(obs.some(o=>o.k==='tmur'&&Math.hypot(o.x-P.x,o.y-P.y)<3.4)){const q=pick(C.chic);talk(q,'mo');if(msgT<=0)say('Al bar: «'+q+'»',1.2)}}
+  if(Math.random()<dt*.14&&foes.some(f=>!f.dead&&(f.k==='pe'||f.k==='pn')&&Math.hypot(f.x-P.x,f.y-P.y)<9))baa(.45);
+  P.blind=Math.max(0,(P.blind||0)-dt*1.1)};
+CITIES.ca.onRender=function(t){
+  caEyes(state==='play'?Math.min(.85,P.blind||0):0);
+  if(CAFX){CAFX.wt.offset.set(t*.02,Math.sin(t*.4)*.02);const F=CAFX.door;if(F){F.visible=doorOpen;if(doorOpen){F.userData.ar.position.y=2.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}}}
+  if(CAFLAM){const a=t*.11;CAFLAM.g.position.set(24+Math.cos(a)*13,5.6+Math.sin(t*.5)*.3,26+Math.sin(a)*11);CAFLAM.g.rotation.y=-a-Math.PI/2;for(const [w,s,i]of CAFLAM.wings)w.rotation.x=s*Math.sin(t*6+i*.5)*.6}
+  for(const f of foes){const q=f.m&&f.m.userData.quad;if(!q||!q.length||f.dead)continue;const sw=f.awake?Math.sin(t*(f.chg>0?20:11)+f.ph)*(f.wind>0?.15:.6):0;q.forEach((l,i)=>l.rotation.z=i<2?sw:-sw)}
+  const S=ENTS.userData.shots;shots.forEach((s,i)=>{if(!S[i])return;const sp=S[i].children[0],m=numTex(s.num||5);if(sp.material.map!==m){sp.material.map=m;sp.material.needsUpdate=true}S[i].rotation.set(0,0,0)})};
+// leaving Cagliari must not leave sand on the screen
+{const tm0=toMenu;toMenu=function(){caEyes(0);tm0()}}
 // ================= three difficulty levels =================
 // foes/hp/am multiply how many enemies, health pickups and ammo pickups are on the streets; dmg is how hard you get hit
 const LIV={facile:{n:'Facile',foes:.6,hp:1.4,am:1,dmg:.4,ammo:120,easy:true,d:'Pochi nemici, fanno poco male, tanta salute in giro.'},
