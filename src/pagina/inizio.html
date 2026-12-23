@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Luoghi Comuni</title>
+<meta name="claude:search" content="Luoghi Comuni è uno sparatutto in prima persona in 3D (WebGL) ambientato di notte a Bologna: palazzi a tre piani, portici con colonne e volte illuminate, le Due Torri, Piazza Maggiore con la fontana e la facciata di San Petronio, il tram della Linea Rossa tra i cantieri. Si sparano tortellini contro monopattini ribelli, droni delle consegne e piccioni-drone, riparandosi sotto i portici. C'è anche Napoli in versione classica. Comandi touch o tastiera e mouse.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#b8361f;--ochre:#e3a43c;--night:#170c12;--ink:#fbeedd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(10,4,12,.55) 100%)}
+body.fx #vig,body.fx.day #vig{background:none}
+body.day #vig{background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba(20,30,50,.3) 100%)}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;gap:8px;align-items:stretch;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none;font-weight:800;text-shadow:0 2px 0 #000;flex-wrap:wrap}
+.box{background:linear-gradient(#8f2a1aee,#5a1a14ee);border:2px solid var(--ochre);padding:5px 10px;border-radius:6px;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #0008}
+.box canvas{width:26px;height:26px;image-rendering:pixelated}
+.box small{display:block;font-size:10px;font-weight:600;color:#f3dcc4;text-shadow:none;opacity:.85}
+#hpbar{width:90px;height:8px;background:#2a0d0d;margin-top:3px;border-radius:3px;overflow:hidden}
+#hpfill{height:100%;background:linear-gradient(90deg,#e8251a,#f5b041);width:100%}
+#cover{background:linear-gradient(#2f7a4a,#1d4a2e);display:none}
+#cover.on{display:flex}
+@media(max-width:700px){#hud #cover.on{position:fixed;left:max(10px,env(safe-area-inset-left));top:146px;min-height:0;padding:4px 10px;max-width:60vw}#cover.on small{display:none}}
+#mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:70px;width:128px;height:112px;border:2px solid var(--ochre);border-radius:6px;image-rendering:pixelated;background:#170c12aa;pointer-events:none}
+#obj{position:fixed;left:max(10px,env(safe-area-inset-left));top:70px;font-size:13px;font-weight:600;max-width:46vw;color:#fbeedd;text-shadow:0 1px 0 #000,0 0 6px #000;pointer-events:none}
+#msg{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-family:Bungee,Impact,sans-serif;font-size:clamp(18px,4vw,30px);color:var(--ochre);text-shadow:0 3px 0 #000,0 0 12px #000;pointer-events:none;text-align:center;opacity:0;transition:opacity .3s;padding:0 12px;width:min(92vw,720px)}
+#cross{position:fixed;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;opacity:.85}
+#cross:before,#cross:after{content:"";position:absolute;background:#ffe9a8;box-shadow:0 0 0 1px #000}
+#cross:before{left:7px;top:0;width:2px;height:16px}#cross:after{top:7px;left:0;height:2px;width:16px}
+#cross.lock:before,#cross.lock:after{background:#ff4a3a}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#170c12dd 0%,#3a1430cc 55%,#b8361fcc 100%);z-index:10;overflow:auto}
+.screen.hide{display:none}
+.card{max-width:680px;width:100%;text-align:center;margin:auto}
+h1{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(42px,10vw,80px);line-height:1.02;margin:0 0 6px;color:var(--ochre);text-shadow:0 5px 0 #5a1a1f,0 8px 18px #000}
+.sub{font-size:17px;max-width:54ch;margin:0 auto 18px;color:#f3dcc4}
+.arches{display:flex;justify-content:center;gap:5px;margin:0 auto 14px;height:58px}
+.arches i{width:42px;background:var(--ochre);position:relative;box-shadow:inset 0 -4px 0 #9c6a22}
+.arches i:after{content:"";position:absolute;left:7px;right:7px;bottom:0;top:12px;background:#2a1410;border-radius:16px 16px 0 0;box-shadow:inset 0 10px 0 -4px #ffcf6b77}
+button{font:inherit;font-family:Bungee,Impact,sans-serif;font-size:22px;background:var(--red);color:#fff;border:3px solid var(--ochre);border-radius:10px;padding:12px 30px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #5a1a1f}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #5a1a1f}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:18px 0 0;text-align:left;font-size:14px;color:#f3dcc4}
+.keys div{background:#170c12aa;border:1px solid #e3a43c66;border-radius:8px;padding:10px 12px}
+.keys b{color:var(--ochre)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:16px 0 0;font-size:14px;color:#f3dcc4}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend canvas{width:44px;height:44px;image-rendering:pixelated}
+#stick,#knob{position:fixed;border-radius:50%;pointer-events:none;display:none;z-index:5}
+#stick{width:130px;height:130px;margin:-65px 0 0 -65px;border:3px solid #e3a43caa;background:#170c1255}
+#knob{width:56px;height:56px;margin:-28px 0 0 -28px;background:#e3a43ccc;border:3px solid #fff8}
+#fire{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:100px;height:100px;border-radius:50%;padding:0;font-size:14px;display:none;z-index:6;background:radial-gradient(circle at 50% 40%,#e8b84a 0 22%,#b8361f 24%);text-shadow:0 2px 0 #000}
+#hint{position:fixed;left:12px;bottom:10px;font-size:13px;color:#f3dcc4bb;pointer-events:none;text-shadow:0 1px 0 #000}
+body.touch #fire{display:block}body.touch #hint{display:none}
+#flash{position:fixed;inset:0;background:#e8251a;opacity:0;pointer-events:none;transition:opacity .25s}
+#dmg{position:fixed;left:50%;top:50%;width:min(60vw,60vh);height:min(60vw,60vh);transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .5s}
+#dmg:before{content:"";position:absolute;left:50%;top:0;width:44%;height:12%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0,#ff2a1aee,transparent 70%);border-top:4px solid #ff4a3a;border-radius:50% 50% 0 0}
+#lowhp{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(200,10,10,.55) 100%)}
+#lowhp.on{opacity:1;animation:beat 1s infinite}
+body.noflash #lowhp.on{animation:none;opacity:.7}
+@keyframes beat{0%,100%{opacity:.45}15%{opacity:1}30%{opacity:.6}45%{opacity:.9}}
+#compass{position:fixed;left:50%;top:72px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#fbeedd;text-shadow:0 1px 0 #000,0 0 6px #000;pointer-events:none;white-space:nowrap}
+#compass b{display:inline-block;color:var(--ochre);font-size:18px;line-height:1}
+#pauseBtn{pointer-events:auto;font-size:15px;padding:0 14px;min-height:44px;min-width:44px;border-width:2px;box-shadow:0 3px 0 #0008;margin-left:auto}
+.box.pop{animation:pop .25s cubic-bezier(.34,1.8,.64,1)}
+@keyframes pop{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 0}
+.opts button{font-family:Rubik,system-ui,sans-serif;font-weight:600;font-size:14px;padding:8px 14px;min-height:44px;background:#170c12aa;border-width:2px;box-shadow:none}
+.opts button[aria-pressed=true]{background:#2f7a4a}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:6px 0 4px}
+.city{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 14px 12px;text-align:center;min-height:0}
+.city .cn{font-size:30px;line-height:1}
+.city small{font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:14px;color:#ffe3b0}
+.city p{font-family:Rubik,system-ui,sans-serif;font-weight:400;font-size:13px;line-height:1.4;margin:0;color:#fbeedd;text-wrap:pretty}
+.city .legend{margin:4px 0 0;gap:4px 10px;font-family:Rubik,system-ui,sans-serif;font-weight:600;font-size:12px}
+.city .legend canvas{width:34px;height:34px}
+.city[data-city=na]{background:linear-gradient(#2a72b8,#164a80);box-shadow:0 5px 0 #0c2a4a}
+.city[data-city=bo]{background:linear-gradient(#c0421f,#8a2a16)}
+.city[data-city=ve]{background:linear-gradient(#2a8a86,#10282c);box-shadow:0 5px 0 #081416}.city[data-city=ve] small{color:#ffd08a}
+.city[data-city=pa]{background:linear-gradient(#d0508a,#241a20);box-shadow:0 5px 0 #120a10}.city[data-city=pa] small{color:#ffc0dc}
+.city[data-city=rm]{background:linear-gradient(#9a2030,#5a0f1a);box-shadow:0 5px 0 #2e0810}.city[data-city=rm] small{color:#f6c840}
+.city[data-city=mi]{background:linear-gradient(#55627a,#2c3446);box-shadow:0 5px 0 #161b26}
+.city[data-city=ca]{background:linear-gradient(#a87a14,#644406);box-shadow:0 5px 0 #34230a}.city[data-city=ca] small{color:#fff0b8}
+.city[data-city=fi]{background:linear-gradient(#7a3fb0,#421c68);box-shadow:0 5px 0 #220c3a}.city[data-city=fi] small{color:#eed8ff}
+.city[data-city=to]{background:linear-gradient(#80502c,#40240f);box-shadow:0 5px 0 #221206}.city[data-city=to] small{color:#ffdcae}
+.city[data-city=ba]{background:linear-gradient(#54862c,#29470f);box-shadow:0 5px 0 #152606}.city[data-city=ba] small{color:#e8ffc0}
+.city:hover{filter:brightness(1.1)}
+@media(max-width:560px){.city p{display:none}.city .cn{font-size:24px}.city .legend canvas{width:26px;height:26px}.arches{height:40px}.arches i{width:30px}#compass{font-size:12px;bottom:auto;top:116px;left:max(10px,env(safe-area-inset-left));transform:none}#obj{max-width:55vw}#mm{width:96px;height:84px}.box{font-size:12px;padding:3px 6px;gap:5px}#hpbar{width:52px}.box canvas{width:18px;height:18px}#hud{gap:5px}}
+@media(max-height:500px){#compass{top:98px;left:max(10px,env(safe-area-inset-left));transform:none}}
+@media(prefers-reduced-motion:reduce){#msg,#flash,#dmg{transition:none}.box.pop,#lowhp.on{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="flash"></div>
+<div id="cross"></div>
+<div id="hud">
+  <div class="box"><canvas id="i_h" width="64" height="64"></canvas><div><small>Salute</small><span id="hp">100</span><div id="hpbar"><div id="hpfill"></div></div></div></div>
+  <div class="box"><canvas id="i_t" width="64" height="64"></canvas><div><small id="ammoL">Tortellini</small><span id="ammo">60</span></div></div>
+  <div class="box"><canvas id="i_e" width="64" height="64"></canvas><div><small id="foesL">Oggetti</small><span id="foes">0</span></div></div>
+  <div class="box" id="cover"><div><small id="coverS">Sotto il portico</small><span id="coverT">Al riparo dai droni</span></div></div>
+  <button id="pauseBtn" aria-label="Pausa">II</button>
+</div>
+<div id="compass"><b id="arrow">&#10148;</b><span id="ctext"></span></div>
+<div id="dmg"></div>
+<div id="lowhp"></div>
+<canvas id="mm" width="96" height="84"></canvas>
+<div id="obj"></div>
+<div id="msg"></div>
+<div id="hint">WASD o frecce per muoverti · mouse o Q/E per girare · Spazio o clic per sparare · M mappa · Esc pausa · funziona anche il gamepad</div>
+<div id="stick"></div><div id="knob"></div>
+<button id="fire" aria-label="Spara">FUOCO</button>
+
+<style>#boot{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:24px;text-align:center;background:#170c12;color:#fff;font:800 20px/1.4 Rubik,system-ui,sans-serif;touch-action:none}#boot.hide{display:none}#boot i{width:56px;height:56px;border-radius:50%;border:6px solid #e8a83a44;border-top-color:#e8a83a;animation:bootspin 1s linear infinite;will-change:transform}@keyframes bootspin{to{transform:rotate(360deg)}}</style>
+<div id="boot" role="status"><i></i><b>Sto caricando il gioco…</b></div>
+<script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('hide')},30000)</script>
+<div class="screen" id="start">
+  <div class="card">
+    <div class="arches"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Luoghi Comuni</h1>
+    <p class="sub">Dicembre 2026, l'Italia è impazzita. Scegli la città da liberare.</p>
+    <div class="liv" data-liv="start"></div>
+    <div class="cities" id="cities"></div>
+    <p class="sub" style="font-size:14px;margin:8px auto 0"><a href="classic.html" style="color:#ffe3b0">Versione classica in pixel</a></p>
+    <div class="opts" id="opts1"></div>
+    <div class="keys">
+      <div><b>Al coperto</b> (portici di Bologna, Galleria Umberto e colonnato del Plebiscito a Napoli, Galleria Vittorio Emanuele a Milano) droni, piccioni, gabbiani e lapilli non ti colpiscono. Monopattini, scooter, parcheggiatori e maranza ti vengono a prendere ovunque, e a Milano attento al traffico.</div>
+      <div><b>Telefono</b>: pollice sinistro per il joystick, trascina a destra per mirare, tasto rosso per sparare. <b>Computer</b>: WASD o frecce, mouse o Q/E per girare, Spazio o clic per sparare.</div>
+    </div>
+  </div>
+</div>
+
+<div class="screen hide" id="pause">
+  <div class="card">
+    <h1>Pausa</h1>
+    <div class="row"><button id="resume">Riprendi</button><button id="restart">Ricomincia</button><button id="menu1">Cambia città</button></div>
+    <div class="liv" data-liv="pause"></div>
+    <div class="opts" id="opts2"></div>
+  </div>
+</div>
+
+<div class="screen hide" id="end">
+  <div class="card">
+    <h1 id="endT">Fine</h1>
+    <p class="sub" id="endS"></p>
+    <div class="row"><button id="again">Rigioca</button><button id="menu2">Cambia città</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from './three/three.module.min.js';
+{
+const cv=document.getElementById('c');
+const $=id=>document.getElementById(id);
+let W=2,F=1;
+
