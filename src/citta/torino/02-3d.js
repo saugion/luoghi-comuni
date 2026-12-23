@@ -104,7 +104,7 @@ function toMonuments(){const M=(c,r=.85)=>std(c,r,0),white=M(0xe8e2d4,.75),cream
     toCols(g,4,-W/2+.2,W/2-.2,D/2+.04,.15,1.75,.075,white);g.add(box(.45,1,.05,dark,0,.5,D/2+.02),box(.36,.5,.05,dark,0,2.95,D/2-.02));
     for(const x of[-W/2+.18,0,W/2-.18]){if(flames)g.add(sph(.08,grey,x,x?2.67:3.98,D/2-.1),cyl(0,.05,.22,std(0xd8a040,.4,.6),x,(x?2.67:3.98)+.16,D/2-.1,8));else toFigure(g,x,x?2.59:3.9,D/2-.1,.7,white)}add(g)}
   // the Gran Madre di Dio: steps, Pantheon portico and dome
-  {const {g,W,D}=toBlock(70,19,71,23,'w');g.position.x+=.8;for(let i=0;i<4;i++){const front=2.6-i*.2;g.add(box(W-.3-i*.2,.2,front+2,grey,0,.1+i*.2,(front-2)/2))}
+  {const {g,W,D}=toBlock(70,19,71,23,'w');g.position.x+=1.6;for(let i=0;i<4;i++){const front=2.6-i*.2;g.add(box(W-.3-i*.2,.2,front+2,grey,0,.1+i*.2,(front-2)/2))}
     g.add(cyl(1.5,1.55,2.6,white,0,2.1,-.35,24));toCols(g,6,-1.5,1.5,D/2+.62,.8,2.1,.13,white);g.add(box(3.6,.3,1.0,white,0,3.02,D/2+.25));toPed(g,0,3.17,D/2+.68,3.6,.85,white);
     g.add(mesh(geo('gmd',()=>new THREE.SphereGeometry(1.45,28,12,0,Math.PI*2,0,Math.PI/2)),grey,0,3.4,-.35),cyl(.18,.2,.4,white,0,5.0,-.35,10),sph(.12,std(0xd8b048,.3,.8),0,5.3,-.35));
     for(const x of[-1.55,1.55]){g.add(box(.4,.5,.4,grey,x,1.05,D/2+.75));toFigure(g,x,1.3,D/2+.75,1.3,white)}add(g)}
