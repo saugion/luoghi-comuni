@@ -1,0 +1,36 @@
+smooth(40)
+shell_top = loft([(0.0,[(0.17*cos(2*pi*i/24), 0.12*sin(2*pi*i/24)) for i in range(24)]),
+                  (0.05,[(0.15*cos(2*pi*i/24), 0.105*sin(2*pi*i/24)) for i in range(24)]),
+                  (0.08,[(0.09*cos(2*pi*i/24), 0.065*sin(2*pi*i/24)) for i in range(24)])], segs=24)
+  | mat("drone_white", color=(0.95,0.96,0.97), roughness=0.3, metallic=0.1)
+belly = loft([(-0.05,[(0.12*cos(2*pi*i/24), 0.085*sin(2*pi*i/24)) for i in range(24)]),
+              (0.005,[(0.172*cos(2*pi*i/24), 0.122*sin(2*pi*i/24)) for i in range(24)])], segs=24)
+  | mat("drone_grey", color=(0.16,0.17,0.19), metallic=0.5, roughness=0.4)
+band = torus(0.145, 0.012, segs=48, rings=10) | scale(1.18,0.84,1) | move(0,0,0.0) | mat("drone_orange", color=(1.0,0.42,0.1), roughness=0.35)
+arms = [tube([(0.06*cos(a),0.06*sin(a),0.02),(0.3*cos(a),0.3*sin(a),0.035)], r=0.016) for a in [pi/4,3*pi/4,5*pi/4,7*pi/4]]
+  | mat("carbon", color=(0.07,0.08,0.09), metallic=0.6, roughness=0.35)
+motors = [cyl(0.032, 0.045, at=(0.3*cos(a),0.3*sin(a),0.05)) | bevel(top_rim,0.008,segs=2) for a in [pi/4,3*pi/4,5*pi/4,7*pi/4]]
+  | mat("motor", color=(0.25,0.26,0.28), metallic=0.85, roughness=0.3)
+guards = [torus(0.13, 0.008, segs=48, rings=8) | move(0.3*cos(a),0.3*sin(a),0.075) for a in [pi/4,3*pi/4,5*pi/4,7*pi/4]]
+  | mat("drone_orange", color=(1.0,0.42,0.1), roughness=0.35)
+def strut(a,b) = tube([(0.3*cos(a)+0.13*cos(a+b),0.3*sin(a)+0.13*sin(a+b),0.075),(0.3*cos(a)+0.03*cos(a+b),0.3*sin(a)+0.03*sin(a+b),0.06)], r=0.006)
+guard_struts = [strut(pi/4+(i//3)*pi/2, (i%3)*2*pi/3) for i in range(12)]
+  | mat("carbon", color=(0.07,0.08,0.09), metallic=0.6, roughness=0.35)
+def prop(a) = [box(0.22, 0.026, 0.006, at=(0.3*cos(a),0.3*sin(a),0.08)) | bevel(vertical,0.012,segs=2) | rot(0,0,0), cyl(0.014,0.02, at=(0.3*cos(a),0.3*sin(a),0.08))]
+prop_1 = prop(pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(pi/4),0.3*sin(pi/4),0.08))
+prop_2 = prop(3*pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(3*pi/4),0.3*sin(3*pi/4),0.08))
+prop_3 = prop(5*pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(5*pi/4),0.3*sin(5*pi/4),0.08))
+prop_4 = prop(7*pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(7*pi/4),0.3*sin(7*pi/4),0.08))
+leds = [sphere(0.012, segs=12, at=(0.3*cos(a),0.3*sin(a),0.02)) for a in [pi/4,7*pi/4]] | mat("led_green", color=(0.2,1,0.3), emissive=(0.2,1,0.3), emissive_strength=3)
+leds_r = [sphere(0.012, segs=12, at=(0.3*cos(a),0.3*sin(a),0.02)) for a in [3*pi/4,5*pi/4]] | mat("led_red", color=(1,0.1,0.1), emissive=(1,0.1,0.1), emissive_strength=3)
+# camera gimbal = angry eye at the front
+gimbal = sphere(0.045, segs=28, at=(0.15,0,-0.035)) | mat("drone_grey", color=(0.16,0.17,0.19), metallic=0.5, roughness=0.4)
+lens = cyl(0.026, 0.02, axis=x, segs=28, at=(0.19,0,-0.035)) | mat("lens", color=(0.02,0.03,0.05), metallic=0.9, roughness=0.05)
+pupil = sphere(0.013, segs=16, at=(0.2,0,-0.035)) | mat("eye_red", color=(1,0.1,0.05), emissive=(1,0.15,0.05), emissive_strength=4)
+brow = box(0.02, 0.09, 0.012, at=(0.18,0,0.0)) | rot(0,0,0) | mat("drone_orange", color=(1.0,0.42,0.1), roughness=0.35)
+skids = [tube([(0.1,s*0.09,-0.03),(0.08,s*0.11,-0.12),(-0.08,s*0.11,-0.12),(-0.1,s*0.09,-0.03)], r=0.008) for s in [-1,1]] | mat("carbon", color=(0.07,0.08,0.09), metallic=0.6, roughness=0.35)
+# the package with straps and embossed label
+pkg = box(0.16, 0.13, 0.11, at=(-0.01,0,-0.13)) | bevel(all,0.008,segs=2) | mat("cardboard", color=(0.72,0.52,0.32), roughness=0.85)
+straps = [box(0.165, 0.018, 0.115, at=(-0.01,0,-0.13)), box(0.025, 0.135, 0.115, at=(-0.01,0,-0.13))] | mat("tape", color=(0.85,0.12,0.1), roughness=0.5)
+label = text3d("RAGU", height=0.035, depth=0.006) | rot(90,0,0) | move(-0.05,-0.068,-0.14) | mat("label", color=(1,0.95,0.85), roughness=0.5)
+label2 = text3d("RAGU", height=0.035, depth=0.006) | rot(90,0,180) | move(0.03,0.068,-0.14) | mat("label", color=(1,0.95,0.85), roughness=0.5)

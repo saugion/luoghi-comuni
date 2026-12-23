@@ -1,0 +1,6 @@
+smooth(45)
+_base = cyl(0.17,0.06, segs=28, at=(0,0,0.03)) | mat("grate", color=(0.2,0.2,0.22), roughness=0.6, metallic=0.6)
+_col = cyl(0.095,0.62, segs=24, at=(0,0,0.36)) | add(cyl(0.11,0.04, segs=24, at=(0,0,0.64))) | add(sphere(0.095, segs=20) | scale(1,1,0.75) | move(0,0,0.68)) | mat("toretgreen", color=(0.04,0.3,0.14), roughness=0.35, metallic=0.55)
+_bull = sphere(0.062, segs=16) | scale(1.1,1,1.05) | move(0.11,0,0.55) | add(sphere(0.042, segs=14) | scale(1.2,1,0.85) | move(0.165,0,0.525)) | add([tube([(0.1,s*0.045,0.59),(0.11,s*0.1,0.62),(0.12,s*0.095,0.67)], r=0.011) for s in [-1,1]]) | add([sphere(0.018, segs=8, at=(0.09,s*0.062,0.575)) for s in [-1,1]]) | mat("toretgreen", color=(0.04,0.3,0.14), roughness=0.35, metallic=0.55)
+_eye = [sphere(0.009, segs=8, at=(0.17,s*0.022,0.56)) for s in [-1,1]] | mat("gold", color=(1,0.8,0.3), roughness=0.22, metallic=1.0)
+body = _base | add(_col) | add(_bull) | add(_eye)

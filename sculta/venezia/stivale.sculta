@@ -1,0 +1,8 @@
+smooth(30)
+def ell(z, a, b, dx=0) = (z, [(a*cos(2*pi*i/28)+dx, b*sin(2*pi*i/28)) for i in range(28)])
+_shaft = loft([ell(0.08,0.1,0.085), ell(0.25,0.095,0.08), ell(0.42,0.1,0.085), ell(0.47,0.11,0.095)], segs=28) | cut(cyl(0.08,0.3, segs=24, at=(0,0,0.42))) | mat("rubber", color=(1,0.78,0.05), roughness=0.25, metallic=0.0)
+_rim = torus(0.1,0.014, segs=28) | scale(1.08,0.92,1) | move(0,0,0.47) | mat("sole", color=(0.12,0.12,0.12), roughness=0.6, metallic=0.0) | add(cyl(0.079,0.01, segs=24, at=(0,0,0.33)) | mat("inner", color=(0.15,0.12,0.05), roughness=0.8, metallic=0.0))
+_foot = loft([ell(0.0,0.1,0.085,0.07), ell(0.08,0.1,0.085,0.07), ell(0.14,0.085,0.08,0.03)], segs=28) | mat("rubber", color=(1,0.78,0.05), roughness=0.25, metallic=0.0) | add(sphere(0.085, segs=20) | scale(1.1,1,0.8) | move(0.15,0,0.07) | mat("rubber", color=(1,0.78,0.05), roughness=0.25, metallic=0.0))
+_sole = box(0.36,0.18,0.03) | bevel(all,0.03,segs=2) | move(0.05,0,0.012) | mat("sole", color=(0.12,0.12,0.12), roughness=0.6, metallic=0.0)
+_lion = text3d("VE", height=0.06, depth=0.006) | rot(90,0,90) | move(0.1,0,0.3) | mat("red", color=(0.8,0.08,0.1), roughness=0.5, metallic=0.0)
+stivale = _shaft | add(_rim) | add(_foot) | add(_sole) | add(_lion)

@@ -23,6 +23,7 @@ body.day #vig{background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba
 #hpfill{height:100%;background:linear-gradient(90deg,#e8251a,#f5b041);width:100%}
 #cover{background:linear-gradient(#2f7a4a,#1d4a2e);display:none}
 #cover.on{display:flex}
+@media(max-width:700px){#hud #cover.on{position:fixed;left:max(10px,env(safe-area-inset-left));top:146px;min-height:0;padding:4px 10px;max-width:60vw}#cover.on small{display:none}}
 #mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:70px;width:128px;height:112px;border:2px solid var(--ochre);border-radius:6px;image-rendering:pixelated;background:#170c12aa;pointer-events:none}
 #obj{position:fixed;left:max(10px,env(safe-area-inset-left));top:70px;font-size:13px;font-weight:600;max-width:46vw;color:#fbeedd;text-shadow:0 1px 0 #000,0 0 6px #000;pointer-events:none}
 #msg{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-family:Bungee,Impact,sans-serif;font-size:clamp(18px,4vw,30px);color:var(--ochre);text-shadow:0 3px 0 #000,0 0 12px #000;pointer-events:none;text-align:center;opacity:0;transition:opacity .3s;padding:0 12px;width:min(92vw,720px)}
@@ -83,6 +84,10 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
 .city[data-city=pa]{background:linear-gradient(#d0508a,#241a20);box-shadow:0 5px 0 #120a10}.city[data-city=pa] small{color:#ffc0dc}
 .city[data-city=rm]{background:linear-gradient(#9a2030,#5a0f1a);box-shadow:0 5px 0 #2e0810}.city[data-city=rm] small{color:#f6c840}
 .city[data-city=mi]{background:linear-gradient(#55627a,#2c3446);box-shadow:0 5px 0 #161b26}
+.city[data-city=ca]{background:linear-gradient(#a87a14,#644406);box-shadow:0 5px 0 #34230a}.city[data-city=ca] small{color:#fff0b8}
+.city[data-city=fi]{background:linear-gradient(#7a3fb0,#421c68);box-shadow:0 5px 0 #220c3a}.city[data-city=fi] small{color:#eed8ff}
+.city[data-city=to]{background:linear-gradient(#80502c,#40240f);box-shadow:0 5px 0 #221206}.city[data-city=to] small{color:#ffdcae}
+.city[data-city=ba]{background:linear-gradient(#54862c,#29470f);box-shadow:0 5px 0 #152606}.city[data-city=ba] small{color:#e8ffc0}
 .city:hover{filter:brightness(1.1)}
 @media(max-width:560px){.city p{display:none}.city .cn{font-size:24px}.city .legend canvas{width:26px;height:26px}.arches{height:40px}.arches i{width:30px}#compass{font-size:12px;bottom:auto;top:116px;left:max(10px,env(safe-area-inset-left));transform:none}#obj{max-width:55vw}#mm{width:96px;height:84px}.box{font-size:12px;padding:3px 6px;gap:5px}#hpbar{width:52px}.box canvas{width:18px;height:18px}#hud{gap:5px}}
 @media(max-height:500px){#compass{top:98px;left:max(10px,env(safe-area-inset-left));transform:none}}
@@ -1265,7 +1270,7 @@ function update(dt){
   if(ml>0){const fx=P.x+Math.sign(mx)*.4,fy=P.y+Math.sign(my)*.4;if(cell(fx,P.y)==='X'||cell(P.x,fy)==='X'){if(doorOpen)return finish(true);if(msgT<=0)say(`Porta chiusa: trova ancora ${need-coll} ${C.col.many}`,1.8)}}
   const pc=covered(P.x,P.y);$('cover').classList.toggle('on',pc);
   P.cd-=dt;P.flash-=dt;P.tramCd-=dt;if((fireHeld||fireTap||gpFire||K.Space||K.ControlLeft)&&P.cd<=0){shoot();fireTap=false}P.kick=Math.max(0,(P.kick||0)-dt*5.5);
-  for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(it.k==='q'){it.got=true;coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(coll>=need&&!doorOpen){doorOpen=true;say(C.txt.opened,3.5);bell()}else say(C.col.got(need-coll)+(rnd()<.6?' · «'+pick(C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+30);say(C.txt.hpPickK?C.txt.hpPickK[it.k]||C.txt.hpPick:it.k==='r'?C.txt.hpPick2:C.txt.hpPick,1.4)}else{P.ammo+=C.ammoN||25;say(C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
+  for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(C.pickUp&&C.pickUp(it))continue;if(it.k==='q'){it.got=true;coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(coll>=need&&!doorOpen){doorOpen=true;say(C.txt.opened,3.5);bell()}else say(C.col.got(need-coll)+(rnd()<.6?' · «'+pick(C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+(C.id==='fi'&&it.k==='r'?100:30));say(C.txt.hpPickK?C.txt.hpPickK[it.k]||C.txt.hpPick:it.k==='r'?C.txt.hpPick2:C.txt.hpPick,1.4)}else{P.ammo+=C.ammoN||25;say(C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
   buildFlow();let fight=0;
   for(const f of foes){
     if(f.dead){if(f.z>0){f.vz-=9*dt;f.z=Math.max(0,f.z+f.vz*dt)}continue}
@@ -1482,7 +1487,7 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
   const shaft=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,1,.2),lam(C.colCol||0xd8a868),pts.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(.27,.07,.27),lam(0xe9dcc4),pts.length*2),M4=new THREE.Matrix4();
   pts.forEach(([a,b],i)=>{shaft.setMatrixAt(i,M4.makeTranslation(a,.5,b));cap.setMatrixAt(i*2,M4.makeTranslation(a,.035,b));cap.setMatrixAt(i*2+1,M4.makeTranslation(a,.82,b))});
   for(const m of[shaft,cap]){m.castShadow=m.receiveShadow=true;WORLD.add(m)}
-  if(C.id==='bo')buildBologna3d();if(C.id==='na')buildNapoli3d();if(C.id==='mi')buildMilano3d();if(C.id==='rm')buildRoma3d();if(C.id==='pa')buildPalermo3d();if(C.id==='ve')buildVenezia3d();if(C.id==='ca')buildCagliari3d();if(C.id==='na')buildMaradona()}
+  if(C.id==='bo')buildBologna3d();if(C.id==='na')buildNapoli3d();if(C.id==='mi')buildMilano3d();if(C.id==='rm')buildRoma3d();if(C.id==='pa')buildPalermo3d();if(C.id==='ba')buildBari3d();if(C.id==='ve')buildVenezia3d();if(C.id==='ca')buildCagliari3d();if(C.id==='na')buildMaradona();if(C.id==='fi')buildFirenze3d()}
 
 // a sculpted landmark: static parts merged per material, named nodes kept for animation
 function glbStatic(key,keep=/^$/){const src=GLB[key];if(!src)return null;const root=src.clone(true);root.updateMatrixWorld(true);const g=new THREE.Group(),st=[],nodes={};
@@ -1746,7 +1751,7 @@ function buildMilano3d(){
   for(const [x,z,ty,r]of C.parked){const c=carModel(ty);c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
 function mkSfoglia(){const g=new THREE.Group(),gold=new THREE.MeshStandardMaterial({color:0xd89a48,roughness:.45,emissive:0x2a1400});g.add(cyl(.2,.2,.02,lam(0xf4f0ea),0,.01,0,24));for(let i=0;i<7;i++){const r=.16-i*.017,t=new THREE.Mesh(new THREE.TorusGeometry(r,.022,8,20,Math.PI),gold);t.rotation.x=-Math.PI/2;t.rotation.z=0;t.scale.set(1,1.35,1);t.position.set(0,.04+i*.012,-.06+i*.018);g.add(t)}for(let i=0;i<9;i++)g.add(sph(.012,lam(0xffffff,{emissive:0x505050}),(rnd()-.5)*.2,.12,(rnd()-.3)*.12));return bake(g)}
 function mkColl(){const S=glbStatic(C.col.mdl,C.col.keep);let g;if(S){g=S.g;g.scale.setScalar(C.col.sc);g.traverse(o=>{if(o.isMesh)o.castShadow=false})}else{g=new THREE.Group();g.add(sph(.15,lam(0xffd040,{emissive:0x604000}),0,.15,0))}const w=new THREE.Group();w.add(g);const halo=glowS(0xffe070,1.3);halo.position.y=.25;w.add(halo);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,3,16,1,true),new THREE.MeshBasicMaterial({color:0xffe070,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1.5;w.add(beam);w.userData.coll=1;w.userData.nodes=S?S.nodes:{};return w}
-function mkItem3(it){if(it.k==='q'){it.m=mkColl();ENTS.add(it.m);return}it.m=C.id==='ca'?mkCaItem(it.k):C.id==='ve'?mkVeItem(it.k):C.id==='pa'?mkPaItem(it.k):C.id==='rm'?mkRomaItem(it.k):C.id==='mi'?(it.k==='a'?mkCotoBox():it.k==='r'?mkRisotto():mkPanettone()):C.id==='na'?(it.k==='h'?mkBaba():it.k==='r'?mkSfoglia():mkPizzaBox()):(it.k==='h'?mkMorta():bake(mkBox()));it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k!=='a'?0xff90a0:0xffc060,.6);gs.position.y=.15;it.m.add(gs);ENTS.add(it.m)}
+function mkItem3(it){if(it.k==='q'){it.m=mkColl();ENTS.add(it.m);return}it.m=C.id==='ba'?mkBaItem(it.k):C.id==='fi'?mkFiItem(it.k):C.id==='ca'?mkCaItem(it.k):C.id==='ve'?mkVeItem(it.k):C.id==='pa'?mkPaItem(it.k):C.id==='rm'?mkRomaItem(it.k):C.id==='mi'?(it.k==='a'?mkCotoBox():it.k==='r'?mkRisotto():mkPanettone()):C.id==='na'?(it.k==='h'?mkBaba():it.k==='r'?mkSfoglia():mkPizzaBox()):(it.k==='h'?mkMorta():bake(mkBox()));it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k!=='a'?0xff90a0:0xffc060,.6);gs.position.y=.15;it.m.add(gs);ENTS.add(it.m)}
 const CLIP=[new THREE.Plane(new THREE.Vector3(1,0,0),-1.02),new THREE.Plane(new THREE.Vector3(-1,0,0),MW-1.02)];
 function carModel(type){const w=new THREE.Group(),src=GLB[type];w.userData={type,wheels:[]};if(RND)RND.localClippingEnabled=true;
   if(!src){w.add(box(1.1,.35,.48,lam(0x888888),0,.28,0));return w}
@@ -2249,8 +2254,8 @@ function render3d(now){if(!RND)return;const t=now/1000;
     for(const c of CARS){if(!c.obj||c.obj.userData.type!==c.type){if(c.obj)ENTS.remove(c.obj);c.obj=carModel(c.type);ENTS.add(c.obj)}const o=c.obj;o.visible=c.x>-2.5&&c.x<MW+2.5;o.position.set(c.x,0,c.y);o.rotation.y=c.dir>0?0:Math.PI;for(const w of o.userData.wheels)w.rotation.z-=c.v*.06}
     if(DUOMO&&C.id==='mi'&&DUOMO.fx){const F=DUOMO.fx;F.visible=doorOpen;if(doorOpen){F.userData.ar.position.y=3.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}}if(DUOMO&&C.id==='mi'&&DUOMO.nodes.door_l){const n=DUOMO.nodes,tg=doorOpen?-1.3:0;n.door_l.rotation.y+=(tg-n.door_l.rotation.y)*.04;n.door_r.rotation.y=-n.door_l.rotation.y;if(n.glow_in)n.glow_in.visible=doorOpen}
     for(const it of items){it.m.visible=!it.got;if(!it.got){if(it.k==='q'&&C.col.live)C.col.live(it,t);else if(it.k==='q'){it.m.position.set(it.x,.12+Math.sin(t*2.4+it.x)*.06,it.y);it.m.children[0].rotation.y=t*1.6+it.y;it.m.children[1].material.opacity=.7+.3*Math.sin(t*5+it.x)}else{it.m.position.set(it.x,.06+Math.sin(t*2.4+it.x)*.04,it.y);it.m.rotation.y=t*1.2+it.y}}}
-    const S=pool(ENTS.userData.shots,shots.length,C.shot==='pz'?mkPizzaShot:C.shot==='ct'?mkCotoShot:C.shot==='gu'?mkGuaShot:C.shot==='ar'?mkArShot:C.shot==='ci'?mkCiShot:C.shot==='mur'?mkMurShot:mkShot);shots.forEach((s,i)=>{S[i].position.set(s.x,s.z,s.y);S[i].rotation.set(t*9,t*7,0)});
-    const B=pool(ENTS.userData.bolts,bolts.length,C.bolt==='bt'?mkBotto:C.bolt==='bn'?mkBanco:C.bolt==='pl'?mkPallini:C.bolt==='mg'?mkMurano:C.bolt==='sa'?mkSandBall:mkBolt);bolts.forEach((b,i)=>{B[i].position.set(b.x,b.z,b.y);B[i].rotation.y=t*3});
+    const S=pool(ENTS.userData.shots,shots.length,C.shot==='bur'?mkBuShot:C.shot==='pz'?mkPizzaShot:C.shot==='ct'?mkCotoShot:C.shot==='gu'?mkGuaShot:C.shot==='ar'?mkArShot:C.shot==='ci'?mkCiShot:C.shot==='mur'?mkMurShot:C.shot==='cnt'?mkCntShot:mkShot);shots.forEach((s,i)=>{S[i].position.set(s.x,s.z,s.y);S[i].rotation.set(t*9,t*7,0)});
+    const B=pool(ENTS.userData.bolts,bolts.length,C.bolt==='mtr'?mkMatt:C.bolt==='bt'?mkBotto:C.bolt==='bn'?mkBanco:C.bolt==='pl'?mkPallini:C.bolt==='mg'?mkMurano:C.bolt==='sa'?mkSandBall:C.bolt==='mn'?mkFiBolt:mkBolt);bolts.forEach((b,i)=>{B[i].position.set(b.x,b.z,b.y);B[i].rotation.y=t*3});
     // lapilli: glowing rocks with a red ring where each will land
     const vr=C.hazard==='vesuvio'?VES.rocks:[],live=vr.filter(r=>r.delay<=0),ring=vr.filter(r=>cell(r.tx,r.ty)!=='p'&&cell(r.tx,r.ty)!=='W');
     const RK2=pool(RK,live.length,()=>{const g=new THREE.Group();g.add(sph(.13,new THREE.MeshBasicMaterial({color:0xff8a2a})),glowS(0xff6a1a,1.1));return g});live.forEach((r,i)=>{RK2[i].position.set(r.x,r.z,r.y);RK2[i].rotation.y=t*5});
@@ -2762,7 +2767,8 @@ buildCards=function(){
     ['rm','Roma','Trova i <em>7 biglietti dell\'autobus</em>, poi entra nel Colosseo.',[['cg','Cinghiale da cassonetto'],['ga','Gabbiano reale'],['ce','Centurione (foto 10 €)']],'Tassinari e buche.',[['kc','Carbonara'],['ka','Amatriciana'],['kp','Cacio e pepe']],['gu','Guanciale']],
     ['pa','Palermo','Adotta i <em>7 cani randagi</em>, poi portali al Teatro Massimo.',[['mf','Mafioso con la lupara'],['pc','Picciotto del pizzo'],['mt','Motorino sul marciapiede']],'Il traffico caotico.',[['cno','Cannolo'],['gra','Granita']],['ar','Arancine']],
     ['ve','Venezia','Trova i <em>7 stivali di gomma</em>, poi entra in San Marco.',[['mv','Venditore di "vetro di Murano"'],['am','Ambulante di gondole luminose'],['c','Piccione'],['u','Gabbiano']],'Acqua alta. Se i turisti ti chiudono, spara: scappano.',[['spz','Spritz']],['ci','Cicchetti']],
-    ['ca','Cagliari','Ritrova le <em>7 bottiglie di sabbia rubata</em>, poi entra nel Bastione.',[['pe','Pecora (carica a testa bassa)'],['pn','Pecora nera'],['ls','Turista ladro di sabbia']],'Il maestrale. Il pastore è innocuo, anche se urla.',[['fil','Filu ’e ferru']],['mur','La murra: gridi un numero']]];
+    ['ca','Cagliari','Ritrova le <em>7 bottiglie di sabbia rubata</em>, poi entra nel Bastione.',[['pe','Pecora (carica a testa bassa)'],['pn','Pecora nera'],['ls','Turista ladro di sabbia']],'Il maestrale. Il pastore è innocuo, anche se urla.',[['fil','Filu ’e ferru']],['mur','La murra: gridi un numero']],
+    ['fi','Firenze','Stacca i <em>7 lucchetti dell\'amore</em>, poi entra in Duomo.',[['cal','Calciante del calcio storico'],['mac','Macellaio della fiorentina'],['pel','Pellettiere di San Lorenzo'],['ame','Studentessa in Erasmus']],'Le telecamere della ZTL. Fiorentina = salute piena.',[['lam','Lampredotto'],['bis','Fiorentina']],['cbx','Cantucci']]];
   const it=([k,t])=>`<span class="it" data-k="${k}">${t}</span>`,sec=(h,x)=>`<span class="sec"><b>${h}</b>${x}</span>`;
   $('cities').innerHTML=L.map(([id,n,goal,foes,haz,hp,am])=>`<button class="city" data-city="${id}"><span class="cn">${n} 3D</span><small>${CITIES[id].txt.tag}</small>${sec('Obiettivo',goal)}${sec('Nemici',foes.map(it).join('')+`<span class="note">Occhio anche a: ${haz}</span>`)}${sec('Vite (salute)',hp.map(it).join(''))}${sec('Colpi',it(am))}</button>`).join('');
   document.querySelectorAll('.city .it').forEach(s=>{const sp=SP[s.dataset.k];if(sp)s.prepend(canvasOf(64,64,g=>g.drawImage(sp.can[0],0,0)))});
@@ -2891,7 +2897,7 @@ buildGun=()=>{const g=new THREE.Group(),S=(c,r,m,o)=>new THREE.MeshStandardMater
   const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT(),color:0xffe0a0,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));fl.scale.set(.26,.26,1);fl.position.z=-.27;g.add(fl);
   g.userData={band,ld,fl,bx:.15};return g};
 // ---- bloom and colour grading, drawn by hand so nothing has to be downloaded; dropped by itself on slow phones
-const FXG={ca:{b:.2,th:1.25,lift:[.004,.005,.008],gain:[1.04,1.02,.98],sat:1.1,vig:.24},bo:{b:.62,th:.85,lift:[.016,.008,.026],gain:[1.06,1,1.02],sat:1.02,vig:.5},na:{b:.22,th:1.25,lift:[.004,.005,.008],gain:[1.05,1.015,.97],sat:1.08,vig:.26},mi:{b:.24,th:1.2,lift:[.005,.006,.009],gain:[1,1.01,1.04],sat:1.1,vig:.28},rm:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.07,1.01,.94],sat:1.05,vig:.3},pa:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.06,1.01,.95],sat:1.06,vig:.28},ve:{b:.26,th:1.2,lift:[.005,.006,.008],gain:[1.03,1.01,.99],sat:1.06,vig:.26}};
+const FXG={ba:{b:.2,th:1.25,lift:[.004,.005,.008],gain:[1.04,1.02,.98],sat:1.12,vig:.24},fi:{b:.2,th:1.25,lift:[.006,.004,.004],gain:[1.05,1.01,.96],sat:1.1,vig:.25},ca:{b:.2,th:1.25,lift:[.004,.005,.008],gain:[1.04,1.02,.98],sat:1.1,vig:.24},bo:{b:.62,th:.85,lift:[.016,.008,.026],gain:[1.06,1,1.02],sat:1.02,vig:.5},na:{b:.22,th:1.25,lift:[.004,.005,.008],gain:[1.05,1.015,.97],sat:1.08,vig:.26},mi:{b:.24,th:1.2,lift:[.005,.006,.009],gain:[1,1.01,1.04],sat:1.1,vig:.28},rm:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.07,1.01,.94],sat:1.05,vig:.3},pa:{b:.26,th:1.2,lift:[.006,.005,.004],gain:[1.06,1.01,.95],sat:1.06,vig:.28},ve:{b:.26,th:1.2,lift:[.005,.006,.008],gain:[1.03,1.01,.99],sat:1.06,vig:.26}};
 let FX=null,FXOFF=false;function fxInit(){const vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(f,un)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:f,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false}),rt=(s=0)=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:s,depthBuffer:s>0});
   const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),sc=new THREE.Scene();q.frustumCulled=false;sc.add(q);
   FX={w:0,h:0,q,sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),A:rt(LOWGPU?2:4),B:[rt(),rt(),rt(),rt()],
@@ -3428,6 +3434,843 @@ BO.onRender=((o)=>function(t){if(o)o.apply(this,arguments);
 // glass breaking where a bottle ends
 {const up=update;update=function(dt){const was=C===BO?bolts.slice():[];up(dt);for(const b of was)if(b.dead&&(b.k==='su'||b.k==='sl')){snd(2600,.07,'square',.05,-900);snd(3400,.09,'triangle',.06,-1500,.04);noise(.16,.12,6000,2500)}}}
 }}
+// ================= Firenze: textures, sprites and the town plan =================
+const fiShut=['#3f5a3a','#4a3a2a','#2f4a44','#6a4a2e'];
+function fiUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,900,['#0002','#fff2','#0001','#6a4a2a14']);
+  g.fillStyle='#8c8478';g.fillRect(0,0,64,3);g.fillStyle='#0003';g.fillRect(0,3,64,1.5);g.fillStyle='#9a9286';g.fillRect(0,32,64,2.5);
+  for(const y of[9,40]){const sc=fiShut[rnd()*4|0];for(const x of[10,40]){g.fillStyle='#8c8478';g.fillRect(x-2,y-2,18,25);g.beginPath();g.arc(x+7,y-1,9,Math.PI,0);if(y<20)g.fill();
+      const shut=rnd()<.3;g.fillStyle=shut?sc:'#1e2630';g.fillRect(x,y,14,21);
+      if(shut){g.fillStyle='#0004';for(let i=y+1;i<y+21;i+=2)g.fillRect(x,i,14,.7);g.fillRect(x+6.6,y,.8,21)}else{g.fillStyle='#8fb0c8';g.fillRect(x+1,y+1,5,6);g.fillStyle='#e8dfc8';g.fillRect(x+6.6,y,.8,21);g.fillRect(x,y+9,14,.8);g.fillStyle=sc;g.fillRect(x-6,y,4.5,21);g.fillRect(x+15.5,y,4.5,21)}
+      g.fillStyle='#9a9286';g.fillRect(x-4,y+21,22,2.5);
+      if(rnd()<.18){g.fillStyle='#b8602a';g.fillRect(x+3,y+18,8,3);g.fillStyle=pick2(['#c8203a','#f0f0e8','#e86a20']);g.fillRect(x+2,y+15,10,3)}}}}
+function fiFacade(base,lower){const t=texOf(64,128,g=>{fiUpper(g,base);
+  // the ground floor in rough blocks of pietra serena
+  g.fillStyle='#a89c88';g.fillRect(0,64,64,64);for(let y=64;y<124;y+=10)for(let x=((y/10)%2)*-9;x<64;x+=18){g.fillStyle=hex('#a89c88',(rnd()*24-12)|0);g.fillRect(x+.7,y+.7,16.6,8.6)}g.fillStyle='#8c8478';g.fillRect(0,63,64,3);
+  const shop=(bg,title,fg,fill)=>{g.fillStyle='#5a5248';g.fillRect(8,74,48,54);g.beginPath();g.arc(32,86,24,Math.PI,0);g.fill();g.fillStyle='#1a120c';g.fillRect(11,84,42,44);fill();g.fillStyle=bg;g.fillRect(7,71,50,10);txt(g,title,32,76,title.length>11?4.4:5.4,fg,'900')};
+  if(lower==='lampredotto')shop('#7a1a14','LAMPREDOTTO','#ffe8a0',()=>{const gr=g.createLinearGradient(0,84,0,128);gr.addColorStop(0,'#ffe4ac');gr.addColorStop(1,'#a8682a');g.fillStyle=gr;g.fillRect(13,86,38,42);g.fillStyle='#d8d8d8';g.fillRect(13,104,38,6);for(let i=0;i<5;i++){g.fillStyle='#d8a050';g.beginPath();g.ellipse(17+i*7.5,101,3.4,2.6,0,0,7);g.fill()}});
+  else if(lower==='bistecche')shop('#20402a','BISTECCHE','#fff',()=>{g.fillStyle='#f0e8d8';g.fillRect(13,86,38,42);for(let i=0;i<3;i++){const x=32+(i-1)*12.5,y=100+(i%2)*14;g.fillStyle='#f0d8b0';g.beginPath();g.ellipse(x,y,6.4,9,.5-i*.4,0,7);g.fill();g.fillStyle='#a8202a';g.beginPath();g.ellipse(x+.4,y+.4,5,7.4,.5-i*.4,0,7);g.fill();g.fillStyle='#f4e8d0';g.fillRect(x-3.6,y-6,1.8,11);g.fillRect(x-3.6,y-1,5,1.5);g.fillStyle='#d86a70';g.fillRect(x+.5,y+2,3,1)}g.fillStyle='#8a5a2a';g.fillRect(13,88,38,2)});
+  else if(lower==='pelle')shop('#5a3418','VERA PELLE','#ffe8a0',()=>{g.fillStyle='#e8dcc0';g.fillRect(13,86,38,42);for(let i=0;i<9;i++){const x=15+(i%3)*12,y=92+(i/3|0)*12;g.fillStyle=pick2(['#8a4a20','#5a2a10','#a8202a','#1a1a1a','#c89040']);g.fillRect(x,y,9,8);g.strokeStyle='#3a2410';g.lineWidth=1;g.strokeRect(x+2,y-3,5,3)}});
+  else if(lower==='gelati')shop('#d8608a','GELATO ARTIGIANALE','#fff',()=>{g.fillStyle='#bfe8ee';g.fillRect(13,86,38,42);g.fillStyle='#f4f4f4';g.fillRect(13,106,38,22);for(let i=0;i<5;i++){g.fillStyle=pick2(['#8ad86a','#f0a0c0','#8a5a3a','#f8e080','#f07a3a']);g.beginPath();g.arc(17+i*7.5,105,4,Math.PI,0);g.fill()}});
+  else if(lower==='portone'){g.fillStyle='#8c8478';g.beginPath();g.arc(32,92,19,Math.PI,0);g.fill();g.fillRect(13,92,38,36);g.fillStyle='#3a2414';g.beginPath();g.arc(32,92,14,Math.PI,0);g.fill();g.fillRect(18,92,28,36);g.fillStyle='#1e120a';g.fillRect(31,78,2,50);g.fillStyle='#c9a24a';g.beginPath();g.arc(28,108,1.6,0,7);g.arc(36,108,1.6,0,7);g.fill()}
+  else{g.fillStyle='#4a4238';g.fillRect(10,82,44,42);g.fillStyle='#2a2018';for(const x of[18,32,46])g.fillRect(x,82,1.4,42);g.fillRect(10,96,44,1.4);g.fillRect(10,110,44,1.4);if(rnd()<.6){g.save();g.translate(32,104);g.rotate(-.1);const w=pick2(['DÉH','BOIA','GRULLO','TORNO SUBITO']);txt(g,w,0,0,w.length>6?6:9,'#111','900');txt(g,w,-1,-1,w.length>6?6:9,pick2(['#f0d040','#f05a5a','#c8a0f0']),'900');g.restore()}}
+  g.fillStyle='#8a8272';g.fillRect(0,124,64,4)});t.lay='na';return t}
+function fiArch(base){const t=texOf(64,128,g=>{fiUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle='#d8d0c0';g.fillRect(0,64,64,64);g.fillStyle='#8c8478';g.fillRect(0,64,64,4);
+  g.globalCompositeOperation='destination-out';g.beginPath();g.arc(32,96,25,Math.PI,0);g.lineTo(57,128);g.lineTo(7,128);g.fill();g.globalCompositeOperation='source-over';g.strokeStyle='#8c8478';g.lineWidth=2.5;g.beginPath();g.arc(32,96,26,Math.PI,0);g.stroke();g.fillStyle='#8c8478';g.fillRect(0,95,7,3);g.fillRect(57,95,7,3)});t.lay='na';return t}
+// marble of the Duomo: white, with green and pink inlays
+function fiMarble(kind,open){return texOf(64,128,g=>{g.fillStyle='#f4efe4';g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0001','#fff3','#a8988818']);const G='#2e5a48',R='#c8786a';
+  for(const y of[0,30,62,94,122]){g.fillStyle=G;g.fillRect(0,y,64,3);g.fillStyle=R;g.fillRect(0,y+4,64,1.6)}
+  const panel=(x,y,w,h)=>{g.strokeStyle=G;g.lineWidth=2;g.strokeRect(x,y,w,h);g.strokeStyle=R;g.lineWidth=1.4;g.strokeRect(x+3,y+3,w-6,h-6)};
+  for(const y of[9,39])for(const x of[5,37])panel(x,y,22,18);
+  if(kind==='door'){g.fillStyle=G;g.beginPath();g.moveTo(4,74);g.lineTo(32,50);g.lineTo(60,74);g.fill();g.fillStyle='#f4efe4';g.beginPath();g.moveTo(12,72);g.lineTo(32,55);g.lineTo(52,72);g.fill();g.fillStyle=R;g.beginPath();g.arc(32,66,4,0,7);g.fill();
+    g.fillStyle=G;g.fillRect(9,74,46,54);g.fillStyle=open?'#ffc060':'#5a3a1a';g.fillRect(13,82,38,46);g.beginPath();g.arc(32,84,19,Math.PI,0);g.fill();
+    if(open){g.fillStyle='#fff0c0';g.fillRect(25,80,14,48);g.fillStyle='#5a3a1a';g.fillRect(13,82,7,46);g.fillRect(44,82,7,46)}else{g.fillStyle='#2a1a0a';g.fillRect(31,66,2,62);g.fillStyle='#c9a24a';for(const y of[86,100,114])for(const x of[16,34])g.fillRect(x,y,13,9);g.fillStyle='#7a5a20';for(const y of[86,100,114])for(const x of[16,34])g.fillRect(x+3,y+2,7,5)}}
+  else for(const x of[9,39]){g.fillStyle=G;g.fillRect(x,76,16,40);g.beginPath();g.arc(x+8,76,8,Math.PI,0);g.fill();g.fillStyle='#1e2a38';g.fillRect(x+4,78,8,36);g.beginPath();g.arc(x+8,78,4,Math.PI,0);g.fill()}})}
+// Santa Maria Novella and Santa Croce: a pediment, a rose window and a portal
+const fiChurch=(stripe,accent)=>texOf(64,128,g=>{g.fillStyle='#f2ecdf';g.fillRect(0,0,64,128);speck(g,0,0,64,128,600,['#0001','#fff3']);for(let y=4;y<128;y+=12){g.fillStyle=stripe;g.fillRect(0,y,64,2.4)}
+  g.fillStyle=accent;g.beginPath();g.moveTo(0,26);g.lineTo(32,3);g.lineTo(64,26);g.fill();g.fillStyle='#f2ecdf';g.beginPath();g.moveTo(9,24);g.lineTo(32,8);g.lineTo(55,24);g.fill();
+  g.fillStyle=accent;g.beginPath();g.arc(32,45,13,0,7);g.fill();g.fillStyle='#2a3a68';g.beginPath();g.arc(32,45,9,0,7);g.fill();g.strokeStyle='#e8c050';g.lineWidth=1;for(let i=0;i<8;i++){g.beginPath();g.moveTo(32,45);g.lineTo(32+Math.cos(i*.785)*9,45+Math.sin(i*.785)*9);g.stroke()}
+  g.fillStyle=accent;g.beginPath();g.arc(32,92,17,Math.PI,0);g.fill();g.fillRect(15,92,34,36);g.fillStyle='#3a2414';g.beginPath();g.arc(32,92,11,Math.PI,0);g.fill();g.fillRect(21,92,22,36)});
+// rough brown stone of Palazzo Vecchio and Palazzo Pitti
+const fiRustic=(tone,win)=>texOf(64,128,g=>{g.fillStyle='#6a5a44';g.fillRect(0,0,64,128);for(let y=0;y<128;y+=9)for(let x=((y/9)%2)*-10;x<64;x+=20){g.fillStyle=hex(tone,(rnd()*36-18)|0);g.fillRect(x+1,y+1,18,7.4);g.fillStyle='#fff2';g.fillRect(x+2,y+1.5,16,1.4)}speck(g,0,0,64,128,700,['#0002','#fff1']);
+  if(win)for(const y of[24,68]){for(const x of[14,38]){g.fillStyle='#d8c8a0';g.fillRect(x-2,y-2,16,27);g.beginPath();g.arc(x+6,y-1,8,Math.PI,0);g.fill();g.fillStyle='#22262e';g.fillRect(x,y,12,23);g.beginPath();g.arc(x+6,y,6,Math.PI,0);g.fill();g.fillStyle='#d8c8a0';g.fillRect(x+5.4,y-4,1.2,27)}}});
+// the Uffizi: grey stone frames on white plaster
+const fiUffizi=()=>{const t=texOf(64,128,g=>{g.fillStyle='#ece4d2';g.fillRect(0,0,64,128);speck(g,0,0,64,128,600,['#0001','#fff3']);g.fillStyle='#8c8478';for(const y of[0,22,56,88])g.fillRect(0,y,64,4);for(const x of[0,30,60])g.fillRect(x,0,4,128);
+  for(const y of[30,64])for(const x of[10,40]){g.fillStyle='#8c8478';g.fillRect(x-2,y-2,18,22);g.beginPath();g.moveTo(x-3,y-2);g.lineTo(x+7,y-8);g.lineTo(x+17,y-2);g.fill();g.fillStyle='#22262e';g.fillRect(x,y,14,18);g.fillStyle='#ece4d2';g.fillRect(x+6.4,y,1.2,18)}
+  g.fillStyle='#22262e';for(const x of[6,37]){g.fillRect(x,100,20,28);g.beginPath();g.arc(x+10,100,10,Math.PI,0);g.fill()}});return t};
+const fiFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){g.fillStyle=hex(tone,(rnd()*22-11)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2);if(y%2&&x===cells-1)g.fillRect(.6,y*s+.6,s/2-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff2'])});
+const FIWATER=texOf(64,64,g=>{g.fillStyle='#5a7a4a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#86a468':'#465f3c';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
+const FISKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.55,'#a8c8e4');gr.addColorStop(.86,'#f6e2c0');gr.addColorStop(1,'#eccc9c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const sx=1.9/6.2832*w,sg=g.createRadialGradient(sx,60,2,sx,60,90);sg.addColorStop(0,'rgba(255,244,214,1)');sg.addColorStop(.2,'rgba(255,224,170,.6)');sg.addColorStop(1,'rgba(255,210,150,0)');g.fillStyle=sg;g.fillRect(sx-90,0,180,140);
+  const hz=h-8;for(const [col,base,amp]of[['#9aa4b4',14,14],['#7a8a62',6,10]]){g.fillStyle=col;g.beginPath();g.moveTo(0,hz+2);for(let x=0;x<=w;x+=32)g.lineTo(x,hz-base-rnd()*amp);g.lineTo(w,hz+2);g.fill()}
+  for(let i=0;i<70;i++){const x=rnd()*w;g.fillStyle='#2e4a30';g.beginPath();g.ellipse(x,hz-8,1.8,7+rnd()*4,0,0,7);g.fill()}
+  g.fillStyle='#d8b88c';g.fillRect(0,hz+2,w,8)});
+Object.assign(DRAW,{
+ cal:(g,f)=>{const s=f?3:0;g.fillStyle='#f0e8d8';g.fillRect(23,46,7,14-s);g.fillRect(35,46,7,11+s);for(const [x,c]of[[19,'#c8202a'],[33,'#f0c830']]){g.fillStyle=c;g.beginPath();g.ellipse(x+6,42,9,8,0,0,7);g.fill()}
+   g.fillStyle='#d89470';g.beginPath();g.moveTo(17,20);g.lineTo(47,20);g.lineTo(40,40);g.lineTo(24,40);g.fill();g.fillRect(10,20,8,18);g.fillRect(46,20,8,18);g.fillStyle='#2a1a10';g.fillRect(28,25,8,2);g.fillStyle='#d89470';g.beginPath();g.arc(32,13,8,0,7);g.fill();g.fillStyle='#1a100a';g.fillRect(26,15,12,7);g.fillRect(27,11,3,2);g.fillRect(34,11,3,2)},
+ mac:(g,f)=>{g.fillStyle='#3a3a42';g.fillRect(24,46,6,13);g.fillRect(34,46,6,13-(f?3:0));g.fillStyle='#e8e4da';g.fillRect(18,20,28,28);g.fillStyle='#c8202a';for(let x=18;x<46;x+=6)g.fillRect(x,20,3,28);g.fillStyle='#f4f4f0';g.fillRect(22,28,20,22);g.fillStyle='#8a1018';g.fillRect(26,34,6,5);g.fillRect(34,42,4,4);
+   g.fillStyle='#e8a080';g.beginPath();g.arc(32,13,9,0,7);g.fill();g.fillStyle='#4a2a18';g.fillRect(24,16,16,4);g.fillStyle='#f4f4f0';g.fillRect(23,2,18,6);g.fillStyle='#e8a080';g.fillRect(9,22,9,14);g.fillStyle='#c8d0d8';g.fillRect(3,6,13,15);g.fillStyle='#6a4018';g.fillRect(8,20,3,9)},
+ pel:(g,f)=>{g.fillStyle='#2a3a6a';g.fillRect(24,44,6,15);g.fillRect(34,44,6,15-(f?3:0));g.fillStyle='#6a3a1a';g.fillRect(20,20,24,27);g.fillStyle='#3a2010';g.fillRect(31,20,2,27);g.fillStyle='#d8a070';g.beginPath();g.arc(32,12,8,0,7);g.fill();g.fillStyle='#1a1010';g.fillRect(24,4,16,5);g.fillRect(27,15,10,3);
+   for(const [x,y,c]of[[6,30,'#a8202a'],[46,28,'#c89040'],[10,42,'#1a1a1a'],[44,42,'#8a4a20']]){g.strokeStyle='#3a2410';g.lineWidth=2;g.strokeRect(x+3,y-5,6,6);g.fillStyle=c;g.fillRect(x,y,12,10)}},
+ ame:(g,f)=>{g.fillStyle='#f2b898';g.fillRect(25,42,5,15);g.fillRect(35,42,5,15-(f?3:0));g.fillStyle='#e8e8f0';g.fillRect(23,56-0,8,4);g.fillRect(34,56-(f?3:0),8,4);g.fillStyle='#3a7ad8';g.fillRect(22,34,20,10);g.fillStyle='#f4f4f4';g.fillRect(22,21,20,14);txt(g,'ITALY',32,28,6,'#c8102e','900');
+   g.fillStyle='#f0d060';g.beginPath();g.ellipse(32,15,12,13,0,0,7);g.fill();g.fillStyle='#f2b898';g.beginPath();g.arc(32,13,7,0,7);g.fill();g.fillStyle='#111';g.fillRect(26,11,12,3);g.fillStyle='#f2b898';g.fillRect(14,24,8,4);g.fillStyle='#e8f4f8';g.fillRect(7,17,10,11);g.fillStyle='#ff6a1a';g.fillRect(8,20,8,8);g.fillRect(11,28,2,6)},
+ cnt:g=>{g.translate(32,32);g.rotate(-.5);g.fillStyle='#b8782a';g.beginPath();g.ellipse(0,0,26,12,0,0,7);g.fill();g.fillStyle='#e8b860';g.beginPath();g.ellipse(0,0,21,8,0,0,7);g.fill();g.fillStyle='#8a5020';for(const [x,y]of[[-12,0],[-2,-3],[8,2],[15,-1]]){g.beginPath();g.ellipse(x,y,3.4,2.4,0,0,7);g.fill()}g.setTransform(1,0,0,1,0,0)},
+ cbx:g=>{g.fillStyle='#a8703a';g.fillRect(12,30,40,26);g.fillStyle='#c89050';g.fillRect(12,30,40,6);for(const [x,y]of[[18,26],[28,22],[38,27],[24,30],[34,30]]){g.fillStyle='#e8b860';g.beginPath();g.ellipse(x+4,y,9,5,-.4,0,7);g.fill()}txt(g,'CANTUCCI',32,46,7,'#fff','900')},
+ lam:g=>{g.fillStyle='#e8b060';g.beginPath();g.ellipse(32,22,24,14,0,Math.PI,0);g.fill();g.fillStyle='#4a8a3a';g.fillRect(9,22,46,5);g.fillStyle='#8a4a34';g.fillRect(11,27,42,9);g.fillStyle='#e82a1a';g.fillRect(16,31,8,3);g.fillRect(36,28,9,3);g.fillStyle='#d89a48';g.beginPath();g.ellipse(32,36,23,11,0,0,Math.PI);g.fill()},
+ bis:g=>{g.fillStyle='#8a5a2a';g.beginPath();g.ellipse(32,36,29,20,0,0,7);g.fill();g.fillStyle='#5a2a14';g.beginPath();g.ellipse(32,33,23,16,0,0,7);g.fill();g.fillStyle='#b8404a';g.beginPath();g.ellipse(37,34,11,9,0,0,7);g.fill();g.fillStyle='#f4e8d0';g.fillRect(17,19,5,29);g.fillRect(17,31,24,4)},
+ luc:g=>{g.strokeStyle='#b8c0c8';g.lineWidth=6;g.beginPath();g.arc(32,26,13,Math.PI,0);g.lineTo(45,34);g.moveTo(19,26);g.lineTo(19,34);g.stroke();g.fillStyle='#e8b830';g.fillRect(12,30,40,28);g.fillStyle='#c8102e';g.beginPath();g.arc(26,40,5,0,7);g.arc(36,40,5,0,7);g.fill();g.beginPath();g.moveTo(21,42);g.lineTo(31,54);g.lineTo(41,42);g.fill()}});
+Object.assign(SP,{cal:mk('cal',2),mac:mk('mac',2),pel:mk('pel',2),ame:mk('ame',2),cnt:mk('cnt'),cbx:mk('cbx'),lam:mk('lam'),bis:mk('bis'),luc:mk('luc')});
+Object.assign(BEH,{cal:'k',mac:'i',pel:'w',ame:'i'});
+Object.assign(ST,{cal:{hp:4,sp:1.8,dmg:11,z:0,hs:1.02,ws:.7},mac:{hp:4,sp:1.2,dmg:9,z:0,hs:1,ws:.7},pel:{hp:3,sp:1.7,dmg:5,z:0,hs:1,ws:.6},ame:{hp:2,sp:1.5,dmg:6,z:0,hs:.97,ws:.55}});
+Object.assign(COLS,{cal:[0xff2028d0,0xff30c8f0,0xff7094d8,0xff101018],mac:[0xff2020c0,0xfff0f4f4,0xff30209a,0xffd8d0c8],pel:[0xff1a3a7a,0xff2a5aa0,0xff1a1a1a,0xff3090c8],ame:[0xff1a7af0,0xfff4f4f4,0xff60d0f0,0xffd87a3a],cnt:[0xff60b8e8,0xff2878b8,0xffa0e0f8],mn:[0xff1a7af0,0xffd8e0e8,0xff30a0ff,0xffffffff]});
+
+CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6},wh:{a:3,b:3,c:3,d:3,w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6,W:.4},full:'wMXNKVUT',noShop:'wMXNKVUT',colCol:0xd8d0c0,day:true,fog:[240,226,204],fogD:34,sunA:.9,
+  fogC:0xecdcc4,fogN:14,fogF:52,bgC:0xa8c8e4,sunI:2.4,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'ztl',wz:.3,ammoN:30,drop:.4,w:60,h:58,tr:14,
+  build(){const {m,set,rect,street,portico}=pen();
+    // ---- Santa Maria Novella, facade south on its square
+    rect(4,11,15,18,'q');rect(5,4,13,10,'N');street([[3,3],[3,20]],1);street([[3,3],[15,3]],1);street([[15,3],[15,20]],1);
+    // ---- San Lorenzo and the leather market in the lanes around it
+    rect(23,3,29,7,'w');rect(22,8,30,9,'q');rect(17,2,20,11,'q');street([[21,2],[34,2]],1);street([[31,2],[32,11]],1);street([[15,6],[17,6]],1);
+    // ---- Piazza del Duomo: the Baptistery, the cathedral with its marble flanks, the campanile
+    rect(19,11,48,23,'q');rect(30,14,44,19,'M');set(30,17,'X');rect(30,20,31,21,'M');rect(22,15,24,18,'Z');
+    street([[19,9],[19,11]],2);street([[27,9],[27,11]],2);street([[36,2],[36,11]],1);street([[44,3],[44,11]],1);street([[36,3],[55,3]],1);
+    // ---- the streets to the west and east
+    street([[15,13],[19,13]],2);street([[15,20],[19,21]],1);street([[48,17],[55,17],[55,3]],1);street([[48,22],[57,26],[57,46]],1);
+    // ---- Piazza della Repubblica, Via Roma and Via dei Calzaiuoli
+    rect(16,27,23,33,'q');street([[21,23],[21,27]],2);portico([[15,28],[15,33]],1);street([[2,30],[16,30]],2);street([[2,22],[2,46]],1);street([[9,19],[9,46]],1);
+    street([[28,23],[28,35]],3);street([[23,30],[28,30]],1);street([[21,33],[21,47]],2);street([[9,39],[21,39]],1);
+    street([[36,23],[36,35]],1);street([[44,23],[44,46]],1);street([[28,29],[57,29]],1);
+    // ---- Piazza della Signoria and Palazzo Vecchio
+    rect(25,35,35,41,'q');rect(36,36,41,42,'V');street([[35,35],[44,35]],2);street([[42,36],[42,46]],1);
+    // ---- the Uffizi: two long wings and the piazzale down to the river
+    rect(30,42,32,46,'q');rect(27,42,29,46,'U');rect(33,42,35,46,'U');street([[25,41],[25,46]],2);
+    // ---- Santa Croce
+    rect(45,31,52,39,'q');rect(53,32,56,38,'K');street([[44,35],[45,35]],2);street([[44,42],[57,42]],1);
+    // ---- the Lungarno, the Arno and its bridges
+    rect(1,47,58,48,'.');rect(0,49,59,52,'W');rect(1,53,58,53,'.');
+    rect(20,49,23,52,'.');rect(6,49,7,52,'.');rect(46,49,47,52,'.');
+    // ---- Oltrarno: Via Guicciardini, Palazzo Pitti, Santo Spirito
+    street([[21,53],[21,56]],2);rect(11,54,18,55,'q');rect(11,56,18,56,'T');street([[2,55],[57,55]],1);street([[7,53],[7,55]],2);street([[46,53],[46,55]],2);street([[33,53],[33,55]],1);
+    return skin(m,3120,'a','b','c','d')},
+  signs:[[10,11,['SANTA MARIA','NOVELLA']],[22,10,['PIAZZA','SAN LORENZO']],[20,3,['MERCATO','CENTRALE']],[25,12,['PIAZZA DEL','DUOMO']],[29,27,['VIA DEI','CALZAIUOLI']],[18,26,['PIAZZA DELLA','REPUBBLICA']],[26,34,['PIAZZA DELLA','SIGNORIA']],[48,30,['PIAZZA','SANTA CROCE']],[14,47,['LUNGARNO','']],[24,48,['PONTE','VECCHIO']],[13,54,['PIAZZA','PITTI']],[30,47,['GALLERIA','DEGLI UFFIZI']]],
+  graf:[[29,31,['O BISCHERO','']],[16,24,['LA BISTECCA','AL SANGUE!']],[41,30,['FIRENZE AI','FIORENTINI']],[10,35,['BOIA DÉH','']],[45,40,['CALCIO','STORICO']],[36,28,['VERA PELLE?','MAH']],[4,30,['TURISTA','TORNA A CASA']],[33,54,['DIACCIO','MARMATO']]],
+  tex(){seed=51;const F=b=>[fiFacade(b,'lampredotto'),fiFacade(b,'bistecche'),fiFacade(b,'portone'),fiFacade(b,'pelle'),fiFacade(b,'gelati'),fiFacade(b,'shut'),fiFacade(b,'portone')];
+    return{WT:{a:F('#e2b86a'),b:F('#d89a62'),c:F('#e8d4a8'),d:F('#c88060'),w:[fiRustic('#c8a874',true),fiRustic('#c8a874',false)],M:[fiMarble('wall'),fiMarble('wall')],X:[fiMarble('door',false),fiMarble('door',true)],
+        N:[fiChurch('#2e5a48','#2e5a48')],K:[fiChurch('#c8786a','#2e5a48')],V:[fiRustic('#b89868',true),fiRustic('#b89868',false),fiRustic('#b89868',true)],U:[fiUffizi()],T:[fiRustic('#c09458',true)]},
+      ARCH:[fiArch('#e2b86a'),fiArch('#e8d4a8')],SHOPS:['lampredotto','bistecche','pelle','gelati'].map(k=>texOf(64,64,g=>{const c=fiFacade('#d89a62',k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
+      water:[fiFacade('#e2b86a','shut')],
+      plaque:l=>texOf(64,128,g=>{const t=fiFacade('#e8d4a8','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4f0ea';g.fillRect(5,41,54,l[1]?19:12);g.strokeStyle='#8a2a1a';g.strokeRect(6.5,42.5,51,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#2a1a10','900'))}),
+      graffiti:l=>texOf(64,128,g=>{const t=fiFacade('#d89a62','shut');g.drawImage(t.c,0,0,64,128);g.save();g.translate(32,100);g.rotate(-.09);l.forEach((s,i)=>{if(!s)return;const z=s.length>9?5.6:s.length>6?7:11;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#f0d040':'#f4f4f4','900')});g.restore()})}},
+  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[fiFloor('#9a948c','#6e6860',4),fiFloor('#b8a080','#8a7456',5),fiFloor('#cfc2aa','#9c8e76',4),fiFloor('#9a948c','#6e6860',4),FIWATER],outFloor:0,vault:VAULT,sky:FISKY,
+  start:{x:9.5,y:16.5,a:0},menu:{x:22.5,y:17,a:0},exit:{x:30,y:17,label:'il Duomo'},
+  npcs:[[26.5,13,26.5,22],[46,33,51,38]],
+  lights:[],shot:'cnt',bolt:'mn',hpS:'lam',amS:'cbx',icon:'bis',band:['#6a2a8a','#f4f4f2','#6a2a8a'],noCorpse:'',
+  mus:{bpm:126,bass:[50,50,55,57,50,45,57,50],arp:[[74,78,81,78],[74,78,81,83],[79,83,86,83],[81,85,88,85],[74,78,81,86],[69,73,76,81],[73,76,81,85],[74,78,81,78]]},
+  mini(mg,s){mg.fillStyle='#f0e8d8';mg.fillRect(30*s,14*s,15*s,6*s);mg.fillRect(22*s,15*s,3*s,4*s);mg.fillStyle='#c86a40';mg.beginPath();mg.arc(42*s,17*s,3.2*s,0,7);mg.fill();mg.fillStyle='#b89868';mg.fillRect(36*s,36*s,6*s,7*s);miniDoor(mg,s,C)},
+  legend:[['cal','Calciante del calcio storico'],['mac','Macellaio della fiorentina'],['pel','Pellettiere di San Lorenzo'],['ame','Studentessa in Erasmus']],
+  kill:{cal:['Il calciante esce in barella, felice','Fallo! Ma l’arbitro non ha visto','Placcato il placcatore'],mac:['La bistecca ben cotta ha vinto','Il macellaio chiude per ferie','Mannaia a riposo'],pel:['Saldi di fine attività','Vera pelle… d’oca','La borsa è tornata sul banco'],ame:['Spritz rovesciato, Erasmus finito','«Oh my God!» e torna in Ohio','I tacchi hanno ceduto sul lastricato']},
+  brag:['Oh my God, so cute!'],
+  boarHit:['Placcato da un calciante!','Spallata da calcio storico!','Il calciante non fa prigionieri!'],
+  steal:n=>{const q='Vera pelle, amico! Me la paghi in cantucci!';talk(q,'pel');return n?`«${q}» Ti ha fregato ${n} cantucci per una borsa di finta pelle`:`«${q}» Non avevi niente: si è offeso`},
+  col:{mdl:'lucchetto',sc:.8,lab:'Lucchetti',emo:'🔒',one:'Lucchetto dell’amore',many:'lucchetti',pts:[[3,3],[18,3],[50,3],[57,44],[2,45],[21,51],[46,55]],
+    got:n=>n?`Lucchetto staccato! Ne mancano ${n}`:'',lines:['Tanto si sono lasciati','Il Ponte Vecchio ringrazia','Un amore in meno, pazienza','Chiave buttata in Arno, eh?']},
+  txt:{tag:'Lampredotto, bistecche e cantucci',blurb:'Stacca i 7 lucchetti dell’amore e il portone del Duomo si aprirà.',
+    go:'Via, si va!',coverS:'Sotto la loggia',coverT:'Al riparo',ammo:'Cantucci',noAmmo:'Cantucci finiti! Cerca un altro sacchetto',ammoPick:'Sacchetto di cantucci: +30',hpPick:'Lampredotto con la salsa verde! +30 salute',hpPick2:'Bistecca alla fiorentina, al sangue! Salute piena',
+    obj:n=>`Stacca ancora ${n} lucchetti per aprire il Duomo`,open:'Il Duomo è aperto: entra dal portone',opened:'Tutti i lucchetti staccati! Il Duomo si è aperto',all:'Piazze libere: Firenze respira!',
+    winT:'Firenze è salva',win:(tm,k,t)=>`Sei entrato in Duomo in ${tm}, con i 7 lucchetti staccati e ${k} nemici eliminati su ${t}. Stasera bistecca, e guai a chiederla ben cotta.`,
+    lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. «Maremma impestata, che figura». Riprova.`}};
+furnish(CITIES.fi,{seed:512,props:{views:[[22.5,17,0]]},
+  coll:[[3,3],[18,3],[50,3],[57,44],[2,45],[21,51],[46,55]],
+  foes:[['cal',8],['mac',7],['pel',7],['ame',9]],pick:[['h',9],['r',3],['a',18]],lamps:30,
+  obs(ob){ob('fneptune',34.2,36,.7,1.9,1.6);ob('fcol',19.5,30.5,.45,2.4,1);
+    for(const [x,y]of[[17.6,3.6],[17.6,6.8],[17.6,10],[20.4,5],[20.4,8.4],[23,8.8],[29,8.8]])ob('fbanco',x,y,.4,1,1.1);
+    ob('fcarro',48.5,20.5,.5,1.2,1.3);ob('fbanco',26.4,39.6,.4,1,1.1);
+    for(const [x,y]of[[12.5,17],[7,13],[46.5,37.6],[13,54.6]])ob('mz',x,y,.22,.6,.9)}});
+// ---------- Firenze: models, pickups, cantucci, cleavers, the ZTL cameras and the city in 3D ----------
+CGLB.fi=['calciante','macellaio','pellettiere','studentessa','lucchetto','neptune','turista','turista2'];
+{const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
+  Object.assign(MODELS,{cal:man('calciante',1.05),mac:man('macellaio',1.02),pel:man('pellettiere',1),ame:man('studentessa',.99)})}
+snapWalls(CITIES.fi);
+// ---- pickups: bags of cantucci (ammunition), lampredotto rolls and the fiorentina (full health)
+function mkCantucci(){const g=new THREE.Group(),bag=std(0xa8703a,.95),bis=std(0xe8b860,.8,0,{emissive:0x3a2008}),al=std(0xf4e4c0,.8);
+  g.add(cyl(.15,.12,.2,bag,0,.11,0,14),cyl(.163,.155,.035,std(0xc89050,.9),0,.215,0,14));
+  for(let i=0;i<9;i++){const b=mesh(sphG(.05,10,8),bis,Math.cos(i*2.4)*(.03+i*.008),.23+(i%3)*.03,Math.sin(i*2.4)*(.03+i*.008));b.scale.set(1.7,.6,.8);b.rotation.set(.3*(i%2),i*1.3,.4);g.add(b,sph(.014,al,b.position.x,b.position.y+.027,b.position.z))}
+  return bake(g)}
+function mkLampredotto(){const g=new THREE.Group(),bread=std(0xd89a48,.75,0,{emissive:0x301804}),meat=std(0x8a4a34,.6),green=std(0x3a9a3a,.5,0,{emissive:0x0a3a0a}),red=std(0xd8201a,.4);
+  g.add(cyl(.19,.19,.008,std(0xf4f0e4,.9),0,.008,0,20),cyl(.14,.12,.055,bread,0,.04,0,18));
+  for(let i=0;i<12;i++){const m=box(.07,.025,.05,meat,Math.cos(i*2.1)*.09,.082+(i%2)*.012,Math.sin(i*2.1)*.09);m.rotation.set(.3,i,.2);g.add(m)}
+  for(let i=0;i<7;i++){const v=sph(.022,i%3?green:red,Math.cos(i*.9)*.11,.105,Math.sin(i*.9)*.11);v.scale.y=.4;g.add(v)}
+  const top=mesh(sphG(.14,18,12),bread,0,.15,0);top.scale.set(1,.5,1);top.rotation.z=.12;g.add(top);return bake(g)}
+function mkBistecca(){const g=new THREE.Group(),wood=std(0x8a5a2a,.8),crust=std(0x5a2a14,.55),pink=std(0xc8485a,.45,0,{emissive:0x4a0814}),bone=std(0xf4e8d0,.5);
+  g.add(cyl(.23,.23,.035,wood,0,.02,0,24),box(.13,.03,.06,wood,.27,.02,0));const s=cyl(.165,.17,.075,crust,0,.075,0,18);s.scale.z=.78;g.add(s);const p=cyl(.1,.1,.008,pink,.03,.117,0,16);p.scale.z=.75;g.add(p);
+  g.add(box(.035,.04,.27,bone,-.09,.122,0),box(.18,.04,.035,bone,-.02,.122,0),glowS(0xff6040,.55));g.children[g.children.length-1].position.y=.16;return g}
+const mkFiItem=k=>k==='a'?mkCantucci():k==='r'?mkBistecca():mkLampredotto();
+// ---- what flies: cantucci from the launcher, cleavers and glasses of spritz at you
+const mkCntShot=()=>{const g=new THREE.Group(),a=mesh(sphG(.085,12,8),std(0xd8963c,.6,0,{emissive:0x6a3408,emissiveIntensity:.7}));a.scale.set(1.8,.55,.85);g.add(a);for(const [x,z]of[[-.07,.02],[.01,-.03],[.08,.01]]){const n=sph(.026,std(0xfff0cc,.5,0,{emissive:0x5a4a20}),x,.04,z);n.scale.set(1.3,.6,1);g.add(n)}g.add(glowS(0xffb040,.34));return g};
+const mkFiBolt=()=>{const g=new THREE.Group(),cl=new THREE.Group(),sp=new THREE.Group(),steel=std(0xd8e0ea,.15,1,{emissive:0x30384a});
+  cl.add(box(.19,.15,.025,steel,.05,0,0),box(.14,.038,.038,std(0x6a3a18,.7),-.11,-.04,0),glowS(0xff5040,.45));
+  sp.add(cyl(.075,.055,.12,std(0xff6a1a,.15,0,{emissive:0xc83a00,emissiveIntensity:.8,transparent:true,opacity:.9}),0,.04,0,14),cyl(.008,.008,.09,std(0xe8f4fa,.1,.3),0,-.06,0,6),cyl(.04,.04,.008,std(0xe8f4fa,.1,.3),0,-.105,0,12),glowS(0xff9030,.45));
+  g.add(cl,sp);g.userData={cl,sp};return g};
+const fiThrower=b=>{let k='ame',bd=1e9;for(const f of foes){if(f.dead||BEH[f.k]!=='i')continue;const d=Math.hypot(f.x-b.sx,f.y-b.sy);if(d<bd){bd=d;k=f.k}}return k};
+const FISAY={mac:['Ben cotta?! In casa mia?!','La fiorentina si mangia al sangue!','Du’ dita alta, o nulla!','Ti fo a fette, bischero!','Ketchup sulla bistecca? Ora ti sistemo!'],
+  ame:['Oh my God, so cute!','Ciao bella! Grazie mille!','Where is the Ponte Veccio?','One cappuccino after dinner, please!','I live here now! Since three weeks!','Spritz number seven!'],
+  cal:['Fatti sotto!','Un si passa!','Forza Azzurri di Santa Croce!','Ti butto in Arno!'],
+  pel:['Vera pelle, amico!','Prezzo da amico, guarda!','Tocca, tocca: morbidissima!']};
+CITIES.fi.vl=FISAY;
+Object.defineProperty(CITIES.fi,'brag',{get:()=>FISAY[bolts.length?fiThrower(bolts[bolts.length-1]):'ame'],configurable:true});
+const fiCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(FISAY[k]);talk(q,k);if(msgT<=0)say('«'+q+'»',1.8)};
+Object.assign(WAKE,{cal:()=>{grunt(1.2);fiCry('cal')},mac:()=>{snd(1900,.1,'square',.05,-900);noise(.12,.08,3000,900);fiCry('mac')},pel:()=>{snd(300,.09,'square',.06);fiCry('pel')},ame:()=>{[1047,1319,1760].forEach((f,i)=>snd(f,.09,'sine',.06,0,i*.09));fiCry('ame')}});
+// ---- props
+Object.assign(PROPS,{
+  fneptune(){const g=new THREE.Group(),S=glbStatic('neptune');if(S){S.g.scale.setScalar(.8);g.add(S.g)}else g.add(cyl(.7,.75,.3,std(0xf0ece0,.6),0,.15,0,8));return g},
+  fcol(){const g=new THREE.Group(),st=std(0xd8d0bc,.8),br=std(0x8a7a50,.4,.6);g.add(cyl(.42,.46,.14,st,0,.07,0,16),box(.34,.4,.34,st,0,.34,0),cyl(.1,.12,2.3,st,0,1.68,0,14),box(.3,.12,.3,st,0,2.9,0),cyl(.05,.11,.34,br,0,3.14,0,10),sph(.07,br,0,3.38,0));return g},
+  fbanco(o){const g=new THREE.Group(),wood=std(0x6a4020,.8),red=std(0xb8202a,.8),white=std(0xf0e8d8,.8),col=[0x8a4a20,0x5a2a10,0xa8202a,0x1a1a1a,0xc89040].map(c=>std(c,.45));
+    g.add(box(.8,.06,.46,wood,0,.42,0));for(const x of[-.37,.37])for(const z of[-.2,.2])g.add(cyl(.02,.02,1.15,wood,x,.57,z,6));for(let i=0;i<6;i++){const t=box(.15,.025,.66,i%2?white:red,-.375+i*.15,1.17,.02);t.rotation.x=.16;g.add(t)}
+    for(let i=0;i<6;i++){const x=-.28+(i%3)*.28,z=i<3?-.1:.11,c=col[(i+(o.x|0))%5];g.add(box(.17,.13,.09,c,x,.52,z),box(.08,.05,.012,wood,x,.61,z))}for(let i=0;i<4;i++)g.add(box(.1,.3,.03,col[i],-.27+i*.18,.9,-.2));return g},
+  fcarro(){const g=new THREE.Group(),steel=std(0xd0d4da,.25,.9),green=std(0x2a5a3a,.6),white=std(0xf4f0e4,.8);g.add(box(1,.5,.56,green,0,.42,0),box(1.08,.05,.64,steel,0,.7,0));for(const x of[-.36,.36]){const w=cyl(.14,.14,.06,std(0x14141a,.8),x,.14,.3,14);w.rotation.x=Math.PI/2;g.add(w)}
+    for(const x of[-.48,.48])g.add(cyl(.018,.018,.7,steel,x,1.05,-.24,6));const t=box(1.2,.04,.72,std(0xb8202a,.8),0,1.42,0);t.rotation.x=.12;g.add(t,cyl(.14,.12,.18,steel,.2,.82,0,16),cyl(.145,.145,.02,steel,.2,.92,0,16),box(.24,.06,.16,std(0xd89a48,.8),-.24,.76,.04));
+    const s=new THREE.Mesh(geo('fics',()=>new THREE.PlaneGeometry(.9,.22)),new THREE.MeshLambertMaterial({map:LBL('LAMPREDOTTO',128,32,'#f4ecd8','#8a1a10',15),emissive:0x302418}));s.position.set(0,.44,.292);g.add(s);return g}});
+// ---- the landmarks
+let FIFX=null;const FIZTL=[[21.5,45],[36.5,26],[57.5,34],[9.5,39.5]];
+function buildFirenze3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
+  const white=std(0xf4efe4,.7),green=std(0x2e5a48,.7),pink=std(0xc8786a,.75),tile=std(0xc0532e,.75),stone=std(0xb89868,.9),stone2=std(0x9a7c52,.9),grey=std(0x8c8478,.85),dark=std(0x22262e,.9),gold=std(0xf0c040,.25,1,{emissive:0x403000}),roof=std(0xb86038,.85);
+  const win=(x,y,z,w,h,ry=0,m=dark)=>{const b=box(w,h,.04,m,x,y,z);b.rotation.y=ry;put(b);const a=cyl(w/2,w/2,.04,m,x,y+h/2,z,16);a.rotation.set(Math.PI/2,0,ry,'YXZ');put(a)};
+  // flat roofs: nobody must see the sky through a block
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=map[y][x];if('MXNKVUTw'.includes(c))put(box(1,.06,1,c==='M'||c==='X'?white:roof,x+.5,(C.ht[c])+.03,y+.5))}
+  // ---- Santa Maria del Fiore: the nave, the three tribunes, Brunelleschi's dome
+  for(const s of[-1,1]){put(box(15,.16,.14,green,37.5,4.66,17+s*3.04));for(let x=31;x<39;x+=2){const t=cyl(.34,.34,.06,green,x+.5,3.9,17+s*3.02,20);t.rotation.x=Math.PI/2;put(t);const u=cyl(.24,.24,.08,dark,x+.5,3.9,17+s*3.02,20);u.rotation.x=Math.PI/2;put(u)}}
+  put(box(9,1.5,3.2,white,34.6,5.35,17));for(const s of[-1,1]){const r=box(9,.12,1.95,roof,34.6,6.45,17+s*.82);r.rotation.x=s*.52;put(r);for(let x=31.5;x<39;x+=2){const t=cyl(.3,.3,.04,dark,x,5.3,17+s*1.62,18);t.rotation.x=Math.PI/2;put(t)}}
+  const DX=42,DZ=17;put(cyl(3.25,3.25,2.6,white,DX,5.9,DZ,8));put(cyl(3.4,3.4,.18,green,DX,7.25,DZ,8));put(cyl(3.36,3.36,.14,pink,DX,5.2,DZ,8));
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,r=3.02,t=cyl(.5,.5,.08,dark,DX+Math.sin(a)*r,6.35,DZ+Math.cos(a)*r,20);t.rotation.set(Math.PI/2,a,0,'YXZ');put(t);const q=new THREE.Mesh(new THREE.TorusGeometry(.52,.08,8,24),green);q.position.set(DX+Math.sin(a)*(r+.04),6.35,DZ+Math.cos(a)*(r+.04));q.rotation.y=a;put(q)}
+  {const P0=[];for(let i=0;i<=14;i++){const t=i/14*1.3;P0.push(new THREE.Vector2(Math.max(.55,4.45*Math.cos(t)-1.2),7.3+4.2*Math.sin(t)))}
+    put(new THREE.Mesh(new THREE.LatheGeometry(P0,8),std(0xc85a32,.7,0,{flatShading:true,side:THREE.DoubleSide})));
+    for(let k=0;k<8;k++){const a=k*Math.PI/4,pts=P0.map(p=>new THREE.Vector3(DX+Math.sin(a)*p.x*1.01,p.y,DZ+Math.cos(a)*p.x*1.01));put(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.11,6),white))}}
+  list[list.length-9][1].setPosition(DX,0,DZ);
+  put(cyl(.75,.75,.2,white,DX,11.45,DZ,8));put(cyl(.42,.46,1,white,DX,12,DZ,8));for(let i=0;i<8;i++){const a=i*Math.PI/4;put(box(.08,.75,.08,white,DX+Math.sin(a)*.62,11.9,DZ+Math.cos(a)*.62))}
+  {const c=new THREE.Mesh(new THREE.ConeGeometry(.56,.9,8),white);c.position.set(DX,12.95,DZ);put(c);put(sph(.24,gold,DX,13.55,DZ));put(box(.05,.5,.05,gold,DX,13.95,DZ));put(box(.26,.05,.05,gold,DX,14,DZ))}
+  // ---- Giotto's campanile beside the facade
+  {const x=31,z=21;put(box(1.7,10.4,1.7,white,x,5.2,z));for(const y of[.9,2.6,4.3,6.2,8.4,10.4])put(box(1.86,.14,1.86,y>9?white:green,x,y,z));for(const y of[1.75,3.45,5.25])put(box(1.76,.1,1.76,pink,x,y,z));
+    for(const sx of[-1,1])for(const sz of[-1,1])put(cyl(.14,.14,10.4,white,x+sx*.85,5.2,z+sz*.85,8));
+    for(const [y,h]of[[4.9,.8],[7,1],[9.1,1.1]])for(const s of[-1,1])for(const o of(y>8?[0]:[-.34,.34])){win(x+o,y,z+s*.87,y>8?.8:.34,h);win(x+s*.87,y,z+o,y>8?.8:.34,h,Math.PI/2)}
+    put(box(2.1,.22,2.1,white,x,10.55,z));for(const s of[-1,1]){put(box(2.1,.3,.08,white,x,10.8,z+s*1.0));put(box(.08,.3,2.1,white,x+s*1.0,10.8,z))}}
+  // ---- the Baptistery of San Giovanni: the octagon in front of the facade
+  {const x=24,z=17,oct=(r,h,m,y)=>{const o=cyl(r,r,h,m,x,y,z,8);o.rotation.y=Math.PI/8;return put(o)};oct(2.05,3.6,white,1.8);for(const y of[.2,1.9,3.55])oct(2.12,.16,green,y);oct(2.09,.07,pink,2.1);
+    const c=new THREE.Mesh(new THREE.ConeGeometry(2.1,1.5,8),std(0xe8e0d0,.8,0,{flatShading:true}));c.position.set(x,4.35,z);c.rotation.y=Math.PI/8;put(c);oct(.24,.4,white,5.2);put(sph(.13,gold,x,5.52,z));
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,r=1.91;for(const o of[-.42,.42]){const px=x+Math.sin(a)*r+Math.cos(a)*o,pz=z+Math.cos(a)*r-Math.sin(a)*o;win(px,2.6,pz,.3,.55,a,green)}}
+    // the gilded doors of Paradise, facing the cathedral
+    put(box(.08,1.5,.95,std(0xc89028,.3,1,{emissive:0x302000}),x+1.93,.75,z));for(let j=0;j<5;j++)for(const s of[-.22,.22])put(box(.04,.2,.32,gold,x+1.98,.22+j*.28,z+s));put(box(.06,1.55,.04,std(0x6a4a10,.5,.8),x+1.99,.77,z))}
+  // ---- Palazzo Vecchio: battlements and the tower of Arnolfo
+  {const merl=(x0,x1,z0,z1,y)=>{put(box(x1-x0+.4,.34,z1-z0+.4,stone2,(x0+x1)/2,y+.17,(z0+z1)/2));for(let x=x0;x<=x1+.01;x+=.6)for(const z of[z0-.14,z1+.14])put(box(.3,.42,.14,stone,x,y+.55,z));for(let z=z0;z<=z1+.01;z+=.6)for(const x of[x0-.14,x1+.14])put(box(.14,.42,.3,stone,x,y+.55,z))};
+    merl(36,42,36,43,5);const x=37.2,z=38;put(box(1.5,5,1.5,stone,x,7.9,z));put(box(2.05,.5,2.05,stone2,x,10.5,z));put(box(1.95,.8,1.95,stone,x,11.1,z));for(let i=-2;i<=2;i++)for(const [a,b]of[[i*.42,-.93],[i*.42,.93],[-.93,i*.42],[.93,i*.42]])put(box(.2,.34,.2,stone,x+a,11.65,z+b));
+    for(const sx of[-1,1])for(const sz of[-1,1])put(cyl(.14,.14,1.5,stone,x+sx*.45,12.2,z+sz*.45,8));put(box(1.3,.36,1.3,stone2,x,13.1,z));{const c=new THREE.Mesh(new THREE.ConeGeometry(.7,1,4),roof);c.position.set(x,13.8,z);c.rotation.y=Math.PI/4;put(c)}put(box(.04,.9,.04,dark,x,14.6,z));put(box(.5,.24,.03,gold,x+.25,14.9,z));
+    for(const s of[-1,1]){const t=cyl(.46,.46,.06,white,x+s*.77,9.3,z,24);t.rotation.z=Math.PI/2;put(t);put(box(.08,.34,.04,dark,x+s*.81,9.43,z))}
+    // the copy of a marble lion, holding the shield with the lily
+    const L=std(0xb8a888,.8);put(box(.7,.55,.5,grey,35.55,.28,36.4));const b=sph(.2,L,35.55,.72,36.4);b.scale.set(1,1.25,1.1);put(b);put(sph(.17,L,35.45,1.06,36.4));put(sph(.1,L,35.32,1.02,36.4));put(box(.06,.3,.24,std(0xc8102e,.6),35.2,.72,36.4))}
+  // ---- the Loggia dei Lanzi on the south side of the square
+  {const z=41.45;for(const x of[24.95,27.7,30.7,33.45]){put(box(.42,.3,.42,grey,x,.15,z));put(cyl(.13,.15,2.4,white,x,1.5,z,12));put(box(.44,.22,.44,white,x,2.8,z))}
+    // one stone front with three round arches cut out of it
+    {const f=new THREE.Shape();f.moveTo(-4.5,2.9);f.lineTo(-4.3,2.9);for(const c of[-3,0,3]){f.lineTo(c-1.28,2.9);f.absarc(c,2.9,1.28,Math.PI,0,true)}f.lineTo(4.5,2.9);f.lineTo(4.5,4.6);f.lineTo(-4.5,4.6);f.lineTo(-4.5,2.9);
+      const m=new THREE.Mesh(new THREE.ExtrudeGeometry(f,{depth:.4,bevelEnabled:false,curveSegments:20}),stone);m.position.set(29.2,0,z-.2);put(m)}put(box(9.2,.16,.7,stone2,29.2,4.68,z))}
+  // ---- Santa Maria Novella and Santa Croce, a gable over the facade
+  for(const [x,z,w,face]of[[9.5,11.02,8,'s'],[52.98,35.5,6,'w']]){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,1.7);s.lineTo(-w/2,0);const p=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false}),white);p.position.set(x,4.18,z);if(face==='w')p.rotation.y=-Math.PI/2;else p.position.z-=.16;put(p);
+    const t=cyl(.45,.45,.06,green,x-(face==='w'?.2:0),4.95,z+(face==='s'?.02:0),24);t.rotation.set(Math.PI/2,face==='w'?-Math.PI/2:0,0,'YXZ');put(t);put(box(.08,.7,.08,gold,x,6.2,z));put(box(face==='s'?.4:.08,.08,face==='s'?.08:.4,gold,x,6.3,z))}
+  // ---- the shops hanging off the Ponte Vecchio, over the water on both sides
+  {const cols=[0xe2b86a,0xd89a62,0xc88060,0xe8d4a8].map(c=>std(c,.85));for(const s of[-1,1])for(let i=0;i<5;i++){const z=49.4+i*.78,x=22+s*2.6,h=1.3+(i*7+s+3)%3*.22;put(box(1.15,h,.74,cols[(i+s+4)%4],x,.2+h/2,z));put(box(1.28,.1,.8,roof,x,h+.25,z));
+      for(const dz of[-.17,.17])put(box(.04,.34,.2,dark,x+s*.59,h*.7,z+dz));put(box(.04,.55,.5,std(0x5a3418,.8),x-s*.59,.55,z));put(box(.3,.08,.5,std(0x6a4020,.8),x-s*.7,.24,z));for(const dz of[-.2,0,.2])put(sph(.018,gold,x-s*.72,.3,z+dz));const br=box(.08,.7,.08,stone2,x+s*.3,-.05,z);br.rotation.z=s*.7;put(br)}
+    for(const x of[20,24]){put(box(.14,.3,4,stone,x,.15,51))}for(const z of[49.2,52.8])put(box(4.4,.5,.4,stone2,22,-.3,z))}
+  // parapets on the other bridges
+  for(const [x0,x1]of[[6,8],[46,48]])for(const x of[x0+.08,x1-.08])put(box(.16,.36,4,stone,x,.18,51));
+  for(const m of mergeByMat(list))WORLD.add(m);
+  // the ZTL cameras
+  const cams=FIZTL.map(([x,z])=>{const g=new THREE.Group();g.add(cyl(.03,.04,1.7,std(0x5a5e66,.4,.8),0,.85,0,8),box(.2,.13,.3,std(0xe8e8ec,.4),0,1.76,0));const l=glowS(0xff2020,.22);l.position.set(0,1.76,.17);g.add(l);
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ZTL',64,32,'#f4f4f4','#c8102e',20)}));s.scale.set(.5,.25,1);s.position.y=2.05;g.add(s);g.position.set(x+.36,0,z);WORLD.add(g);return{x,y:z,l,cd:0}});
+  FIFX={cams};
+  // the river
+  const wt=T3(FIWATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(40,4);wt.needsUpdate=true;const sea=new THREE.Mesh(new THREE.PlaneGeometry(80,4.2),new THREE.MeshStandardMaterial({map:wt,roughness:.2,metalness:.15,emissive:0x16240e,emissiveIntensity:.5}));sea.rotation.x=-Math.PI/2;sea.position.set(30,-.1,51);sea.receiveShadow=true;WORLD.add(sea);FIFX.wt=wt;
+  // the open door: glow, arrow and sign
+  {const F=new THREE.Group(),halo=glowS(0xffa030,2.4);halo.position.set(29.8,1,17.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(29.3,2.3,17.5);
+    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(29.3,3.3,17.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);FIFX.door=F}
+  panni(.1,731)}
+// ---- the life of the city
+let FITUR=0;CITIES.fi.npcMdl=()=>fromGLB((FITUR++)%2?'turista2':'turista',MODELS.w,1,true);
+CITIES.fi.onNew=function(){for(const n of NPCS)n.m=null;if(FIFX)for(const c of FIFX.cams)c.cd=0};
+CITIES.fi.onUpdate=function(dt){if(!FIFX)return;for(const c of FIFX.cams){c.cd-=dt;if(c.cd<=0&&Math.hypot(c.x-P.x,c.y-P.y)<1.1){c.cd=25;const n=Math.min(P.ammo,5);P.ammo-=n;snd(2400,.05,'square',.08);snd(1800,.08,'square',.08,0,.08);FIFX.flash=.5;
+      say(n?`Flash! Multa della ZTL: ti sequestrano ${n} cantucci`:'Flash! Multa della ZTL, ma hai le tasche vuote',2.4);updHud()}}
+  FIFX.flash=Math.max(0,(FIFX.flash||0)-dt*2)};
+let FIEYE=null;function fiFlash(a){if(!FIEYE){FIEYE=document.createElement('div');FIEYE.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:#fff;opacity:0';document.body.appendChild(FIEYE)}FIEYE.style.opacity=a}
+CITIES.fi.onRender=function(t){if(!FIFX)return;fiFlash(state==='play'&&!OPT.noflash?FIFX.flash||0:0);
+  FIFX.wt.offset.set(t*.03,Math.sin(t*.4)*.02);for(const c of FIFX.cams)c.l.material.opacity=.4+.6*(Math.sin(t*5+c.x)>0);
+  const F=FIFX.door;F.visible=doorOpen;if(doorOpen){F.userData.ar.position.y=2.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
+  const B=ENTS.userData.bolts;bolts.forEach((b,i)=>{const m=B[i];if(!m||!m.userData.cl)return;if(!b.fk)b.fk=fiThrower(b);m.userData.cl.visible=b.fk==='mac';m.userData.sp.visible=b.fk!=='mac';m.userData.cl.rotation.z=t*11;m.rotation.y=Math.atan2(-b.vy,b.vx)})};
+{const tm0=toMenu;toMenu=function(){if(FIEYE)fiFlash(0);tm0()}}
+// ================= Torino: textures, sprites, the town plan =================
+// Plan after the street map (ArcGIS World_Street_Map, turned 26° so that Via Roma runs straight up-screen).
+const TOH=(x)=>'#'+x;
+function toUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0002','#fff2','#0001']);
+  g.fillStyle='#f0e6cc';g.fillRect(0,0,64,5);g.fillStyle='#0004';g.fillRect(0,5,64,1.5);g.fillStyle='#e4d8bc';g.fillRect(0,33,64,2);
+  g.fillStyle='#ffffff14';g.fillRect(0,0,3,64);g.fillStyle='#00000018';g.fillRect(61,0,3,64);
+  for(const y of[11,41])for(const x of[10,40]){g.fillStyle='#ece2c8';g.fillRect(x-2,y-2,18,22);if(y<30){g.beginPath();g.moveTo(x-3,y-2);g.lineTo(x+7,y-7);g.lineTo(x+17,y-2);g.fill()}else g.fillRect(x-3,y-5,20,2.4);
+    const lit=rnd()<.22;g.fillStyle=lit?pick2(['#ffd880','#ffc060','#c8a0ff']):'#1c2230';g.fillRect(x,y,14,19);g.fillStyle='#6a5a48';g.fillRect(x+6.5,y,1,19);g.fillRect(x,y+7,14,1);
+    if(rnd()<.3){g.fillStyle='#3a5a44';g.fillRect(x-4,y,3.5,19);g.fillRect(x+14.5,y,3.5,19)}
+    if(y>30){g.fillStyle='#202024';g.fillRect(x-4,y+12,22,1.2);for(let i=x-4;i<=x+18;i+=2.6)g.fillRect(i,y+12,.7,8);g.fillStyle='#d8ccb0';g.fillRect(x-5,y+20,24,2.4)}}}
+function toFacade(base,lower){const t=texOf(64,128,g=>{toUpper(g,base);
+  g.fillStyle='#c9c2b4';g.fillRect(0,64,64,64);for(let y=68;y<128;y+=9){g.fillStyle='#0002';g.fillRect(0,y,64,1)}speck(g,0,64,64,64,300,['#0003','#fff2']);g.fillStyle='#eee6d4';g.fillRect(0,64,64,3);
+  const shop=(bg,title,fg,fill)=>{g.fillStyle='#3a2c20';g.fillRect(7,72,50,56);g.fillStyle='#1a120c';g.fillRect(10,83,44,45);fill();g.fillStyle=bg;g.fillRect(8,73,48,9);txt(g,title,32,77.8,title.length>11?4.4:5.4,fg,'900')};
+  const glass=()=>{const gr=g.createLinearGradient(0,83,0,128);gr.addColorStop(0,'#ffe4a8');gr.addColorStop(1,'#8a5628');g.fillStyle=gr;g.fillRect(12,85,40,43)};
+  if(lower==='caffe')shop('#5a1020','CAFFÈ STORICO','#f0d080',()=>{glass();g.fillStyle='#3a1a10';g.fillRect(12,106,40,4);for(let i=0;i<5;i++){g.fillStyle='#f4ece0';g.fillRect(15+i*7.6,101,4,4)}g.fillStyle='#d8b050';g.fillRect(31,83,2,45)});
+  else if(lower==='gianduia')shop('#4a2810','GIANDUIOTTI','#ffd23a',()=>{glass();for(let r=0;r<3;r++)for(let i=0;i<5;i++){g.fillStyle=(i+r)%3?'#d8a830':'#e8c860';g.beginPath();g.moveTo(14+i*7.5,101+r*10);g.lineTo(17+i*7.5,95+r*10);g.lineTo(20+i*7.5,101+r*10);g.fill()}});
+  else if(lower==='esoterica')shop('#241038','ESOTERICA','#c890ff',()=>{g.fillStyle='#2a1440';g.fillRect(12,85,40,43);g.strokeStyle='#c890ff';g.lineWidth=1;g.beginPath();g.arc(32,103,12,0,7);g.stroke();g.beginPath();for(let i=0;i<6;i++){const a=-1.571+i*2.513;g[i?'lineTo':'moveTo'](32+Math.cos(a)*12,103+Math.sin(a)*12)}g.stroke();for(const x of[16,48]){g.fillStyle='#e8e0c8';g.fillRect(x-1.5,114,3,10);g.fillStyle='#ffb030';g.beginPath();g.arc(x,111,2,0,7);g.fill()}});
+  else if(lower==='vermut')shop('#1a4030','VERMOUTH','#f4e8c8',()=>{glass();for(let i=0;i<7;i++){g.fillStyle=pick2(['#7a1a1a','#2a5a2a','#c87020']);g.fillRect(14+i*5.4,97,3.4,14);g.fillRect(15+i*5.4,92,1.4,6);g.fillStyle='#f0e8d0';g.fillRect(14+i*5.4,102,3.4,4)}});
+  else if(lower==='portone'){g.fillStyle='#e4d8bc';g.fillRect(13,79,38,49);g.beginPath();g.arc(32,91,19,Math.PI,0);g.fill();g.fillStyle='#2e3a2a';g.fillRect(18,91,28,37);g.beginPath();g.arc(32,91,14,Math.PI,0);g.fill();g.fillStyle='#141a12';g.fillRect(31,78,2,50);g.fillStyle='#c9a24a';g.beginPath();g.arc(27,107,1.8,0,7);g.arc(37,107,1.8,0,7);g.fill()}
+  else{g.fillStyle='#4a4c56';g.fillRect(9,77,46,51);g.fillStyle='#3a3c44';for(let y=79;y<128;y+=3)g.fillRect(9,y,46,1)}
+  g.fillStyle='#7a766e';g.fillRect(0,123,64,5)});t.lay='na';return t}
+function toArch(base){const t=texOf(64,128,g=>{toUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle='#d8d0c0';g.fillRect(0,64,64,64);g.fillStyle='#f0e8d4';g.fillRect(0,64,64,4);g.fillRect(0,122,11,6);g.fillRect(53,122,11,6);speck(g,0,64,64,64,200,['#0002','#fff3']);
+  g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();g.arc(32,95,23,Math.PI,0);g.lineTo(55,128);g.lineTo(9,128);g.fill();g.globalCompositeOperation='source-over';g.strokeStyle='#8a8070';g.lineWidth=2;g.beginPath();g.arc(32,95,24,Math.PI,0);g.stroke()});t.lay='na';return t}
+// the white stone of the Mole and the palaces, and the door that opens
+const toStone=(tone,extra)=>texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128);for(let y=0;y<128;y+=10){g.fillStyle='#0002';g.fillRect(0,y,64,1);for(let x=((y/10)%2)*9;x<64;x+=18)g.fillRect(x,y,1,10)}speck(g,0,0,64,128,700,['#0002','#fff3']);if(extra)extra(g)});
+const toDoor=open=>toStone('#d8cfbc',g=>{g.fillStyle='#f4eedc';g.fillRect(4,44,56,84);g.fillStyle='#e4dcc8';g.beginPath();g.moveTo(1,46);g.lineTo(32,26);g.lineTo(63,46);g.fill();txt(g,'MOLE',32,40,8,'#5a4a30','900');
+  for(const x of[5,53]){g.fillStyle='#fffaf0';g.fillRect(x,48,6,80)}g.fillStyle=open?'#ffd070':'#24301e';g.fillRect(13,60,38,68);if(open){g.fillStyle='#fff6d0';g.fillRect(23,64,18,64);g.fillStyle='#24301e';g.fillRect(13,60,7,68);g.fillRect(44,60,7,68)}else{g.fillStyle='#141c10';g.fillRect(31,60,2,68);for(const y of[68,88,108]){g.fillStyle='#3a4a30';g.fillRect(17,y,11,14);g.fillRect(36,y,11,14)}g.fillStyle='#c9a24a';g.beginPath();g.arc(27,98,2,0,7);g.arc(37,98,2,0,7);g.fill()}});
+const toFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){g.fillStyle=hex(tone,(rnd()*20-10)|0);g.fillRect(x*s+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,500,['#0002','#fff2'])});
+const TOWATER=texOf(64,64,g=>{g.fillStyle='#35564e';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#5a7a78':'#243e3e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*10,1.2)}});
+const TOSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a3a82');gr.addColorStop(.5,'#8a6aae');gr.addColorStop(.82,'#e8a088');gr.addColorStop(1,'#f4c890');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<60;i++){g.fillStyle=`rgba(255,255,255,${rnd()*.6})`;g.fillRect(rnd()*w,rnd()*30,1.2,1.2)}
+  g.fillStyle='#f4f0e4';g.beginPath();g.arc(720,28,9,0,7);g.fill();
+  for(let i=0;i<9;i++){g.fillStyle=`rgba(90,60,110,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,26+rnd()*40,40+rnd()*70,3+rnd()*5,0,0,7);g.fill()}
+  const hz=h-6;
+  // the Alps, with the Monviso, to the west
+  g.fillStyle='#6a5a8a';g.beginPath();g.moveTo(0,hz+6);const A=[[0,-14],[50,-30],[90,-20],[140,-42],[175,-26],[215,-62],[232,-44],[248,-52],[290,-24],[340,-36],[400,-14],[450,-6]];for(const [x,y]of A)g.lineTo(x,hz+y*.55);g.lineTo(470,hz+6);g.fill();
+  g.fillStyle='#e8dcf0';for(const [x,y]of[[215,-62],[248,-52],[140,-42],[50,-30]]){g.beginPath();const q=hz+y*.55;g.moveTo(x,q);g.lineTo(x-11,q+7);g.lineTo(x-3,q+5);g.lineTo(x+4,q+8);g.lineTo(x+11,q+6);g.fill()}
+  // the hill across the Po, with the basilica of Superga on top
+  g.fillStyle='#3e3456';g.beginPath();g.moveTo(520,hz+6);g.quadraticCurveTo(620,hz-18,690,hz-30);g.quadraticCurveTo(740,hz-38,800,hz-20);g.quadraticCurveTo(900,hz-4,1000,hz-10);g.lineTo(1024,hz+6);g.fill();
+  g.fillStyle='#c8b8c8';g.fillRect(716,hz-46,26,11);g.beginPath();g.arc(729,hz-48,7,Math.PI,0);g.fill();g.fillRect(727,hz-60,4,7);g.fillRect(706,hz-50,5,15);g.fillRect(747,hz-50,5,15);
+  g.fillStyle='#ffd070';for(let i=0;i<50;i++)g.fillRect(540+rnd()*440,hz-rnd()*14,1.6,1.6);
+  g.fillStyle='#4a3e58';g.fillRect(0,hz+3,w,8)});
+Object.assign(DRAW,{
+ tma:(g,f)=>{g.fillStyle='#3a2a22';g.fillRect(25,46,5,13);g.fillRect(34,46+(f?-2:0),5,13);g.fillStyle='#7a3a6a';g.beginPath();g.moveTo(32,18);g.lineTo(46,48);g.lineTo(18,48);g.fill();g.fillStyle='#f0e8d8';for(let x=26;x<40;x+=4){g.beginPath();g.arc(x,23,2,0,7);g.fill()}g.fillStyle='#eab892';g.beginPath();g.arc(32,14,7,0,7);g.fill();g.fillStyle='#d8d4e0';g.beginPath();g.arc(32,9,8,Math.PI,0);g.fill();g.fillStyle='#5a2050';g.beginPath();g.ellipse(32,7,11,3,0,0,7);g.fill();g.fillStyle='#c02030';g.fillRect(f?44:47,f?18:32,13,11);g.strokeStyle='#801020';g.lineWidth=2;g.beginPath();g.arc(f?50:53,f?18:32,4,Math.PI,0);g.stroke()},
+ tst:(g,f)=>{g.fillStyle='#1c1026';g.beginPath();g.moveTo(32,2);g.lineTo(46,20);g.lineTo(52,60);g.lineTo(12,60);g.lineTo(18,20);g.fill();g.fillStyle='#000';g.beginPath();g.ellipse(32,17,7,8,0,0,7);g.fill();g.fillStyle='#ff3a20';g.fillRect(28,15,3,2);g.fillRect(34,15,3,2);g.fillStyle='#9a2030';g.fillRect(19,32,26,3);g.fillStyle='#e8e0c8';g.fillRect(50,24,5,14);g.fillStyle='#ffb030';g.beginPath();g.ellipse(52.5,f?18:20,3,5,0,0,7);g.fill()},
+ tum:(g,f)=>{g.fillStyle='#4a4a54';g.fillRect(24,44,6,15);g.fillRect(34,44+(f?-2:0),6,15);g.fillStyle='#2a5a8a';g.fillRect(22,22,20,23);g.fillStyle='#d8c090';g.fillRect(26,22,12,12);g.fillStyle='#e8a882';g.beginPath();g.arc(32,14,8,0,7);g.fill();g.fillStyle='#5a5a48';g.beginPath();g.ellipse(33,7,10,4,0,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(28,17,8,2);g.fillStyle='#b8c0c8';g.fillRect(47,f?12:28,4,17);g.fillRect(44,f?10:26,10,5)},
+ tut:(g,f)=>{g.fillStyle='#eab892';g.fillRect(24,46,6,13);g.fillRect(34,46+(f?-2:0),6,13);g.fillStyle='#111';g.fillRect(22,40,20,8);g.fillStyle='#f4f4f4';g.fillRect(21,20,22,22);g.fillStyle='#111';for(let x=24;x<42;x+=7)g.fillRect(x,20,3.5,22);g.fillStyle='#eab892';g.beginPath();g.arc(32,13,8,0,7);g.fill();g.fillStyle='#2a1a10';g.fillRect(25,3,14,6);g.fillStyle='#f4c430';g.fillRect(44,f?8:16,10,14)},
+ bic:g=>{g.fillStyle='#e8f4f8';g.beginPath();g.moveTo(18,14);g.lineTo(46,14);g.lineTo(41,48);g.lineTo(23,48);g.fill();g.fillStyle='#3a1a0a';g.fillRect(23,34,18,13);g.fillStyle='#7a4a20';g.fillRect(21,24,22,10);g.fillStyle='#f8ecd8';g.fillRect(19,16,26,9);g.fillStyle='#c8ccd0';g.fillRect(27,48,10,6);g.fillRect(20,54,24,3)},
+ agn:g=>{g.fillStyle='#f4ead8';g.beginPath();g.ellipse(32,42,27,14,0,0,7);g.fill();g.fillStyle='#e8c060';for(const [x,y]of[[20,36],[32,33],[44,36],[25,44],[39,44],[32,50]]){g.fillRect(x-6,y-4,11,9);g.fillStyle='#c89830';g.fillRect(x-6,y-1,11,1.4);g.fillStyle='#e8c060'}},
+ vit:g=>{g.fillStyle='#f4ead8';g.beginPath();g.ellipse(32,42,27,14,0,0,7);g.fill();g.fillStyle='#c87a70';for(let i=0;i<4;i++){g.beginPath();g.ellipse(18+i*9,40,8,7,.4,0,7);g.fill()}g.fillStyle='#e8d8a0';g.beginPath();g.ellipse(32,40,17,6,0,0,7);g.fill();g.fillStyle='#4a6a2a';for(const x of[24,31,38,43])g.fillRect(x,38+(x%3),3,3)},
+ bag:g=>{g.fillStyle='#8a4a22';g.beginPath();g.moveTo(12,28);g.lineTo(52,28);g.lineTo(46,52);g.lineTo(18,52);g.fill();g.fillStyle='#e8c880';g.beginPath();g.ellipse(32,28,20,6,0,0,7);g.fill();g.fillStyle='#4a8a3a';g.fillRect(40,8,5,20);g.fillStyle='#f07a1a';g.fillRect(20,12,5,17);g.fillStyle='#ffb030';g.fillRect(29,54,6,8)},
+ ver:g=>{g.fillStyle='#5a1420';g.fillRect(24,22,18,36);g.fillRect(29,6,8,18);g.fillStyle='#f4e8c8';g.fillRect(25,32,16,16);txt(g,'VERM.',33,40,5,'#7a1010','900');g.fillStyle='#d8b048';g.fillRect(28,3,10,5)},
+ gdt:g=>{g.fillStyle='#e8b830';g.beginPath();g.moveTo(10,46);g.lineTo(22,20);g.lineTo(42,20);g.lineTo(54,46);g.fill();g.fillStyle='#ffe488';g.fillRect(22,20,20,4);txt(g,'GIANDUIA',32,37,6,'#5a3000','900')},
+ gdb:g=>{g.fillStyle='#4a2810';g.fillRect(10,26,44,30);g.fillStyle='#d8a830';for(let i=0;i<4;i++){g.beginPath();g.moveTo(13+i*10,27);g.lineTo(18+i*10,14);g.lineTo(23+i*10,27);g.fill()}txt(g,'TORINO',32,42,8,'#ffd23a','900')}});
+Object.assign(SP,{tma:mk('tma',2),tst:mk('tst',2),tum:mk('tum',2),tut:mk('tut',2),bic:mk('bic'),agn:mk('agn'),vit:mk('vit'),bag:mk('bag'),ver:mk('ver'),gdt:mk('gdt'),gdb:mk('gdb')});
+Object.assign(BEH,{tma:'m',tst:'i',tum:'i',tut:'m'});
+Object.assign(ST,{tma:{hp:3,sp:1.25,dmg:8,z:0,hs:.96,ws:.6},tst:{hp:3,sp:1.2,dmg:8,z:0,hs:1.02,ws:.6},tum:{hp:3,sp:1.0,dmg:8,z:0,hs:.96,ws:.6},tut:{hp:3,sp:1.9,dmg:7,z:0,hs:1,ws:.6}});
+Object.assign(COLS,{tma:[0xff8a3a7a,0xff3020c0,0xffd8e8f0,0xff60c0f0],tst:[0xffc04080,0xff30183a,0xff30a0ff,0xffff60c0],tum:[0xff8a5a2a,0xffc8c0b8,0xff90d8ff,0xff5a5a4a],tut:[0xfff4f4f4,0xff141414,0xff30c4f4,0xffffffff],gdt:[0xff30b8e8,0xff103a5a,0xff88e4ff,0xffffffff],to:[0xffff40c0,0xff601868,0xffd8e0f0,0xff9a50ff]});
+
+CITIES.to={id:'to',name:'Torino',ht:{w:3.4,X:3.4,T:4},wh:{a:3.4,b:3.4,c:3.4,d:3.4,w:3.4,X:3.4,T:4,W:.4},full:'wXT',noShop:'wXT',colCol:0xe4dccb,day:true,fog:[168,146,178],fogD:30,sunA:2.6,
+  fogC:0xa892b4,fogN:10,fogF:46,bgC:0x8a6aae,sunI:2.0,hemiI:1.6,expo:1.02,wet:.3,lay:'na',covSun:()=>.35,facades:'abcd',hazard:'toret',wz:.3,ammoN:30,drop:.4,w:72,h:45,tr:14,
+  build(){const {m,set,rect,street,portico}=pen();
+    // ---- Piazza Statuto, at the west end, with its porticoes
+    portico([[2,8],[2,16]],1);portico([[7,8],[7,16]],1);rect(2,9,7,15,'q');
+    // ---- the Roman grid: the long straight streets west of the centre
+    for(const x of[11,18,25])street([[x,2],[x,40]],1);street([[4,16],[4,40]],1);
+    for(const y of[4,18,31,36])street([[3,y],[31,y]],1);street([[11,25],[31,25]],1);
+    street([[7,12],[31,12]],2);                                                                    // Via Garibaldi, Statuto to Piazza Castello
+    portico([[4,21],[31,21]],1);                                                                   // Via Cernaia and Via Santa Teresa
+    portico([[24,19],[32,14]],1);                                                                  // Via Pietro Micca, the diagonal
+    rect(23,23,26,29,'q');                                                                         // Piazza Solferino
+    // ---- Porta Palazzo, the Porte Palatine, the streets north of the old town
+    street([[11,7],[31,7]],1);rect(20,2,26,4,'q');street([[23,2],[23,12]],1);street([[30,2],[30,9]],1);street([[3,2],[31,2]],1);
+    // ---- Piazza Castello, the court of Palazzo Reale and the Royal Gardens
+    rect(31,9,38,16,'q');portico([[30,9],[30,16]],1);street([[30,9],[31,9]],1);
+    street([[38,2],[38,9]],1);rect(39,2,46,7,'q');street([[30,2],[46,2]],1);
+    // ---- Via Roma: porticoes from Porta Nuova to Piazza Castello, opening into Piazza San Carlo
+    portico([[33.5,16],[33.5,39]],2);rect(30,23,37,29,'q');portico([[29,23],[29,29]],1);portico([[38,23],[38,29]],1);
+    // ---- east of Via Roma: Lagrange, Carlo Alberto, Accademia delle Scienze, then the grid down to the river
+    street([[40,16],[40,40]],1);street([[44,17],[44,40]],1);street([[48,3],[48,40]],1);street([[53,13],[53,33]],1);
+    for(const y of[22,27,31,36])street([[34,y],[53,y]],1);street([[38,18],[46,18]],1);
+    rect(42,24,46,28,'q');                                                                         // Piazza Carlo Emanuele II, "Carlina"
+    // ---- Via Po, porticoed, down to Piazza Vittorio
+    portico([[38,14],[44,15],[55,19]],2);
+    // ---- the streets around the Mole (Via Verdi, Via Montebello, Via Rossini)
+    street([[38,9],[55,9]],1);rect(46,9,49,12,'q');street([[48,6],[57,6]],1);street([[55,6],[55,16]],1);
+    // ---- Piazza Vittorio, the Murazzi, the bridge and the Gran Madre across the Po
+    portico([[54,16],[62,16]],1);portico([[54,25],[62,25]],1);rect(54,17,61,24,'q');street([[60,4],[62,16]],1);street([[58,25],[55,40]],2);
+    for(let y=0;y<45;y++){const c=Math.round(66.5-y*.12);for(let x=c-2;x<=c+1;x++)set(x,y,'W')}
+    rect(62,20,68,21,'.');rect(66,18,69,26,'q');street([[69,4],[68,42]],1);
+    // ---- Corso Vittorio Emanuele, the Carlo Felice garden and Porta Nuova
+    rect(31,36,36,38,'q');rect(2,39,56,40);portico([[3,42],[27,42]],1);portico([[39,42],[55,42]],1);
+    // ---- the monuments ('Z' = the ground they stand on)
+    rect(33,6,39,8,'Z');                                                                           // Palazzo Reale
+    rect(29,3,29,6,'Z');                                                                           // the Duomo and its bell tower
+    rect(27,8,28,10,'Z');                                                                          // the Porte Palatine
+    rect(35,11,36,13,'Z');                                                                         // Palazzo Madama
+    rect(41,16,43,17,'Z');                                                                         // Palazzo Carignano
+    rect(35,19,39,21,'Z');                                                                         // the Museo Egizio
+    rect(31,30,32,30,'Z');rect(35,30,36,30,'Z');                                                   // the twin churches of Piazza San Carlo
+    rect(50,8,52,11,'Z');set(49,10,'X');                                                           // the Mole Antonelliana
+    rect(70,19,71,23,'Z');                                                                         // the Gran Madre di Dio
+    rect(29,41,38,41,'.');rect(29,42,38,43,'Z');                                                   // Porta Nuova station and its forecourt
+    return skin(m,1864,'a','b','c','d')},
+  signs:[[33,33,['VIA','ROMA']],[32,23,['PIAZZA','SAN CARLO']],[31,15,['PIAZZA','CASTELLO']],[16,13,['VIA','GARIBALDI']],[8,9,['PIAZZA','STATUTO']],[46,16,['VIA PO','']],[56,17,['PIAZZA','VITTORIO']],[47,10,['VIA','MONTEBELLO']],[43,26,['PIAZZA','CARLINA']],[24,24,['PIAZZA','SOLFERINO']],[30,39,['PORTA','NUOVA']],[39,18,['MUSEO','EGIZIO']],[22,3,['PORTA','PALAZZO']]],
+  graf:[[34,35,['FALSO E','CORTESE']],[17,12,['ESAGERUMA','NEN']],[47,13,['LA MOLE È PIÙ ALTA','DELLA TUA AUTOSTIMA']],[3,10,['IL DIAVOLO','ABITA QUI']],[53,27,['SOLO','BICERIN']],[25,32,['AI TEMPI','DELL’AVVOCATO']]],
+  tex(){seed=64;const F=b=>[toFacade(b,'caffe'),toFacade(b,'gianduia'),toFacade(b,'portone'),toFacade(b,'esoterica'),toFacade(b,'vermut'),toFacade(b,'shut')];
+    return{WT:{a:F('#d9a94e'),b:F('#e4c47c'),c:F('#c9874a'),d:F('#cfc4a8'),w:[toStone('#d8cfbc'),toStone('#cfc6b4'),toStone('#e0d8c6')],X:[toDoor(false),toDoor(true)],T:[toStone('#b86a48'),toStone('#b06040'),toStone('#c07050')]},
+      ARCH:[toArch('#d9a94e'),toArch('#e4c47c')],SHOPS:['caffe','gianduia','vermut'].map(k=>texOf(64,64,g=>{const c=toFacade('#e4c47c',k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
+      water:[toFacade('#d9a94e','shut')],
+      plaque:l=>texOf(64,128,g=>{const t=toFacade('#e4c47c','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4f0ea';g.fillRect(6,41,52,l[1]?19:12);g.strokeStyle='#2a3a6a';g.strokeRect(7.5,42.5,49,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#1a2040','900'))}),
+      graffiti:l=>texOf(64,128,g=>{const t=toFacade('#c9874a','shut');g.drawImage(t.c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.08);l.forEach((s,i)=>{if(!s)return;const z=s.length>13?4.6:s.length>9?5.8:s.length>6?7.4:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#c890ff':'#f4f4f4','900')});g.restore()})}},
+  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[toFloor('#77737a','#54505a',6),toFloor('#cdbfa8','#8a7e6a',4),toFloor('#b4aaa2','#827a76',4),toFloor('#77737a','#54505a',6),TOWATER],outFloor:0,vault:VAULT,sky:TOSKY,
+  start:{x:34.5,y:39.5,a:-Math.PI/2},menu:{x:52,y:20.5,a:-.02},exit:{x:49,y:10,label:'Mole Antonelliana'},
+  zone:{statuto:[2,8,9,16]},
+  npcs:[],lights:[],shot:'gdt',bolt:'to',hpS:'bic',amS:'gdb',icon:'tst',band:['#d8a830','#4a2810','#d8a830'],noCorpse:'',
+  mus:{bpm:104,bass:[45,45,41,41,43,43,40,44],arp:[[69,72,76,72],[69,72,77,76],[65,69,72,77],[65,69,74,72],[67,71,74,79],[67,71,74,71],[64,68,71,76],[64,68,74,71]]},
+  mini(mg,s){mg.fillStyle='#4a8a3a';mg.fillRect(39*s,2*s,8*s,6*s);mg.fillStyle='#d8a0ff';mg.fillRect(50*s,8*s,3*s,4*s);miniDoor(mg,s,CITIES.to)},
+  legend:[['tma','Madama con la borsetta'],['tst','Satanista di Piazza Statuto'],['tum','Umarell ex Fiat'],['tut','Ultrà juventino']],
+  kill:{tma:['La madama si è offesa e se ne va','«Cerea» e arrivederci','Borsetta disinnescata'],tst:['Sabba annullato per maltempo','Il diavolo dice che non lo conosce','Candela spenta'],tum:['Il cantiere dovrà farne a meno','Umarell tornato in pensione','Chiave inglese sequestrata'],tut:['Espulso!','Il VAR conferma: era simulazione','Rigore negato']},
+  col:{mdl:'scarabeo',sc:.9,lab:'Scarabei',emo:'🪲',one:'Scarabeo scappato dal Museo Egizio',many:'scarabei del Museo Egizio',pts:[[4,3],[4,38],[24,26],[43,4],[44,26],[61,19],[68,25]],
+    got:n=>n?`Scarabeo catturato! Ne mancano ${n}`:'',lines:['Torna in vetrina!','Questo pizzica!','Al Museo ti aspettano','Antico ma svelto']},
+  txt:{tag:'Portici, magia nera e buone maniere',blurb:'Ritrova i 7 scarabei del Museo Egizio e la porta della Mole si aprirà.',
+    go:'Andiamo, neh!',coverS:'Sotto i portici',coverT:'Diciotto chilometri di riparo',ammo:'Gianduiotti',noAmmo:'Finiti i gianduiotti! Cercane una scatola',ammoPick:'Scatola di gianduiotti: +30',hpPick:'Un bicerin! +30 salute',
+    hpPickK:{h:'Un bicerin! +30 salute',pl:'Agnolotti del plin! +30 salute',vt:'Vitello tonnato! +30 salute'},
+    obj:n=>`Trova ancora ${n} scarabei per aprire la Mole`,open:'La Mole è aperta: entra dalla porta',opened:'Tutti gli scarabei ritrovati! La porta della Mole si è aperta',all:'Torino è di nuovo una città per bene!',
+    winT:'Torino è salva',win:(tm,k,t)=>`Sei salito sulla Mole in ${tm}, con i 7 scarabei e ${k} nemici eliminati su ${t}. Da lassù sembra tutto in ordine. Quasi.`,
+    lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. La madama commenta: «Che figura, neh». Riprova.`}};
+furnish(CITIES.to,{seed:1861,props:{views:[[52,20.5,-.02],[33.5,28,-1.57],[5,12,3.14],[24,12,0]]},
+  coll:[[4,3],[4,38],[24,26],[43,4],[44,26],[61,19],[68,25]],
+  foes:[['tma',9],['tst',9],['tum',8],['tut',7]],pick:[['h',6],['pl',5],['vt',5],['bc',3],['vm',5],['a',18]],lamps:40,
+  obs(ob){
+    ob('tocav',33.9,26.4,.55,2,1.4);                               // the Caval ëd Brons in Piazza San Carlo
+    ob('tofrejus',4.8,12.4,.6,2.2,1.4);                            // the Fréjus monument in Piazza Statuto, with its black angel
+    ob('toang',25,26,.3,1.6,.9);
+    for(const [x,y]of[[10.6,12.9],[31.4,9.6],[36.6,23.6],[40.5,31.4],[46.4,9.4],[54.4,23.6],[24.5,21.4],[41,3.5],[17.6,25.4],[48.6,36.4]])ob('toret',x,y,.16,.7,.5);
+    for(const [x,y]of[[40.6,3.4],[43.5,6.4],[45.6,3.5],[31.8,37.2],[35.8,37.2],[24.4,28.4],[44,25.2]])ob('totree',x,y,.2,2.6,1.3);
+    for(const [x,y]of[[2.6,9.5],[6.6,14.6],[46.6,11.6],[54.6,17.6]])ob('tocand',x,y,.15,.5,.5);
+  }});
+// ---------- Torino: models, pickups, gianduiotti, monuments, props and the rules of the city ----------
+CGLB.to=['madama','satanista','umarell','ultra','scarabeo','toret'];
+{const man=(n,h)=>()=>fromGLB(n,MODELS.w,h,true);Object.assign(MODELS,{tma:man('madama',.98),tst:man('satanista',1.04),tum:man('umarell',.96),tut:man('ultra',1)})}
+FXG.to={b:.34,th:1.05,lift:[.012,.006,.024],gain:[1.04,1,1.04],sat:1.06,vig:.36};
+// ---- pickups and shots
+function toLabel(s,w,y,z){const m=new THREE.Mesh(geo('tol'+w,()=>new THREE.PlaneGeometry(w,w*.34)),new THREE.MeshLambertMaterial({map:LBL(s,120,40,'#f6f0de','#5a1010',s.length>8?14:18),emissive:0x302418}));m.position.set(0,y,z);return m}
+const toPlate=g=>g.add(cyl(.17,.13,.022,std(0xf4efe4,.3),0,.012,0,24),cyl(.172,.172,.006,std(0x2a4a8a,.4),0,.022,0,24),cyl(.155,.155,.008,std(0xf8f4ea,.3),0,.024,0,24));
+function mkToItem(k){const g=new THREE.Group(),glass=new THREE.MeshStandardMaterial({color:0xe4f4f8,roughness:.05,metalness:.15,transparent:true,opacity:.4});
+  if(k==='h'){g.add(cyl(.07,.05,.055,std(0x2a1208,.4,0,{emissive:0x180800}),0,.085,0,18),cyl(.08,.07,.05,std(0x7a4a20,.45,0,{emissive:0x2a1404}),0,.137,0,18),cyl(.084,.081,.045,std(0xf8ecd4,.6,0,{emissive:0x3a3020}),0,.185,0,18),cyl(.092,.062,.17,glass,0,.13,0,20),cyl(.012,.012,.05,glass,0,.025,0,8),cyl(.055,.055,.012,glass,0,.008,0,18));
+    const t=new THREE.Mesh(geo('toh',()=>new THREE.TorusGeometry(.038,.01,8,18)),std(0xc0c4cc,.3,.9));t.position.set(.11,.13,0);g.add(t)}
+  else if(k==='pl'){toPlate(g);const d=std(0xf0c860,.55,0,{emissive:0x3a2804});for(let i=0;i<9;i++){const x=((i%3)-1)*.07+(i>5?.02:0),z=((i/3|0)-1)*.065,b=box(.052,.028,.04,d,x,.044,z);b.rotation.y=i*.6;g.add(b,box(.062,.008,.012,d,x,.04,z))}
+    g.add(box(.05,.006,.02,std(0x4a7a2a,.7),.01,.064,0))}
+  else if(k==='vt'){toPlate(g);const m=std(0xc87468,.6,0,{emissive:0x301008}),s=std(0xe8d8a0,.5,0,{emissive:0x2a2408});for(let i=0;i<6;i++){const a=i*1.05,sl=cyl(.06,.06,.01,m,Math.cos(a)*.07,.034+i*.002,Math.sin(a)*.07,14);sl.rotation.z=.1;g.add(sl)}
+    g.add(cyl(.085,.09,.012,s,0,.048,0,18));for(let i=0;i<5;i++)g.add(sph(.012,std(0x3a5a20,.6),Math.cos(i*2.4)*.05,.062,Math.sin(i*2.4)*.05))}
+  else if(k==='bc'){g.add(cyl(.11,.06,.09,std(0x9a4a20,.8,0,{emissive:0x2a1004}),0,.1,0,20),cyl(.1,.1,.012,std(0xe8c878,.4,0,{emissive:0x5a3a08,emissiveIntensity:.8}),0,.146,0,20),cyl(.085,.11,.055,std(0x8a3a18,.85),0,.027,0,18),sph(.028,glowM(0xff8a20),0,.03,.085));
+    const car=cyl(.004,.022,.2,std(0xf07a1a,.6,0,{emissive:0x501c00}),-.05,.22,0,8);car.rotation.z=.5;const pep=box(.03,.16,.05,std(0x3a8a2a,.6),.055,.21,.02);pep.rotation.z=-.4;g.add(car,pep,toLabel('BAGNA CAUDA',.2,.09,.098))}
+  else if(k==='vm'){const red=std(0x5a0c18,.2,.3,{emissive:0x3a040c,emissiveIntensity:.7});g.add(cyl(.065,.065,.24,red,0,.14,0,16),cyl(.026,.065,.06,red,0,.29,0,14),cyl(.026,.026,.09,red,0,.36,0,10),cyl(.03,.03,.035,std(0xd8b048,.3,.9),0,.42,0,10),toLabel('VERMOUTH',.12,.15,.068))}
+  else{const br=std(0x4a2810,.7),au=std(0xe8b830,.25,.75,{emissive:0x5a3a00,emissiveIntensity:.7});g.add(box(.3,.08,.2,br,0,.04,0),toLabel('TORINO',.2,.045,.103));for(let i=0;i<6;i++){const c=mkGia(.7);c.position.set((i%3-1)*.085,.095,(i/3|0)*.085-.042);g.add(c)}void au}
+  return bake(g)}
+// a gianduiotto: the little gold ingot, narrower at the top
+function mkGia(k=1){const m=new THREE.Mesh(geo('gia',()=>{const g=new THREE.CylinderGeometry(.03,.052,.052,3,1);g.rotateY(Math.PI/6);g.scale(1,1,1);g.rotateX(0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,p.getX(i)*1.7);g.computeVertexNormals();return g}),std(0xf0bc34,.22,.8,{emissive:0x6a4400,emissiveIntensity:.8}));m.scale.setScalar(k);return m}
+function toShot(){const g=new THREE.Group(),gia=new THREE.Group(),gri=new THREE.Group(),ver=new THREE.Group();gia.add(mkGia(1.6),glowS(0xffc040,.32));
+  const bread=std(0xe8b86a,.8,0,{emissive:0x5a3408,emissiveIntensity:.6}),stick=cyl(.014,.014,.5,bread,0,0,0,8);stick.rotation.z=Math.PI/2;gri.add(stick,sph(.022,bread,.25,0,0),sph(.02,bread,-.25,0,0),glowS(0xffd070,.2));
+  const red=std(0x6a0c1c,.2,.3,{emissive:0x5a0614,emissiveIntensity:.9}),b=new THREE.Group();b.add(cyl(.045,.045,.15,red,0,0,0,12),cyl(.018,.045,.05,red,0,.095,0,10),cyl(.018,.018,.06,red,0,.145,0,8),sph(.028,glowM(0xff9a20),0,.19,0));ver.add(b,glowS(0xff4060,.4));
+  g.add(gia,gri,ver);g.userData={gia,gri,ver,b};return g}
+// the satanist's black candle and the umarell's bolts and nuts
+function toBolt(){const g=new THREE.Group(),can=new THREE.Group(),nut=new THREE.Group(),steel=std(0xc8ccd4,.25,1,{emissive:0x303840});
+  can.add(cyl(.03,.03,.17,std(0x241030,.5,0,{emissive:0x3a1060}),0,0,0,10),sph(.038,glowM(0xc040ff),0,.11,0),glowS(0xb040ff,.55));
+  nut.add(cyl(.02,.02,.14,steel,0,0,0,10),cyl(.048,.048,.04,steel,0,.075,0,6),cyl(.035,.035,.025,steel,0,-.05,0,6),glowS(0x90d0ff,.3));
+  g.add(can,nut);g.userData={can,nut};return g}
+// ---- props of the streets
+const toBronze=()=>std(0x3c5a48,.45,.65),toWhite=()=>std(0xe4ddcc,.75),toShadow=g=>(g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}}),g);
+function toFigure(g,x,y,z,s,m,wings){const o=new THREE.Group();o.add(cyl(.05,.1,.36,m,0,.18,0,8),sph(.07,m,0,.44,0));for(const k of[-1,1]){const a=box(.04,.24,.04,m,k*.11,.36,0);a.rotation.z=k*(k>0?2.4:.5);o.add(a)}
+  if(wings)for(const k of[-1,1]){const w=box(.3,.09,.025,m,k*.18,.4,-.07);w.rotation.z=k*.7;const w2=box(.2,.05,.02,m,k*.29,.5,-.07);w2.rotation.z=k*1.0;o.add(w,w2)}o.scale.setScalar(s);o.position.set(x,y,z);g.add(o)}
+Object.assign(PROPS,{
+  // Emanuele Filiberto sheathing his sword on his horse: the Caval ëd Brons
+  tocav(){const g=new THREE.Group(),st=toWhite(),br=toBronze();g.add(box(.9,.14,.6,st,0,.07,0),box(.66,.72,.4,st,0,.5,0),box(.76,.08,.48,st,0,.89,0));
+    const body=sph(.24,br,0,1.42,0);body.scale.set(1.6,1,.8);g.add(body,sph(.2,br,.22,1.45,0),sph(.21,br,-.22,1.44,0));
+    for(const [x,z,r,y]of[[.3,.09,1.1,1.3],[.26,-.09,0,1.12],[-.28,.09,0,1.12],[-.3,-.09,.25,1.12]]){const l=cyl(.05,.035,r>1?.28:.46,br,x+(r>1?.1:0),y,z,8);l.rotation.z=r;g.add(l)}
+    {const s=cyl(.04,.035,.26,br,.55,1.14,.09,8);s.rotation.z=-.15;g.add(s)}
+    const neck=cyl(.08,.14,.42,br,.4,1.68,0,10);neck.rotation.z=-.6;const hd=box(.28,.13,.12,br,.58,1.83,0);hd.rotation.z=-.55;g.add(neck,hd);for(const z of[-.04,.04])g.add(cyl(0,.025,.09,br,.52,1.96,z,6));
+    const tail=cyl(.03,.08,.45,br,-.48,1.3,0,8);tail.rotation.z=-.5;g.add(tail,cyl(.07,.1,.34,br,-.02,1.78,0,10),sph(.085,br,0,2.04,0),box(.05,.1,.16,br,0,2.14,0));
+    for(const z of[-.17,.17]){const l=cyl(.04,.035,.36,br,.04,1.46,z,8);l.rotation.z=.3;g.add(l)}const sw=box(.025,.4,.025,std(0xc8ccd4,.3,1),.2,1.66,.2);sw.rotation.z=-.7;g.add(sw);
+    const pl=new THREE.Mesh(geo('tocpl',()=>new THREE.PlaneGeometry(.52,.14)),new THREE.MeshLambertMaterial({map:LBL('CAVAL ËD BRONS',128,34,'#e8e0cc','#3a2a1a',13)}));pl.position.set(0,.52,.202);g.add(pl);return toShadow(g)},
+  // the Fréjus monument: the pile of boulders and the black angel on top
+  tofrejus(){const g=new THREE.Group(),rk=std(0x6e6a70,1),br=std(0x23222c,.4,.7);for(let i=0;i<46;i++){const h=(i/46),a=i*2.4,r=(1-h)*.52,s=sph(.13+((i*7)%5)*.02,rk,Math.cos(a)*r,.08+h*1.5,Math.sin(a)*r);s.scale.set(1.15,.8,1);g.add(s)}
+    for(const k of[-1,1])toFigure(g,k*.38,.42,.3,.8,toWhite());toFigure(g,0,1.62,0,1.45,br,true);const st=mesh(sphG(.035,8,6),glowM(0xffd040),0,2.36,0);g.add(st);return toShadow(g)},
+  toang(){const g=new THREE.Group(),iron=std(0x1c1c22,.5,.7);g.add(cyl(.05,.08,1.2,iron,0,.6,0,8));for(const k of[-.18,0,.18])g.add(sph(.07,glowM(0xffd890),k,1.26+(k?0:.1),0));return g},
+  totree(){const g=new THREE.Group(),bark=std(0x5a4a3a,.95),lf=[std(0x2e5a30,.9),std(0x46703a,.9),std(0x9a6a28,.9)];g.add(cyl(.09,.13,1.6,bark,0,.8,0,9));
+    for(const [x,y,z,r,m]of[[0,2.1,0,.55,0],[.35,1.9,.15,.36,1],[-.33,1.95,-.18,.38,1],[0,2.55,0,.36,2]]){const s=mesh(sphG(r,12,9),lf[m],x,y,z);s.scale.y=.85;g.add(s)}return toShadow(g)},
+  // a ring of black candles round a red pentacle
+  tocand(){const g=new THREE.Group(),wax=std(0x1c0e22,.6),red=new THREE.MeshBasicMaterial({color:0xc01830});for(let i=0;i<5;i++){const a=i/5*6.283,x=Math.cos(a)*.3,z=Math.sin(a)*.3,b=a+2.513,x2=Math.cos(b)*.3,z2=Math.sin(b)*.3;
+      g.add(cyl(.025,.028,.16,wax,x,.08,z,8),sph(.028,glowM(0xc050ff),x,.19,z));const l=box(Math.hypot(x2-x,z2-z),.006,.018,red,(x+x2)/2,.006,(z+z2)/2);l.rotation.y=-Math.atan2(z2-z,x2-x);g.add(l)}return g},
+  // the toret: the green fountain with the bull's head
+  toret(){const S=glbStatic('toret');const g=new THREE.Group();if(S){S.g.scale.setScalar(.82);g.add(S.g)}else g.add(cyl(.1,.12,.6,std(0x0c4c24,.4,.5),0,.3,0,14));return toShadow(g)}});
+// ---- the monuments, each on its own 'Z' block
+function toWin(g,W,D,rows,y0,dy,ww,wh,fr){const dark=std(0x1c1a24,.6),lit=glowM(0xd8a860,{emissiveIntensity:.8});for(const [len,off,rot]of[[W,D/2,0],[W,D/2,Math.PI],[D,W/2,Math.PI/2],[D,W/2,-Math.PI/2]]){const n=Math.max(1,Math.floor(len/(ww*2.1)));
+  for(let r=0;r<rows;r++)for(let i=0;i<n;i++){const u=-len/2+(i+.5)*len/n,o=new THREE.Group();o.add(box(ww+.08,wh+.08,.05,fr),box(ww,wh,.07,(i*7+r*3)%5===0?lit:dark),box(ww+.14,.05,.09,fr,0,wh/2+.08,0));o.position.set(Math.sin(rot)*off+Math.cos(rot)*u,y0+r*dy,Math.cos(rot)*off-Math.sin(rot)*u);o.rotation.y=rot;g.add(o)}}}
+function toBlock(x0,y0,x1,y1,face){const g=new THREE.Group(),w=x1-x0+1,d=y1-y0+1,side=face==='e'||face==='w';g.position.set(x0+w/2,0,y0+d/2);g.rotation.y={s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2}[face];return{g,W:side?d:w,D:side?w:d}}
+function toPed(g,x,y,z,w,h,m){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();g.add(mesh(geo('toped'+w+h,()=>new THREE.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false})),m,x,y,z-.08))}
+function toCols(g,n,x0,x1,z,y,h,r,m){for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/(n-1);g.add(cyl(r*.84,r,h,m,x,y+h/2,z,12),box(r*2.7,.09,r*2.7,m,x,y+h,z),box(r*2.7,.11,r*2.7,m,x,y+.055,z))}}
+// a four-sided piece of revolution (the Mole's square dome and roofs): [half side, height] pairs, stacked as frusta
+const toSq=(key,pts,m)=>{const g=new THREE.Group();for(let i=0;i+1<pts.length;i++){const [r0,y0]=pts[i],[r1,y1]=pts[i+1],o=mesh(geo(key+i,()=>{const q=new THREE.CylinderGeometry(r1*Math.SQRT2,r0*Math.SQRT2,y1-y0,4,1,true);q.rotateY(Math.PI/4);return q}),m,0,(y0+y1)/2,0);g.add(o)}return g};
+function toMole(){const {g,W,D}=toBlock(50,8,52,11,'w'),wall=std(0xd8ccb0,.8),trim=std(0xf0e8d4,.75),roof=std(0x6a7a86,.45,.55,{flatShading:true}),dark=std(0x1c1a24,.7),gold=std(0xe8c04a,.3,.85,{emissive:0x604000});
+  // the temple front and the square body
+  g.add(box(W-.1,3.3,D-.2,wall,0,1.65,0),box(W+.06,.18,D-.04,trim,0,3.3,0),box(W-.5,.9,D-.6,wall,0,3.85,0),box(W-.3,.14,D-.4,trim,0,4.34,0));
+  toCols(g,6,-W/2+.35,W/2-.35,D/2+.02,.1,2.75,.1,trim);g.add(box(W-.3,.24,.34,trim,0,3.02,D/2));toPed(g,0,3.4,D/2-.02,W-.5,.75,trim);toWin(g,W-.5,D-.6,1,3.85,1,.22,.4,trim);
+  // the great square dome with its ribs and little windows
+  const prof=[[1.42,4.4],[1.38,5.2],[1.24,6.1],[1.0,6.9],[.72,7.45],[.5,7.65]];g.add(toSq('moledome',prof,roof));
+  for(let i=0;i+1<prof.length;i++){const [r0,y0]=prof[i],[r1,y1]=prof[i+1],len=Math.hypot(r1-r0,y1-y0),ang=Math.atan2(r0-r1,y1-y0);
+    for(let f=0;f<4;f++){const rib=new THREE.Group();for(const u of[-1,-.34,.34,1]){const b=box(.05,len+.02,.05,trim,u*(r0+r1)/2*.96,(y0+y1)/2,(r0+r1)/2+.015);b.rotation.x=-ang;rib.add(b)}rib.rotation.y=f*Math.PI/2;g.add(rib)}}
+  // the little temple, the spire and the star
+  g.add(box(1.12,.14,1.12,trim,0,7.7,0),box(.6,.85,.6,dark,0,8.2,0));for(const x of[-.44,-.15,.15,.44])for(const z of[-.44,.44]){g.add(cyl(.04,.045,.85,trim,x,8.2,z,8),cyl(.04,.045,.85,trim,z,8.2,x,8))}
+  g.add(box(1.1,.16,1.1,trim,0,8.7,0),box(.74,.5,.74,wall,0,9.0,0),box(.86,.1,.86,trim,0,9.28,0),toSq('molecap',[[.34,9.3],[.24,9.9],[.2,10.1]],roof));
+  for(const [y,r]of[[10.15,.26],[10.6,.19],[11.05,.14]])g.add(cyl(r,r,.07,trim,0,y,0,16),cyl(r*.62,r*.62,.4,wall,0,y+.22,0,12));
+  g.add(cyl(.012,.09,2.1,roof,0,12.4,0,10),mesh(sphG(.07,10,8),gold,0,13.45,0));for(let i=0;i<5;i++){const b=box(.04,.44,.03,gold,0,13.75,0);b.rotation.z=i*Math.PI/5*2;g.add(b)}
+  return g}
+function toMonuments(){const M=(c,r=.85)=>std(c,r,0),white=M(0xe8e2d4,.75),cream=M(0xd8c8a0),red=M(0xa85a40),grey=M(0xb8b4ac),dark=M(0x1c1a24,.7),roof=std(0x5a6670,.5,.5),add=g=>WORLD.add(g);
+  add(toMole());
+  // Palazzo Reale, its long white front closing Piazza Castello, and the two riders at the gate
+  {const {g,W,D}=toBlock(33,6,39,8,'s');g.add(box(W,2.9,D-.15,white,0,1.45,0),box(W+.12,.14,D,grey,0,2.92,0),box(W+.06,.1,D-.08,grey,0,.6,0));toWin(g,W,D-.15,2,1.15,1.0,.3,.52,grey);
+    g.add(box(1.5,.7,D-.3,white,0,3.3,0));toPed(g,0,3.65,D/2-.2,1.7,.4,grey);for(const x of[-1.5,1.5]){g.add(box(.3,.5,.3,grey,x,.25,D/2+.28));toFigure(g,x,.5,D/2+.28,1.1,toBronze())}
+    const i=box(.7,1.0,.06,dark,0,.5,D/2-.06);g.add(i);add(g)}
+  // Palazzo Madama: medieval brick behind, Juvarra's white front with columns towards Via Garibaldi
+  {const {g,W,D}=toBlock(35,11,36,13,'w');g.add(box(W,2.5,D*.45,white,0,1.25,D*.27),box(W+.1,.14,D*.5,grey,0,2.52,D*.27),box(W-.1,2.2,D*.5,red,0,1.1,-D*.23));
+    toCols(g,6,-W/2+.22,W/2-.22,D/2+.04,.5,1.65,.075,white);g.add(box(W+.04,.2,.24,white,0,2.28,D/2-.02),box(W-.02,.5,.2,grey,0,.25,D/2-.04));for(let i=0;i<5;i++){const x=-W/2+.45+i*(W-.9)/4;g.add(box(.34,1.1,.06,dark,x,1.35,D/2-.02));toFigure(g,x,2.59,D/2-.1,.6,white)}
+    for(const x of[-W/2+.3,W/2-.3]){g.add(cyl(.34,.36,2.9,red,x,1.45,-D*.4,10),cyl(0,.42,.6,M(0x7a3a2a),x,3.2,-D*.4,10))}add(g)}
+  // the Duomo, plain white marble, its brick bell tower and the dark dome of the Guarini chapel
+  {const {g,W,D}=toBlock(29,3,29,6,'w');g.add(box(2.6,2.3,D,white,-.6,1.15,0));toPed(g,-.6,2.3,D/2-.02,2.6,.6,white);g.add(box(.4,1.1,.05,dark,-.6,.55,D/2+.01));
+    g.add(box(.7,4.6,D,red,1.62,2.3,0),box(.85,.14,D+.1,white,1.62,4.6,0),cyl(.05,.45,.8,roof,1.62,5.05,0,8));for(let i=0;i<6;i++)g.add(cyl(.5-i*.07,.55-i*.07,.24,roof,-1.4,2.5+i*.24,-.1,12));add(g)}
+  // the Porte Palatine: two brick towers and the Roman gate between them
+  {const {g,W}=toBlock(27,8,28,10,'e'),br=M(0x9a5a3a);const L=3;for(const x of[-1.05,1.05]){g.add(cyl(.46,.48,3.6,br,x,1.8,0,16),cyl(.52,.48,.14,grey,x,3.6,0,16),cyl(0,.5,.4,br,x,3.85,0,16));for(let i=0;i<8;i++){const a=i/8*6.283;g.add(box(.1,.24,.06,dark,x+Math.sin(a)*.46,2.8,Math.cos(a)*.46))}}
+    g.add(box(1.5,2.9,.5,br,0,1.45,0),box(1.6,.12,.6,grey,0,2.9,0),box(1.6,.1,.6,grey,0,1.5,0));for(const x of[-.45,0,.45]){g.add(box(.3,x?.8:1.2,.54,dark,x,x?.4:.6,0));for(const y of[1.95,2.4])g.add(box(.24,.3,.54,dark,x,y,0))}void W;void L;add(g)}
+  // Palazzo Carignano: the wavy brick front
+  {const {g,W,D}=toBlock(41,16,43,17,'w');g.add(box(W,2.9,D-.3,red,0,1.45,-.05),box(W+.1,.14,D-.2,grey,0,2.92,-.05));toWin(g,W,D-.3,2,1.1,1.0,.24,.46,cream);
+    g.add(cyl(.55,.55,3.2,red,0,1.6,D/2-.35,20),cyl(.6,.6,.14,grey,0,3.2,D/2-.35,20),box(.4,1,.1,dark,0,.5,D/2+.2));toPed(g,0,3.25,D/2+.1,1,.45,grey);add(g)}
+  // the Museo Egizio, with two sphinxes and an obelisk at the door
+  {const {g,W,D}=toBlock(35,19,39,21,'w');g.add(box(W,2.7,D-.3,M(0xc89a6a),0,1.35,-.1),box(W+.1,.14,D-.2,cream,0,2.72,-.1));{const w=new THREE.Group();w.position.z=-.1;toWin(w,W,D-.3,2,1.0,1.0,.28,.48,cream);g.add(w)}
+    g.add(box(1.1,1.5,.14,cream,0,.75,D/2-.24),box(.6,1.15,.1,dark,0,.58,D/2-.16),box(1.7,.3,.06,dark,0,2.02,D/2-.22));const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.64,.24),new THREE.MeshLambertMaterial({map:LBL('MUSEO EGIZIO',192,28,'#1a1a24','#e8c860',18),emissive:0x302808}));sg.position.set(0,2.02,D/2-.18);g.add(sg);
+    const gold=std(0xd8a848,.4,.7);for(const x of[-.95,.95]){g.add(box(.3,.16,.5,cream,x,.08,D/2-.02),box(.22,.18,.36,gold,x,.25,D/2-.08),box(.18,.22,.16,gold,x,.42,D/2+.1),box(.28,.16,.1,std(0x2a4a9a,.5,.4),x,.47,D/2+.07),box(.07,.05,.2,gold,x,.19,D/2+.2))}
+    const ob=cyl(.06,.11,1.5,cream,-1.6,.75,D/2-.05,4);ob.rotation.y=Math.PI/4;g.add(ob,cyl(0,.07,.14,gold,-1.6,1.57,D/2-.05,4));add(g)}
+  // the twin churches of San Carlo and Santa Cristina
+  for(const [x0,x1,flames]of[[31,32,false],[35,36,true]]){const {g,W,D}=toBlock(x0,30,x1,30,'n');g.add(box(W,2.6,D,white,0,1.3,0),box(W+.1,.14,D+.08,grey,0,2.0,0),box(W*.66,1.0,D-.1,white,0,3.0,0));toPed(g,0,3.5,D/2-.04,W*.7,.45,grey);
+    toCols(g,4,-W/2+.2,W/2-.2,D/2+.04,.15,1.75,.075,white);g.add(box(.45,1,.05,dark,0,.5,D/2+.02),box(.36,.5,.05,dark,0,2.95,D/2-.02));
+    for(const x of[-W/2+.18,0,W/2-.18]){if(flames)g.add(sph(.08,grey,x,x?2.67:3.98,D/2-.1),cyl(0,.05,.22,std(0xd8a040,.4,.6),x,(x?2.67:3.98)+.16,D/2-.1,8));else toFigure(g,x,x?2.59:3.9,D/2-.1,.7,white)}add(g)}
+  // the Gran Madre di Dio: steps, Pantheon portico and dome
+  {const {g,W,D}=toBlock(70,19,71,23,'w');g.position.x+=.8;for(let i=0;i<4;i++){const front=2.6-i*.2;g.add(box(W-.3-i*.2,.2,front+2,grey,0,.1+i*.2,(front-2)/2))}
+    g.add(cyl(1.5,1.55,2.6,white,0,2.1,-.35,24));toCols(g,6,-1.5,1.5,D/2+.62,.8,2.1,.13,white);g.add(box(3.6,.3,1.0,white,0,3.02,D/2+.25));toPed(g,0,3.17,D/2+.68,3.6,.85,white);
+    g.add(mesh(geo('gmd',()=>new THREE.SphereGeometry(1.45,28,12,0,Math.PI*2,0,Math.PI/2)),grey,0,3.4,-.35),cyl(.18,.2,.4,white,0,5.0,-.35,10),sph(.12,std(0xd8b048,.3,.8),0,5.3,-.35));
+    for(const x of[-1.55,1.55]){g.add(box(.4,.5,.4,grey,x,1.05,D/2+.75));toFigure(g,x,1.3,D/2+.75,1.3,white)}add(g)}
+  // Porta Nuova: the great arched glass front
+  {const {g,W,D}=toBlock(29,42,38,43,'n'),st=M(0xd8c4a0),glass=glowM(0x8ab0c8,{emissiveIntensity:.35});g.add(box(W,2.4,D-.2,st,0,1.2,0),box(W+.1,.16,D,grey,0,2.42,0));
+    for(let i=0;i<9;i++){const x=-W/2+.55+i*(W-1.1)/8;g.add(box(.62,1.0,.06,dark,x,.55,D/2-.08));const a=cyl(.31,.31,.06,dark,x,1.05,D/2-.08,16);a.rotation.x=Math.PI/2;g.add(a)}
+    const arch=mesh(geo('pnarch',()=>new THREE.CircleGeometry(1.7,28,0,Math.PI)),glass,0,2.5,D/2-.12);g.add(arch,mesh(geo('pnring',()=>new THREE.TorusGeometry(1.72,.09,8,28,Math.PI)),st,0,2.5,D/2-.1));for(let i=1;i<6;i++){const r=box(.04,1.66,.04,st,0,0,0),h=new THREE.Group();r.position.y=.83;h.add(r);h.position.set(0,2.5,D/2-.09);h.rotation.z=Math.PI/2-i*Math.PI/6;g.add(h)}
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.34),new THREE.MeshLambertMaterial({map:LBL('PORTA NUOVA',240,32,'#1a2a4a','#ffffff',22),emissive:0x101828}));sg.position.set(0,2.18,D/2+.02);g.add(sg);add(g)}}
+// ---- the rules of the city: who shouts what, vermouth, bagna cauda, the diving ultras and the toret
+{const TO=CITIES.to;
+const SAY={tma:['Cerea, neh!','Ma che maniere!','Si accomodi, prego. E prenda!','Lei non sa chi sono io!','Che bella giornata per una borsettata.','Con permesso... e tiè!','Mio nipote fa il Politecnico!'],
+  tst:['Il Maestro ti aspetta!','Candela nera, mira buona!','Stanotte si fa il sabba!','Ti faccio il malocchio!','Piazza Statuto è la porta degli inferi!','Sei sulla mia mattonella esoterica!','Ti ho fatto la fattura. Senza IVA.'],
+  tum:['Ai tempi dell’Avvocato!','Quel muro lì è fatto male!','Io in Fiat avvitavo anche di domenica!','Prendi il bullone, giovanotto!','Non è così che si spara!','Qui ci voleva una chiave del tredici!','La cassa integrazione mi ha reso cattivo!'],
+  tut:['Rigore! Rigore!','Arbitro, mi ha toccato!','Il gol era buono!','Ahia, la caviglia!','Fino alla fine!','Chiedo il VAR!']};
+TO.vl=SAY;
+const kindAt=b=>{let k='tst',bd=1e9;for(const f of foes){if(f.dead||BEH[f.k]!=='i')continue;const d=Math.hypot(f.x-b.sx,f.y-b.sy);if(d<bd){bd=d;k=f.k}}return k};
+Object.defineProperty(TO,'brag',{get:()=>SAY[bolts.length?kindAt(bolts[bolts.length-1]):'tst'],configurable:true});
+const whisper=()=>{noise(.5,.07,900,200);snd(98,.6,'sawtooth',.05,-12)};
+Object.assign(WAKE,{tma:()=>{snd(660,.09,'sine',.08);snd(880,.14,'sine',.08,0,.1)},tst:whisper,tum:()=>{snd(1900,.05,'square',.05);snd(1500,.08,'square',.05,0,.09)},tut:()=>{snd(2100,.18,'square',.06);snd(2100,.3,'square',.06,0,.24)}});
+// the satanists stay round Piazza Statuto and a few streets of the centre: half of them near the square
+{const inZ=(z,x,y)=>x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3],Z=TO.zone.statuto,had=C;setDims(TO);const free=TO.cells.filter(([x,y])=>inZ(Z,x,y)),used=new Set(TO.foes.map(f=>f[2]*MW+f[1]));let n=4;
+  for(const f of TO.foes){if(f[0]!=='tst'||!n)continue;const L=free.filter(([x,y])=>!used.has(y*MW+x));if(!L.length)break;const c=L[(n*7)%L.length];f[1]=c[0];f[2]=c[1];used.add(c[1]*MW+c[0]);n--}if(had)setDims(had)}
+{const mi=mkItem3;mkItem3=function(it){if(C.id!=='to'||it.k==='q')return mi(it);it.m=mkToItem(it.k);it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k==='a'?0xffc060:it.k==='bc'?0xffa030:it.k==='vm'?0xff4060:0xff90a0,it.k==='bc'?.9:.6);gs.position.y=.15;it.m.add(gs);ENTS.add(it.m)}}
+// every fifth shot is a grissino (double damage); after a bottle of vermouth the next shots explode
+{const sh=shoot;shoot=function(){const before=shots.length;sh();if(C.id!=='to'||shots.length<=before)return;const s=shots[shots.length-1];P.shotN=(P.shotN||0)+1;
+  if(P.verm>0){P.verm--;s.kind='v';s.dmg=3;snd(160,.12,'sine',.12,-60)}else if(P.shotN%5===0){s.kind='g';s.dmg=2;s.vx*=1.25;s.vy*=1.25;s.vz*=1.25;snd(1500,.06,'triangle',.07,900)}}}
+function splash(s){burst(s.x,s.y,Math.max(.2,s.z),46,[0xff3040c0,0xff2060ff,0xffffffff,0xff50b0ff],3.6,.8);noise(.4,.3,2600,120);snd(70,.3,'sine',.16,-30);addTrauma(.2);
+  for(const f of foes){if(f.dead||f.hid||Math.hypot(f.x-s.x,f.y-s.y)>1.6)continue;f.hp-=2;f.hurt=.2;f.awake=true;if(f.hp<=0)killFoe(f)}}
+const JETS=[];
+{const up=update;update=function(dt){if(C!==TO)return up(dt);
+  for(const it of items){if(it.got||(it.k!=='bc'&&it.k!=='vm')||Math.hypot(it.x-P.x,it.y-P.y)>=.6)continue;it.got=true;addTrauma(.05);snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);
+    if(it.k==='vm'){P.verm=(P.verm||0)+5;say('Bottiglia di vermouth! I prossimi 5 colpi esplodono',2.2)}else{P.hp=100;P.aglio=7;say('Bagna cauda! Salute piena, e con questo alito non ti si avvicina nessuno',3)}updHud()}
+  const was=shots.slice(),held=foes.filter(f=>f.k==='tut'&&f.dive>0).map(f=>[f,f.x,f.y]);up(dt);
+  for(const s of was)if(s.kind==='v'&&s.dead&&!s.done){s.done=true;splash(s)}
+  if(state!=='play')return;
+  // an ultra goes down the moment he is touched, and asks for a penalty
+  for(const f of foes){if(f.k!=='tut'||f.dead)continue;f.diveT=(f.diveT||0)-dt;if(f.dive>0){f.dive-=dt;f.cd=Math.max(f.cd,.6);f.wind=0}else if(f.hurt>0&&f.diveT<=0){f.dive=1.6;f.diveT=5;f.cd=1.6;const q=pick(SAY.tut.slice(0,4));talk(q,'tut');say('«'+q+'»',1.6);snd(2100,.4,'square',.05)}}
+  for(const [f,x,y]of held){f.x=x;f.y=y}
+  // garlic breath: they keep their distance
+  if(P.aglio>0){P.aglio-=dt;for(const f of foes){if(f.dead)continue;const dx=f.x-P.x,dy=f.y-P.y,d=Math.hypot(dx,dy);if(d<3.4&&d>.01){tryMove(f,dx/d*2.4*dt,dy/d*2.4*dt,.25,false);f.wind=0;f.cd=Math.max(f.cd,.5)}}
+    if(Math.random()<dt*16)parts.push({x:P.x+Math.cos(P.a)*.5,y:P.y+Math.sin(P.a)*.5,z:.3+Math.random()*.2,vx:Math.cos(P.a)*.8,vy:Math.sin(P.a)*.8,vz:.3,life:.7,col:0xff90e0b0,g:0})}
+  // the toret squirt whoever walks past
+  for(const o of obs){if(o.k!=='toret')continue;o.cd=(o.cd===undefined?1+Math.random()*2:o.cd)-dt;const d=Math.hypot(o.x-P.x,o.y-P.y);
+    if(o.wind>0){o.wind-=dt;if(o.wind<=0){const a=Math.atan2(P.y-o.y,P.x-o.x);JETS.push({x:o.x,y:o.y,z:.5,vx:Math.cos(a)*5,vy:Math.sin(a)*5,life:1});noise(.6,.16,3200,900)}}
+    else if(o.cd<=0&&d<4.2&&d>.5&&los(o.x,o.y,P.x,P.y)){o.wind=.55;o.cd=4.5+Math.random()*2;snd(300,.4,'sine',.06,500)}}
+  for(const j of JETS){j.life-=dt;j.x+=j.vx*dt;j.y+=j.vy*dt;for(let i=0;i<3;i++)parts.push({x:j.x+(Math.random()-.5)*.08,y:j.y+(Math.random()-.5)*.08,z:j.z+(Math.random()-.5)*.08,vx:j.vx*.2,vy:j.vy*.2,vz:0,life:.25,col:Math.random()<.5?0xffffe8c0:0xfff0b060,g:4});
+    if(isSolid(cell(j.x,j.y)))j.life=0;else if(Math.hypot(j.x-P.x,j.y-P.y)<.4){j.life=0;hurtP(4,j.x-j.vx,j.y-j.vy,.2);for(let i=0;i<5;i++)tryMove(P,j.vx*.018,j.vy*.018,.22,false);say('Il toret ti ha lavato!',1.4)}}
+  for(let i=JETS.length-1;i>=0;i--)if(JETS[i].life<=0)JETS.splice(i,1)}}
+TO.onNew=function(){P.verm=0;P.aglio=0;P.shotN=0;JETS.length=0};
+TO.onRender=function(t){
+  const S=ENTS.userData.shots;shots.forEach((s,i)=>{const o=S[i];if(!o)return;if(!o.userData.to){o.clear();const q=toShot();o.add(q);o.userData.to=q.userData}const u=o.userData.to;u.gia.visible=!s.kind;u.gri.visible=s.kind==='g';u.ver.visible=s.kind==='v';
+    if(s.kind==='g')o.rotation.set(0,-Math.atan2(s.vy,s.vx),0);else o.rotation.set(t*9,t*7,0)});
+  const B=ENTS.userData.bolts;bolts.forEach((b,i)=>{const o=B[i];if(!o)return;if(!o.userData.to){o.clear();const q=toBolt();o.add(q);o.userData.to=q.userData}const k=b.k||(b.k=kindAt(b)),u=o.userData.to;u.can.visible=k==='tst';u.nut.visible=k!=='tst';o.rotation.set(t*5,t*3,t*7)});
+  for(const f of foes){const m=f.m;if(!m||f.dead||f.k!=='tut')continue;m.rotation.order='YXZ';const k=f.dive>0?Math.min(1,(1.6-f.dive)*6,f.dive*4):0;m.rotation.z=1.45*k;m.position.y+=.08*k;if(k>.5){const u=m.userData;if(u.legs){u.legs[0].rotation.z=Math.sin(t*18)*.5;u.legs[1].rotation.z=-u.legs[0].rotation.z}}}};
+// the Po: a sheet of green water under every 'W' cell, a little below the banks
+function toRiver(){const t=T3(TOWATER).clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;const m=new THREE.MeshStandardMaterial({map:t,roughness:.15,metalness:.25,emissive:0x0a2a28,emissiveIntensity:.5}),flat=new THREE.PlaneGeometry(1,1),list=[];
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(map[y][x]!=='W')continue;const p=new THREE.Mesh(flat,m);p.rotation.x=-Math.PI/2;p.position.set(x+.5,-.07,y+.5);p.updateMatrix();list.push([p,p.matrix.clone()])}
+  for(const g of mergeByMat(list)){g.receiveShadow=true;WORLD.add(g)}TORIV=t}
+let TORIV=null;{const r=TO.onRender;TO.onRender=function(t){r(t);if(TORIV)TORIV.offset.set(Math.sin(t*.3)*.05,t*.03)}}
+{const bw=buildWorld;buildWorld=function(){bw();if(C===TO){toRiver();const had=new Set(WORLD.children);toMonuments();toWeld(WORLD.children.filter(o=>!had.has(o)))}}}}
+// hundreds of small boxes become one mesh per material: same picture, far fewer draws
+function toWeld(tops){const list=[];for(const t of tops){t.updateMatrixWorld(true);t.traverse(o=>{if(o.isMesh)list.push([o,o.matrixWorld.clone()])});WORLD.remove(t)}for(const m of mergeByMat(list)){m.castShadow=true;m.receiveShadow=true;WORLD.add(m);hitScan(m)}}
+// ================= Bari: textures, sprites and the city =================
+// Plan after the street map (ArcGIS World_Street_Map, 16.864-16.876 E, 41.122-41.132 N), north up, about 17 map pixels a cell.
+const baShut=['#2f6a52','#7a4a26','#2a5a78','#8a8a80'];
+function baUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,900,['#0002','#fff3','#0001','#9a8a6a18']);
+  for(let y=0;y<64;y+=8){g.fillStyle='#0000000c';g.fillRect(0,y,64,.7)}g.fillStyle='#f6f0e0';g.fillRect(0,0,64,4);g.fillStyle='#0003';g.fillRect(0,4,64,1.5);
+  for(const y of[10,41]){const sc=baShut[rnd()*4|0];for(const x of[10,40]){g.fillStyle='#f6f0e0';g.fillRect(x-1.5,y-2,17,23);const shut=rnd()<.35;g.fillStyle=shut?sc:'#1e2630';g.fillRect(x,y,14,21);
+      if(shut){g.fillStyle='#0004';for(let i=y+1;i<y+21;i+=2)g.fillRect(x,i,14,.7);g.fillRect(x+6.6,y,.8,21)}else{g.fillStyle='#8fb0c8';g.fillRect(x+1,y+1,5,6);g.fillStyle='#f6f0e0';g.fillRect(x+6.6,y,.8,21)}
+      g.fillStyle='#22262a';g.fillRect(x-4,y+13,22,1);for(let i=x-4;i<=x+18;i+=2.6)g.fillRect(i,y+13,.6,9);g.fillStyle='#f6f0e0';g.fillRect(x-5,y+22,24,2);
+      // washing and geraniums on the balconies
+      if(rnd()<.4)for(let k=0;k<4;k++){g.fillStyle=pick2(['#ffffff','#d83a3a','#3a7ad8','#ffd23a','#ffffff']);g.fillRect(x-3+k*5,y+14,4,5+rnd()*5)}
+      else if(rnd()<.25){g.fillStyle='#b8602a';g.fillRect(x+2,y+18,5,4);g.fillStyle='#e8304a';g.fillRect(x+1,y+15,7,3)}}}}
+function baFacade(base,lower){const t=texOf(64,128,g=>{baUpper(g,base);
+  g.fillStyle=hex(base,-12);g.fillRect(0,64,64,64);speck(g,0,64,64,64,300,['#0003','#fff2']);g.fillStyle='#f6f0e0';g.fillRect(0,64,64,3);
+  const shop=(bg,title,fg,fill)=>{g.fillStyle='#f6f0e0';g.fillRect(7,73,50,55);g.fillStyle='#1a120c';g.fillRect(10,82,44,46);fill();g.fillStyle=bg;g.fillRect(6,70,52,9);txt(g,title,32,74.8,title.length>11?4.4:5.4,fg,'900')};
+  if(lower==='foca')shop('#b8322a','PANIFICIO','#ffe8a0',()=>{g.fillStyle='#f0d8a0';g.fillRect(12,84,40,44);for(let i=0;i<6;i++){const x=20+(i%2)*24,y=92+(i/2|0)*13;g.fillStyle='#d89838';g.beginPath();g.arc(x,y,8,0,7);g.fill();g.fillStyle='#c82a1a';for(let k=0;k<4;k++){g.beginPath();g.arc(x-4+k*2.6,y-2+(k%2)*5,1.7,0,7);g.fill()}}});
+  else if(lower==='birra')shop('#1a5a3a','BAR PERONI','#fff',()=>{const gr=g.createLinearGradient(0,82,0,128);gr.addColorStop(0,'#ffe0a0');gr.addColorStop(1,'#a8682a');g.fillStyle=gr;g.fillRect(12,84,40,44);g.fillStyle='#5a3418';g.fillRect(12,106,40,5);for(let i=0;i<8;i++){g.fillStyle='#6a3a10';g.fillRect(14+i*4.8,92,2.8,12);g.fillRect(14.9+i*4.8,88,1,4);g.fillStyle='#f4f0e0';g.fillRect(14+i*4.8,96,2.8,3)}});
+  else if(lower==='pesce')shop('#1a4a8a','CRUDO DI MARE','#fff',()=>{g.fillStyle='#d8ecf4';g.fillRect(12,84,40,44);for(let i=0;i<10;i++){const x=16+(i%3)*13+rnd()*4,y=92+(i/3|0)*10;g.fillStyle=pick2(['#8aa8b8','#a86a8a','#e88a7a','#4a2a5a']);g.beginPath();g.ellipse(x,y,6,3,rnd(),0,7);g.fill()}});
+  else if(lower==='bombo')shop('#e8e0c8','BOMBONIERE','#8a2a5a',()=>{g.fillStyle='#f4dce4';g.fillRect(12,84,40,44);for(let i=0;i<9;i++){g.fillStyle=pick2(['#ffffff','#e8a0c0','#a0c8e8']);g.beginPath();g.arc(18+(i%3)*13,92+(i/3|0)*12,4.5,0,7);g.fill();g.fillStyle='#d8b048';g.fillRect(17+(i%3)*13,86+(i/3|0)*12,2,3)}});
+  else if(lower==='portone'){g.fillStyle='#efe6cc';g.fillRect(14,78,36,50);g.beginPath();g.arc(32,90,18,Math.PI,0);g.fill();g.fillStyle='#4a2a16';g.fillRect(18,90,28,38);g.beginPath();g.arc(32,90,14,Math.PI,0);g.fill();g.fillStyle='#1e140c';g.fillRect(31,78,2,50);
+    // the little shrine every doorway in the old town has
+    g.fillStyle='#2a4a8a';g.fillRect(51,92,9,12);g.fillStyle='#ffd880';g.fillRect(53,94,5,7);g.fillStyle='#c82a2a';g.fillRect(52,105,7,2)}
+  else{g.fillStyle='#e4d8bc';g.fillRect(12,78,40,50);g.fillStyle='#3a2a20';g.fillRect(15,82,34,46);for(let x=16;x<49;x+=3.4){g.fillStyle=pick2(['#e83a3a','#f4f4f4','#3a9a5a','#ffd23a','#3a6ad8']);g.fillRect(x,82,2,46)}} // bead curtain
+  g.fillStyle='#8a8272';g.fillRect(0,124,64,4)});t.lay='na';return t}
+function baArch(base){const t=texOf(64,128,g=>{baUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle='#e8dcc0';g.fillRect(0,64,64,64);g.fillStyle='#f6f0e0';g.fillRect(0,64,64,4);g.fillRect(0,123,10,5);g.fillRect(54,123,10,5);
+  g.globalCompositeOperation='destination-out';g.beginPath();g.arc(32,94,23,Math.PI,0);g.lineTo(55,128);g.lineTo(9,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='na';return t}
+// the white limestone of Bari Vecchia
+function baStone(tone,extra){return texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128);for(let y=0;y<128;y+=8)for(let x=((y/8)%2)*-8;x<64;x+=16){g.fillStyle=hex(tone,(rnd()*22-12)|0);g.fillRect(x+.5,y+.5,15,7)}speck(g,0,0,64,128,900,['#0002','#fff3','#6a5a3a18']);if(extra)extra(g)})}
+const baDoor=open=>baStone('#ece2c8',g=>{g.fillStyle='#fbf5e4';g.fillRect(6,52,52,76);g.beginPath();g.arc(32,60,26,Math.PI,0);g.fill();
+  g.fillStyle=open?'#ffc060':'#3a2414';g.fillRect(12,66,40,62);g.beginPath();g.arc(32,66,20,Math.PI,0);g.fill();
+  if(open){g.fillStyle='#fff0c0';g.fillRect(24,70,16,58);g.fillStyle='#3a2414';g.fillRect(12,66,7,62);g.fillRect(45,66,7,62)}else{g.fillStyle='#1e120a';g.fillRect(31,48,2,80);for(const y of[72,92,112]){g.fillStyle='#4a3020';g.fillRect(16,y,12,12);g.fillRect(36,y,12,12)}g.fillStyle='#c9a24a';g.beginPath();g.arc(27,100,2,0,7);g.arc(37,100,2,0,7);g.fill()}
+  txt(g,'SAN NICOLA',32,30,6.4,'#5a4a30','900')});
+const baFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*20-10)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff3'])});
+const BAWATER=texOf(64,64,g=>{g.fillStyle='#1a72a8';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3aa8d0':'#105a88';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
+const BASKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2474d0');gr.addColorStop(.55,'#78bcee');gr.addColorStop(.9,'#e4f2f8');gr.addColorStop(1,'#f4eedc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<9;i++){g.fillStyle=`rgba(255,255,255,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,30+rnd()*60,4+rnd()*6,0,0,7);g.fill()}
+  const hz=h-8;g.fillStyle='#1f76ae';g.fillRect(0,hz-3,w,11);g.fillStyle='#f4f4f4';for(let i=0;i<14;i++){const x=rnd()*w;g.beginPath();g.moveTo(x,hz-10);g.lineTo(x+5,hz-2);g.lineTo(x,hz-2);g.fill();g.fillRect(x-4,hz-2,11,2)}
+  g.fillStyle='#e4dcc4';for(let x=420;x<700;x+=7+(rnd()*8|0))g.fillRect(x,hz-3-rnd()*9,7,11);g.fillStyle='#d8ccb0';g.fillRect(0,hz+2,w,8)});
+Object.assign(DRAW,{
+ si:(g,f)=>{g.fillStyle='#141c3a';g.beginPath();g.moveTo(20,56);g.lineTo(25,24);g.lineTo(39,24);g.lineTo(46,56);g.fill();g.fillStyle='#f4f0e4';g.fillRect(27,32,12,22);g.fillStyle='#d08a68';g.beginPath();g.arc(32,16,8,0,7);g.fill();g.fillStyle='#c8c4c0';g.beginPath();g.arc(32,12,9,Math.PI,0);g.fill();g.beginPath();g.arc(32,5,4,0,7);g.fill();g.fillStyle='#111';g.fillRect(28,15,3,2);g.fillRect(34,15,3,2);g.strokeStyle='#c8904a';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(46,f?26:30);g.lineTo(f?58:56,f?6:12);g.stroke()},
+ pp:(g,f)=>{g.fillStyle='#e8c020';g.fillRect(23,46,7,14);g.fillRect(34,46,7,14);g.fillStyle='#14504a';g.fillRect(22,36,20,11);g.fillStyle='#f4f4f0';g.fillRect(21,21,22,16);g.fillStyle='#1a3a8a';for(let y=23;y<36;y+=4)g.fillRect(21,y,22,2);g.fillStyle='#a86844';g.beginPath();g.arc(32,13,7,0,7);g.fill();g.fillStyle='#c01810';g.beginPath();g.arc(32,9,8,Math.PI,0);g.fill();
+   g.fillStyle='#993366';g.beginPath();g.arc(51,14,7,0,7);g.fill();g.strokeStyle='#993366';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(47+i*3,18);g.quadraticCurveTo(42+i*6+(f?3:-3),28,46+i*5,34);g.stroke()}g.fillStyle='#fff';g.fillRect(48,12,3,3);g.fillRect(53,12,3,3)},
+ pa:(g,f)=>{g.fillStyle='#22242c';g.fillRect(23,44,8,16+(f?-3:0));g.fillRect(34,44,8,16+(f?0:-3));g.fillStyle='#52566a';g.beginPath();g.ellipse(32,32,15,15,0,0,7);g.fill();g.fillStyle='#f6f4ee';g.fillRect(28,20,8,24);g.fillStyle='#c81018';g.fillRect(31,22,3,14);g.fillStyle='#e8906a';g.beginPath();g.arc(32,13,8,0,7);g.fill();g.fillStyle='#141010';g.beginPath();g.arc(32,9,8,Math.PI,0);g.fill();g.fillRect(27,15,10,3);g.fillStyle='#d8dae0';g.fillRect(42,34,20,3);g.fillStyle='#d86a18';g.fillRect(44,26,16,8);g.fillStyle='#c81a08';g.fillRect(46,24,4,3);g.fillRect(54,25,4,3)},
+ bur:g=>{g.fillStyle='#fbf8ec';g.beginPath();g.ellipse(32,38,19,18,0,0,7);g.fill();g.beginPath();g.moveTo(24,24);g.lineTo(27,10);g.lineTo(32,16);g.lineTo(38,9);g.lineTo(40,24);g.fill();g.fillStyle='#6a9a3a';g.fillRect(24,21,16,4);g.fillStyle='#e8e0c8';g.beginPath();g.ellipse(39,44,8,9,.5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(25,32,4,0,7);g.fill()},
+ bol:g=>{g.fillStyle='#8a6a3a';g.beginPath();g.moveTo(4,40);g.lineTo(32,28);g.lineTo(60,40);g.lineTo(32,52);g.fill();g.fillStyle='#d89838';g.beginPath();g.ellipse(32,34,24,14,0,0,7);g.fill();g.fillStyle='#f0c060';g.beginPath();g.ellipse(32,32,19,10,0,0,7);g.fill();g.fillStyle='#c82a1a';for(const [x,y]of[[24,30],[34,27],[41,34],[30,37]]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}g.fillStyle='#2a3a1a';g.fillRect(28,31,3,3);g.fillRect(38,29,3,3)},
+ tar:g=>{g.fillStyle='#e8d8a8';g.fillRect(14,22,36,36);g.fillStyle='#c82a1a';g.fillRect(14,44,36,9);txt(g,'TARALLI',32,48.8,7,'#fff','900');g.strokeStyle='#c8842a';g.lineWidth=4;for(const [x,y]of[[24,18],[36,14],[44,22],[28,32],[40,33]]){g.beginPath();g.arc(x,y,6,0,7);g.stroke()}},
+ rcc:g=>{g.fillStyle='#2a1030';g.beginPath();g.arc(32,34,15,0,7);g.fill();g.strokeStyle='#4a1a52';g.lineWidth=2.4;for(let i=0;i<24;i++){const a=i*.262;g.beginPath();g.moveTo(32+Math.cos(a)*13,34+Math.sin(a)*13);g.lineTo(32+Math.cos(a)*26,34+Math.sin(a)*26);g.stroke()}g.fillStyle='#f08a20';g.beginPath();g.arc(32,34,6,0,7);g.fill()},
+ ore:g=>{for(const [x,y]of[[22,24],[40,20],[30,38],[46,40],[18,46]]){g.fillStyle='#e8c870';g.beginPath();g.ellipse(x,y,9,8,.4,0,7);g.fill();g.fillStyle='#c89a48';g.beginPath();g.ellipse(x,y,4.5,3.6,.4,0,7);g.fill()}}});
+Object.assign(SP,{si:mk('si',2),pp:mk('pp',2),pa:mk('pa',2),bur:mk('bur'),bol:mk('bol'),tar:mk('tar'),rcc:mk('rcc'),ore:mk('ore')});
+Object.assign(BEH,{si:'i',pp:'m',pa:'m'});
+Object.assign(ST,{si:{hp:3,sp:1.5,dmg:8,z:0,hs:1,ws:.6},pp:{hp:4,sp:1.9,dmg:10,z:0,hs:1.05,ws:.65},pa:{hp:4,sp:2.05,dmg:5,z:0,hs:1.05,ws:.75}});
+Object.assign(COLS,{si:[0xffe8f0f8,0xff70c8e8,0xff48a0d8,0xff3a1c14],pp:[0xff663399,0xff9966cc,0xfff0e8c0,0xff20c0e8],pa:[0xff1a6ad8,0xff1030c0,0xff60d8ff,0xfff0f4f8],bur:[0xffffffff,0xfff0fafc,0xffe0f4f8,0xffc8e8f0],mtr:[0xff4890c8,0xff3070a0,0xff78b8e0]});
+
+CITIES.ba={id:'ba',name:'Bari',ht:{w:2.6,M:5.4,X:5.4},wh:{a:3,b:3,c:3,d:3,w:2.6,M:5.4,X:5.4,W:.4},full:'wMX',noShop:'wMX',colCol:0xf0e8d4,day:true,fog:[214,232,242],fogD:34,sunA:.55,
+  fogC:0xdcecf4,fogN:14,fogF:52,bgC:0x78bcee,sunI:2.5,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'orecchiette',wz:.3,ammoN:25,drop:.45,w:56,h:66,tr:14,
+  build(){const {m,set,rect,street}=pen();
+    // ---- the sea on three sides: the new port to the north-west, the Adriatic to the east
+    const poly=(pts,c)=>{for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){let n=0;const px=x+.5,py=y+.5;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [ax,ay]=pts[i],[bx,by]=pts[j];if((ay>py)!==(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax)n^=1}if(n)set(x,y,c)}};
+    poly([[0,0],[19,0],[13,9],[12,17],[9,21],[0,23]],'W');
+    poly([[36,0],[56,0],[56,56],[55,56],[45,47],[43,44],[41,39],[44,36],[50,31],[47,27],[43,23],[38,17],[36,10]],'W');
+    // ---- the lungomare and Corso De Tullio around the old town
+    street([[21,2],[16,9],[15,16],[12,22],[2,25]],2);
+    street([[21,2],[33,2],[34,10],[35,17],[40,25],[46,30],[41,35],[39,40],[39,45]],2);
+    // ---- Bari Vecchia: the lanes
+    street([[25,3],[21,9],[21,14]],1);street([[21,9],[28,10],[33,10]],1);street([[27,3],[28,10]],1);street([[31,3],[30,10]],1);street([[17,15],[24,18]],1);street([[23,10],[23,22]],1);
+    street([[33,10],[32,19],[34,25],[35,31]],1);street([[30,19],[34,22],[39,28]],1);street([[20,17],[17,24]],1);street([[23,20],[19,23],[17,24]],1);
+    street([[17,25],[22,25],[34,24]],1);street([[29,20],[29,24]],1);street([[31,24],[31,40]],1);street([[27,24],[27,42]],1);street([[22,25],[22,42]],1);
+    street([[14,31],[20,33],[27,32]],1);street([[14,35],[18,37],[22,40]],1);street([[12,37],[17,43]],1);street([[17,37],[34,37]],1);street([[22,40],[36,40]],1);street([[15,43],[30,43]],1);
+    street([[36,30],[44,30]],1);street([[35,31],[36,45]],1);street([[31,32],[35,32]],1);
+    street([[16,23],[14,30],[11,38],[11,45]],2);                                                     // Piazza Federico II di Svevia
+    // ---- the squares
+    rect(21,11,25,19,'q');rect(21,11,32,12,'q');rect(32,11,33,19,'q');rect(24,19,32,20,'q');      // Piazza San Nicola
+    rect(26,13,31,18,'M');set(26,15,'X');rect(25,14,25,16,'q');                                      // the basilica, its front to the west
+    rect(16,26,19,31,'q');rect(19,26,20,26,'q');rect(20,27,20,30,'q');rect(21,27,25,30,'Z');                               // the cathedral of San Sabino
+    rect(34,31,39,34,'q');rect(35,35,40,39,'q');                                                     // Piazza Mercantile and del Ferrarese
+    // ---- the Norman-Swabian castle and its moat gardens
+    rect(2,27,12,38,'q');rect(4,28,9,35,'Z');street([[1,25],[1,45]],1);
+    // ---- Corso Vittorio Emanuele, the border between old and new town
+    rect(1,44,40,47,'.');
+    // ---- the port: N'derr'a la lanza and Molo San Nicola, with Teatro Margherita on the water
+    rect(39,45,44,49,'q');street([[43,48],[49,44],[54,41]],2);rect(41,40,44,43,'Z');rect(40,40,40,45,'q');
+    // ---- the Murat grid: straight streets, Via Sparano for strolling, Corso Cavour
+    for(const x of[4,8,12,16,20,29,34])street([[x,47],[x,64]],1);rect(23,47,25,64,'q');rect(37,47,38,64,'.');
+    for(const y of[51,55,59,64])street([[1,y],[38,y]],1);
+    street([[42,48],[54,60]],2);rect(39,50,44,53,'q');                                               // Lungomare Nazario Sauro, Piazza Eroi del Mare
+    for(const y of[55,59,64])street([[38,y],[48,y]],1);street([[48,55],[48,64]],1);
+    rect(41,56,46,62,'Z');rect(39,56,40,62,'q');street([[47,55],[47,63]],1);                         // Teatro Petruzzelli
+    // ---- the old town walls above the sea road
+    for(let y=1;y<44;y++)for(let x=2;x<54;x++)if(m[y][x]==='#'&&OPEN(m[y][x+1])&&OPEN(m[y][x+2])&&x>32)set(x,y,'w');
+    return skin(m,3112,'a','b','c','d')},
+  signs:[[23,18,['PIAZZA','SAN NICOLA']],[17,29,['CATTEDRALE','SAN SABINO']],[15,30,['ARCO','BASSO']],[36,33,['PIAZZA','MERCANTILE']],[37,38,['PIAZZA DEL','FERRARESE']],[14,26,['PIAZZA','FEDERICO II']],[24,46,['VIA','SPARANO']],[36,52,['CORSO','CAVOUR']],[30,45,['CORSO','VITTORIO EMANUELE']],[38,21,['LUNGOMARE','']],[40,48,['N’DERR’A','LA LANZA']],[23,30,['BARI','VECCHIA']]],
+  graf:[[19,36,['PORCA','PUTTENA!']],[28,26,['TI SPEZZO','I MENISCHI']],[32,36,['DA GRANDE FARÒ','IL POSTOFISSO']],[23,39,['QUESTA È','L’OBERTÀ!']],[18,23,['SEI ANNI D’AMORE','COL FOTOCHOC']],[30,8,['FORZA','BARI']],[13,58,['SE PARIGI','AVESSE IL MARE...']],[33,21,['NON SCANCELLATE','I MURI']],[21,53,['U PESCE CRUDO','È SALUTE']],[9,49,['POSTO FISSO','O MORTE']],[29,30,['MANGIA','CHE SEI SCIUPATO']],[17,16,['QUESTO È','IL SUD!']]],
+  tex(){seed=52;const F=b=>[baFacade(b,'foca'),baFacade(b,'birra'),baFacade(b,'portone'),baFacade(b,'pesce'),baFacade(b,'bombo'),baFacade(b,'tenda')];
+    return{WT:{a:F('#f2ead6'),b:F('#e8d4a8'),c:F('#efdcc0'),d:F('#e4c4a0'),w:[baStone('#e4d8b8'),baStone('#dccfae'),baStone('#e8dec0')],M:[baStone('#ece2c8'),baStone('#e8ddc0',g=>{g.fillStyle='#fbf5e4';for(const x of[16,40]){g.fillRect(x-2,18,12,26);g.beginPath();g.arc(x+4,18,6,Math.PI,0);g.fill()}g.fillStyle='#2a3440';for(const x of[16,40]){g.fillRect(x,20,8,22);g.beginPath();g.arc(x+4,20,4,Math.PI,0);g.fill()}})],X:[baDoor(false),baDoor(true)]},
+      ARCH:[baArch('#f2ead6'),baArch('#e8d4a8')],SHOPS:['foca','birra','pesce','bombo'].map(k=>texOf(64,64,g=>{const c=baFacade('#efdcc0',k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
+      water:[baFacade('#e8d4a8','tenda')],
+      plaque:l=>texOf(64,128,g=>{const t=baFacade('#efdcc0','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f8f4ea';g.fillRect(6,41,52,l[1]?19:12);g.strokeStyle='#2a3a6a';g.strokeRect(7.5,42.5,49,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#1a1a3a','900'))}),
+      graffiti:l=>texOf(64,128,g=>{const t=baFacade('#f2ead6','tenda');g.drawImage(t.c,0,0,64,128);g.fillStyle='#e8dcc0';g.fillRect(0,67,64,57);speck(g,0,67,64,57,400,['#0002','#fff3']);g.save();g.translate(32,94);g.rotate(-.07);l.forEach((s,i)=>{if(!s)return;const z=s.length>12?5:s.length>9?6:s.length>6?8:11;txt(g,s,0,i*13-6,z,'#111','900');txt(g,s,-.8,i*13-7,z,i?'#d81a20':'#1a3ab8','900')});g.restore()})}},
+  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[baFloor('#cfc4ac','#9a8e76',4),baFloor('#cbb894','#9a8a6c',4),baFloor('#e4dcc4','#b4a890',3),baFloor('#cfc4ac','#9a8e76',4),BAWATER],outFloor:0,vault:VAULT,sky:BASKY,
+  start:{x:24.5,y:61.5,a:-Math.PI/2},menu:{x:22.5,y:15.5,a:0},exit:{x:26.5,y:15.5,label:'San Nicola'},
+  npcs:[],lights:[],shot:'bur',bolt:'mtr',hpS:'bol',amS:'tar',icon:'pa',band:['#d81a20','#f4f4f2','#d81a20'],noCorpse:'',
+  mus:{bpm:128,bass:[45,45,50,52,45,45,52,45],arp:[[69,72,76,72],[69,72,77,76],[74,77,81,77],[76,80,83,80],[69,72,76,81],[72,76,81,76],[76,80,83,86],[69,72,76,72]]},
+  mini(mg,s){mg.fillStyle='#f4ecd4';mg.fillRect(26*s,13*s,6*s,6*s);mg.fillRect(21*s,27*s,5*s,4*s);mg.fillStyle='#b89a6a';mg.fillRect(4*s,28*s,6*s,8*s);mg.fillStyle='#b8322a';mg.fillRect(41*s,56*s,6*s,7*s);mg.fillStyle=doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(26*s-1,15*s-1,s+3,s+3)},
+  legend:[['si','Signora delle orecchiette'],['pp','Pescatore col polpo'],['pa','Parente al matrimonio']],
+  kill:{si:['La signora torna a fare le orecchiette','Mattarello sequestrato','Ha detto che lo dice a tua madre'],pp:['Il polpo torna in mare','Pescatore arricciato come il suo polpo','Stasera niente crudo'],pa:['La zia è sazia di burrata','Niente diciannovesima portata','Il matrimonio è finito, tutti a casa']},
+  brag:['Le orecchiette non si toccano!','Tiè, il mattarello!','Ma vedi questo!','Io le faccio da sessant’anni!','Mo’ ti faccio vedere!'],
+  boarHit:['Travolto!'],
+  col:{mdl:'postofisso',sc:.72,lab:'Posti fissi',emo:'📄',one:'Posto fisso',many:'posti fissi',pts:[[23,61],[2,59],[2,30],[33,5],[52,42],[36,37],[47,62]],
+    got:n=>n?`Posto fisso ottenuto! Ne mancano ${n}`:'',lines:['Da grande farò il postofisso!','Il posto fisso è sacro!','Tredicesima e quattordicesima!','Non puoi scancellare sei anni d’amore con il fotochoc','Questo è il Sud! Questa è l’obertà!']},
+  txt:{tag:'Burrate, orecchiette e posto fisso',blurb:'Trova i 7 posti fissi e la basilica di San Nicola si aprirà.',
+    go:'Uè, andiamo!',coverS:'Al riparo',coverT:'Sotto gli archi',ammo:'Burrate',noAmmo:'Burrate finite! Cerca un sacchetto di taralli',ammoPick:'Taralli: burrate +25',hpPick:'+30 salute',
+    hpPickK:{h:'Focaccia barese! +30 salute',f:'Panzerotto bollente! +30 salute',s:'Sgagliozze! +30 salute'},
+    obj:n=>`Trova ancora ${n} posti fissi per aprire San Nicola`,open:'San Nicola è aperta: entra dal portone',opened:'Sette posti fissi! La basilica di San Nicola si è aperta',all:'Tutti sistemati: si può andare a mangiare',
+    winT:'Bari è salva',win:(tm,k,t)=>`Sei entrato in San Nicola in ${tm}, con 7 posti fissi e ${k} nemici eliminati su ${t}. Adesso però ti aspettano a pranzo.`,
+    lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. «Ti spezzo la noce del capocollo!» Riprova.`}};
+furnish(CITIES.ba,{seed:905,props:{views:[[22.5,15.5,0]]},
+  coll:[[23,61],[2,59],[2,30],[33,5],[52,42],[36,37],[47,62]],
+  foes:[['si',11],['pp',8],['pa',9]],pick:[['h',4],['f',4],['s',3],['r',2],['a',20],['o',3],['x',3]],lamps:30,
+  obs(ob){
+    for(const x of[4.5,12.5,20.5,28.5,35.5])ob('bapal',x,44.3,.14,2.6,1.2);
+    for(const [x,y]of[[17.4,26.6],[34.4,31.4],[39.6,34.6],[22.4,55.5],[25.6,57.5]])ob('batav',x,y,.34,.9,.9);
+    ob('baape',42.3,46.2,.45,1,1.2);ob('baprem',24.5,49.5,0,2,1);
+    for(const [x,y]of[[21.3,32.4],[18.5,37.4],[30.6,37.4],[24.4,25.3]])ob('basedia',x,y,.18,.6,.6)}});
+// ---------- Bari: models, pickups, burrata, rolling pins, the orecchiette boards and the city in 3D ----------
+CGLB.ba=['signora','pescatore','parente','postofisso'];
+{const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
+  Object.assign(MODELS,{si:man('signora',.98),pp:man('pescatore',1.04),pa:man('parente',1.05)})}
+// ---- food: focaccia, panzerotto, sgagliozze, riso patate e cozze; taralli (burrate), orecchiette and ricci (ten seconds of glory)
+const baGlow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
+function baFocaccia(){const g=new THREE.Group(),crust=std(0xd89838,.7,0,baGlow(0x3a1e04)),top=std(0xf0c060,.6,0,baGlow(0x3a2808)),red=std(0xc82a1a,.35,0,baGlow(0x400804)),ol=std(0x2a3a14,.3);
+  g.add(cyl(.22,.2,.06,crust,0,.04,0,20),cyl(.19,.19,.012,top,0,.074,0,20));for(let i=0;i<7;i++){const a=i*2.4,r=.04+(i%3)*.05,t=sph(.035,i%3===2?ol:red,Math.cos(a)*r,.085,Math.sin(a)*r);t.scale.y=.55;g.add(t)}return bake(g)}
+function baPanzerotto(){const g=new THREE.Group(),d=std(0xe0a040,.55,0,baGlow(0x3a1e04)),edge=std(0xc07820,.6),paper=std(0xf4ecd8,.9);
+  g.add(box(.3,.008,.26,paper,0,.008,0));const half=new THREE.Mesh(geo('bapz',()=>new THREE.SphereGeometry(.17,20,12,0,Math.PI)),d);half.rotation.x=-Math.PI/2;half.scale.set(1,1,.55);half.position.set(0,.03,.06);g.add(half);
+  for(let i=0;i<11;i++){const a=Math.PI*i/10;g.add(sph(.022,edge,Math.cos(a)*.17,.035,.06-Math.sin(a)*.17))}return bake(g)}
+function baSgagliozze(){const g=new THREE.Group(),p=std(0xf4c028,.55,0,baGlow(0x4a3000)),paper=std(0xb8905a,.95);g.add(cyl(.12,.08,.14,paper,0,.08,0,8));
+  for(let i=0;i<6;i++){const m=box(.14,.035,.1,p,Math.cos(i*2.1)*.035,.17+i*.022,Math.sin(i*2.1)*.035);m.rotation.set(.25*(i%2),i*1.1,.3);g.add(m)}return bake(g)}
+function baTiella(){const g=new THREE.Group(),pot=std(0xb8603a,.5),riso=std(0xf4e4a8,.7,0,baGlow(0x403000)),shell=std(0x14202e,.25,.3),meat=std(0xf09030,.5,0,baGlow(0x3a1600)),pat=std(0xe8c060,.6);
+  g.add(cyl(.24,.2,.09,pot,0,.05,0,22),cyl(.215,.215,.012,riso,0,.097,0,22));for(let i=0;i<9;i++){const a=i*2.4,r=.04+(i%4)*.045,c=sph(.04,shell,Math.cos(a)*r,.115,Math.sin(a)*r);c.scale.set(.6,.35,1.1);c.rotation.y=a;g.add(c,sph(.018,meat,Math.cos(a)*r,.128,Math.sin(a)*r))}
+  for(let i=0;i<5;i++)g.add(cyl(.035,.035,.014,pat,Math.cos(i*1.3)*.13,.11,Math.sin(i*1.3)*.13,10));g.add(glowS(0xffd060,.55));g.children[g.children.length-1].position.y=.18;return g}
+function baTaralli(){const g=new THREE.Group(),bag=std(0xe8d8a8,.8),red=std(0xc82a1a,.7),t=std(0xd89030,.6,0,baGlow(0x4a2400));g.add(box(.24,.2,.14,bag,0,.11,0),box(.245,.07,.145,red,0,.09,0));
+  for(const [x,y,z,r]of[[-.06,.24,0,.3],[.06,.25,.02,-.4],[0,.29,-.02,.1],[.16,.03,.1,0],[-.17,.03,.08,0]]){const m=mesh(geo('batar',()=>new THREE.TorusGeometry(.055,.018,8,18)),t,x,y,z);m.rotation.set(y<.1?Math.PI/2:.3,r,r);g.add(m)}return bake(g)}
+const baOreMesh=(s,m)=>{const o=mesh(geo('baore',()=>new THREE.SphereGeometry(.06,12,6,0,6.29,0,1.5)),m,0,0,0);o.scale.set(s,s*.6,s);return o};
+function baOrePick(){const g=new THREE.Group(),wood=std(0x9a6a38,.8),p=std(0xf4d878,.6,0,{emissive:0x5a4000,side:THREE.DoubleSide});g.add(box(.42,.035,.3,wood,0,.02,0));
+  for(let i=0;i<12;i++){const o=baOreMesh(.9,p);o.position.set(-.14+(i%4)*.095,.05,-.09+(i/4|0)*.09);o.rotation.set(.4*(i%3),i,0);g.add(o)}g.add(glowS(0xffe060,.8));g.children[g.children.length-1].position.y=.16;return g}
+function baRiccioMesh(r){const g=new THREE.Group(),m=std(0x3a1446,.4,0,baGlow(0x2a0838,.6));g.add(sph(r,m,0,0,0));const up=new THREE.Vector3(0,1,0);
+  for(let i=0;i<34;i++){const y=1-2*(i+.5)/34,q=Math.sqrt(1-y*y),a=i*2.39996,d=new THREE.Vector3(Math.cos(a)*q,y,Math.sin(a)*q),s=mesh(geo('basp'+r,()=>new THREE.ConeGeometry(r*.09,r*1.5,4)),m,d.x*r*1.55,d.y*r*1.55,d.z*r*1.55);s.quaternion.setFromUnitVectors(up,d);g.add(s)}return g}
+function baRicPick(){const g=new THREE.Group(),p=std(0xf4f0e4,.6),o=std(0xf08a20,.4,0,baGlow(0x6a2a00));g.add(cyl(.22,.2,.025,p,0,.015,0,20));
+  const a=baRiccioMesh(.07);a.position.set(-.08,.12,0);const b=baRiccioMesh(.055);b.position.set(.11,.1,.06);g.add(a,b,cyl(.05,.05,.02,o,.06,.04,-.1,10),glowS(0xb060ff,.8));g.children[g.children.length-1].position.y=.16;return g}
+const mkBaItem=k=>k==='a'?baTaralli():k==='f'?baPanzerotto():k==='s'?baSgagliozze():k==='r'?baTiella():k==='o'?baOrePick():k==='x'?baRicPick():baFocaccia();
+// ---- what flies: a burrata (or a flurry of orecchiette, or a sea urchin) from you, a rolling pin at you
+const mkBuShot=()=>{const g=new THREE.Group(),white=std(0xfdfaee,.25,0,baGlow(0x8a8678,.55)),leaf=std(0x5a9a3a,.6,0,baGlow(0x14300a));
+  const b=new THREE.Group(),body=sph(.095,white,0,0,0);body.scale.set(1,.92,1);b.add(body,cyl(.012,.045,.07,white,0,.11,0,10),box(.09,.014,.02,leaf,0,.085,0),sph(.03,white,0,.155,0),glowS(0xffffff,.34));
+  const o=new THREE.Group(),p=std(0xf4d878,.6,0,{emissive:0x8a6000,emissiveIntensity:.7,side:THREE.DoubleSide});o.add(baOreMesh(1.15,p),glowS(0xffd040,.3));
+  const x=baRiccioMesh(.065);x.add(glowS(0xb060ff,.4));g.add(b,o,x);g.userData={b,o,x};return g};
+const mkMatt=()=>{const g=new THREE.Group(),w=std(0xd8a058,.55,0,baGlow(0x4a2a08,.6)),a=cyl(.045,.045,.24,w,0,0,0,12),h=cyl(.018,.018,.38,w,0,0,0,8);a.rotation.z=h.rotation.z=Math.PI/2;g.add(a,h,glowS(0xffa040,.4));return g};
+// ---- the voices of the three, and Lino's school of swearing when you get hit
+const BASAY={pp:['Polpo fresco, tiè!','Crudo appena pescato!','Il polpo se lo arricci è più buono!','Fermo lì, che ti sbatto!'],
+  pa:['Mangia, sei sciupato!','È solo la diciottesima portata!','E il secondo non lo vuoi?','Che fai, mi offendi?','Ancora un pezzo, dai!'],
+  banfi:['Porca puttena!','Ti spezzo i menischi!','Madonna benedetta dell’Incoroneta!','Ti spezzo la noce del capocollo!']};
+CITIES.ba.vl=BASAY;
+const baCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(BASAY[k]);talk(q,k);if(msgT<=0)say('«'+q+'»',1.8)};
+Object.assign(WAKE,{si:()=>{snd(320,.09,'square',.07);snd(280,.1,'square',.06,0,.12);const q=pick(C.brag);talk(q,'i');if(msgT<=0)say('«'+q+'»',1.8)},pp:()=>{noise(.18,.12,900,100);baCry('pp')},pa:()=>{[523,659,784].forEach((f,i)=>snd(f,.12,'triangle',.08,0,i*.1));baCry('pa')}});
+let BAST={};
+// Checco's lines are spoken too, whenever a permanent job is picked up
+{const sy=say;say=function(t,d){sy(t,d);if(C&&C.id==='ba'){const q=C.col.lines.find(l=>t.includes('«'+l+'»'));if(q)talk(q,'za')}}}
+{const h0=hurtP;hurtP=function(n,sx,sy,tier){h0(n,sx,sy,tier);if(C.id!=='ba'||state!=='play')return;const f=foes.find(f=>!f.dead&&Math.hypot(f.x-sx,f.y-sy)<.05);
+  if(f&&f.k==='pa'){P.fed=2.4;say('Ti ha infilato un piatto di pasta: adesso vai piano!',1.8)}else if(f&&f.k==='pp')noise(.25,.2,1200,80);
+  if((BAST.cry||0)<=0&&Math.random()<.5){BAST.cry=6;const q=pick(BASAY.banfi);talk(q,'banfi');say('«'+q+'»',1.8)}}}
+CITIES.ba.pickUp=function(it){const k=it.k;if(k==='o'||k==='x'){P.raf=k==='o'?11:0;P.ric=k==='x'?11:0;say(k==='o'?'Orecchiette a raffica!':'Ricci di mare: pungono il triplo!',2)}else if(k==='r'&&P.hp<100){P.hp=100;say('Riso, patate e cozze: salute piena!',2)}else return false;
+  it.got=true;[660,880,1175].forEach((f,i)=>snd(f,.12,'triangle',.12,0,i*.07));updHud();return true};
+// ---- the burrata: whoever is near the splash gets a face full of cream and sees nothing for a while
+{const sh=shoot;shoot=function(){const n=shots.length;sh();if(C.id!=='ba'||shots.length<=n)return;const s=shots[shots.length-1],k=P.ric>0?'x':P.raf>0?'o':'b';s.kind=k;s.dmg=k==='x'?3:k==='o'?1:2;
+  if(k==='b'){P.cd=.34;BAST.live.push(s);noise(.12,.08,700,120)}else if(k==='o'){P.cd=.075;P.ammo++;const a=(Math.random()-.5)*.09,c=Math.cos(a),q=Math.sin(a),vx=s.vx;s.vx=vx*c-s.vy*q;s.vy=vx*q+s.vy*c;updHud()}else P.cd=.24}}
+function baSplash(s){const x=s.x-s.vx*.012,y=s.y-s.vy*.012,z=Math.max(.05,s.z),d=Math.hypot(x-P.x,y-P.y);burst(x,y,z,34,COLS.bur,2.6,.8);noise(.3,.26*Math.max(.2,1-d/12),1400,90);snd(150,.18,'sine',.12,-90);
+  for(const f of foes){if(f.dead||f.hid||Math.hypot(f.x-x,f.y-y)>1.35||!los(x,y,f.x,f.y))continue;if(!(f.blind>0)){f.bx=f.x;f.by=f.y}f.blind=1.7;f.awake=true;
+    if(Math.hypot(f.x-s.x,f.y-s.y)>=.45){f.hp-=1;f.hurt=.15;if(f.hp<=0)killFoe(f)}}
+  if(ENTS&&!isSolid(cell(x,y))){const m=new THREE.Mesh(geo('bapanna',()=>new THREE.PlaneGeometry(.4,.4)),new THREE.MeshBasicMaterial({map:baPanna(),color:0xf2ecdc,transparent:true,depthWrite:false}));
+    m.rotation.set(-Math.PI/2,0,Math.random()*6.28);m.position.set(x,.025+Math.random()*.01,y);ENTS.add(m);BAST.splats.push({m,t:1.2});
+    // a few at most, however fast you fire
+    while(BAST.splats.length>4){const o=BAST.splats.shift();if(o.m.parent)o.m.parent.remove(o.m);o.m.material.dispose()}}}
+// the little puddle of cream: a blob with a shaded rim, its shreds of stracciatella and the drops around it
+let BAPTEX=null;function baPanna(){if(BAPTEX)return BAPTEX;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.lineJoin=g.lineCap='round';
+  const blob=()=>{g.beginPath();for(let i=0;i<=8;i++){const a=i/8*6.283,r=i%2?28:34,x=64+Math.cos(a)*r,y=64+Math.sin(a)*r;if(!i)g.moveTo(x,y);else{const b=a-.393,q=i%2?41:33;g.quadraticCurveTo(64+Math.cos(b)*q,64+Math.sin(b)*q,x,y)}}g.closePath()};
+  const drops=[[18,40,7],[104,30,6],[110,86,8],[40,112,5],[70,12,4]],dot=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()};
+  g.fillStyle='#fffaea';g.strokeStyle='#b9a875';g.lineWidth=4;blob();g.stroke();g.fill();for(const d of drops)dot(...d);
+  g.strokeStyle='#d9cc9c';g.lineWidth=3;for(const [a,b,d,e,f,h]of[[46,58,60,44,78,56],[50,74,66,86,80,70],[56,64,64,58,72,66]]){g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(d,e,f,h);g.stroke()}
+  g.fillStyle='#ffffff';g.beginPath();g.ellipse(52,52,9,5,-.6,0,7);g.fill();
+  BAPTEX=new THREE.CanvasTexture(c);BAPTEX.colorSpace=THREE.SRGBColorSpace;return BAPTEX}
+// ---- the orecchiette drying on their boards: step on them and the whole lane knows
+const BABOARDS=[[17.5,32.5],[20.5,33.5],[24.5,32.5],[27.5,28.5],[20.5,37.5],[31.5,30.5]];
+function baBoard(){const g=new THREE.Group(),wood=std(0xa87840,.85),frame=std(0x5a3a1c,.85),p=std(0xf4dc90,.7,0,{emissive:0x3a2a08,side:THREE.DoubleSide});g.add(box(.66,.02,.46,wood,0,.012,0),box(.7,.035,.03,frame,0,.02,.24),box(.7,.035,.03,frame,0,.02,-.24));
+  for(let i=0;i<30;i++){const o=baOreMesh(.62,p);o.position.set(-.27+(i%6)*.108,.026,-.16+(i/6|0)*.08);o.rotation.y=i;g.add(o)}return bake(g)}
+CITIES.ba.onNew=function(){BAST={cry:3,live:[],splats:[],boards:[]};P.raf=P.ric=P.fed=0;P.slow=1;
+  const used=[];for(const [hx,hy]of BABOARDS){let best=null,bd=9;for(let y=(hy|0)-2;y<=(hy|0)+2;y++)for(let x=(hx|0)-2;x<=(hx|0)+2;x++){const d=Math.hypot(x+.5-hx,y+.5-hy);if(d<bd&&!isSolid(cell(x,y))&&!used.some(u=>Math.hypot(u[0]-x,u[1]-y)<1.5)){bd=d;best=[x,y]}}
+    if(best){used.push(best);BAST.boards.push({x:best[0]+.5,y:best[1]+.5,done:false,m:null})}}};
+CITIES.ba.onUpdate=function(dt){BAST.cry-=dt;P.fed=Math.max(0,(P.fed||0)-dt);P.slow=P.fed>0?.6:1;
+  if(P.raf>0){P.raf-=dt;if(P.raf<=0)say('Orecchiette finite: si torna alla burrata',1.6)}if(P.ric>0){P.ric-=dt;if(P.ric<=0)say('Ricci finiti: si torna alla burrata',1.6)}
+  BAST.live=BAST.live.filter(s=>{if(shots.includes(s))return true;baSplash(s);return false});
+  for(const f of foes){if(f.dead||!(f.blind>0))continue;f.blind-=dt;f.cd=Math.max(f.cd,.6);f.wind=0;f.x=f.bx;f.y=f.by;if(Math.random()<dt*9)parts.push({x:f.x+(Math.random()-.5)*.2,y:f.y+(Math.random()-.5)*.2,z:f.z+f.hs*.9,vx:0,vy:0,vz:-.2,life:.4,col:0xffffffff,g:2})}
+  for(const b of BAST.boards){if(b.done||Math.hypot(b.x-P.x,b.y-P.y)>.42)continue;b.done=true;noise(.3,.22,800,90);snd(160,.2,'square',.07,-80);burst(b.x,b.y,.1,22,[0xff90dcf4,0xff70c0e8],1.8,.6);
+    for(const f of foes)if(!f.dead&&f.k==='si'&&Math.hypot(f.x-b.x,f.y-b.y)<13){f.awake=true;f.sp=ST.si.sp*1.5}const q='Le orecchiette! Porca miseria!';talk(q,'i');say('«'+q+'» Le signore sono furiose',2.6)}
+  for(const s of BAST.splats){s.t-=dt;s.m.material.opacity=Math.min(1,s.t*2.5);if(s.t<=0){if(s.m.parent)s.m.parent.remove(s.m);s.m.material.dispose()}}BAST.splats=BAST.splats.filter(s=>s.t>0)};
+// ---- props
+const baPlane=(name,label,w,h,bg,fg,fs)=>new THREE.Mesh(geo(name,()=>new THREE.PlaneGeometry(w,h)),new THREE.MeshLambertMaterial({map:LBL(label,128,Math.round(128*h/w),bg,fg,fs),emissive:0x302418}));
+Object.assign(PROPS,{
+  bapal(){const g=new THREE.Group(),tr=std(0x7a5a34,.95),lf=std(0x3a7a2a,.8,0,{side:THREE.DoubleSide});for(let i=0;i<9;i++)g.add(cyl(.075-i*.003,.09-i*.003,.25,tr,0,.125+i*.24,0,9));
+    for(let i=0;i<9;i++){const a=i/9*6.28,p=new THREE.Group(),l1=box(.5,.012,.17,lf,.25,0,0),l2=box(.42,.01,.1,lf,.66,-.1,0);l2.rotation.z=-.55;p.add(l1,l2);p.position.y=2.25;p.rotation.y=a;p.rotation.z=.25-(i%2)*.2;g.add(p)}
+    g.add(sph(.14,std(0x8a6a2a,.9),0,2.22,0),cyl(.22,.25,.14,std(0xece2c8,.9),0,.07,0,14));return g},
+  batav(){const g=new THREE.Group(),top=std(0xd8d0c0,.5),steel=std(0x8a9098,.4,.8),red=std(0xc82a1a,.6),beer=std(0x6a3a10,.15,.2,{emissive:0x2a1400}),lab=std(0xf4f0e0,.6);
+    g.add(cyl(.26,.26,.03,top,0,.47,0,20),cyl(.025,.025,.46,steel,0,.23,0,8),cyl(.13,.15,.025,steel,0,.012,0,14));for(const [x,z]of[[.09,.04],[-.07,-.08],[-.04,.11]])g.add(cyl(.028,.028,.13,beer,x,.55,z,10),cyl(.012,.026,.05,beer,x,.64,z,8),cyl(.029,.029,.04,lab,x,.55,z,10));
+    for(const s of[-1,1]){g.add(box(.24,.03,.24,red,s*.45,.28,0),box(.03,.34,.24,red,s*.57,.46,0));for(const z of[-.1,.1])for(const x of[-.1,.1])g.add(cyl(.012,.012,.28,steel,s*.45+x,.14,z,5))}return g},
+  basedia(){const g=new THREE.Group(),wood=std(0x6a4020,.8),straw=std(0xd8b868,.95);g.add(box(.3,.04,.3,straw,0,.3,0),box(.3,.2,.03,wood,0,.55,-.14));for(const x of[-.13,.13])for(const z of[-.13,.13])g.add(cyl(.018,.018,z<0?.68:.3,wood,x,z<0?.34:.15,z,6));return g},
+  baape(){const g=new THREE.Group(),blue=std(0x1a6ab8,.45),tyre=std(0x14141a,.8),glass=std(0x9ac8e0,.1,.5),ice=std(0xeaf6fc,.3),oct=std(0x8a2a5a,.35),fish=std(0x9ab0c0,.3,.5);
+    g.add(box(.36,.42,.5,blue,-.38,.4,0),box(.02,.18,.38,glass,-.57,.5,0),box(.7,.2,.54,blue,.18,.3,0),box(.64,.04,.48,ice,.18,.42,0));for(const [x,z]of[[-.44,0],[.3,.27],[.3,-.27]]){const w=cyl(.12,.12,.07,tyre,x,.12,z,14);w.rotation.x=Math.PI/2;g.add(w)}
+    for(let i=0;i<9;i++){const b=sph(.045,i%2?oct:fish,-.08+(i%3)*.2,.46,-.14+(i/3|0)*.14);b.scale.set(1.6,.6,.8);b.rotation.y=i;g.add(b)}
+    const s=baPlane('baap','CRUDO DI MARE',.66,.16,'#f4ecd8','#1a3a8a',14);s.position.set(.18,.3,.276);g.add(s);return g},
+  baprem(){const g=new THREE.Group(),post=std(0x3a3a40,.6,.4);for(const x of[-.9,.9])g.add(cyl(.025,.03,1.9,post,x,.95,0,8));const s=baPlane('baprm','N’DERR’A LA LANZA',1.9,.3,'#1a4a8a','#ffffff',13);s.position.set(0,1.85,0);const b=s.clone();b.rotation.y=Math.PI;g.add(s,b);return g}});
+// ---- the landmarks
+let BAFX=null;
+function buildBari3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
+  const st=std(0xf2e8d0,.82),st2=std(0xdccca4,.9),st3=std(0xc4b08a,.9),dark=std(0x22262e,.9),wood=std(0x3a2414,.8),roof=std(0xb86a42,.85),red=std(0xb8403a,.75),cream=std(0xf4e4c4,.8),copper=std(0x6a9a8a,.5,.5),gold=std(0xf0c040,.25,1,{emissive:0x403000});
+  // an arched opening on a west-facing wall
+  const arch=(x,y,z,w,h,m=dark)=>{put(box(.05,h,w,m,x,y,z));const c=cyl(w/2,w/2,.05,m,x,y+h/2,z,18);c.rotation.z=Math.PI/2;put(c)};
+  const rose=(x,y,z,r)=>{const t=cyl(r,r,.05,dark,x,y,z,24);t.rotation.z=Math.PI/2;put(t);const q=new THREE.Mesh(new THREE.TorusGeometry(r,r*.16,8,28),st2);q.position.set(x-.03,y,z);q.rotation.y=Math.PI/2;put(q);for(let i=0;i<6;i++){const s=box(.03,r*2,.035,st2,x-.03,y,z);s.rotation.x=i*Math.PI/6;put(s)}};
+  const gable=(x,y,z,w,h,m,d=.3)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.lineTo(-w/2,0);const p=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m);p.rotation.y=Math.PI/2;p.position.set(x,y,z);put(p)};
+  const pyr=(x,y,z,r,h,m=roof)=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,4),m);c.position.set(x,y+h/2,z);c.rotation.y=Math.PI/4;put(c)};
+  // ---- San Nicola: the Romanesque front, its two towers, the portal between the oxen
+  {const X=25.98,Z=16,top=5.4;put(box(6.02,.1,6.02,roof,29,top,Z));
+    gable(X-.02,top,Z,3.2,1.5,st);put(box(5.8,1.1,2.7,st2,29,top+.55,Z));for(const s of[-1,1]){const r=box(5.9,.08,1.55,roof,29,top+1.3,Z+s*.66);r.rotation.x=s*.42;put(r)}
+    for(const [z,h]of[[13.51,7.6],[18.49,6.7]]){put(box(1.1,h,1.1,st,26.5,h/2,z));for(const y of[top,h])put(box(1.24,.14,1.24,st2,26.5,y,z));arch(25.93,h-1,z-.2,.26,.55);arch(25.93,h-1,z+.2,.26,.55);arch(25.93,3.6,z,.3,.6);pyr(26.5,h+.07,z,.82,.7)}
+    for(const z of[14.55,17.45])put(box(.1,top,.2,st2,X-.02,top/2,z));
+    rose(X-.04,4.65,15.5,.42);for(const z of[14.75,16.6,17.0])arch(X-.02,3.0,z,.24,.6);for(const z of[13.6,18.3])arch(X-.02,2.0,z,.3,.5);
+    // the portal: canopy on two columns, each standing on an ox
+    for(const s of[-1,1]){const z=15.5+s*.64;put(box(.34,.2,.2,st3,25.76,.28,z));put(sph(.11,st3,25.58,.38,z));for(const u of[-.07,.07])put(cyl(.012,.018,.12,st2,25.55,.49,z+u,6));for(const u of[-.06,.06])put(box(.07,.18,.06,st3,25.82,.09,z+u));put(cyl(.06,.07,1.4,st,25.78,1.08,z,12));put(box(.2,.1,.2,st2,25.78,1.82,z))}
+    {const t=new THREE.Mesh(new THREE.TorusGeometry(.64,.08,8,24,Math.PI),st2);t.position.set(25.9,1.86,15.5);t.rotation.y=Math.PI/2;put(t)}gable(25.68,2.55,15.5,1.7,.55,st,.3);
+    for(let z=13.4;z<=18.6;z+=.34)put(box(.08,.2,.12,st3,X-.03,top-.14,z));put(box(.05,.55,.05,gold,26,7.2,16));put(box(.05,.05,.3,gold,26,7.32,16))}
+  // ---- the cathedral of San Sabino
+  {const X=20.98,Z=29,top=3.9;put(box(4.9,top,3.9,st,23.5,top/2,Z));gable(X-.02,top,Z,3.9,1.2,st);put(box(4.6,.9,1.9,st2,23.7,top+.45,Z));for(const s of[-1,1]){const r=box(4.7,.08,1.15,roof,23.7,top+1.05,Z+s*.48);r.rotation.x=s*.45;put(r)}
+    rose(X-.04,3.75,Z,.44);for(const z of[27.9,29,30.1]){arch(X-.01,z===29?.62:.48,z,z===29?.7:.46,z===29?1.24:.96,wood);const t=new THREE.Mesh(new THREE.TorusGeometry(z===29?.4:.27,.06,8,20,Math.PI),st2);t.position.set(X-.03,z===29?1.24:.96,z);t.rotation.y=Math.PI/2;put(t)}
+    for(const z of[28.1,29.9])arch(X-.01,2.5,z,.26,.55);
+    put(box(1,7.4,1,st2,25.3,3.7,27.6));for(const y of[4,5.6,7.4])put(box(1.14,.12,1.14,st,25.3,y,27.6));arch(24.77,6.3,27.6,.34,.6);pyr(25.3,7.46,27.6,.76,1,st3);
+    put(cyl(1.05,1.1,.9,st,24.2,top+1.2,29,8));{const d=mesh(sphG(.95,18,10),st3,24.2,top+1.55,29);d.scale.y=.6;put(d)}}
+  // ---- the Norman-Swabian castle: scarp walls, square towers, battlements and the bridge
+  {const x0=4.15,x1=9.85,z0=28.15,z1=35.85,h=3;put(box(x1-x0,h,z1-z0,st3,(x0+x1)/2,h/2,(z0+z1)/2));
+    const merl=(ax,bx,az,bz,y)=>{for(let x=ax;x<=bx+.01;x+=.5)for(const z of[az,bz])put(box(.24,.32,.16,st2,x,y+.16,z));for(let z=az+.5;z<=bz-.4;z+=.5)for(const x of[ax,bx])put(box(.16,.32,.24,st2,x,y+.16,z))};
+    merl(x0+.1,x1-.1,z0+.1,z1-.1,h);for(const [x,z]of[[x0+.55,z0+.55],[x1-.55,z0+.55],[x0+.55,z1-.55],[x1-.55,z1-.55]]){put(box(1.34,h+1.3,1.34,st2,x,(h+1.3)/2,z));merl(x-.55,x+.55,z-.55,z+.55,h+1.3);arch(x+(x>7?.68:-.68),h+.5,z,.14,.36)}
+    arch(x1+.02,.7,32,.9,1.4,wood);put(box(.12,.16,1.5,st,x1+.03,1.95,32));for(const z of[31.2,32.8])put(box(.16,2.1,.18,st,x1+.04,1.05,z));
+    put(box(2,.05,1.2,std(0x8a8272,.9),x1+1.1,.03,32));for(const z of[31.4,32.6])for(let x=10.1;x<=12;x+=.45)put(box(.05,.34,.05,wood,x,.2,z));
+    for(const z of[30.2,33.8])arch(x1+.02,1.9,z,.22,.5)}
+  // ---- Teatro Petruzzelli: red front, white arches, the great dome
+  {const X=40.98,Z=59.5,h=3.6;put(box(5.8,h,6.8,red,44,h/2,Z));put(box(5.95,.18,6.95,cream,44,h,Z));put(box(.1,.14,6.8,cream,X-.02,1.7,Z));
+    for(let i=0;i<5;i++){const z=Z-2.6+i*1.3;arch(X-.04,.62,z,.8,1.2,wood);arch(X-.03,2.5,z,.56,.7);put(box(.12,1.6,.14,cream,X-.05,2.6,z-.6))}put(box(.12,1.6,.14,cream,X-.05,2.6,Z+3.2));
+    put(box(.3,.9,4,red,X+.15,h+.45,Z));gable(X-.02,h+.9,Z,4.2,.8,cream,.3);
+    const s=baPlane('bapet','TEATRO PETRUZZELLI',3.4,.5,'#f4e4c4','#8a1a1a',11);s.rotation.y=-Math.PI/2;s.position.set(X-.03,h+.42,Z);WORLD.add(s);
+    put(cyl(2.7,2.8,1,red,44.2,h+.5,Z,20));{const d=mesh(sphG(2.6,24,12),copper,44.2,h+.9,Z);d.scale.y=.55;put(d)}put(cyl(.3,.34,.5,cream,44.2,h+2.45,Z,10));put(sph(.16,gold,44.2,h+2.85,Z))}
+  // ---- Teatro Margherita, standing in the water of the old port
+  {const X=40.98,Z=42,h=2.8;put(box(3.9,h,3.9,red,43,h/2,Z));put(box(4.05,.16,4.05,cream,43,h,Z));for(const z of[40.45,43.55]){put(box(.7,h+.9,.7,cream,41.3,(h+.9)/2,z));const d=mesh(sphG(.36,14,8),copper,41.3,h+.95,z);put(d)}
+    for(let i=0;i<3;i++){const z=Z-.9+i*.9;arch(X-.04,.6,z,.6,1.15,wood);arch(X-.03,1.83,z,.44,.4)}for(const z of[40.2,41.3,42.6,43.8])for(const x of[41.3,43,44.6])put(cyl(.08,.08,.5,wood,x,-.15,z,6));
+    const c=mesh(sphG(1.4,18,9),cream,43,h,Z);c.scale.y=.5;put(c);const s=baPlane('bamar','TEATRO MARGHERITA',2.4,.34,'#f4e4c4','#8a1a1a',10);s.rotation.y=-Math.PI/2;s.position.set(X-.06,h-.25,Z);WORLD.add(s)}
+  // ---- Arco Basso: a low stone arch bridging the narrowest point of the orecchiette lane
+  {const open=(x,y)=>!isSolid(cell(x+.5,y+.5));let best=null;for(let x=14;x<=20;x++){let a=32;if(!open(x,a))a=open(x,31)?31:33;if(!open(x,a))continue;let b=a;while(open(x,a-1)&&a>28)a--;while(open(x,b+1)&&b<37)b++;if(!best||b-a<best.b-best.a)best={x,a,b}}
+    if(best){const x=best.x,z0=best.a,z1=best.b+1,w=z1-z0,c=(z0+z1)/2,h=w/2+.2,sh=new THREE.Shape();sh.moveTo(-h,0);sh.lineTo(-w/2+.08,0);sh.lineTo(-w/2+.08,1.25);sh.quadraticCurveTo(-w/2+.08,1.85,0,1.85);sh.quadraticCurveTo(w/2-.08,1.85,w/2-.08,1.25);sh.lineTo(w/2-.08,0);sh.lineTo(h,0);sh.lineTo(h,2.75);sh.lineTo(-h,2.75);sh.lineTo(-h,0);
+      const k=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false,curveSegments:16}),st2);k.rotation.y=Math.PI/2;k.position.set(x+.25,0,c);put(k);put(box(.66,.12,w+.5,st,x+.5,2.8,c));
+      for(const [px,ry]of[[x+.24,-Math.PI/2],[x+.76,Math.PI/2]]){const sg=baPlane('baarc','ARCO BASSO',.9,.26,'#f8f4ea','#1a1a3a',18);sg.rotation.y=ry;sg.position.set(px,2.3,c);WORLD.add(sg)}}}
+  // ---- the orecchiette boards
+  for(const b of BAST.boards){const m=baBoard();m.position.set(b.x,0,b.y);WORLD.add(m)}
+  // ---- the sea, and the blue and white boats of N'derr'a la lanza
+  const wt=T3(BAWATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(60,60);wt.needsUpdate=true;
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(130,150),new THREE.MeshStandardMaterial({map:wt,roughness:.2,metalness:.1,emissive:0x063a58,emissiveIntensity:.5}));sea.rotation.x=-Math.PI/2;sea.position.set(95,-.09,20);sea.receiveShadow=true;WORLD.add(sea);
+  const hull=std(0xf4f4f2,.4),blue=std(0x1a5aaa,.5),redh=std(0xc83a2a,.5);let n=0;
+  for(const [x,z]of[[46.2,45.5],[46.8,49.6],[48.3,48.4],[45.6,43.3],[50.5,46],[52.5,44],[47,39],[49.5,37],[14,4],[9,9],[52,15],[47,10]]){if(x<MW&&z<MH&&cell(x,z)!=='W')continue;const c=n++%3===2?redh:blue;put(box(1.1,.2,.42,hull,x,.02,z));put(box(1.14,.07,.46,c,x,.11,z));put(box(.3,.12,.3,c,x-.25,.2,z));put(cyl(.012,.012,.9,wood,x+.2,.55,z,6))}
+  for(const m of mergeByMat(list))WORLD.add(m);
+  // the open door: glow, arrow and sign
+  {const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(25.5,1.0,15.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.15,.4,.15,gm,0,.4,0));ar.position.set(24.9,2,15.5);
+    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(24.9,3,15.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);BAFX={wt,door:F,gulls:[]}}
+  panni(.22,523);
+  // gulls over the old port
+  {const white=new THREE.MeshLambertMaterial({color:0xf8f8f8,emissive:0x303038,side:THREE.DoubleSide}),grey=new THREE.MeshLambertMaterial({color:0x8a929c,side:THREE.DoubleSide});
+    for(let i=0;i<7;i++){const b=new THREE.Group(),body=sph(.09,white);body.scale.set(2,.8,.8);b.add(body,sph(.055,white,.2,.04,0));const wings=[];for(const s of[-1,1]){const w=new THREE.Group();w.add(box(.16,.01,.34,white,0,0,s*.2),box(.12,.011,.16,grey,-.02,0,s*.43));b.add(w);wings.push([w,s])}b.traverse(o=>{if(o.isMesh)o.castShadow=false});WORLD.add(b);BAFX.gulls.push({g:b,wings,i})}}}
+CITIES.ba.onRender=function(t){if(!BAFX)return;BAFX.wt.offset.set(t*.018,Math.sin(t*.4)*.02);const F=BAFX.door;F.visible=doorOpen;if(doorOpen){F.userData.ar.position.y=2+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
+  for(const q of BAFX.gulls){const a=t*(.14+q.i*.012)+q.i*1.7,r=7+q.i*1.3;q.g.position.set(40+Math.cos(a)*r,4.5+q.i*.35+Math.sin(t*.7+q.i)*.3,34+Math.sin(a)*r*1.4);q.g.rotation.y=-a-Math.PI/2;for(const [w,s]of q.wings)w.rotation.x=s*Math.sin(t*5+q.i)*.55}
+  const S=ENTS.userData.shots;shots.forEach((s,i)=>{const u=S[i]&&S[i].userData;if(!u||!u.b)return;const k=s.kind||'b';u.b.visible=k==='b';u.o.visible=k==='o';u.x.visible=k==='x';if(k==='b')S[i].rotation.set(Math.sin(t*14)*.2,t*3,Math.cos(t*14)*.2)})};
 // ================= three difficulty levels =================
 // foes/hp/am multiply how many enemies, health pickups and ammo pickups are on the streets; dmg is how hard you get hit
 const LIV={facile:{n:'Facile',foes:.6,hp:1.4,am:1,dmg:.4,ammo:120,easy:true,d:'Pochi nemici, fanno poco male, tanta salute in giro.'},
@@ -3570,7 +4413,7 @@ function buildMaradona(){const M=MURALE,X=M.x+1,Z=M.y+1,G=new THREE.Group(),std=
 			if ( q5 < 0.5 ) shadow = 0.0; else if ( q5 > 4.5 ) shadow = 1.0; else shadow = (`)+c.slice(i+a.length,e)+c.slice(e)}else console.warn('shadow filter not found')}
 
 // ---- skies: painted clouds with lit tops and shaded bellies, a glow round the sun, haze on the horizon
-const SKYF={bo:{g:[[0,11,10,36],[.55,59,24,70],[.85,168,64,46],[1,224,122,58]],top:0.0,o:0,col:[206,92,70],sh:[52,24,62],cov:.5,soft:.2,a:.75,sy:.9,low:1,stars:1},na:{g:[[0,42,114,208],[.6,127,184,236],[1,216,236,250]],top:0.44,o:0.31,col:[255,255,255],sh:[150,176,212],cov:.5,soft:.13,a:.96,sy:.8,plume:1},mi:{g:[[0,126,148,174],[.6,184,196,208],[1,221,226,230]],top:0.55,o:0.62,col:[232,236,240],sh:[132,146,162],cov:.36,soft:.26,a:.85,sy:1},
+const SKYF={ba:{g:[[0,36,116,208],[.55,120,188,238],[.9,228,242,248],[1,244,238,220]],top:0.5,o:0.57,col:[255,250,240],sh:[186,196,214],cov:.45,soft:.14,a:.9,sy:.8},fi:{g:[[0,74,134,200],[.5,160,196,228],[.85,246,222,184],[1,238,200,154]],top:0.5,o:0.57,col:[255,246,230],sh:[184,178,196],cov:.5,soft:.14,a:.92,sy:.85},bo:{g:[[0,11,10,36],[.55,59,24,70],[.85,168,64,46],[1,224,122,58]],top:0.0,o:0,col:[206,92,70],sh:[52,24,62],cov:.5,soft:.2,a:.75,sy:.9,low:1,stars:1},na:{g:[[0,42,114,208],[.6,127,184,236],[1,216,236,250]],top:0.44,o:0.31,col:[255,255,255],sh:[150,176,212],cov:.5,soft:.13,a:.96,sy:.8,plume:1},mi:{g:[[0,126,148,174],[.6,184,196,208],[1,221,226,230]],top:0.55,o:0.62,col:[232,236,240],sh:[132,146,162],cov:.36,soft:.26,a:.85,sy:1},
   rm:{g:[[0,74,134,200],[.5,156,196,228],[.85,244,216,168],[1,240,192,136]],top:0.56,o:0.17,col:[255,244,226],sh:[186,176,190],cov:.5,soft:.15,a:.9,sy:.9},pa:{g:[[0,58,126,200],[.5,140,192,234],[.86,244,224,184],[1,240,204,152]],top:0.48,o:0.83,col:[255,250,240],sh:[176,186,206],cov:.53,soft:.12,a:.9,sy:.8},ve:{g:[[0,90,154,216],[.5,168,205,236],[.86,240,232,216],[1,232,220,196]],top:0.64,o:0.47,col:[255,248,238],sh:[172,184,204],cov:.46,soft:.22,a:.85,sy:1.2},ca:{g:[[0,47,134,216],[.55,134,196,238],[.88,228,242,246],[1,239,230,204]],top:0.638,o:0.71,col:[255,255,255],sh:[160,190,216],cov:.53,soft:.11,a:.96,sy:.7}};
 let FBM=null;function fbmGrid(){if(FBM)return FBM;const N=256,G=new Float32Array(N*N);let s=9341;const r=()=>(s=(s*16807)%2147483647)/2147483647;let am=.5,sum=0;
   for(let o=4;o<=128;o*=2){const L=new Float32Array(o*o).map(r),k=o/N;for(let y=0;y<N;y++){const fy=y*k,y0=fy|0,ty=fy-y0,wy=ty*ty*(3-2*ty),a=y0*o,b=(y0+1)%o*o;for(let x=0;x<N;x++){const fx=x*k,x0=fx|0,tx=fx-x0,wx=tx*tx*(3-2*tx),x1=(x0+1)%o;G[y*N+x]+=am*((L[a+x0]*(1-wx)+L[a+x1]*wx)*(1-wy)+(L[b+x0]*(1-wx)+L[b+x1]*wx)*wy)}}sum+=am;am*=.55}
@@ -3597,7 +4440,7 @@ function skyRepaint(src,id){const W=1024,H=256,F=SKYF[id],CY=CITIES[id],c=canvas
 {let last=null;skyTex=function(t){let x=SKYC.get(t.c);if(!x){x=new THREE.CanvasTexture(skyRepaint(t.c,(Object.values(CITIES).find(c=>c.sky===t)||C).id));x.colorSpace=THREE.SRGBColorSpace;x.wrapS=THREE.RepeatWrapping;x.repeat.x=-1;x.offset.x=.25;SKYC.set(t.c,x)}if(last&&last!==x)last.dispose();return last=x}}
 
 // ---- ambient light per city: brighter towards the sun, cooler away from it, warm bounce from the paving. It is baked once, so relief in the shade costs nothing
-const CENV={},ENVG={bo:'#4a2c3c',na:'#a59a88',mi:'#a8a6a4',rm:'#c0a684',pa:'#c4ae88',ve:'#b8ac9a',ca:'#cdbd9c'};
+const CENV={},ENVG={ba:'#d8ccb0',fi:'#c4ac8c',bo:'#4a2c3c',na:'#a59a88',mi:'#a8a6a4',rm:'#c0a684',pa:'#c4ae88',ve:'#b8ac9a',ca:'#cdbd9c'};
 function cityEnv(){if(CENV[C.id])return CENV[C.id];const W=512,H=256,day=DAY,c=canvasOf(W,H,()=>{}),g=c.getContext('2d'),sk=C.sky.c,d=MOON.position.clone().sub(MOON.target.position).normalize(),su=(Math.atan2(d.z,d.x)/6.28319+.5)*W,sv=(.5-Math.asin(d.y)/3.14159)*H;
   g.drawImage(sk,0,0,sk.width,sk.height*.8,0,0,W,H*.51);const gd=g.createLinearGradient(0,H*.5,0,H);gd.addColorStop(0,ENVG[C.id]||'#b0a488');gd.addColorStop(1,day?'#5e5244':'#160c12');g.fillStyle=gd;g.fillRect(0,H*.505,W,H);
   g.globalCompositeOperation='multiply';for(const o of[-W,0,W]){const sh=g.createLinearGradient(su+o-W/2,0,su+o+W/2,0),k=day?'#8e9cb8':'#7a6a90';sh.addColorStop(0,k);sh.addColorStop(.3,day?'#c8d0dc':'#b0a0b0');sh.addColorStop(.5,'#ffffff');sh.addColorStop(.7,day?'#c8d0dc':'#b0a0b0');sh.addColorStop(1,k);g.fillStyle=sh;g.fillRect(su+o-W/2,0,W,H)}
@@ -3875,6 +4718,16 @@ function weldMonuments(made){const bins=new Map(),v=new THREE.Vector3();WORLD.up
     const w=new THREE.Mesh(out,list[0].material);w.castShadow=list[0].castShadow;w.receiveShadow=list[0].receiveShadow;WORLD.add(w);for(const o of list)o.removeFromParent();gs.forEach(g=>g.dispose())}}
 {const bw=buildWorld;buildWorld=function(){bw();if(MON[C.id]){const had=new Set(WORLD.children);MON[C.id]();weldMonuments(WORLD.children.filter(o=>!had.has(o)))}}}
 }
+// ---------- Torino: menu card, wall writing, sky ----------
+SCRITTE.to=[['BÔGIA','NEN'],['MAGIA NERA,','BUONE','MANIERE'],['CERCASI','PARCHEGGIO','DAL 1998'],['JUVE','O TORO?'],['NEH!'],['FA FREDDO','MA ELEGANTE'],['SABBA','OGNI','GIOVEDÌ']];
+INK.to='#3a1a6a';
+ENVG.to='#b4a6a8';
+{const bc=buildCards;buildCards=function(){bc();const it=([k,t])=>`<span class="it" data-k="${k}">${t}</span>`,sec=(h,x)=>`<span class="sec"><b>${h}</b>${x}</span>`,b=document.createElement('button');
+  b.className='city';b.dataset.city='to';b.innerHTML=`<span class="cn">Torino 3D</span><small>${CITIES.to.txt.tag}</small>${sec('Obiettivo','Ritrova i <em>7 scarabei</em> del Museo Egizio, poi entra nella Mole.')}${sec('Nemici',CITIES.to.legend.map(it).join('')+'<span class="note">Occhio anche a: i toret, che spruzzano.</span>')}${sec('Vite (salute)',[['bic','Bicerin'],['agn','Agnolotti del plin'],['vit','Vitello tonnato'],['bag','Bagna cauda (tutta la vita)']].map(it).join(''))}${sec('Colpi',[['gdt','Gianduiotti e grissini'],['ver','Vermouth esplosivo']].map(it).join(''))}`;
+  $('cities').appendChild(b);b.querySelectorAll('.it').forEach(s=>{const sp=SP[s.dataset.k];if(sp)s.prepend(canvasOf(64,64,g=>g.drawImage(sp.can[0],0,0)))});b.addEventListener('click',()=>start('to'))}}
+{const bc=buildCards;buildCards=function(){bc();const it=([k,t])=>`<span class="it" data-k="${k}">${t}</span>`,sec=(h,x)=>`<span class="sec"><b>${h}</b>${x}</span>`,b=document.createElement('button');
+  b.className='city';b.dataset.city='ba';b.innerHTML=`<span class="cn">Bari 3D</span><small>${CITIES.ba.txt.tag}</small>${sec('Obiettivo','Trova i <em>7 posti fissi</em>, poi entra in San Nicola.')}${sec('Nemici',CITIES.ba.legend.map(it).join('')+'<span class="note">Occhio anche a: le orecchiette stese, non calpestarle.</span>')}${sec('Vite (salute)',[['bol','Focaccia, panzerotto, sgagliozze'],['bol','Riso, patate e cozze (tutta la vita)']].map(it).join(''))}${sec('Colpi',[['bur','Burrata: acceca di panna'],['ore','Orecchiette a raffica'],['rcc','Ricci di mare']].map(it).join(''))}`;
+  $('cities').appendChild(b);b.querySelectorAll('.it').forEach(s=>{const sp=SP[s.dataset.k];if(sp)s.prepend(canvasOf(64,64,g=>g.drawImage(sp.can[0],0,0)))});b.addEventListener('click',()=>start('ba'))}}
 buildCards();
 (async()=>{try{await nap(60);await cityGLB('bo');if(!RND&&!wanted){boot3d('bo');await settled()}}finally{if(!wanted)COVER.classList.add('hide');loadVoices()}})();
 }
