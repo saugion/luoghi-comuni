@@ -1,3 +1,4 @@
+import {talk, frase} from '../../motore/03-voci.js';
 import {stato} from '../../stato.js';
 import {rnd, canvasOf, texOf, hex, speck, brickRows, txt} from '../../motore/01-opzioni.js';
 import {archTex, shopTex, towerTex, petronio, plaque, graffiti, COB, TERR, SLAB, TRACK, VAULT, SKYW, SKYH, SKY} from '../../motore/02-grafica-2d.js';
@@ -134,7 +135,9 @@ CITIES={
     obj:n=>`Elimina ancora ${n} nemici per aprire San Petronio`,open:'San Petronio è aperta: raggiungi la porta in fondo a Piazza Maggiore',opened:'San Petronio si è aperta! Corri in Piazza Maggiore',all:'Città liberata! Ora a San Petronio',
     winT:'Bologna è salva',win:(tm,k,t)=>`Sei entrato in San Petronio in ${tm}, con ${k} nemici eliminati su ${t}.${k===t?' Città ripulita del tutto: stasera tortellini in brodo offerti dal Comune.':' Qualche monopattino gira ancora sotto i portici: riprova a prenderli tutti.'}`,
     lose:(tm,k,t)=>`Ti hanno fermato dopo ${tm}, con ${k} nemici eliminati su ${t}. Ricorda: sotto i portici droni e piccioni non ti colpiscono.`}},
- na:{id:'na',name:'Napoli',ht:{D:4,C:2.5,X:2.5},full:'DCX',mdl:{D:'church',C:'castle',X:'castle'},vaultH:(x,y)=>x>=19?2.6:1,colCol:0xece4d2,day:true,fog:[196,214,236],fogD:30,sunA:2.35,covSun:(x,y)=>x>=19?.62:.22,wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,W:.4},facades:'nrke',hazard:'vesuvio',
+ na:{id:'na',name:'Napoli',furti:["Dottò, so' 2 euro!","Dottò, 'a machina 'a guardo io!","Nu cafè nun me l'offrite?",'Senza pagà? E che maniere!'],
+  steal(n){const q=frase(this.furti);talk(q,'w');return n?`«${q}» Ti ha fregato ${n} ${this.txt.ammo.toLowerCase()}`:`«${q}»`},
+  ht:{D:4,C:2.5,X:2.5},full:'DCX',mdl:{D:'church',C:'castle',X:'castle'},vaultH:(x,y)=>x>=19?2.6:1,colCol:0xece4d2,day:true,fog:[196,214,236],fogD:30,sunA:2.35,covSun:(x,y)=>x>=19?.62:.22,wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,W:.4},facades:'nrke',hazard:'vesuvio',
   build(){const m=blank(),rect=rectOn(m);
     for(const x of[3,6,9,12])rect(x,1,x,11,'.');for(const y of[2,5,8,11])rect(3,y,15,y,'.');   // Quartieri Spagnoli: one-cell alleys
     rect(16,1,18,21,'.');                                                     // Via Toledo

@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, CITIES} from '../bologna-napoli/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 
 let MPIAZ, MGAL, MSIDE, ASPH, MSKY;
@@ -126,7 +126,8 @@ CITIES.mi={id:'mi',name:'Milano',ht:{M:5,X:5},full:'MX',mdl:{M:'duomo',X:'duomo'
   legend:[['z','Maranza col borsello'],['i','Imprenditore sborone'],['c','Piccione del Duomo'],['mo','Modella (non si tocca)'],['cr','Traffico'],['ct','Cotoletta, il tuo colpo'],['pt','Panettone, salute'],['rs','Risotto, salute']],
   kill:{z:['Maranza fermato: il borsello era vuoto','«Fra, non vale!» e se ne va'],i:['Imprenditore abbattuto: call terminata','Ha perso il round di investimento','Aperitivo di networking annullato'],c:['Piccione del Duomo abbattuto: i turisti ringraziano']},
   brag:['Uè terún, va a laurà!','Uè terún, va a laurà!','Uè figa, ho appena chiuso un deal!','Figa, che traffico stamattina','Taac, fatturato!','Figa, ma tu non lavori?','Uè figa, l\'aperitivo è alle sette, eh','Figa, Milano è un altro pianeta','Figa, ti mando una mail','Io fatturo, tu?','Sono in call con Dubai, ti richiamo','Ho appena chiuso un round da dieci milioni','Facciamo un aperitivo di networking?','La mia startup vale più di questa piazza','Il SUV lo parcheggio dove voglio','Mettimi in CC, che sono pieno','Il weekend? Portofino, come tutti','A Milano si lavora, mica come a Roma','Sono il CEO di me stesso','Ti giro un preventivo, ma costa','Facciamo un brainstorming asap','Il panettone lo prendo solo artigianale, da 80 euro','Ho la barca, ma non la uso mai','Io alle 7 ho già fatto crossfit e due call'],
-  steal:n=>{const q=n?'Fra, mi dai una cotoletta?':'Fra, che guardi?';talk(q,'z');return n?`«${q}» Te ne ha fregate ${n}`:`«${q}»`},
+  furti:['Fra, mi dai una cotoletta?','Bro, fammi assaggiare, giuro te la ridò','Zio, è un prestito, fidati','Fra, non fare il tirchio dai'],
+  steal:n=>{const q=n?frase(CITIES.mi.furti):'Fra, che guardi?';talk(q,'z');return n?`«${q}» Te ne ha fregate ${n}`:`«${q}»`},
   zline:['Fra, che guardi?','Bella zio, dove vai?','Oh fra, stai calmo','Zio, questa è la mia zona','Fra, mi offri un aperitivo?'],
   chic:['«Sfilata in corso, tesoro»','«Non disturbare, sto lavorando»','«Quella giacca è della scorsa stagione»','«Ciao, sei in lista?»','«Fashion week, amore, fashion week»'],
   txt:{tag:'Cotoletta, panettone e traffico',blurb:"I maranza col borsello vogliono la tua cotoletta, gli imprenditori ti tirano dietro i soldi tra una call e l'altra, i piccioni del Duomo sono incazzati e il traffico non perdona. Il tram no, quello è tranquillo. Arriva al Duomo.",

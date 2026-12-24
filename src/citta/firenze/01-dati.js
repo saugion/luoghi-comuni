@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {pick2} from '../palermo/01-dati.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {COLS} from '../../motore/05-logica.js';
@@ -136,7 +136,8 @@ CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:
   kill:{cal:['Il calciante esce in barella, felice','Fallo! Ma l’arbitro non ha visto','Placcato il placcatore'],mac:['La bistecca ben cotta ha vinto','Il macellaio chiude per ferie','Mannaia a riposo'],pel:['Saldi di fine attività','Vera pelle… d’oca','La borsa è tornata sul banco'],ame:['Spritz rovesciato, Erasmus finito','«Oh my God!» e torna in Ohio','I tacchi hanno ceduto sul lastricato']},
   brag:['Oh my God, so cute!'],
   boarHit:['Placcato da un calciante!','Spallata da calcio storico!','Il calciante non fa prigionieri!'],
-  steal:n=>{const q='Vera pelle, amico! Me la paghi in cantucci!';talk(q,'pel');return n?`«${q}» Ti ha fregato ${n} cantucci per una borsa di finta pelle`:`«${q}» Non avevi niente: si è offeso`},
+  furti:['Vera pelle, amico! Me la paghi in cantucci!',"L'è vera pelle, te lo giuro sulla mi' nonna!",'Un portafoglio? Tanto ti resta vòto!','Sconto fiorentino: paghi doppio!'],
+  steal:n=>{const q=frase(CITIES.fi.furti);talk(q,'pel');return n?`«${q}» Ti ha fregato ${n} cantucci per una borsa di finta pelle`:`«${q}» Non avevi niente: si è offeso`},
   col:{mdl:'lucchetto',sc:.8,lab:'Lucchetti',emo:'🔒',one:'Lucchetto dell’amore',many:'lucchetti',pts:[[3,3],[18,3],[50,3],[57,44],[2,45],[21,51],[46,55]],
     got:n=>n?`Lucchetto staccato! Ne mancano ${n}`:'',lines:['Tanto si sono lasciati','Il Ponte Vecchio ringrazia','Un amore in meno, pazienza','Chiave buttata in Arno, eh?']},
   txt:{tag:'Lampredotto, bistecche e cantucci',blurb:'Stacca i 7 lucchetti dell’amore e il portone del Duomo si aprirà.',

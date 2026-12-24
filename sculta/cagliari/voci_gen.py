@@ -14,7 +14,7 @@ V={'i':('mb-it3',180,75,'highpass=f=120,acompressor=threshold=-16dB:ratio=3,volu
    'mo':('mb-it3',160,45,'highpass=f=80,aecho=0.8:0.4:30:0.12,acompressor=threshold=-16dB:ratio=3,volume=1.8'),
    'mur':('mb-it4',175,68,'silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=110,acompressor=threshold=-18dB:ratio=4,volume=2.0')}
 out=json.load(open(OUT));n=0
-for who,lines in [('i',arr('brag')),('ps',arr('pline')+[one('pgift'),one('phit')]),('mo',arr('chic')),('mur',murra)]:
+for who,lines in [('i',arr('brag')),('ps',arr('pline')+[one('pgift'),re.search(r"phit:\['([^']*)'",A).group(1)]),('mo',arr('chic')),('mur',murra)]:
   v,s,p,flt=V[who]
   for t in lines:
     pho=subprocess.run(['espeak-ng','-v',v,'-s',str(s),'-p',str(p),'-q','--pho',say(t)],check=True,capture_output=True,text=True).stdout

@@ -91,7 +91,7 @@ function update(dt){
           if(f.mu>=1||f.mu<=0){f.mu=Math.max(0,Math.min(1,f.mu));f.mdir=-dr;f.pz=.7;noise(.35,.1,2400,600);snd(180,.3,'sawtooth',.04,120)}}
         f.x=R[0]+ex*f.mu;f.y=R[1]+ey*f.mu;
         if(d<.62&&f.cd<=0&&f.mv>1){f.cd=1.3;stato.hurtP(f.dmg,f.x,f.y,.5);const sg=Math.sign(-(P.x-f.x)*uy+(P.y-f.y)*ux)||1;for(let i=0;i<8;i++)stato.tryMove(P,-uy*sg*.08,ux*sg*.08,.22,false);vespaHorn();noise(.25,.2,1500,200);stato.say(frase(stato.C.motoHit),1.9)}}}
-    else if(B==='w'){if(f.flee>0){f.flee-=dt;mode='away'}else if(d<.8&&f.cd<=0){const n=Math.min(P.ammo,8);P.ammo-=n;stato.hurtP(f.dmg,f.x,f.y,.2);f.cd=2.5;f.flee=1.6;snd(1800,.08,'sine',.09);snd(1500,.14,'sine',.08,0,.1);stato.say(stato.C.steal?stato.C.steal(n):(n?`«Dottò, so' 2 euro!» Ti ha fregato ${n} ${stato.C.txt.ammo.toLowerCase()}`:"«Dottò, so' 2 euro!»"),1.8)}}
+    else if(B==='w'){if(f.flee>0){f.flee-=dt;mode='away'}else if(d<.8&&f.cd<=0){const n=Math.min(P.ammo,8);P.ammo-=n;stato.hurtP(f.dmg,f.x,f.y,.2);f.cd=2.5;f.flee=1.6;snd(1800,.08,'sine',.09);snd(1500,.14,'sine',.08,0,.1);stato.say(stato.C.steal(n),1.8)}}
     else if(d<.8&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.3);f.cd=OPT.easy?1.5:.9;if(f.k==='s'){snd(420,.1,'square',.07);snd(525,.1,'square',.06)}else snd(140,.15,'square',.1,-60)}
     if(d>.6&&mode!=='hold'){let tx,ty;if(mode==='away'){tx=f.x-dx;ty=f.y-dy}else if(see&&d<3&&!(fly&&pc)){tx=P.x;ty=P.y}else{const st=flowStep(f,fly);if(st){tx=st[0];ty=st[1]}else{tx=P.x;ty=P.y}}
       const mx2=tx-f.x,my2=ty-f.y,ml2=Math.hypot(mx2,my2)||1,s2=f.sp*(OPT.easy?.82:1)*dt/ml2;if(!stato.tryMove(f,mx2*s2,my2*s2,.25,fly)){const a=f.ph;stato.tryMove(f,Math.cos(a)*f.sp*dt,Math.sin(a)*f.sp*dt,.25,fly)}}

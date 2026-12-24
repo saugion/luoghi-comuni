@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, WATER, CITIES} from '../bologna-napoli/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {obs} from '../../motore/04-stato-audio-input.js';
 
@@ -171,7 +171,8 @@ CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:
   pline:['Cumpà, chi talìi?','Amunì, u pizzu si paga','U zu Totò ti saluta','Ccà si paga, cumpà','Oh, picciotto, unni vai?'],
   mline:['Talìa! Levati r\'avanti!','Minchia, spostati!','U marciapiedi è nostro!','Amunì, ca semu tri!','Cumpà, chi fa, camini?'],
   motoHit:['Investito da un motorino sul marciapiede: tre ragazzini, zero caschi','Un motorino ti ha preso in pieno: «Scusa, cumpà!» (e non si è fermato)','Travolto da un motorino: a Palermo il marciapiede è una corsia in più'],
-  steal:n=>{const q='U pizzu, cumpà! Dammi l\'arancine!';talk(q,'pc');return n?`«${q}» Ti ha fregato ${n} arancine`:`«U pizzu, cumpà!» Non avevi niente, ti ha dato un buffetto`},
+  furti:["U pizzu, cumpà! Dammi l'arancine!","È 'na tassa di quartiere, cumpà","Pi' la festa d'a santuzza, offri!",'Paga e stai sereno'],
+  steal:n=>{const q=n?frase(CITIES.pa.furti):'U pizzu, cumpà!';talk(q,'pc');return n?`«${q}» Ti ha fregato ${n} arancine`:`«${q}» Non avevi niente, ti ha dato un buffetto`},
   col:{mdl:'cane',keep:/^(tail|head|leg_)/,sc:.5,lab:'Cani',emo:'🐕',one:'Cane randagio',many:'cani randagi',pts:[[3,4],[28,3],[21,9],[6,17],[11,23],[24,23],[27,17]],
     names:['Totò','Rosalia','Peppino','Briciola','Turi','Caramella','Sasà'],
     got:n=>n?`Hai adottato ${CITIES.pa.col.names[6-n]}! Ti segue scodinzolando. Ne mancano ${n}`:'',lines:['Bau! (vuol dire grazie)','Scodinzola come un pazzo','Ha già fame: arancina?','Da oggi dorme ai piedi del letto','Non morde, è solo affettuoso'],live:null},

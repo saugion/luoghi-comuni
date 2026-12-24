@@ -46,7 +46,8 @@ const mkGeBolt=()=>{const g=new THREE.Group(),wa=new THREE.MeshStandardMaterial(
 // ---- the voices
 const GESAY={ve:['Belin, che casino!','Silenzio, che c’è gente che dorme!','Ai miei tempi si mugugnava meglio!','Tieni, rinfrescati!'],
   fo:['Ketchup?! Vieni qui!','Nella focaccia il ketchup? Mai!','Ti do la pala in testa!','La focaccia si intinge nel cappuccino!'],
-  br:['Che non si sa mai!','Questi li metto da parte','Chi offre? Silenzio','Costa troppo, belin!']};
+  br:['Che non si sa mai!','Questi li metto da parte','Chi offre? Silenzio','Costa troppo, belin!',
+    'Belin, me li tengo io che è più sicuro','Sprecone! Sparare costa!','Te li rendo a Pasqua. Forse']};
 const geCry=(k,p=1)=>{if(Math.random()>p)return;const q=frase(GESAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
 
 let GEST={};
@@ -155,7 +156,7 @@ CITIES.ge.pickUp=function(it){const k=it.k;
   else if(k==='c'){P.calm=9;stato.say('Cappuccino! I focacciai si fermano a intingere',2.4)}else if(k==='r'&&P.hp<100){P.hp=100;stato.say('Trofie al pesto: salute piena!',2)}else return false;
   it.got=true;[660,880,1175].forEach((f,i)=>snd(f,.12,'triangle',.12,0,i*.07));updHud();return true};
 // what the tight-fisted one takes, he gives back when you catch him
-{const steal=CITIES.ge.steal;CITIES.ge.steal=n=>{const f=foes.find(f=>f.k==='br'&&!f.dead&&f.flee===1.6);if(f)f.loot=(f.loot||0)+n;if(n)geCry('br',.8);return steal(n)}}
+{const steal=CITIES.ge.steal;CITIES.ge.steal=n=>{const f=foes.find(f=>f.k==='br'&&!f.dead&&f.flee===1.6);if(f)f.loot=(f.loot||0)+n;const q=n?frase(GESAY.br):'';if(n)talk(q,'br');return steal(n,q)}}
 {const sh=stato.shoot;stato.shoot=function(){const n=stato.shots.length;sh();if(stato.C.id!=='ge'||stato.shots.length<=n)return;const s=stato.shots[stato.shots.length-1];
   if(P.boom>0){stato.shots.pop();P.aimT=0/* the pestle flies level */;if(GEST.pest){P.ammo++;updHud();return}const v=Math.hypot(s.vx,s.vy)||1;GEST.pest={x:s.x,y:s.y,z:.45,dx:s.vx/v,dy:s.vy/v,t:0,hit:new Set()};P.cd=.3;return}
   s.kind=P.raf>0?'o':'p';s.dmg=P.raf>0?1:2;

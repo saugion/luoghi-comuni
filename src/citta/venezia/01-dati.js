@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, WATER, CITIES} from '../bologna-napoli/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {pick2} from '../palermo/01-dati.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {obs} from '../../motore/04-stato-audio-input.js';
@@ -195,7 +195,8 @@ CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',
     c:['Piccione di San Marco abbattuto','Un piccione in meno sopra la tua testa'],u:['Gabbiano abbattuto: lo spritz è salvo','Il gabbiano non ti ruberà il cicchetto']},
   brag:['Murano, Murano, amico!','Vero vetro di Murano, made in China!','Amico! Prezzo speciale per te!','Dieci euro, amico, solo per te!','Murano originale, guarda, guarda!','Tre per dieci, amico, tre per dieci!','Vetro di Murano, garanzia una settimana!','Amico, ti faccio sconto, ultimo prezzo!','Pesciolino di Murano, bello per la mamma!','Questo è vetro vero, l\'ho fatto io stamattina!'],
   vline:['Gondola luminosa, amico! Cinque euro!','Maschera originale veneziana! Made in China!','Selfie stick, amico? Selfie stick!','Amico, guarda! Si accende! Bellissima!','Cappello da gondoliere, dieci euro!','Calamita, portachiavi, tutto un euro!'],
-  steal:n=>{const q='Cinque euro, amico! Paghi in cicchetti!';talk(q,'am');return n?`«${q}» Ti ha fregato ${n} cicchetti per una gondolina di plastica`:`«Niente cicchetti? Allora compri gondola!» e se ne va offeso`},
+  furti:['Cinque euro, amico! Paghi in cicchetti!','Selfie stick in omaggio, paga solo il resto!','Amico, oggi offri tu!','Prezzo speciale: tutto quello che hai!'],
+  steal:n=>{const q=frase(CITIES.ve.furti);talk(q,'am');return n?`«${q}» Ti ha fregato ${n} cicchetti per una gondolina di plastica`:`«Niente cicchetti? Allora compri gondola!» e se ne va offeso`},
   tline:['Excuse me! Photo please?','Where is San Marco?','Oh my god, so romantic!','Is this the Rialto?','Selfie! Selfie!','Wow, Venice is like Las Vegas!','How much for the gondola?','Do you speak English?'],
   gline:['Gondola, gondola! Ottanta euro mezz\'ora!','Ocio! Ocio al gondolin!','Oooh sole mioo!','Gondola, amore! Gondola!','Pope! Premi a sinistra!'],
   chic:['Bondì, foresto!','Xe Carnevale tuto l\'ano, cocco!','Ocio, che el sior xe mascarà!','Ma che bel spritz che te ga in man!','Semo veneziani, mica turisti!'],

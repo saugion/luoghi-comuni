@@ -161,7 +161,7 @@ CITIES.ca.onUpdate=function(dt){
   // the shepherd: furious words, kind heart
   const n=stato.NPCS[0];if(n&&CAPS){CAPS.say-=dt;CAPS.hit-=dt;const d=Math.hypot(n.x-P.x,n.y-P.y);
     if(d<2.4&&CAPS.say<=0){CAPS.say=9;if(!CAPS.gift){CAPS.gift=true;caLine(stato.C.pgift,'ps');const it={k:'h',x:n.x+(P.x-n.x)*.45,y:n.y+(P.y-n.y)*.45};items.push(it);if(stato.ENTS)stato.mkItem3(it)}else caLine(frase(stato.C.pline),'ps',3.4)}
-    if(CAPS.hit<=0&&stato.shots.some(s=>Math.hypot(s.x-n.x,s.y-n.y)<.4&&s.z<1.2)){CAPS.hit=6;CAPS.say=4;caLine(stato.C.phit,'ps')}}
+    if(CAPS.hit<=0&&stato.shots.some(s=>Math.hypot(s.x-n.x,s.y-n.y)<.4&&s.z<1.2)){CAPS.hit=6;CAPS.say=4;caLine(frase(stato.C.phit),'ps')}}
   // the old men at the bar shout their own numbers
   P.barSay=(P.barSay||2)-dt;if(P.barSay<=0){P.barSay=1.6+Math.random()*2;if(obs.some(o=>o.k==='tmur'&&Math.hypot(o.x-P.x,o.y-P.y)<3.4)){const q=frase(stato.C.chic);talk(q,'mo');if(stato.msgT<=0)stato.say('Al bar: «'+q+'»',1.2)}}
   if(Math.random()<dt*.14&&foes.some(f=>!f.dead&&(f.k==='pe'||f.k==='pn')&&Math.hypot(f.x-P.x,f.y-P.y)<9))baa(.45);

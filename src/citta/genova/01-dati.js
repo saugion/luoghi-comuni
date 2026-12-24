@@ -153,7 +153,7 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
   kill:{ve:['La vecchietta richiude le persiane','Mugugno sospeso fino a nuovo ordine','Il secchio è finito, per oggi'],cm:['Il camallo va in pausa','Sciopero del porto!','Caffè scaricato, turno finito'],fo:['Il focacciaio torna al forno','Ha ammesso: nel cappuccino è meglio','Pala sequestrata'],br:['Ha mollato l’osso, e pure il resto','Questa la paga lui, miracolo!','Braccino allungato a forza'],cg:['Il cinghiale torna nel Bisagno','Un cinghiale in meno sul lungomare']},
   brag:['Belin, levati!','Sto lavorando, belin!','Occhio alla cassa!','Caffè fresco di giornata!','Ma vatene a ramengo!'],
   boarHit:['Un cinghiale del Bisagno ti ha preso in pieno!','Grunf! Il cinghiale va al mare'],
-  steal:n=>n?`Il braccino ti ha preso ${n} colpi: «che non si sa mai»`:'«Non hai niente? Meglio, non mi devi niente»',
+  steal:(n,q)=>n?`Il braccino ti ha preso ${n} colpi: «${q}»`:'«Non hai niente? Meglio, non mi devi niente»',
   col:{mdl:'mazzo',sc:.9,lab:'Mazzette',emo:'💶',one:'Mazzo di banconote',many:'mazzi di banconote',pts:[[34,20],[46,29],[33,39],[57,54],[11,22],[62,43],[40,6]],
     got:n=>n?`Banconote recuperate! Mancano ${n} mazzi`:'',lines:['Non li conto qui, che poi me li chiedono','Questi vanno sotto il materasso','Il resto, mi raccomando il resto','Belin, che bel mazzo!','A Genova non si butta via niente']},
   txt:{tag:'Pesto, mugugno e braccino corto',blurb:'Trova i 7 mazzi di banconote e la Lanterna si aprirà.',

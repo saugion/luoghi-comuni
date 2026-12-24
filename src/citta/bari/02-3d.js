@@ -58,6 +58,8 @@ const BASAY={pp:['Polpo fresco, tiè!','Crudo appena pescato!','Il polpo se lo a
   pa:['Mangia, sei sciupato!','È solo la diciottesima portata!','E il secondo non lo vuoi?','Che fai, mi offendi?','Ancora un pezzo, dai!'],
   banfi:['Porca puttena!','Ti spezzo i menischi!','Madonna benedetta dell’Incoroneta!','Ti spezzo la noce del capocollo!']};
 
+// shouted when the orecchiette get splashed
+const BAORE=['Le orecchiette! Porca miseria!','Le ho fatte una per una, disgraziato!',"Mo' chiamo mio figlio!"];
 const baCry=(k,p=1)=>{if(Math.random()>p)return;const q=frase(BASAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
 
 let BAST={};
@@ -180,7 +182,7 @@ CITIES.ba.onUpdate=function(dt){BAST.cry-=dt;P.fed=Math.max(0,(P.fed||0)-dt);P.s
   BAST.live=BAST.live.filter(s=>{if(stato.shots.includes(s))return true;baSplash(s);return false});
   for(const f of foes){if(f.dead||!(f.blind>0))continue;f.blind-=dt;f.cd=Math.max(f.cd,.6);f.wind=0;f.x=f.bx;f.y=f.by;if(Math.random()<dt*9)stato.parts.push({x:f.x+(Math.random()-.5)*.2,y:f.y+(Math.random()-.5)*.2,z:f.z+f.hs*.9,vx:0,vy:0,vz:-.2,life:.4,col:0xffffffff,g:2})}
   for(const b of BAST.boards){if(b.done||Math.hypot(b.x-P.x,b.y-P.y)>.42)continue;b.done=true;noise(.3,.22,800,90);snd(160,.2,'square',.07,-80);burst(b.x,b.y,.1,22,[0xff90dcf4,0xff70c0e8],1.8,.6);
-    for(const f of foes)if(!f.dead&&f.k==='si'&&Math.hypot(f.x-b.x,f.y-b.y)<13){f.awake=true;f.sp=ST.si.sp*1.5}const q='Le orecchiette! Porca miseria!';talk(q,'i');stato.say('«'+q+'» Le signore sono furiose',2.6)}
+    for(const f of foes)if(!f.dead&&f.k==='si'&&Math.hypot(f.x-b.x,f.y-b.y)<13){f.awake=true;f.sp=ST.si.sp*1.5}const q=frase(BAORE);talk(q,'i');stato.say('«'+q+'» Le signore sono furiose',2.6)}
   for(const s of BAST.splats){s.t-=dt;s.m.material.opacity=Math.min(1,s.t*2.5);if(s.t<=0){if(s.m.parent)s.m.parent.remove(s.m);s.m.material.dispose()}}BAST.splats=BAST.splats.filter(s=>s.t>0)};
 Object.assign(PROPS,{
   bapal(){const g=new THREE.Group(),tr=std(0x7a5a34,.95),lf=std(0x3a7a2a,.8,0,{side:THREE.DoubleSide});for(let i=0;i<9;i++)g.add(cyl(.075-i*.003,.09-i*.003,.25,tr,0,.125+i*.24,0,9));

@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, BALU, WATER, CITIES} from '../bologna-napoli/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 
 let SAMPI, RTRAV, RPIAZ, RASPH, RSKY;
@@ -150,7 +150,8 @@ CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'c
   boarHit:['Travolto da un cinghiale! Usciva dal cassonetto','GRUNF! Il cinghiale ti ha caricato','Un cinghiale ti ha messo sotto: a Roma è normale'],
   bucaTxt:['Buca! Roma Capitale si scusa per il disagio','Sei finito in una buca: dentro c\'era pure un motorino','Buca segnalata nel 2009, lavori previsti nel 2047','Buca così grande che ci nuotano i gabbiani','Una buca! L\'assessore ha detto che è un cratere storico'],
   cline:['Ahó bello! Famo \'na foto?','Daje, \'na foto: so\' cinque euro... facciamo dieci','Ave, turista!','Accetto pure er bancomat, eh','Io so\' er gladiatore, e tu chi sei?','Foto co\' er centurione, \'ndo vai?'],
-  steal:n=>{const q='Foto co\' er centurione? So\' dieci euro!';talk(q,'ce');return n?`«${q}» Te s'è fregato ${n} pezzi de guanciale`:`«${q}»`},
+  furti:["Foto co' er centurione? So' dieci euro!","Selfie fatto, mo' se paga!",'Cesare nun fa sconti','Senza scontrino, è tradizione antica'],
+  steal:n=>{const q=frase(CITIES.rm.furti);talk(q,'ce');return n?`«${q}» Te s'è fregato ${n} pezzi de guanciale`:`«${q}»`},
   col:{mdl:'biglietto',sc:.5,lab:'Biglietti',emo:'🎫',one:'Biglietto ATAC',many:'biglietti ATAC',pts:[[6,12],[9,6],[13,1],[28,9],[30,13],[1,20],[29,21]],
     got:n=>n?`Biglietto ATAC trovato! Ne mancano ${n}`:'',lines:['Un biglietto ATAC! Allora esistono','Timbrato? Ma figurati','Vale 100 minuti, l\'autobus ne mette 120','Il controllore non s\'è mai visto','Comprato nel 2019, mai usato']},
   txt:{tag:'Carbonara, guanciale e buche',blurb:"Cinghiali che escono dai cassonetti, gabbiani reali grossi come tacchini, centurioni che ti vendono la foto a dieci euro e tassinari che non frenano mai. E occhio alle buche. Trova i 7 biglietti dell'autobus (a Roma non ce l'ha nessuno) per entrare nel Colosseo.",
