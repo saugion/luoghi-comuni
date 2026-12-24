@@ -7,6 +7,7 @@ import {pick} from '../citta/milano/01-dati.js';
 import {vlWake, talk} from './03-voci.js';
 import {WAKE} from './03b-carica-mappa.js';
 import {P, foes, items, obs, total, need, tram, VES, isSolid, cell, covered, opaque, VDX, VDY, snd, noise, boom, burp, rumble, bell, K, stickEl, knobEl, updHud, addTrauma, hitStop, pause, buildFlow, flowStep} from './04-stato-audio-input.js';
+import {LV} from './16-difficolta.js';
 import {honk} from '../citta/milano/02-3d.js';
 import {vespaHorn} from '../citta/palermo/02-3d.js';
 
@@ -51,7 +52,7 @@ function update(dt){
   if(ml>0){const fx=P.x+Math.sign(mx)*.4,fy=P.y+Math.sign(my)*.4;if(cell(fx,P.y)==='X'||cell(P.x,fy)==='X'){if(stato.doorOpen)return finish(true);if(stato.msgT<=0)stato.say(`Porta chiusa: trova ancora ${need-stato.coll} ${stato.C.col.many}`,1.8)}}
   const pc=covered(P.x,P.y);$('cover').classList.toggle('on',pc);
   P.cd-=dt;P.flash-=dt;P.tramCd-=dt;if((stato.fireHeld||stato.fireTap||stato.gpFire||K.Space||K.ControlLeft)&&P.cd<=0){stato.shoot();stato.fireTap=false}P.kick=Math.max(0,(P.kick||0)-dt*5.5);
-  for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(stato.C.pickUp&&stato.C.pickUp(it))continue;if(it.k==='q'){it.got=true;stato.coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(stato.coll>=need&&!stato.doorOpen){stato.doorOpen=true;stato.say(stato.C.txt.opened,3.5);bell()}else stato.say(stato.C.col.got(need-stato.coll)+(rnd()<.6?' · «'+pick(stato.C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+(stato.C.id==='fi'&&it.k==='r'?100:30));stato.say(stato.C.txt.hpPickK?stato.C.txt.hpPickK[it.k]||stato.C.txt.hpPick:it.k==='r'?stato.C.txt.hpPick2:stato.C.txt.hpPick,1.4)}else{P.ammo+=stato.C.ammoN||25;stato.say(stato.C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
+  for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(stato.C.pickUp&&stato.C.pickUp(it))continue;if(it.k==='q'){it.got=true;stato.coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(stato.coll>=need&&!stato.doorOpen){stato.doorOpen=true;stato.say(stato.C.txt.opened,3.5);bell()}else stato.say(stato.C.col.got(need-stato.coll)+(rnd()<.6?' · «'+pick(stato.C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+(stato.C.id==='fi'&&it.k==='r'?100:LV.vita||30));stato.say((stato.C.txt.hpPickK?stato.C.txt.hpPickK[it.k]||stato.C.txt.hpPick:it.k==='r'?stato.C.txt.hpPick2:stato.C.txt.hpPick).replace('+30','+'+(LV.vita||30)),1.4)}else{P.ammo+=stato.C.ammoN||25;stato.say(stato.C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
   buildFlow();let fight=0;
   for(const f of foes){
     if(f.dead){if(f.z>0){f.vz-=9*dt;f.z=Math.max(0,f.z+f.vz*dt)}continue}

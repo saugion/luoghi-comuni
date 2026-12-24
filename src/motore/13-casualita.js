@@ -3,6 +3,7 @@ import {P, foes} from './04-stato-audio-input.js';
 import {blocked} from './05-logica.js';
 import {RND} from './06-render-base.js';
 import {HITC, hits} from './12-collisioni.js';
+import {LV} from './16-difficolta.js';
 
 // ================= a different game every time: foes, pickups and treasures drawn again over the free street cells =================
 export const FREEC={};
@@ -21,10 +22,16 @@ function scatter(n,used,fromStart,gap){const L=mix(FREEC[stato.C.id].filter(([x,
   for(let D=gap;out.length<n&&D>.9;D*=.9)for(const c of L){if(out.length>=n)break;if(out.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1])>=D))out.push(c)}
   for(const [x,y]of out)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)used.add((y+b)*stato.MW+x+a);return mix(out)}
 
+// health pickups by size of the city: the full-health ones stay as they are, the ordinary ones make up the number
+const HEALTH=['h','r','e','f','s','pl','vt','bc'],FULL={fi:'r',ba:'r',ge:'r',to:'bc'};
+function sized(ks){if(!LV.ogni)return ks;const full=FULL[stato.C.id],plain=mix(ks.filter(k=>HEALTH.includes(k)&&k!==full));if(!plain.length)return ks;
+  const rest=ks.filter(k=>!plain.includes(k)),n=Math.max(10,Math.round(FREEC[stato.C.id].length/LV.ogni))-rest.filter(k=>k===full).length;
+  return rest.concat(Array.from({length:Math.max(1,n)},(_,i)=>plain[i%plain.length]))}
+
 function shuffleCity(){if(!stato.C.cells||HITC!==stato.C.id||!freeCells().length||!FREEC[stato.C.id])return;const used=new Set(),R=Math.hypot(stato.MW,stato.MH);
   const q=scatter(stato.C.col.pts.length,used,9,R*.42);if(q.length===stato.C.col.pts.length)stato.C.col.pts=q;
   // ammunition and food are each spread on their own, whatever the kind of food
-  const ks=stato.C.pick.map(p=>p[0]),pk=[];for(const g of[ks.filter(k=>k==='a'),mix(ks.filter(k=>k!=='a'))])scatter(g.length,used,3,R*.4).forEach(([x,y],i)=>pk.push([g[i],x,y]));if(pk.length===ks.length)stato.C.pick=pk;
+  const ks=sized(stato.C.pick.map(p=>p[0])),pk=[];for(const g of[ks.filter(k=>k==='a'),mix(ks.filter(k=>k!=='a'))])scatter(g.length,used,3,R*.4).forEach(([x,y],i)=>pk.push([g[i],x,y]));if(pk.length===ks.length)stato.C.pick=pk;
   const fk=stato.C.foes.map(f=>f[0]),fo=[];
   // in Rome about half of the boars wait next to a bin, never the same ones
   if(stato.C.bins&&stato.C.hideIn){const n=Math.min(5,fk.filter(k=>k===stato.C.hideIn).length);for(const [bx,by]of mix(stato.C.bins.filter(b=>Math.hypot(b[0]-stato.C.start.x,b[1]-stato.C.start.y)>11))){if(fo.length>=n)break;const c=FREEC[stato.C.id].filter(([x,y])=>!used.has(y*stato.MW+x)&&Math.hypot(x+.5-bx,y+.5-by)<1.6)[0];if(!c)continue;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)used.add((c[1]+b)*stato.MW+c[0]+a);fo.push([stato.C.hideIn,...c]);fk.splice(fk.indexOf(stato.C.hideIn),1)}}

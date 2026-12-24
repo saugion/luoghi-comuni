@@ -7,7 +7,8 @@ export let LV;
 // ================= three difficulty levels =================
 // foes/hp/am multiply how many enemies, health pickups and ammo pickups are on the streets; dmg is how hard you get hit
 const LIV={facile:{n:'Facile',foes:.6,hp:1.4,am:1,dmg:.4,ammo:120,easy:true,d:'Pochi nemici, fanno poco male, tanta salute in giro.'},
-  medio:{n:'Medio',foes:1.15,hp:1,am:1,dmg:.6,ammo:120,easy:true,d:'Una bella schiera di nemici, colpi in abbondanza.'},
+  // vita: health given by one pickup (30 if not set); ogni: one health pickup every so many free street cells, the same in every city
+  medio:{n:'Medio',vita:20,ogni:80,foes:1.15,hp:1,am:1,dmg:.6,ammo:120,easy:true,d:'Una bella schiera di nemici, colpi in abbondanza, ogni vita ridà 20.'},
   difficile:{n:'Difficile',foes:1.4,hp:.9,am:1.3,dmg:.85,ammo:150,easy:false,d:'Più nemici e più svelti, ancora più colpi.'}};
 
 function scaled(base,k){const by={},out=[];for(const e of base)(by[e[0]]||(by[e[0]]=[])).push(e);for(const g of Object.values(by)){const n=Math.max(1,Math.round(g.length*k(g[0][0])));for(let i=0;i<n;i++)out.push(g[i%g.length].slice())}return out}
