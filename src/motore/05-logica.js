@@ -4,7 +4,7 @@ import {$, W, F} from './00-base.js';
 import {OPT, rnd} from './01-opzioni.js';
 import {BEH, ground} from '../citta/bologna-napoli/01-dati.js';
 import {pick} from '../citta/milano/01-dati.js';
-import {vlWake, talk} from './03-voci.js';
+import {vlWake, talk, frase} from './03-voci.js';
 import {WAKE} from './03b-carica-mappa.js';
 import {P, foes, items, obs, total, need, tram, VES, isSolid, cell, covered, opaque, VDX, VDY, snd, noise, boom, burp, rumble, bell, K, stickEl, knobEl, updHud, addTrauma, hitStop, pause, buildFlow, flowStep} from './04-stato-audio-input.js';
 import {LV} from './16-difficolta.js';
@@ -39,7 +39,7 @@ function shoot(){if(P.ammo<=0){if(P.cd<=0){snd(120,.08,'triangle',.1);P.cd=.35;s
   updHud()}
 
 export function killFoe(f,why){f.dead=true;if(rnd()<(P.ammo<30?1:Math.max(stato.C.drop||0,.35))){const it={k:'a',x:f.x,y:f.y};items.push(it);if(stato.ENTS)stato.mkItem3(it)}f.vz=0;f.wind=0;stato.kills++;burst(f.x,f.y,f.z+f.hs/2,60,COLS[f.k],3.6,1.1);burst(f.x,f.y,f.z+f.hs/2,26,[0xff40c0ff,0xff2090ff,0xffffffff],5.5,.45);boom(BEH[f.k]==='d');snd(160,.4,'sawtooth',.08,-120);hitStop(.06);addTrauma(.3);
-  const km=stato.C.kill[f.k];if(!why&&km&&rnd()<.45)why=km[(rnd()*km.length)|0];if(why)stato.say(why,2);if(stato.kills===total)stato.say(stato.C.txt.all,3);updHud()}
+  const km=stato.C.kill[f.k];if(!why&&km&&rnd()<.45)why=frase(km);if(why)stato.say(why,2);if(stato.kills===total)stato.say(stato.C.txt.all,3);updHud()}
 
 function update(dt){
   const c=cam();let fwd=0,str=0,turn=0;
@@ -59,7 +59,7 @@ function update(dt){
   if(ml>0){const fx=P.x+Math.sign(mx)*.4,fy=P.y+Math.sign(my)*.4;if(cell(fx,P.y)==='X'||cell(P.x,fy)==='X'){if(stato.doorOpen)return finish(true);if(stato.msgT<=0)stato.say(`Porta chiusa: trova ancora ${need-stato.coll} ${stato.C.col.many}`,1.8)}}
   const pc=covered(P.x,P.y);$('cover').classList.toggle('on',pc);
   P.cd-=dt;P.flash-=dt;P.tramCd-=dt;if((stato.fireHeld||stato.fireTap||stato.gpFire||K.Space||K.ControlLeft)&&P.cd<=0){stato.shoot();stato.fireTap=false}P.kick=Math.max(0,(P.kick||0)-dt*5.5);
-  for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(stato.C.pickUp&&stato.C.pickUp(it))continue;if(it.k==='q'){it.got=true;stato.coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(stato.coll>=need&&!stato.doorOpen){stato.doorOpen=true;stato.say(stato.C.txt.opened,3.5);bell()}else stato.say(stato.C.col.got(need-stato.coll)+(rnd()<.6?' · «'+pick(stato.C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+(it.k==='sp'||stato.C.id==='fi'&&it.k==='r'?100:LV.vita||30));stato.say(it.k==='sp'?stato.C.txt.full:(stato.C.txt.hpPickK?stato.C.txt.hpPickK[it.k]||stato.C.txt.hpPick:it.k==='r'?stato.C.txt.hpPick2:stato.C.txt.hpPick).replace('+30','+'+(LV.vita||30)),1.4)}else{P.ammo+=stato.C.ammoN||25;stato.say(stato.C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
+  for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(stato.C.pickUp&&stato.C.pickUp(it))continue;if(it.k==='q'){it.got=true;stato.coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(stato.coll>=need&&!stato.doorOpen){stato.doorOpen=true;stato.say(stato.C.txt.opened,3.5);bell()}else stato.say(stato.C.col.got(need-stato.coll)+(rnd()<.6?' · «'+frase(stato.C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+(it.k==='sp'||stato.C.id==='fi'&&it.k==='r'?100:LV.vita||30));stato.say(it.k==='sp'?stato.C.txt.full:(stato.C.txt.hpPickK?stato.C.txt.hpPickK[it.k]||stato.C.txt.hpPick:it.k==='r'?stato.C.txt.hpPick2:stato.C.txt.hpPick).replace('+30','+'+(LV.vita||30)),1.4)}else{P.ammo+=stato.C.ammoN||25;stato.say(stato.C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
   buildFlow();let fight=0;
   for(const f of foes){
     if(f.dead){if(f.z>0){f.vz-=9*dt;f.z=Math.max(0,f.z+f.vz*dt)}continue}
@@ -75,22 +75,22 @@ function update(dt){
     else if(B==='c'){const dive=!pc&&d<2.6;if(dive&&!f.diving)snd(1700,.25,'sawtooth',.05,-1100);f.diving=dive;f.z+=((dive?.35:1.3)-f.z)*Math.min(1,dt*3);if(pc&&d<2.4)mode='hold';
       if(!pc&&d<.8&&f.z<.8&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.25);f.cd=OPT.easy?1.5:.9;snd(1500,.08,'square',.06,-900)}}
     else if(B==='i'){if(see){mode=d>6?'path':d<3?'away':'hold'}
-      if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=6,bz=.75;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.45-bz)/d*v,sx:f.x,sy:f.y,g:1});f.cd=(OPT.easy?3.2:2.2)+rnd()*1.2;snd(900,.12,'triangle',.06,-300);if(rnd()<.6){const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}}}
+      if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=6,bz=.75;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.45-bz)/d*v,sx:f.x,sy:f.y,g:1});f.cd=(OPT.easy?3.2:2.2)+rnd()*1.2;snd(900,.12,'triangle',.06,-300);if(rnd()<.6){const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}}}
       else if(see&&f.cd<=0&&d<10){f.wind=.45;snd(1400,.08,'sine',.05);snd(1700,.08,'sine',.05,0,.1)}}
     else if(B==='k'){if(f.hid){f.hid=false;burst(f.x,f.y,.5,30,[0xff2a2a2a,0xff3a6a4a,0xffd0d8e0,0xff2a5a8a],3,.7);noise(.3,.25,900,120);snd(160,.15,'square',.08,-60);stato.grunt(1.3);addTrauma(.12);if(stato.msgT<=0)stato.say('Un cinghiale esce dal cassonetto!',1.8)}
       mode=(f.stun>0||f.chg>0||f.wind>0||(see&&d<2.6))?'hold':'path';
       if(f.stun>0)f.stun-=dt;
       else if(f.chg>0){f.chg-=dt;const v=(OPT.easy?5.4:6.6)*dt;if(!stato.tryMove(f,f.cx*v,f.cy*v,.25,false)){f.chg=0;f.stun=1.1;f.cd=1.5;noise(.25,.22,500,80);snd(90,.2,'sine',.15,-30);burst(f.x+f.cx*.3,f.y+f.cy*.3,.3,10,[0xff8a9aa8,0xff5a6a7a],1.5,.4);if(d<6)addTrauma(.12)}
-        else if(d<.75&&f.cd<=0&&!(P.jz>.1)){f.chg=0;f.cd=1.8;stato.hurtP(f.dmg,f.x,f.y,.55);for(let i=0;i<8;i++)stato.tryMove(P,f.cx*.1,f.cy*.1,.22,false);snd(120,.2,'square',.1,-60);stato.say(pick(stato.C.boarHit||['Travolto da un cinghiale!']),1.8)}}
+        else if(d<.75&&f.cd<=0&&!(P.jz>.1)){f.chg=0;f.cd=1.8;stato.hurtP(f.dmg,f.x,f.y,.55);for(let i=0;i<8;i++)stato.tryMove(P,f.cx*.1,f.cy*.1,.22,false);snd(120,.2,'square',.1,-60);stato.say(frase(stato.C.boarHit||['Travolto da un cinghiale!']),1.8)}}
       else if(f.wind>0){f.wind-=dt;if(f.wind<=0){f.chg=1.3;f.cx=dx/d;f.cy=dy/d;stato.grunt(1.2)}}
       else if(see&&f.cd<=0&&d<8&&d>1){f.wind=OPT.easy?.8:.6;stato.grunt(.7);noise(.5,.06,300,100)}
       else if(d<.8&&f.cd<=0){stato.hurtP(f.dmg*.5,f.x,f.y,.3);f.cd=1.3}}
     else if(B==='v'){mode='hold';const R=f.path;if(R){const ex=R[2]-R[0],ey=R[3]-R[1],L=Math.hypot(ex,ey),ux=ex/L,uy=ey/L,dr=f.mdir;if(f.hk>0)f.hk-=dt;
         if(f.pz>0){f.pz-=dt;f.mv=0}else{const ax=((P.x-f.x)*ux+(P.y-f.y)*uy)*dr,lat=Math.abs(-(P.x-f.x)*uy+(P.y-f.y)*ux),rage=ax>0&&ax<6&&lat<.8,tv=(rage?5.4:3.1)*(OPT.easy?.8:1);
-          f.mv+=(tv-f.mv)*Math.min(1,dt*1.6);f.mu+=dr*f.mv*dt/L;if(rage&&f.hk<=0&&ax<4.5){f.hk=3;vespaHorn();const q=pick(stato.C.mline);talk(q,'mt');if(stato.msgT<=0)stato.say('«'+q+'»',1.6)}
+          f.mv+=(tv-f.mv)*Math.min(1,dt*1.6);f.mu+=dr*f.mv*dt/L;if(rage&&f.hk<=0&&ax<4.5){f.hk=3;vespaHorn();const q=frase(stato.C.mline);talk(q,'mt');if(stato.msgT<=0)stato.say('«'+q+'»',1.6)}
           if(f.mu>=1||f.mu<=0){f.mu=Math.max(0,Math.min(1,f.mu));f.mdir=-dr;f.pz=.7;noise(.35,.1,2400,600);snd(180,.3,'sawtooth',.04,120)}}
         f.x=R[0]+ex*f.mu;f.y=R[1]+ey*f.mu;
-        if(d<.62&&f.cd<=0&&f.mv>1){f.cd=1.3;stato.hurtP(f.dmg,f.x,f.y,.5);const sg=Math.sign(-(P.x-f.x)*uy+(P.y-f.y)*ux)||1;for(let i=0;i<8;i++)stato.tryMove(P,-uy*sg*.08,ux*sg*.08,.22,false);vespaHorn();noise(.25,.2,1500,200);stato.say(pick(stato.C.motoHit),1.9)}}}
+        if(d<.62&&f.cd<=0&&f.mv>1){f.cd=1.3;stato.hurtP(f.dmg,f.x,f.y,.5);const sg=Math.sign(-(P.x-f.x)*uy+(P.y-f.y)*ux)||1;for(let i=0;i<8;i++)stato.tryMove(P,-uy*sg*.08,ux*sg*.08,.22,false);vespaHorn();noise(.25,.2,1500,200);stato.say(frase(stato.C.motoHit),1.9)}}}
     else if(B==='w'){if(f.flee>0){f.flee-=dt;mode='away'}else if(d<.8&&f.cd<=0){const n=Math.min(P.ammo,8);P.ammo-=n;stato.hurtP(f.dmg,f.x,f.y,.2);f.cd=2.5;f.flee=1.6;snd(1800,.08,'sine',.09);snd(1500,.14,'sine',.08,0,.1);stato.say(stato.C.steal?stato.C.steal(n):(n?`«Dottò, so' 2 euro!» Ti ha fregato ${n} ${stato.C.txt.ammo.toLowerCase()}`:"«Dottò, so' 2 euro!»"),1.8)}}
     else if(d<.8&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.3);f.cd=OPT.easy?1.5:.9;if(f.k==='s'){snd(420,.1,'square',.07);snd(525,.1,'square',.06)}else snd(140,.15,'square',.1,-60)}
     if(d>.6&&mode!=='hold'){let tx,ty;if(mode==='away'){tx=f.x-dx;ty=f.y-dy}else if(see&&d<3&&!(fly&&pc)){tx=P.x;ty=P.y}else{const st=flowStep(f,fly);if(st){tx=st[0];ty=st[1]}else{tx=P.x;ty=P.y}}
@@ -120,12 +120,12 @@ function update(dt){
       let tv=ahead<1.7?0:ahead<3?c.vmax*.4:c.vmax;if((stato.C.taxiRage&&c.type==='taxirm'||stato.C.rageAll)&&ahead>2.2&&Math.abs(P.y-c.y)<.6&&(P.x-c.x)*c.dir>0&&(P.x-c.x)*c.dir<7)tv=c.vmax*1.6;c.v+=(tv-c.v)*Math.min(1,dt*(tv<c.v?4:1.2));c.x+=c.dir*c.v*dt;
       if((c.dir>0&&c.x>stato.MW+3)||(c.dir<0&&c.x<-3)){let far=c.dir>0?1e9:-1e9;for(const o of stato.CARS)if(o!==c&&o.lane===c.lane)far=c.dir>0?Math.min(far,o.x):Math.max(far,o.x);c.x=c.dir>0?Math.min(-3,far-2.2):Math.max(stato.MW+3,far+2.2);c.vmax=2.6+Math.random()*3.2;c.type=pick(stato.C.carTypes||['taxi','suv','panda','lambo','taxi','panda','suv']);c.honk=0}
       const onLane=Math.abs(P.y-c.y)<.55,ax=(P.x-c.x)*c.dir;
-      if(onLane&&ax>0&&ax<4.5&&c.v>1.5&&c.honk<=0){c.honk=2.5;honk(c.type);if(stato.C.honkTxt){const q=pick(stato.C.honkTxt);talk(q,'tx');if(stato.msgT<=0)stato.say(q,1.6)}else if(stato.msgT<=0)stato.say('BEEP BEEP! Occhio al traffico',1.4)}c.honk-=dt;
+      if(onLane&&ax>0&&ax<4.5&&c.v>1.5&&c.honk<=0){c.honk=2.5;honk(c.type);if(stato.C.honkTxt){const q=frase(stato.C.honkTxt);talk(q,'tx');if(stato.msgT<=0)stato.say(q,1.6)}else if(stato.msgT<=0)stato.say('BEEP BEEP! Occhio al traffico',1.4)}c.honk-=dt;
       if(onLane&&Math.abs(P.x-c.x)<.75&&P.tramCd<=0&&c.v>.8){P.tramCd=1.2;P.y=P.y<(stato.C.laneMid||24)?(stato.C.laneSafe||[22.55])[0]:(stato.C.laneSafe||[0,26.45])[1];boom(true);hitStop(.1);stato.hurtP(22,c.x,c.y,.85);stato.say(stato.C.hit[c.type],2.4)}
       for(const f of foes)if(!f.dead&&!f.hid&&f.z<1&&Math.abs(f.y-c.y)<.5&&Math.abs(f.x-c.x)<.7&&c.v>1)killFoe(f,stato.C.trafficKill||'Il traffico di Milano ha fatto giustizia')}
     if(Math.random()<dt*.45&&Math.abs(P.y-(stato.C.laneMid||24))<7)honk(pick(['taxi','suv','panda']),.35)}
   if(stato.NPCS.length){stato.npcSay-=dt;for(const n of stato.NPCS){if(n.pause>0)n.pause-=dt;else{const L=Math.hypot(n.x1-n.x0,n.y1-n.y0);n.u+=n.dir*dt*.75/L;if(n.u>=1||n.u<=0){n.u=Math.max(0,Math.min(1,n.u));n.dir*=-1;n.pause=1.6}}
-    n.x=n.x0+(n.x1-n.x0)*n.u;n.y=n.y0+(n.y1-n.y0)*n.u;if(stato.npcSay<=0&&stato.msgT<=0&&Math.hypot(n.x-P.x,n.y-P.y)<1.1){stato.npcSay=7;const q=pick(stato.C.chic);talk(q,'mo');stato.say(q,1.8)}}}
+    n.x=n.x0+(n.x1-n.x0)*n.u;n.y=n.y0+(n.y1-n.y0)*n.u;if(stato.npcSay<=0&&stato.msgT<=0&&Math.hypot(n.x-P.x,n.y-P.y)<1.1){stato.npcSay=7;const q=frase(stato.C.chic);talk(q,'mo');stato.say(q,1.8)}}}
   // Vesuvius burps: a rumble, then glowing lapilli rain around you. Covered cells are safe.
   if(stato.C.hazard==='vesuvio'){VES.t-=dt;VES.glow=Math.max(0,VES.glow-dt*.45);
     if(!VES.warned&&VES.t<2.6){VES.warned=true;stato.say('Il Vesuvio brontola... riparati!',2.2);rumble();addTrauma(.15)}

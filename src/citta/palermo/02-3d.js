@@ -2,7 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {WATER, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, foes, items, AC, snd, noise} from '../../motore/04-stato-audio-input.js';
 import {los, burst, COLS} from '../../motore/05-logica.js';
@@ -97,8 +97,8 @@ stato.buildPalermo3d=buildPalermo3d;
 export function avvia(){
 // ---------- Palermo: models, props, pickups, monuments, motorini, traffic and the stray dogs ----------
 Object.assign(COLS,{mf:[0xff201c1c,0xff3a3a3a,0xfff0f0f0,0xff20a0ff],pc:[0xff141414,0xfff4f4f4,0xff40c0f0,0xff70a0d0],mt:[0xffe6e6ea,0xff2a20c0,0xff141414,0xff20c0f0],ar:[0xff30a0e8,0xff1a70c8,0xff70d0ff,0xff1a4a8a],pl:[0xff2aa0ff,0xff3a3a3a,0xff80e0ff]});
-Object.assign(WAKE,{mf:()=>{snd(110,.3,'sawtooth',.06,-30);const q=pick(stato.C.brag);talk(q,'mf');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)},
-  pc:()=>{snd(1500,.08,'sine',.08);snd(1200,.14,'sine',.08,0,.1);if(Math.random()<.7){const q=pick(stato.C.pline);talk(q,'pc');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)}},mt:()=>vespaHorn()});
+Object.assign(WAKE,{mf:()=>{snd(110,.3,'sawtooth',.06,-30);const q=frase(stato.C.brag);talk(q,'mf');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)},
+  pc:()=>{snd(1500,.08,'sine',.08);snd(1200,.14,'sine',.08,0,.1);if(Math.random()<.7){const q=frase(stato.C.pline);talk(q,'pc');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)}},mt:()=>vespaHorn()});
 {const PW=MODELS.w,PS=MODELS.s;Object.assign(MODELS,{
   mf:()=>fromGLB('mafioso',PW,1.08,true),
   pc:()=>fromGLB('picciotto',PW,1.02,true),

@@ -3,7 +3,7 @@ import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {pick2} from '../palermo/01-dati.js';
 import {WAKE, hsh} from '../../motore/03b-carica-mappa.js';
 import {AC, SFX, snd} from '../../motore/04-stato-audio-input.js';
@@ -87,7 +87,7 @@ Object.assign(SP,{pe:mk('pe',2),pn:mk('pn',2),ls:mk('ls',2),psb:mk('psb'),mur:mk
 Object.assign(BEH,{pe:'k',pn:'k',ls:'i'});
 Object.assign(ST,{pe:{hp:3,sp:1.7,dmg:9,z:0,hs:.6,ws:.8},pn:{hp:4,sp:2.2,dmg:11,z:0,hs:.62,ws:.8},ls:{hp:3,sp:1.7,dmg:6,z:0,hs:1,ws:.6}});
 Object.assign(COLS,{pe:[0xfff4f8fc,0xffdce8f0,0xffc8d8e0,0xff18202a],pn:[0xff201c22,0xff3a343c,0xff2030d0,0xff101014],ls:[0xff80c8f0,0xff1a7af0,0xfff4f4f4,0xff58a8e0],mur:[0xff30d8ff,0xff20a0ff,0xffffffff,0xff2040e0],sa:[0xff78c4ec,0xff60a8d8,0xffa0d8f8]});
-Object.assign(WAKE,{pe:()=>baa(1),pn:()=>{baa(1.2);snd(1500,.12,'triangle',.07);snd(1500,.12,'triangle',.06,0,.2)},ls:()=>{const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}});
+Object.assign(WAKE,{pe:()=>baa(1),pn:()=>{baa(1.2);snd(1500,.12,'triangle',.07);snd(1500,.12,'triangle',.06,0,.2)},ls:()=>{const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}});
 {const g0=stato.grunt;stato.grunt=function(v){if(stato.C.id==='ca')baa(v);else g0(v)}}
 CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,w:3.6,M:5,X:5,T:4.8,W:.4},full:'wMXT',noShop:'wMXT',colCol:0xe8ddc4,day:true,fog:[216,234,238],fogD:34,sunA:.9,
   fogC:0xdcecf0,fogN:14,fogF:52,bgC:0x86c4ee,sunI:2.5,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'maestrale',wz:.3,ammoN:30,drop:.4,w:50,h:48,tr:14,

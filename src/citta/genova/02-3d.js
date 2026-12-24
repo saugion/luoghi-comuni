@@ -2,8 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {$} from '../../motore/00-base.js';
 import {ST, CITIES} from '../bologna-napoli/01-dati.js';
-import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, foes, isSolid, cell, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
 import {los, burst, COLS, killFoe} from '../../motore/05-logica.js';
@@ -48,7 +47,7 @@ const mkGeBolt=()=>{const g=new THREE.Group(),wa=new THREE.MeshStandardMaterial(
 const GESAY={ve:['Belin, che casino!','Silenzio, che c’è gente che dorme!','Ai miei tempi si mugugnava meglio!','Tieni, rinfrescati!'],
   fo:['Ketchup?! Vieni qui!','Nella focaccia il ketchup? Mai!','Ti do la pala in testa!','La focaccia si intinge nel cappuccino!'],
   br:['Che non si sa mai!','Questi li metto da parte','Chi offre? Silenzio','Costa troppo, belin!']};
-const geCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(GESAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
+const geCry=(k,p=1)=>{if(Math.random()>p)return;const q=frase(GESAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
 
 let GEST={};
 
@@ -148,7 +147,7 @@ CGLB.ge=['vecchietta','camallo','focacciaio','braccino','cinghiale','mazzo'];
   Object.assign(MODELS,{ve:man('vecchietta',.66),cm:man('camallo',1.06),fo:man('focacciaio',1.12),br:man('braccino',.98)})}
 CITIES.ge.vl=GESAY;
 CITIES.ge.mkShot=mkPestoShot;CITIES.ge.mkBolt=mkGeBolt;
-Object.assign(WAKE,{ve:()=>{snd(520,.12,'square',.05,-200);geCry('ve',.6)},cm:()=>{noise(.2,.14,500,80);const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)},fo:()=>{snd(200,.2,'sawtooth',.07,-60);geCry('fo')},br:()=>{snd(1500,.1,'sine',.07);geCry('br')}});
+Object.assign(WAKE,{ve:()=>{snd(520,.12,'square',.05,-200);geCry('ve',.6)},cm:()=>{noise(.2,.14,500,80);const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)},fo:()=>{snd(200,.2,'sawtooth',.07,-60);geCry('fo')},br:()=>{snd(1500,.1,'sine',.07);geCry('br')}});
 {const sy=stato.say;stato.say=function(t,d){sy(t,d);if(stato.C&&stato.C.id==='ge'){const q=stato.C.col.lines.find(l=>t.includes('«'+l+'»'));if(q)talk(q,'za')}}}
 {const mi=stato.mkItem3;stato.mkItem3=function(it){if(stato.C.id!=='ge'||it.k==='q')return mi(it);it.m=mkGeItem(it.k);it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k==='a'?0x80d040:it.k==='c'?0xfff0c0:0xff90a0,.6);gs.position.y=.15;it.m.add(gs);stato.ENTS.add(it.m)}}
 CITIES.ge.pickUp=function(it){const k=it.k;
@@ -178,7 +177,7 @@ CITIES.ge.onUpdate=function(dt){
     // the old lady empties her bucket on your head; the porticoes keep you dry
     if(f.k==='ve'){f.cd=9;if(!f.awake)continue;const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy);
       if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=5,z=1.3,b={x:f.x,y:f.y,z,vx:dx/d*v,vy:dy/d*v,vz:(.5-z)/d*v,sx:f.x,sy:f.y,kind:'w'};stato.bolts.push(b);GEST.water.push(b);f.tc=3+Math.random()*1.5;noise(.3,.12,1800,300)}}
-      else{f.tc-=dt;if(f.tc<=0&&f.see&&d<9){f.wind=.7;const q=pick(GESAY.ve);talk(q,'ve');if(stato.msgT<=0)stato.say('«'+q+'»',1.6)}}}}
+      else{f.tc-=dt;if(f.tc<=0&&f.see&&d<9){f.wind=.7;const q=frase(GESAY.ve);talk(q,'ve');if(stato.msgT<=0)stato.say('«'+q+'»',1.6)}}}}
   for(const b of stato.bolts)if(!b.kind)b.kind=GEST.n++%2?'s':'c';
   GEST.water=GEST.water.filter(b=>{if(stato.bolts.includes(b))return true;burst(b.x,b.y,Math.max(.1,b.z),26,[0xffe8b060,0xffffd8a0,0xfffff0d8],2.2,.6);noise(.35,.16,1400,200);return false});
   // the macaia: a damp grey haze that comes and goes

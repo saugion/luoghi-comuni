@@ -1,8 +1,7 @@
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {BEH, CITIES} from '../bologna-napoli/01-dati.js';
-import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, foes, items, obs, isSolid, cell, snd, noise, updHud, addTrauma} from '../../motore/04-stato-audio-input.js';
 import {los, burst, killFoe} from '../../motore/05-logica.js';
@@ -182,7 +181,7 @@ const JETS=[];
   for(const s of was)if(s.kind==='v'&&s.dead&&!s.done){s.done=true;splash(s)}
   if(stato.state!=='play')return;
   // an ultra goes down the moment he is touched, and asks for a penalty
-  for(const f of foes){if(f.k!=='tut'||f.dead)continue;f.diveT=(f.diveT||0)-dt;if(f.dive>0){f.dive-=dt;f.cd=Math.max(f.cd,.6);f.wind=0}else if(f.hurt>0&&f.diveT<=0){f.dive=1.6;f.diveT=5;f.cd=1.6;const q=pick(SAY.tut.slice(0,4));talk(q,'tut');stato.say('«'+q+'»',1.6);snd(2100,.4,'square',.05)}}
+  for(const f of foes){if(f.k!=='tut'||f.dead)continue;f.diveT=(f.diveT||0)-dt;if(f.dive>0){f.dive-=dt;f.cd=Math.max(f.cd,.6);f.wind=0}else if(f.hurt>0&&f.diveT<=0){f.dive=1.6;f.diveT=5;f.cd=1.6;const q=frase(SAY.tut.slice(0,4));talk(q,'tut');stato.say('«'+q+'»',1.6);snd(2100,.4,'square',.05)}}
   for(const [f,x,y]of held){f.x=x;f.y=y}
   // garlic breath: they keep their distance
   if(P.aglio>0){P.aglio-=dt;for(const f of foes){if(f.dead)continue;const dx=f.x-P.x,dy=f.y-P.y,d=Math.hypot(dx,dy);if(d<3.4&&d>.01){stato.tryMove(f,dx/d*2.4*dt,dy/d*2.4*dt,.25,false);f.wind=0;f.cd=Math.max(f.cd,.5)}}

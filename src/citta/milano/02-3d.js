@@ -2,8 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {rnd} from '../../motore/01-opzioni.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
-import {pick} from './01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {snd} from '../../motore/04-stato-audio-input.js';
 import {COLS} from '../../motore/05-logica.js';
@@ -75,7 +74,7 @@ stato.mkItem3=mkItem3;
 export function avvia(){
 // ---------- Milano: props, pickups, cars, models, 3D extras ----------
 Object.assign(COLS,{z:[0xff181818,0xfff0f0f0,0xff30c0ff],i:[0xff401c14,0xfff8f8f8,0xff30c0ff,0xffd080b0],ct:[0xff2a8ad8,0xff1a6ab0,0xff8ad8ff],bn:[0xffd080b0,0xfff0c0e0,0xffffffff]});
-Object.assign(WAKE,{z:()=>{snd(300,.08,'square',.06);snd(240,.12,'square',.06,0,.1);if(Math.random()<.6){const q=pick(stato.C.zline);talk(q,'z');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)}},i:()=>{[1319,1568,1319,1760].forEach((f,k)=>snd(f,.1,'sine',.05,0,k*.12));const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2)}});
+Object.assign(WAKE,{z:()=>{snd(300,.08,'square',.06);snd(240,.12,'square',.06,0,.1);if(Math.random()<.6){const q=frase(stato.C.zline);talk(q,'z');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)}},i:()=>{[1319,1568,1319,1760].forEach((f,k)=>snd(f,.1,'sine',.05,0,k*.12));const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2)}});
 Object.assign(CITIES.mi,{hit:{taxi:'Investito da un taxi: e ti ha pure chiesto 30 euro',suv:'Investito da un SUV che cercava parcheggio in doppia fila',panda:'Investito da una utilitaria: piccola ma cattiva',lambo:"Investito da una supercar: era di un imprenditore"}});
 DUOMO=null;
 stato.TRAM3M=null;

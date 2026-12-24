@@ -1,8 +1,7 @@
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {ST, CITIES} from '../bologna-napoli/01-dati.js';
-import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, foes, isSolid, cell, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
 import {los, burst, COLS, killFoe} from '../../motore/05-logica.js';
@@ -59,7 +58,7 @@ const BASAY={pp:['Polpo fresco, tiè!','Crudo appena pescato!','Il polpo se lo a
   pa:['Mangia, sei sciupato!','È solo la diciottesima portata!','E il secondo non lo vuoi?','Che fai, mi offendi?','Ancora un pezzo, dai!'],
   banfi:['Porca puttena!','Ti spezzo i menischi!','Madonna benedetta dell’Incoroneta!','Ti spezzo la noce del capocollo!']};
 
-const baCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(BASAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
+const baCry=(k,p=1)=>{if(Math.random()>p)return;const q=frase(BASAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
 
 let BAST={};
 
@@ -162,12 +161,12 @@ CGLB.ba=['signora','pescatore','parente','postofisso'];
 {const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
   Object.assign(MODELS,{si:man('signora',.98),pp:man('pescatore',1.04),pa:man('parente',1.05)})}
 CITIES.ba.vl=BASAY;
-Object.assign(WAKE,{si:()=>{snd(320,.09,'square',.07);snd(280,.1,'square',.06,0,.12);const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)},pp:()=>{noise(.18,.12,900,100);baCry('pp')},pa:()=>{[523,659,784].forEach((f,i)=>snd(f,.12,'triangle',.08,0,i*.1));baCry('pa')}});
+Object.assign(WAKE,{si:()=>{snd(320,.09,'square',.07);snd(280,.1,'square',.06,0,.12);const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)},pp:()=>{noise(.18,.12,900,100);baCry('pp')},pa:()=>{[523,659,784].forEach((f,i)=>snd(f,.12,'triangle',.08,0,i*.1));baCry('pa')}});
 // Checco's lines are spoken too, whenever a permanent job is picked up
 {const sy=stato.say;stato.say=function(t,d){sy(t,d);if(stato.C&&stato.C.id==='ba'){const q=stato.C.col.lines.find(l=>t.includes('«'+l+'»'));if(q)talk(q,'za')}}}
 {const h0=stato.hurtP;stato.hurtP=function(n,sx,sy,tier){h0(n,sx,sy,tier);if(stato.C.id!=='ba'||stato.state!=='play')return;const f=foes.find(f=>!f.dead&&Math.hypot(f.x-sx,f.y-sy)<.05);
   if(f&&f.k==='pa'){P.fed=2.4;stato.say('Ti ha infilato un piatto di pasta: adesso vai piano!',1.8)}else if(f&&f.k==='pp')noise(.25,.2,1200,80);
-  if((BAST.cry||0)<=0&&Math.random()<.5){BAST.cry=6;const q=pick(BASAY.banfi);talk(q,'banfi');stato.say('«'+q+'»',1.8)}}}
+  if((BAST.cry||0)<=0&&Math.random()<.5){BAST.cry=6;const q=frase(BASAY.banfi);talk(q,'banfi');stato.say('«'+q+'»',1.8)}}}
 CITIES.ba.pickUp=function(it){const k=it.k;if(k==='o'||k==='x'){P.raf=k==='o'?11:0;P.ric=k==='x'?11:0;stato.say(k==='o'?'Orecchiette a raffica!':'Ricci di mare: pungono il triplo!',2)}else if(k==='r'&&P.hp<100){P.hp=100;stato.say('Riso, patate e cozze: salute piena!',2)}else return false;
   it.got=true;[660,880,1175].forEach((f,i)=>snd(f,.12,'triangle',.12,0,i*.07));updHud();return true};
 // ---- the burrata: whoever is near the splash gets a face full of cream and sees nothing for a while

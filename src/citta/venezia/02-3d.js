@@ -4,7 +4,7 @@ import {stato} from '../../stato.js';
 import {OPT, rnd} from '../../motore/01-opzioni.js';
 import {BEH, ground, WATER, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {VBR, veBH} from './01-dati.js';
 import {WAKE, hsh} from '../../motore/03b-carica-mappa.js';
 import {P, foes, items, obs, tram, VES, isSolid, cell, VDX, VDY, snd, noise, duck, addTrauma, N4} from '../../motore/04-stato-audio-input.js';
@@ -165,7 +165,7 @@ function veTourUpdate(dt){let slow=1,bump=null;
         if(d<3.6&&los(t.x,t.y,P.x,P.y)){const c=cam(),dot=-(c.dx*(t.x-P.x)+c.dy*(t.y-P.y))/d;if(dot<-.3){P.blind=.55;addTrauma(.06);if(stato.msgT<=0)stato.say('FLASH! Un turista ti ha fotografato: «One more! Smile!»',1.8)}}}}}
     // you can push through a crowd, but it slows you right down
     const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy);if(d<.46){slow=Math.min(slow,.32);bump=t;const k=(.46-d)/.46*.04;if(d>1e-3){stato.tryMove(P,dx/d*k,dy/d*k,.22,false);const nx=t.x-dx/d*k*.6,ny=t.y-dy/d*k*.6;if(veWalk(nx,ny)){t.x=nx;t.y=ny}}}}
-  P.tourSay=(P.tourSay||0)-dt;if(bump&&P.tourSay<=0){P.tourSay=5;const q=pick(stato.C.tline);talk(q,'tu');stato.say('«'+q+'»'+(Math.random()<.5?' · Bloccato dalla comitiva':''),1.8)}
+  P.tourSay=(P.tourSay||0)-dt;if(bump&&P.tourSay<=0){P.tourSay=5;const q=frase(stato.C.tline);talk(q,'tu');stato.say('«'+q+'»'+(Math.random()<.5?' · Bloccato dalla comitiva':''),1.8)}
   return slow}
 
 // ---- gondolas: up and down the canals, the gondolier ducks under the small bridges
@@ -178,7 +178,7 @@ function veGondNew(){const Rs=stato.C.gond.map(pts=>({pts,len:pts.slice(1).reduc
 
 function veGondUpdate(dt){for(const g of stato.VGOND){if(g.pz>0){g.pz-=dt;if(g.pz<=0)g.dir*=-1}else{g.u+=g.dir*dt*.7/g.R.len;if(g.u>=1||g.u<=0){g.u=Math.max(0,Math.min(1,g.u));g.pz=2.2}}
     const [x,y,th0]=veGondAt(g.R,g.u);g.x=x;g.y=y;const th=g.dir>0?th0:th0+Math.PI;let da=th-g.h;da=Math.atan2(Math.sin(da),Math.cos(da));g.h+=da*Math.min(1,dt*(g.pz>0?1.2:3));
-    g.say-=dt;const d=Math.hypot(P.x-g.x,P.y-g.y);if(g.say<=0&&d<3.2&&stato.msgT<=0){g.say=11;const q=pick(stato.C.gline);talk(q,'gd');stato.say('Il gondoliere: «'+q+'»',2)}}}
+    g.say-=dt;const d=Math.hypot(P.x-g.x,P.y-g.y);if(g.say<=0&&d<3.2&&stato.msgT<=0){g.say=11;const q=frase(stato.C.gline);talk(q,'gd');stato.say('Il gondoliere: «'+q+'»',2)}}}
 
 // ---- acqua alta
 function veAltaUpdate(dt){const A=stato.VALTA;A.t-=dt;
@@ -320,8 +320,8 @@ stato.render3d=render3d;
 export function avvia(){
 // ---------- Venezia: models, props, pickups, water, bridges, gondolas, tourists, acqua alta and the rain of souvenirs ----------
 Object.assign(COLS,{mv:[0xfff4f4f4,0xff7a2a1e,0xff6a3ae8,0xffe88a3a,0xff3ad06a],am:[0xfff4f4f4,0xff201ac8,0xffff40c0,0xff40c0ff,0xff40ff80],ci:[0xff3a7ab8,0xffe8f2f6,0xff60b8e8,0xff2a5a8a],mg:[0xff6a3ae8,0xffe88a3a,0xff3ad06a,0xff20c0f0,0xffffffff]});
-Object.assign(WAKE,{mv:()=>{snd(1300,.06,'triangle',.05);const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2)},
-  am:()=>{snd(1600,.07,'square',.03);snd(1900,.07,'square',.03,0,.09);if(Math.random()<.75){const q=pick(stato.C.vline);talk(q,'am');if(stato.msgT<=0)stato.say('«'+q+'»',1.9)}}});
+Object.assign(WAKE,{mv:()=>{snd(1300,.06,'triangle',.05);const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2)},
+  am:()=>{snd(1600,.07,'square',.03);snd(1900,.07,'square',.03,0,.09);if(Math.random()<.75){const q=frase(stato.C.vline);talk(q,'am');if(stato.msgT<=0)stato.say('«'+q+'»',1.9)}}});
 {const PW=MODELS.w;Object.assign(MODELS,{
   mv:()=>fromGLB('murano',PW,1.06,true),
   am:()=>fromGLB('ambulante',PW,1.04,true)})}

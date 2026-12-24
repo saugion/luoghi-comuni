@@ -1,8 +1,7 @@
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {WATER, CITIES} from '../bologna-napoli/01-dati.js';
-import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE, hsh} from '../../motore/03b-carica-mappa.js';
 import {P, foes, snd, noise} from '../../motore/04-stato-audio-input.js';
 import {burst, COLS} from '../../motore/05-logica.js';
@@ -75,7 +74,7 @@ stato.buildRoma3d=buildRoma3d;
 export function avvia(){
 // ---------- Roma: models, props, pickups, monuments and hazards ----------
 Object.assign(COLS,{cg:[0xff2c3a4a,0xff18202a,0xff6a7ab8,0xff3a3aa0],ga:[0xfff4f4f4,0xffb0a49a,0xff20c0f0],ce:[0xff2a20c8,0xffd4ccc8,0xff4890b8],gu:[0xffe0ecf4,0xff5a50c8,0xff2a3a5a]});
-Object.assign(WAKE,{cg:()=>stato.grunt(1),ga:()=>{for(let i=0;i<4;i++)snd(1500-i*120,.09,'sawtooth',.045,-500,i*.11)},ce:()=>{snd(1900,.1,'sine',.08);snd(1600,.16,'sine',.08,0,.11);if(Math.random()<.7){const q=pick(stato.C.cline);talk(q,'ce');if(stato.msgT<=0)stato.say('«'+q+'»',2)}}});
+Object.assign(WAKE,{cg:()=>stato.grunt(1),ga:()=>{for(let i=0;i<4;i++)snd(1500-i*120,.09,'sawtooth',.045,-500,i*.11)},ce:()=>{snd(1900,.1,'sine',.08);snd(1600,.16,'sine',.08,0,.11);if(Math.random()<.7){const q=frase(stato.C.cline);talk(q,'ce');if(stato.msgT<=0)stato.say('«'+q+'»',2)}}});
 {const PW=MODELS.w,PU=MODELS.u;Object.assign(MODELS,{
   ce:()=>fromGLB('centurione',PW,1.06,true),
   ga:()=>{const m=PU();m.scale.multiplyScalar(1.35);return m},
@@ -98,7 +97,7 @@ Object.assign(PROPS,{
   fm(){const g=new THREE.Group(),p=std(0x7a7a80,.4,.7);g.add(cyl(.025,.03,1.4,p,0,.7,0,8));const s=new THREE.Mesh(geo('fmS',()=>new THREE.BoxGeometry(.36,.36,.03)),[p,p,p,p,new THREE.MeshLambertMaterial({map:LBL('ATAC 64',64,64,'#c8102e','#ffffff',12)}),new THREE.MeshLambertMaterial({map:LBL('ATAC 64',64,64,'#c8102e','#ffffff',12)})]);s.position.y=1.3;g.add(s);
     const d=new THREE.Mesh(geo('fmD',()=>new THREE.BoxGeometry(.42,.1,.04)),[p,p,p,p,new THREE.MeshBasicMaterial({map:LBL('ATTESA 47 MIN',96,22,'#111','#ffa020',11)}),new THREE.MeshBasicMaterial({map:LBL('ATTESA 47 MIN',96,22,'#111','#ffa020',11)})]);d.position.y=1.05;g.add(d);return g}});
 CITIES.rm.onNew=function(){for(const f of foes)if(f.k===stato.C.hideIn)f.hid=true;P.bucaCd=0;P.dip=0};
-CITIES.rm.onUpdate=function(dt){if(P.bucaCd>0)P.bucaCd-=dt;else for(const [x,y]of stato.C.buche)if(Math.hypot(P.x-x,P.y-y)<.34){P.bucaCd=1.5;stato.hurtP(8,x,y,.4);noise(.3,.25,500,80);snd(70,.28,'sine',.2,-30);burst(x,y,.05,18,[0xff5e5248,0xff3a3a3a,0xff8a9aa8],1.7,.5);stato.say(pick(stato.C.bucaTxt),2.2);P.dip=1;break}};
+CITIES.rm.onUpdate=function(dt){if(P.bucaCd>0)P.bucaCd-=dt;else for(const [x,y]of stato.C.buche)if(Math.hypot(P.x-x,P.y-y)<.34){P.bucaCd=1.5;stato.hurtP(8,x,y,.4);noise(.3,.25,500,80);snd(70,.28,'sine',.2,-30);burst(x,y,.05,18,[0xff5e5248,0xff3a3a3a,0xff8a9aa8],1.7,.5);stato.say(frase(stato.C.bucaTxt),2.2);P.dip=1;break}};
 CITIES.rm.onRender=function(t){if(P.dip>0){CAM.position.y-=Math.sin(P.dip*Math.PI)*.16;P.dip=Math.max(0,P.dip-.05)}
   if(TREVI&&TREVI.wt){TREVI.wt.offset.set(t*.02,Math.sin(t*.7)*.03);TREVI.ct.offset.y=t*1.4}
   if(COLO){if(COLO.fx){const F=COLO.fx;F.visible=stato.doorOpen;if(stato.doorOpen){F.userData.ar.position.y=2.6+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}}

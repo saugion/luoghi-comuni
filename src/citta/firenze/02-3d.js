@@ -2,8 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {OPT} from '../../motore/01-opzioni.js';
 import {BEH, CITIES} from '../bologna-napoli/01-dati.js';
-import {pick} from '../milano/01-dati.js';
-import {talk} from '../../motore/03-voci.js';
+import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, foes, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
 import {WORLD, T3, glbStatic, LBL, geo, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
@@ -47,7 +46,7 @@ const FISAY={mac:['Ben cotta?! In casa mia?!','La fiorentina si mangia al sangue
   cal:['Fatti sotto!','Un si passa!','Forza Azzurri di Santa Croce!','Ti butto in Arno!'],
   pel:['Vera pelle, amico!','Prezzo da amico, guarda!','Tocca, tocca: morbidissima!']};
 
-const fiCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(FISAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
+const fiCry=(k,p=1)=>{if(Math.random()>p)return;const q=frase(FISAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
 
 // ---- the landmarks
 let FIFX=null;
