@@ -1,3 +1,43 @@
 # Luoghi Comuni
 
-Gioco statico (three.js). Nessun build: Vercel serve i file così come sono.
+**Un gioco goliardico e ironico.** Prende in giro i luoghi comuni di tutte le città d'Italia, nessuna esclusa, e non va preso sul serio. Gli stereotipi sono esagerati apposta: servono a far ridere, non a offendere. Se pensi che la tua città sia stata trattata male, tranquillo: alle altre è andata uguale.
+
+È uno sparatutto in prima persona in 3D che si gioca nel browser, da telefono o da computer. La premessa: dicembre 2026, l'Italia è impazzita. Scegli una città e liberala, a colpi di tortellini, arancine, pesto e altre munizioni non omologate.
+
+**Si gioca qui:** https://luoghi-comuni.vercel.app
+
+## Le città
+
+In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
+
+| Città | Con cosa spari | Con chi te la devi vedere | Cosa cercare | Dove finisci |
+|---|---|---|---|---|
+| Bologna | Tortellini | monopattini ribelli, droni del ragù, piccioni-drone e il tram del cantiere | bici rubate | San Petronio |
+| Napoli | Pizzette | scooter in tre senza casco, parcheggiatori abusivi, gabbiani-drone, droni dei botti e il Vesuvio che rutta | cornetti portafortuna | Castel dell'Ovo |
+| Milano | Cotolette | maranza col borsello, imprenditori sboroni, piccioni del Duomo e il traffico | borse rubate | Duomo |
+| Roma | Guanciale | cinghiali da cassonetto, gabbiani reali, centurioni, tassinari e buche | biglietti ATAC | Colosseo |
+| Palermo | Arancine | mafiosi con la lupara, picciotti del pizzo, motorini sul marciapiede e traffico caotico | cani randagi da adottare | Teatro Massimo |
+| Venezia | Cicchetti | venditori di "vetro di Murano", ambulanti di gondole luminose, turisti e acqua alta | stivali | Basilica di San Marco |
+| Cagliari | Fiato (a murra) | pecore in centro, pecore nere, turisti ladri di sabbia e maestrale | bottiglie di sabbia rubata | Bastione di Saint Remy |
+| Firenze | Cantucci | calcianti, macellai della fiorentina, pellettieri, studentesse Erasmus e la ZTL | lucchetti dell'amore | Duomo |
+| Torino | Gianduiotti | madame con la borsetta, satanisti di Piazza Statuto, umarell ex Fiat, ultrà e i toret | scarabei del Museo Egizio | Mole Antonelliana |
+| Bari | Burrate | signore delle orecchiette, pescatori col polpo e parenti al matrimonio | posti fissi | San Nicola |
+| Genova | Pesto | vecchiette del mugugno, camalli, focacciai offesi, genovesi col braccino corto e la macaia | mazzi di banconote | Lanterna |
+
+## Come si gioca
+
+- **Telefono:** pollice sinistro per muoverti, trascina a destra per mirare, tasto rosso per sparare.
+- **Computer:** WASD o frecce per muoverti, mouse o Q/E per girare, Spazio o clic per sparare, M per la mappa, Esc per la pausa.
+- **Gamepad:** funziona anche quello.
+
+Ci sono tre livelli (Facile, Medio, Difficile) e nel menu puoi spegnere suoni, voci, musica, tremolio dello schermo e ridurre i lampi. A fine livello ti arriva una cartolina della città con tempo e punti, da mandare agli amici per sfidarli.
+
+C'è anche una [versione classica in pixel](classic.html), con Bologna e Napoli.
+
+## Per chi vuole metterci le mani
+
+Il gioco usa [three.js](https://threejs.org/). `index.html` è generato dai file in `src/`, quindi non va modificato a mano. Per ricostruirlo servono Node.js e npm:
+
+    sh strumenti/costruisci.sh
+
+I sorgenti stanno sul ramo `sorgenti`. La struttura del progetto, i modelli 3D e le voci sono descritti in [SORGENTI.md](SORGENTI.md).
