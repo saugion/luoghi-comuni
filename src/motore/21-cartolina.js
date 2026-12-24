@@ -27,8 +27,8 @@ const orario=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
 function veduta(){
   const c=document.createElement('canvas');c.width=1000;c.height=690;
   if(!RND)return c;
-  const keep={x:P.x,y:P.y,a:P.a,bob:P.bob,flash:P.flash},parts=stato.parts,pr=RND.getPixelRatio(),gun=GUN?.scale.x;
-  try{Object.assign(P,VEDUTE[stato.C.id]??stato.C.menu,{bob:0,flash:0});stato.parts=[];GUN?.scale.setScalar(0);
+  const keep={x:P.x,y:P.y,a:P.a,bob:P.bob,flash:P.flash,pitch:P.pitch},parts=stato.parts,pr=RND.getPixelRatio(),gun=GUN?.scale.x;
+  try{Object.assign(P,VEDUTE[stato.C.id]??stato.C.menu,{bob:0,flash:0,pitch:0});stato.parts=[];GUN?.scale.setScalar(0);
     RND.setPixelRatio(1);RND.setSize(c.width,c.height,false);CAM.aspect=c.width/c.height;CAM.fov=70;CAM.updateProjectionMatrix();
     stato.render3d(performance.now());c.getContext('2d').drawImage(cv,0,0,c.width,c.height)}
   finally{Object.assign(P,keep);stato.parts=parts;GUN?.scale.setScalar(gun);RND.setPixelRatio(pr);resize3d();stato.render3d(performance.now())}

@@ -158,7 +158,7 @@ CITIES.ge.pickUp=function(it){const k=it.k;
 // what the tight-fisted one takes, he gives back when you catch him
 {const steal=CITIES.ge.steal;CITIES.ge.steal=n=>{const f=foes.find(f=>f.k==='br'&&!f.dead&&f.flee===1.6);if(f)f.loot=(f.loot||0)+n;if(n)geCry('br',.8);return steal(n)}}
 {const sh=stato.shoot;stato.shoot=function(){const n=stato.shots.length;sh();if(stato.C.id!=='ge'||stato.shots.length<=n)return;const s=stato.shots[stato.shots.length-1];
-  if(P.boom>0){stato.shots.pop();if(GEST.pest){P.ammo++;updHud();return}const v=Math.hypot(s.vx,s.vy)||1;GEST.pest={x:s.x,y:s.y,z:.45,dx:s.vx/v,dy:s.vy/v,t:0,hit:new Set()};P.cd=.3;return}
+  if(P.boom>0){stato.shots.pop();P.aimT=0/* the pestle flies level */;if(GEST.pest){P.ammo++;updHud();return}const v=Math.hypot(s.vx,s.vy)||1;GEST.pest={x:s.x,y:s.y,z:.45,dx:s.vx/v,dy:s.vy/v,t:0,hit:new Set()};P.cd=.3;return}
   s.kind=P.raf>0?'o':'p';s.dmg=P.raf>0?1:2;
   if(s.kind==='p'){P.cd=.3;GEST.live.push(s);noise(.1,.08,500,100)}else{P.cd=.075;P.ammo++;const a=(Math.random()-.5)*.09,c=Math.cos(a),q=Math.sin(a),vx=s.vx;s.vx=vx*c-s.vy*q;s.vy=vx*q+s.vy*c;updHud()}}}
 CITIES.ge.onNew=function(){GEST={live:[],water:[],pest:null,fog:{t:24,on:0,lv:0},n:0};P.raf=P.boom=P.calm=0;geFinestre()};
