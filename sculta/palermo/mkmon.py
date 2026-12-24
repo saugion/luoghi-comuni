@@ -25,8 +25,9 @@ def statue(x,y,z,s=1.0,mat=WHITE,pose=0,rz=0):
 # ---------------- Teatro Massimo
 def teatro():
   L=['smooth(30)']
-  # podium and the great stairs (six steps up to the portico)
-  L.append(f'_pod = box(12.2,4.6,0.45, at=(0,3.4,0.225)) | {TUFO2}')
+  # Everything above stands on the podium and under its own cornice: nothing may hang past the walls below it.
+  # podium (wider than the wings) and the great stairs (six steps up to the portico)
+  L.append(f'_pod = box(13.0,4.8,0.45, at=(0,3.5,0.225)) | {TUFO2}')
   st=[f'box({7.2-i*0.12},{0.95-i*0.15},0.075, at=(0,{0.475+i*0.075},{0.0375+i*0.075}))' for i in range(6)]
   L.append('_stairs = ['+', '.join(st)+f'] | {TUFO}')
   L.append(f'_cheeks = [box(0.9,1.3,0.55, at=(s*3.95,0.75,0.275)) for s in [-1,1]] | {TUFO2}')
@@ -65,8 +66,8 @@ def teatro():
   L.append(f'_dframes = [arc_tube(center=(x,1.88,2.05), rx=0.55, rz=0.55, start=0, end=180, r=0.05) for x in [-2.2,0,2.2]] | {TUFO2}')
   L.append(f'_sdoors = [box(1.0,0.06,1.55, at=(x,2.05,1.28)) | add(cyl(0.5,0.06, axis=y, segs=20, at=(x,2.05,2.05))) for x in [-2.2,2.2]] | {WOOD}')
   # main body: rusticated base, windows, pilasters, cornice; lower side wings
-  L.append(f'_main = box(10.0,3.0,3.6, at=(0,3.8,2.25)) | {TUFO}')
-  L.append(f'_wings = [box(1.6,3.6,2.8, at=(s*5.6,3.6,1.85)) for s in [-1,1]] | {TUFO2}')
+  L.append(f'_main = box(10.0,3.4,3.6, at=(0,4.0,2.25)) | {TUFO}')
+  L.append(f'_wings = [box(1.6,3.9,2.8, at=(s*5.6,3.75,1.85)) for s in [-1,1]] | {TUFO2}')
   win=[]
   for x in [-4.4,-3.5,3.5,4.4]:
     for z in [1.4,2.6]:
@@ -76,13 +77,13 @@ def teatro():
   L.append('_wins = ['+', '.join(win)+f'] | {DARK}')
   L.append(f'_wfr = [box(0.56,0.08,0.1, at=(x,2.24,z)) for (x,z) in [(-4.4,1.86),(-3.5,1.86),(3.5,1.86),(4.4,1.86),(-4.4,3.06),(-3.5,3.06),(3.5,3.06),(4.4,3.06)]] | {WHITE}')
   L.append(f'_pil = [box(0.18,0.08,3.4, at=(x,2.28,2.15)) for x in [-4.9,-3.95,-3.05,3.05,3.95,4.9]] | {TUFO2}')
-  L.append(f'_corn = box(10.4,3.3,0.18, at=(0,3.75,4.1)) | {TUFO2} | add([box(3.5,3.9,0.14, at=(s*5.6,3.6,3.3)) for s in [-1,1]] | {TUFO2})')
-  # the dome on its drum
-  L.append(f'_drum = cyl(2.25,0.9, segs=48, at=(0,4.0,4.6)) | {TUFO} | add(cyl(2.35,0.12, segs=48, at=(0,4.0,5.07)) | {TUFO2})')
-  L.append(f'_dwin = [box(0.12,0.25,0.5, at=(2.24,0,4.6)) | rot(0,0,a) | move(0,4.0,0) for a in range(0,360,20)] | {DARK}')
-  L.append(f'_dome = sphere(2.2, segs=48) | scale(1,1,0.62) | cut(box(5,5,3, at=(0,0,-1.5))) | move(0,4.0,5.12) | {M("domecu",(0.55,0.6,0.55),0.45,0.5)}')
-  L.append(f'_ribs = [arc_tube(center=(0,0,0), rx=2.22, rz=1.38, start=0, end=90, r=0.035) | rot(0,0,a) | move(0,4.0,5.12) for a in range(0,360,30)] | {M("ribs",(0.85,0.78,0.6),0.6)}')
-  L.append(f'_lant = cyl(0.3,0.5, segs=16, at=(0,4.0,6.62)) | add(cone(0.34,0.02,0.45, z0=6.86) | move(0,4.0,0)) | {TUFO2}')
+  L.append(f'_corn = box(10.4,3.7,0.18, at=(0,3.95,4.1)) | {TUFO2} | add([box(1.8,4.1,0.14, at=(s*5.6,3.75,3.3)) for s in [-1,1]] | {TUFO2})')
+  # the dome on its drum, no deeper than the roof it sits on
+  L.append(f'_drum = cyl(1.9,0.9, segs=48, at=(0,3.9,4.6)) | {TUFO} | add(cyl(2.0,0.12, segs=48, at=(0,3.9,5.07)) | {TUFO2})')
+  L.append(f'_dwin = [box(0.12,0.25,0.5, at=(1.89,0,4.6)) | rot(0,0,a) | move(0,3.9,0) for a in range(0,360,20)] | {DARK}')
+  L.append(f'_dome = sphere(1.86, segs=48) | scale(1,1,0.73) | cut(box(5,5,3, at=(0,0,-1.5))) | move(0,3.9,5.12) | {M("domecu",(0.55,0.6,0.55),0.45,0.5)}')
+  L.append(f'_ribs = [arc_tube(center=(0,0,0), rx=1.88, rz=1.38, start=0, end=90, r=0.035) | rot(0,0,a) | move(0,3.9,5.12) for a in range(0,360,30)] | {M("ribs",(0.85,0.78,0.6),0.6)}')
+  L.append(f'_lant = cyl(0.3,0.5, segs=16, at=(0,3.9,6.62)) | add(cone(0.34,0.02,0.45, z0=6.86) | move(0,3.9,0)) | {TUFO2}')
   L.append(U('body',['_pod','_stairs','_cheeks','_lions','_cols','_floor','_entab','_frieze','_ped','_pedc','_tymp','_pwall','_dframes','_sdoors','_main','_wings','_wins','_wfr','_pil','_corn','_drum','_dwin','_dome','_ribs','_lant']))
   L.append(f'glow_in = box(0.95,0.05,1.5, at=(0,2.28,1.27)) | add(cyl(0.48,0.05, axis=y, segs=16, at=(0,2.28,2.03))) | {M("glowin",(1,0.75,0.35),0.6,0.0,(1,0.65,0.25))}')
   for n,s in [('door_l',-1),('door_r',1)]:

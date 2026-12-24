@@ -8,6 +8,7 @@ import {vlWake, talk, frase} from './03-voci.js';
 import {WAKE} from './03b-carica-mappa.js';
 import {P, foes, items, obs, total, need, tram, VES, isSolid, cell, covered, opaque, VDX, VDY, snd, noise, boom, burp, rumble, bell, K, stickEl, knobEl, updHud, addTrauma, hitStop, pause, buildFlow, flowStep} from './04-stato-audio-input.js';
 import {LV} from './16-difficolta.js';
+import {BASSI} from './12-collisioni.js';
 import {honk} from '../citta/milano/02-3d.js';
 import {vespaHorn} from '../citta/palermo/02-3d.js';
 
@@ -15,7 +16,7 @@ import {vespaHorn} from '../citta/palermo/02-3d.js';
 export function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/.2);for(let i=1;i<n;i++){if(opaque(cell(ax+(bx-ax)*i/n,ay+(by-ay)*i/n)))return false}return true}
 
 export function blocked(x,y,r,fly,oldx,oldy){for(const [ox,oy]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const c=cell(x+ox,y+oy);if(isSolid(c)||(fly&&c==='p'))return true}
-  if(!fly)for(const o of obs){if(!o.r)continue;const dn=Math.hypot(o.x-x,o.y-y);if(dn<o.r+r&&dn<Math.hypot(o.x-oldx,o.y-oldy))return true}return false}
+  if(!fly)for(const o of obs){if(!o.r||stato.scavalco&&BASSI.has(o.k))continue;const dn=Math.hypot(o.x-x,o.y-y);if(dn<o.r+r&&dn<Math.hypot(o.x-oldx,o.y-oldy))return true}return false}
 
 function tryMove(o,dx,dy,r,fly){let moved=false;if(!blocked(o.x+dx,o.y,r,fly,o.x,o.y)){o.x+=dx;moved=true}if(!blocked(o.x,o.y+dy,r,fly,o.x,o.y)){o.y+=dy;moved=true}return moved}
 

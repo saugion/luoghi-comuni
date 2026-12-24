@@ -4,8 +4,8 @@ import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 import {P, K, snd, noise} from './04-stato-audio-input.js';
 import {CAM} from './06-render-base.js';
 
-// ================= the hop: only the eyes and the shots go up. Walking collisions never change, so no wall,
-// parapet or stall can be jumped over; it gets you over things lying on the ground (potholes, a charging boar)
+// ================= the hop: the eyes and the shots go up, and it gets you over things lying on the ground
+// (potholes, a charging boar, low rubbish: bags, bottles). Walls, parapets, stalls and bins stay solid
 const DUR=.55,H=.28;
 let t=-1,want=false,pad=false;
 
