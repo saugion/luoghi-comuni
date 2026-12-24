@@ -13,7 +13,7 @@ const RANGHI=[[22000,'Leggenda del quartiere'],[17000,'Sindaco di notte'],[12000
 const MOLT={Facile:1,Medio:1.5,Difficile:2};
 // where a city's menu spot makes a poor picture
 const VEDUTE={fi:{x:27,y:13,a:1},ge:{x:12.5,y:41.5,a:2.3}};
-let played=0,last=0,box,img,note,dl=null,card=null,turn=0;
+let played=0,last=0,box,img,note,grande,dl=null,card=null,turn=0;
 
 // finishing always counts; being quick, thorough and unhurt counts more, and so does a harder level
 export function punti({secondi,nemici,salute,livello}){return Math.round((5000+nemici*100+Math.max(0,900-secondi)*5+Math.max(0,salute)*20)*(MOLT[livello]??1)/10)*10}
@@ -80,6 +80,12 @@ function bottoni(){
   else if(!window.claude)bottone('Salva',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);note.textContent='Cartolina salvata.'});
   bottone('Copia sfida',copiaSfida)}
 
+// the postcard full screen: a tap anywhere, the Chiudi button, Esc and the phone's back button all close it
+function ingrandisci(){
+  if(!card)return;
+  grande.querySelector('img').src=img.src;grande.querySelector('img').alt=img.alt;grande.showModal();
+  try{history.pushState({cartolina:true},'')}catch(_){}}
+
 async function cartolina(){
   const mio=++turn,dati={citta:document.querySelector(`.city[data-city=${stato.C.id}] .cn`)?.textContent.replace(' 3D','')||'Italia',
     secondi:secondi(),nemici:stato.kills,totale:stato.total(),salute:Math.max(0,Math.round(P.hp)),livello:LV.n,battuta:BATTUTA[stato.C.id]||''};
@@ -103,7 +109,10 @@ stato.onFinish=win=>{if(win)cartolina();else{turn++;$('end').classList.remove('v
 export function avvia(){
 const css=document.createElement('style');css.textContent=`#cartolina{margin:0 auto 12px;font-family:Rubik,system-ui,sans-serif}
 #cartolina img{display:block;margin:0 auto;height:min(46vh,112vw);aspect-ratio:4/5;border-radius:6px;box-shadow:0 8px 24px #000a;transform:rotate(-1.2deg);cursor:zoom-in;background:#fbeedd}
-#cartolina img.grande{position:fixed;inset:0;margin:auto;height:min(96vh,120vw);z-index:30;transform:none;cursor:zoom-out;box-shadow:0 0 0 100vmax #000d}
+#cartolina-grande{padding:0;border:0;background:none;max-width:100vw;max-height:100vh;overflow:visible;text-align:center;cursor:zoom-out}
+#cartolina-grande::backdrop{background:#000e}
+#cartolina-grande img{display:block;margin:0 auto;height:min(80vh,115vw);aspect-ratio:4/5;border-radius:6px}
+#cartolina-grande button{margin-top:12px;min-height:48px;font-size:17px;padding:8px 24px}
 #cartolina .cbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 #cartolina button{font-size:15px;padding:8px 14px;min-height:44px}
 #cartolina p{margin:8px 0 0;font-size:13px;color:#f3dcc4;min-height:1.4em}
@@ -116,8 +125,14 @@ const css=document.createElement('style');css.textContent=`#cartolina{margin:0 a
 document.head.appendChild(css);
 box=document.createElement('div');box.id='cartolina';box.hidden=true;box.innerHTML='<img alt=""><div class="cbtn"></div><p role="status"></p>';
 $('endS').after(box);img=box.querySelector('img');note=box.querySelector('p');
-img.addEventListener('click',()=>img.classList.toggle('grande'));
+grande=document.createElement('dialog');grande.id='cartolina-grande';grande.innerHTML='<img alt=""><button type="button">✕ Chiudi</button>';
+document.body.appendChild(grande);
+img.addEventListener('click',ingrandisci);
+grande.addEventListener('click',()=>grande.close());
+// closed from the page: take back the history entry that was there for the back button
+grande.addEventListener('close',()=>{if(history.state?.cartolina)history.back()});
+addEventListener('popstate',()=>grande.close());
 window.claude?.use?.('downloads').then(d=>{dl=d;if(d&&card)bottoni()}).catch(()=>{});
-{const ng=stato.newGame;stato.newGame=function(){played=0;turn++;card=null;img.classList.remove('grande');ng()}}
+{const ng=stato.newGame;stato.newGame=function(){played=0;turn++;card=null;grande.close();ng()}}
 {const f=stato.frame;stato.frame=function(now){if(stato.state==='play'&&last)played+=Math.min(.25,Math.max(0,now-last)/1000);last=now;f(now)}}
 }

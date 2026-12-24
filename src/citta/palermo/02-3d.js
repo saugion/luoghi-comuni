@@ -80,6 +80,17 @@ function buildPalermo3d(){
   // two Apes parked any old how
   for(const [x,z,r]of stato.C.apes){const c=carModel('ape');c.position.set(x,0,z);c.rotation.y=r;WORLD.add(c)}}
 
+// ---- the Corso's traffic never goes past Porta Felice, where there is only the sea: it makes a U-turn before the gate
+// and comes back; having left through Porta Nuova, on the other side, it comes in again from there
+function giraAllaMarina(c,dt){
+  const [andata,ritorno]=stato.C.lanes,x=stato.MW-2.8,r=(ritorno.y-andata.y)/2;
+  if(c.dir<0&&c.x>stato.MW){ // the engine sent a car that left westwards round to the sea side
+    c.x=Math.min(-3,...stato.CARS.filter(o=>o!==c&&o.lane===0).map(o=>o.x-2.2));c.lane=0;c.dir=andata.dir;c.ly=andata.y}
+  if(c.giro==null){if(c.dir<0||c.x<x)return;c.giro=0}
+  c.giro=Math.min(Math.PI,c.giro+Math.max(c.v,1.2)*dt/r);
+  c.x=x+Math.sin(c.giro)*r;c.y=andata.y+(1-Math.cos(c.giro))*r;
+  if(c.giro===Math.PI){c.giro=null;c.x=x;c.lane=1;c.dir=ritorno.dir;c.ly=ritorno.y}}
+
 // ---- the stray dogs: idle where you find them, then a wagging line behind you
 const DOGC=[0xc8945a,0x2e2622,0xe8dcc6,0x9a6a3a,0xb8a080,0x5a4636,0xd8b070];
 
@@ -129,11 +140,14 @@ CITIES.pa.col.live=function(it,t){const m=it.m,u=m.userData;if(!u.init)paDogInit
   m.children[0].position.y=d<3?Math.abs(Math.sin(t*8+it.di))*.06:0;m.children[2].material.opacity=.14+.1*Math.sin(t*4+it.x)};
 CITIES.pa.onNew=function(){stato.PADOG=[];P.trail=[];P.dogSay=0;let k=0;for(const it of items)if(it.k==='q')it.di=k++;
   let i=0;for(const f of foes)if(f.k==='mt'){const R=stato.C.moto[i++%stato.C.moto.length];f.path=R;f.mu=0;f.mdir=1;f.mv=0;f.pz=.2+Math.random()*.6;f.x=R[0];f.y=R[1];f.awake=true;f.hk=0}
-  stato.C.lanes.forEach((L,li)=>stato.CARS.push({lane:li,y:L.y,dir:L.dir,x:L.dir>0?-7:stato.MW+7,v:3,vmax:3+Math.random()*3,type:pick(stato.C.carTypes),on:true,honk:0}));
+  // two more cars, coming in from Porta Nuova
+  const [L]=stato.C.lanes;for(const x of[-7,-10])stato.CARS.push({lane:0,y:L.y,dir:L.dir,x,v:3,vmax:3+Math.random()*3,type:pick(stato.C.carTypes),on:true,honk:0});
   for(const c of stato.CARS){c.ly=stato.C.lanes[c.lane].y;c.ph=Math.random()*6;c.t2=Math.random()*3}};
 CITIES.pa.onUpdate=function(dt){
   // chaos on the Corso: everyone swerves, brakes and floors it for no reason
-  for(const c of stato.CARS){c.t2-=dt;if(c.t2<=0){c.t2=1.2+Math.random()*2.6;c.vmax=1.6+Math.random()*5.6;if(Math.random()<.25&&Math.abs(P.y-stato.C.laneMid)<6)honk(c.type,.5)}c.y=c.ly+Math.sin(c.x*.7+c.ph)*.17}
+  for(const c of stato.CARS){c.t2-=dt;if(c.t2<=0){c.t2=1.2+Math.random()*2.6;c.vmax=1.6+Math.random()*5.6;if(Math.random()<.25&&Math.abs(P.y-stato.C.laneMid)<6)honk(c.type,.5)}
+    // the swerving dies down before the U-turn
+    c.y=c.ly+Math.sin(c.x*.7+c.ph)*.17*Math.min(1,Math.max(0,stato.MW-2.8-c.x)/2);giraAllaMarina(c,dt)}
   // adopted dogs follow your footsteps
   const tr=P.trail,lp=tr[tr.length-1];if(!lp||Math.hypot(P.x-lp[0],P.y-lp[1])>.12){tr.push([P.x,P.y]);if(tr.length>600)tr.shift()}
   for(const it of items)if(it.k==='q'&&it.got&&!it.fol){it.fol={it,x:it.x,y:it.y,v:0,h:0};stato.PADOG.push(it.fol);woof(1);woof(.8,.45);burst(it.x,it.y,.5,30,[0xffb070ff,0xff8a50ff,0xffffffff],2.4,.9);P.dogSay=4}
