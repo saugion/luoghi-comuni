@@ -6,7 +6,7 @@ import {P, updHud} from './04-stato-audio-input.js';
 export let LV;
 // ================= three difficulty levels =================
 // foes/hp/am multiply how many enemies, health pickups and ammo pickups are on the streets; dmg is how hard you get hit
-const LIV={facile:{n:'Facile',foes:.6,hp:1.4,am:1,dmg:.4,ammo:120,easy:true,d:'Pochi nemici, fanno poco male, tanta salute in giro.'},
+export const LIV={facile:{n:'Facile',foes:.6,hp:1.4,am:1,dmg:.4,ammo:120,easy:true,d:'Pochi nemici, fanno poco male, tanta salute in giro.'},
   // vita: health given by one pickup (30 if not set); ogni: one health pickup every so many free street cells, the same in every city
   medio:{n:'Medio',vita:20,ogni:80,foes:1.15,hp:1,am:1,dmg:.6,ammo:120,easy:true,d:'Una bella schiera di nemici, colpi in abbondanza, ogni vita ridà 20.'},
   difficile:{n:'Difficile',foes:1.4,hp:.9,am:1.3,dmg:.85,ammo:150,easy:false,d:'Più nemici e più svelti, ancora più colpi.'}};
@@ -21,7 +21,8 @@ if(!LIV[OPT.lvl])OPT.lvl=OPT.easy===false?'difficile':'medio';
 LV=LIV[OPT.lvl];
 // the level of the game being played: a change in the pause menu counts from the next one
 for(const c of Object.values(CITIES))if(c.foes&&c.pick){c.foes0=c.foes.slice();c.pick0=c.pick.slice()}
-{const ng=stato.newGame;stato.newGame=function(){LV=LIV[OPT.lvl];OPT.easy=LV.easy;
+// an arcade journey keeps the level it started with
+{const ng=stato.newGame;stato.newGame=function(){LV=LIV[stato.arcade?.livello??OPT.lvl];OPT.easy=LV.easy;
   if(stato.C.foes0){stato.C.foes=scaled(stato.C.foes0,()=>LV.foes);stato.C.pick=scaled(stato.C.pick0,k=>k==='a'?LV.am:LV.hp)}
   ng();P.ammo=LV.ammo;P.jamT=0;P.anchor=null;updHud()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;OPT.lvl=b.dataset.l;try{localStorage.setItem('portici2026-opt',JSON.stringify(OPT))}catch(_){}renderLiv()});

@@ -24,6 +24,11 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Bari | Burrate | signore delle orecchiette, pescatori col polpo e parenti al matrimonio | posti fissi | San Nicola |
 | Genova | Pesto | vecchiette del mugugno, camalli, focacciai offesi, genovesi col braccino corto e la macaia | mazzi di banconote | Lanterna |
 
+## Due modi di giocare
+
+- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Venezia. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
+- **Modalità libera:** scegli la città che vuoi, con una classifica per ogni città.
+
 ## Come si gioca
 
 - **Telefono:** pollice sinistro per muoverti, trascina a destra per mirare, tasto rosso per sparare.

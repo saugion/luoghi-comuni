@@ -9,6 +9,8 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 ## Com'è fatto
 
 - `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
+- `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
+- `supabase/`: le tabelle e le funzioni delle classifiche.
 - `src/citta/<nome>/`: dati, grafica 3D e pianta di ogni città.
 - `src/main.js`: l'elenco dei moduli. L'ordine conta: ogni parte si appoggia a quelle sopra.
 - `src/stato.js`: le cose che più moduli cambiano durante il gioco (`stato.qualcosa`).
@@ -16,6 +18,7 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 
 Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`
 (prima di `motore/16-difficolta.js`, come le ultime aggiunte).
+Per metterla nel viaggio Arcade aggiungila a `src/arcade/percorso.js` e aggiorna il massimo di tappe in `supabase/arcade.sql`.
 
 ## Modelli e voci
 

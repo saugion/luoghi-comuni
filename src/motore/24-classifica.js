@@ -3,10 +3,11 @@ import {$} from './00-base.js';
 import {P, initAudio} from './04-stato-audio-input.js';
 import {LV} from './16-difficolta.js';
 import {secondi} from './21-cartolina.js';
+import {PERCORSO} from '../arcade/percorso.js';
 
 // ================= nickname and leaderboard =================
 // The player is a secret code made by the server and kept in this browser; the same code brings the name back on another phone.
-// The key below is the public one, meant to sit in the page: the tables are closed and only four functions answer it.
+// The key below is the public one, meant to sit in the page: the tables are closed and only a few functions answer it.
 const API='https://rkgsdarizichzuvubnyl.supabase.co/rest/v1/rpc/', KEY='sb_publishable_l39LZvVmWGav_mphNX6cPA_xQ4huF2G';
 const CASSA='lc-giocatore', LIVELLI=['Facile','Medio','Difficile'];
 const ERRORI={NICK_PRESO:'Questo nickname è già preso, provane un altro.',NICK_NON_VALIDO:'Da 3 a 16 caratteri: lettere, numeri, spazio, punto, trattino.',
@@ -20,7 +21,7 @@ async function chiama(fn,dati){
   finally{clearTimeout(t)}}
 const spiega=e=>ERRORI[e?.codice]||'La classifica non risponde. Controlla la connessione e riprova.';
 // is there a leaderboard to talk to? (not in the private preview, which cannot reach other sites)
-const raggiungibile=()=>online??=chiama('classifica',{p_citta:'bo',p_livello:'Medio'}).then(()=>true,()=>{setTimeout(()=>online=null,60000);return false});
+export const classificaRaggiungibile=()=>online??=chiama('classifica',{p_citta:'bo',p_livello:'Medio'}).then(()=>true,()=>{setTimeout(()=>online=null,60000);return false});
 
 const ricorda=g=>{io=g;try{localStorage.setItem(CASSA,JSON.stringify(g))}catch(_){}aggiornaRiga()};
 const crea=(tag,testo,classe)=>{const e=document.createElement(tag);if(testo!=null)e.textContent=testo;if(classe)e.className=classe;return e};
@@ -65,15 +66,17 @@ function mostraCodice(poi){
 function tabella(c){
   const t=crea('table');
   const righe=c.primi.slice();if(c.io&&!righe.some(r=>r.posto===c.io.posto))righe.push(c.io);
-  for(const r of righe){const tr=crea('tr',null,c.io&&r.posto===c.io.posto?'io':'');tr.append(crea('td',`${r.posto}°`),crea('td',r.nickname),crea('td',orario(r.secondi)),crea('td',cifre(r.punti)));t.appendChild(tr)}
+  for(const r of righe){const tr=crea('tr',null,c.io&&r.posto===c.io.posto?'io':'');// a city shows the time, the arcade journey how far it got
+    tr.append(crea('td',`${r.posto}°`),crea('td',r.nickname),crea('td',r.tappe?`${r.tappe}/${PERCORSO.length} città`:orario(r.secondi)),crea('td',cifre(r.punti)));t.appendChild(tr)}
   return righe.length?t:crea('p','Ancora nessuno: il primo posto è tuo.','cl-nota')}
 
-function mostraClassifica(citta=stato.C.id,livello=LV.n){
+export function mostraClassifica(citta=stato.C.id,livello=LV.n){
   const scelta=(voci,val,label)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [v,n] of voci){const o=crea('option',n);o.value=v;s.appendChild(o)}s.value=val;return s};
-  const sc=scelta([...document.querySelectorAll('.city[data-city]')].map(b=>[b.dataset.city,nomeCitta(b.dataset.city)]),citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
+  const sc=scelta([['arcade','Arcade'],...[...document.querySelectorAll('.city[data-city]')].map(b=>[b.dataset.city,nomeCitta(b.dataset.city)])],citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
   const lista=crea('div');lista.setAttribute('role','status');
   const carica=async()=>{const mio=++turno;lista.replaceChildren(crea('p','Carico…','cl-nota'));
-    try{const c=await chiama('classifica',{p_citta:sc.value,p_livello:sl.value,p_codice:io?.codice??null});if(mio===turno)lista.replaceChildren(tabella(c))}
+    const dati={p_livello:sl.value,p_codice:io?.codice??null};
+    try{const c=await(sc.value==='arcade'?chiama('classifica_arcade',dati):chiama('classifica',{p_citta:sc.value,...dati}));if(mio===turno)lista.replaceChildren(tabella(c))}
     catch(e){if(mio===turno)lista.replaceChildren(crea('p',spiega(e),'cl-nota'))}};
   sc.addEventListener('change',carica);sl.addEventListener('change',carica);
   const sel=crea('div',null,'cl-riga');sel.append(sc,sl);
@@ -84,6 +87,10 @@ function aggiornaRiga(){
   if(io)riga.append(crea('span',`Giochi come ${io.nickname}`),tasto('Il mio codice',()=>mostraCodice(),'cl-link'),tasto('Cambia giocatore',()=>chiediNome(),'cl-link'));
   else riga.append(tasto('Scegli il nickname',()=>chiediNome(),'cl-link'));
   riga.append(tasto('Classifica',()=>mostraClassifica()))}
+
+// ---------- the arcade journey ----------
+// null without a nickname
+export const salvaArcade=async(livello,tappe)=>io?chiama('salva_arcade',{p_codice:io.codice,p_livello:livello,p_tappe:tappe}):null;
 
 // ---------- end of a level ----------
 async function salva(partita,mio){
@@ -110,6 +117,7 @@ button.cl-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0
 #cl table,#cl-fine table{width:100%;max-width:420px;margin:8px auto 0;border-collapse:collapse;font:600 14px Rubik,system-ui,sans-serif;color:#fbeedd;font-variant-numeric:tabular-nums}
 #cl td,#cl-fine td{padding:5px 6px;border-bottom:1px solid #e3a43c33;text-align:right}
 #cl td:nth-child(2),#cl-fine td:nth-child(2){text-align:left;width:100%}
+#cl td:nth-child(3){white-space:nowrap}
 #cl tr.io td,#cl-fine tr.io td{background:#ffd23a;color:#2a1020}
 #cl-fine{margin-top:14px}.cl-posto{margin:0;font-weight:800;color:#ffd23a}
 @media(orientation:landscape) and (max-height:620px){#end.vinto #cl-fine{grid-column:2}}`;
@@ -117,12 +125,12 @@ document.head.appendChild(css);
 dlg=crea('div',null,'screen hide');dlg.id='cl';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');corpo=crea('div',null,'card');dlg.appendChild(corpo);document.body.appendChild(dlg);
 riga=crea('div',null,'cl-riga');riga.id='cl-io';riga.hidden=true;$('cities').before(riga);aggiornaRiga();
 fine=crea('div');fine.id='cl-fine';fine.hidden=true;fine.setAttribute('role','status');$('endS').parentNode.appendChild(fine);
-raggiungibile().then(si=>riga.hidden=!si);
+classificaRaggiungibile().then(si=>riga.hidden=!si);
 
 // the first game starts after the nickname; with no leaderboard reachable it just starts
 {const start0=stato.start;let attesa=false;stato.start=async id=>{
   if(io||saltato)return start0(id);
-  if(attesa)return;initAudio();attesa=true;const si=await raggiungibile();attesa=false;
+  if(attesa)return;initAudio();attesa=true;const si=await classificaRaggiungibile();attesa=false;
   if(!si)return start0(id);
   riga.hidden=false;chiediNome(()=>start0(id))}}
 {const f=stato.onFinish;stato.onFinish=win=>{f(win);ritorno=++turno;fine.hidden=true;fine.replaceChildren();
