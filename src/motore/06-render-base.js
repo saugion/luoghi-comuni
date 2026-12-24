@@ -13,6 +13,7 @@ import {floorAO, groundDetail, roofQuad} from './11-grafica.js';
 import {buildCagliari3d} from '../citta/cagliari/02-3d.js';
 import {buildFirenze3d} from '../citta/firenze/02-3d.js';
 import {buildBari3d} from '../citta/bari/02-3d.js';
+import {buildGenova3d} from '../citta/genova/02-3d.js';
 import {buildMaradona} from './18-scritte-muri.js';
 
 export let MOON, RND, SCN, CAM, GSCN, GCAM, GUN, PTS, MUZ, PLIGHT, SKYM, XMAT, WORLD, WORLDC, GB, SKYC, PETRO, LBL;
@@ -144,7 +145,7 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
   const shaft=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,1,.2),lam(stato.C.colCol||0xd8a868),pts.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(.27,.07,.27),lam(0xe9dcc4),pts.length*2),M4=new THREE.Matrix4();
   pts.forEach(([a,b],i)=>{shaft.setMatrixAt(i,M4.makeTranslation(a,.5,b));cap.setMatrixAt(i*2,M4.makeTranslation(a,.035,b));cap.setMatrixAt(i*2+1,M4.makeTranslation(a,.82,b))});
   for(const m of[shaft,cap]){m.castShadow=m.receiveShadow=true;WORLD.add(m)}
-  if(stato.C.id==='bo')buildBologna3d();if(stato.C.id==='na')stato.buildNapoli3d();if(stato.C.id==='mi')stato.buildMilano3d();if(stato.C.id==='rm')stato.buildRoma3d();if(stato.C.id==='pa')stato.buildPalermo3d();if(stato.C.id==='ba')buildBari3d();if(stato.C.id==='ve')stato.buildVenezia3d();if(stato.C.id==='ca')buildCagliari3d();if(stato.C.id==='na')buildMaradona();if(stato.C.id==='fi')buildFirenze3d()}
+  if(stato.C.id==='bo')buildBologna3d();if(stato.C.id==='na')stato.buildNapoli3d();if(stato.C.id==='mi')stato.buildMilano3d();if(stato.C.id==='rm')stato.buildRoma3d();if(stato.C.id==='pa')stato.buildPalermo3d();if(stato.C.id==='ba')buildBari3d();if(stato.C.id==='ge')buildGenova3d();if(stato.C.id==='ve')stato.buildVenezia3d();if(stato.C.id==='ca')buildCagliari3d();if(stato.C.id==='na')buildMaradona();if(stato.C.id==='fi')buildFirenze3d()}
 
 // a sculpted landmark: static parts merged per material, named nodes kept for animation
 export function glbStatic(key,keep=/^$/){const src=GLB[key];if(!src)return null;const root=src.clone(true);root.updateMatrixWorld(true);const g=new THREE.Group(),st=[],nodes={};

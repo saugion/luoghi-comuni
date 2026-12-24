@@ -8,11 +8,11 @@ import {LV} from './16-difficolta.js';
 const SITE='https://luoghi-comuni.vercel.app';
 const BATTUTA={bo:'Tortellini in brodo per tutti.',na:'Il caffè è pagato. Il parcheggio no.',mi:'Fatturato, e senza neanche una call.',
   rm:'Il biglietto dell’autobus c’era davvero.',pa:'Arancina, non arancino. Si sappia.',ve:'Con gli stivali, e senza comprare gondoline.',
-  ca:'Il pastore ti aspetta a pranzo.',fi:'Bistecca al sangue, senza discussioni.',to:'Che bella figura, neh.',ba:'Sette posti fissi, e nessun concorso.'};
+  ca:'Il pastore ti aspetta a pranzo.',fi:'Bistecca al sangue, senza discussioni.',to:'Che bella figura, neh.',ba:'Sette posti fissi, e nessun concorso.',ge:'E adesso chi paga il caffè?'};
 const RANGHI=[[22000,'Leggenda del quartiere'],[17000,'Sindaco di notte'],[12000,'Gente del posto'],[8000,'Fuorisede'],[0,'Turista smarrito']];
 const MOLT={Facile:1,Medio:1.5,Difficile:2};
 // where a city's menu spot makes a poor picture
-const VEDUTE={fi:{x:27,y:13,a:1}};
+const VEDUTE={fi:{x:27,y:13,a:1},ge:{x:12.5,y:41.5,a:2.3}};
 let played=0,last=0,box,img,note,dl=null,card=null,turn=0;
 
 // finishing always counts; being quick, thorough and unhurt counts more, and so does a harder level
