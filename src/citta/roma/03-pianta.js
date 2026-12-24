@@ -56,7 +56,7 @@ furnish(CITIES.rm,{seed:404,props:{views:[[37.5,8,1.57],[29.3,14.4,.9],[21.5,27,
   mini(mg,s){mg.fillStyle='#d8c8a0';for(let y=39;y<stato.MH;y++)for(let x=50;x<stato.MW;x++)if(rmColo(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e8dcc0';mg.fillRect(45*s,14*s,8*s,s);mg.fillRect(37*s,35*s,9*s,5*s);mg.fillRect(28*s,18*s,7*s,7*s);mg.fillRect(7*s,2*s,5*s,5*s);
     mg.fillStyle='#1a1a1a';for(const [x,y]of stato.C.buche)mg.fillRect(x*s-1,y*s-1,2,2);miniDoor(mg,s,stato.C);miniCars(mg,s)}},
   coll:[[1,4],[3,51],[64,3],[64,51],[24,51],[41,2],[3,38]],
-  foes:[['cg',11],['ce',9],['ga',12]],pick:[['h',6],['r',6],['e',4],['a',19]],lamps:30,
+  foes:[['cg',11],['ce',9],['ga',12]],pick:[['h',5],['r',5],['sp',2],['e',4],['a',19]],lamps:30,
   obs(ob){for(const [x,y]of CITIES.rm.bins)ob('cs',x,y,.3,.6,.8);
     for(const [x,y]of[[29,14.5],[33,14.5],[35.5,28],[47,25.5],[38.5,4]])ob('ns',x,y,.12,.5,.4);
     for(const [x,y]of[[5.5,7],[13,2],[50.5,40],[64.5,40],[64.5,51],[39,44.5],[46.5,49.5],[46.5,25.5],[36.5,25.5],[34,1.6],[41.5,4.5]])ob('pi',x,y,.18,3.2,2.4);

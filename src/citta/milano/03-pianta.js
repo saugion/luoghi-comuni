@@ -47,7 +47,7 @@ furnish(CITIES.mi,{seed:303,props:{views:[[37,43,0],[36,39,-1.57],[19,31,-1.57],
   npcs:[[50,16.3,58,27],[45,25.5,60,31],[46,36.5,59,35],[33,25,39,25],[36,29,36,38],[33,45,43,45]],
   mini(mg,s){mg.fillStyle='#5a8a46';mg.fillRect(2*s,2*s,20*s,17*s);mg.fillStyle='#3a86a8';mg.fillRect(9*s,56*s,10*s,5*s);mg.fillRect(1*s,59*s,8*s,2*s);mg.fillRect(13*s,61*s,2*s,6*s);mg.fillStyle='#f0ece4';mg.fillRect(45*s,39*s,6*s,8*s);mg.fillStyle='#b0583a';mg.fillRect(16*s,20*s,7*s,8*s);miniDoor(mg,s,stato.C);miniCars(mg,s)}},
   coll:[[2,2],[20,3],[2,65],[62,65],[63,20],[3,23],[40,65]],
-  foes:[['z',13],['i',10],['c',8]],pick:[['h',8],['r',7],['a',22]],lamps:36,
+  foes:[['z',13],['i',10],['c',8]],pick:[['h',7],['r',6],['sp',2],['a',22]],lamps:36,
   obs:null});
 snapWalls(CITIES.mi);
 }

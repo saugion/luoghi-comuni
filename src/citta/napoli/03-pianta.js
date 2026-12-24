@@ -47,7 +47,7 @@ furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.1
   lights:[[23.5,45.5,3.5,1.1],[23.5,18,6,.5],[16,31,4,.6]],
   mini(mg,s){mg.fillStyle='#c9a86a';mg.fillRect(20*s,47*s,9*s,3*s);mg.fillStyle='#e8e0d0';mg.fillRect(5*s,28*s,2*s,7*s);mg.fillRect(19*s,5*s,5*s,3*s);mg.fillRect(40*s,6*s,6*s,4*s);mg.fillRect(23*s,26*s,7*s,11*s);mg.fillStyle='#8a7a6a';mg.fillRect(33*s,12*s,4*s,3*s);mg.fillRect(24*s,26*s,6*s,9*s);miniDoor(mg,s,stato.C)}},
   coll:[[3,17],[40,3],[40,11],[41,31],[2,40],[18,42],[25,17]],
-  foes:[['s',10],['w',7],['u',9],['r',6]],pick:[['h',7],['r',6],['a',13]],lamps:16,lamp:'L',
+  foes:[['s',10],['w',7],['u',9],['r',6]],pick:[['h',6],['r',5],['sp',2],['a',13]],lamps:16,lamp:'L',
   obs(ob){for(const [x,y]of[[3.8,3.5],[6.8,9.5],[9.8,6.5],[12.8,12.5],[2.2,14.8]])ob('mz',x,y,.22,.6,.9);
     for(const [x,y]of[[12,27.6],[21.5,34.5]])ob('cn',x,y,.5,1.9,1);for(const [x,y]of[[5,42.2],[9,42.2],[14,42.2],[27,42.2],[31,42.2]])ob('pm',x,y,.2,2.3,1.4);
     for(const y of[3.5,7.5,11.5,15.5,19.5])ob('fe',16.5,y,0,.45,3,1.6);

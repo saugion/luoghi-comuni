@@ -44,7 +44,7 @@ furnish(CITIES.bo,{seed:101,props:{views:[[16.5,21,1.57],[25,29,0],[14.5,39,1.57
   lights:[[14.5,43,5,1],[37,29,5,.7],[15.5,33,4,.7],[14,39,6,.5]],
   mini(mg,s){mg.fillStyle='#4a8a3a';mg.fillRect(18*s,2*s,14*s,10*s);mg.fillStyle='#e0a070';for(const [x,y]of stato.C.towers)mg.fillRect(x*s,y*s,s+1,s+1);miniDoor(mg,s,stato.C)}},
   coll:[[2,6],[46,17],[50,40],[46,53],[2,53],[31,41],[23,55]],
-  foes:[['m',11],['d',8],['c',10]],pick:[['h',14],['a',16]],lamps:38,
+  foes:[['m',11],['d',8],['c',10]],pick:[['h',12],['sp',2],['a',16]],lamps:38,
   props_:[['N',15.5,33.5,1,2.3,1.9]],
   obs(ob){const t=29;for(const x of[5,6,11,12,22,23,28,29])ob('B',x+.5,t-.7,.35,.75,1);for(const x of[3,8,9,19,20,25,26,31])ob('B',x+.5,t+1.7,.35,.75,1);
     for(const [x,y]of[[14.4,28.3],[18.6,30.6],[27.4,28.4],[32.6,30.5]])ob('K',x,y,.25,.5,.4)}});

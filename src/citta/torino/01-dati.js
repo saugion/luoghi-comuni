@@ -147,7 +147,7 @@ CITIES.to={id:'to',name:'Torino',ht:{w:3.4,X:3.4,T:4},wh:{a:3.4,b:3.4,c:3.4,d:3.
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. La madama commenta: «Che figura, neh». Riprova.`}};
 furnish(CITIES.to,{seed:1861,props:{views:[[52,20.5,-.02],[33.5,28,-1.57],[5,12,3.14],[24,12,0]]},
   coll:[[4,3],[4,38],[24,26],[43,4],[44,26],[61,19],[68,25]],
-  foes:[['tma',9],['tst',9],['tum',8],['tut',7]],pick:[['h',6],['pl',5],['vt',5],['bc',3],['vm',5],['a',18]],lamps:40,
+  foes:[['tma',9],['tst',9],['tum',8],['tut',7]],pick:[['h',7],['pl',5],['vt',5],['bc',2],['vm',5],['a',18]],lamps:40,
   obs(ob){
     ob('tocav',33.9,26.4,.55,2,1.4);                               // the Caval ëd Brons in Piazza San Carlo
     ob('tofrejus',4.8,12.4,.6,2.2,1.4);                            // the Fréjus monument in Piazza Statuto, with its black angel

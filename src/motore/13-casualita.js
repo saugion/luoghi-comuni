@@ -23,8 +23,8 @@ function scatter(n,used,fromStart,gap){const L=mix(FREEC[stato.C.id].filter(([x,
   for(const [x,y]of out)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)used.add((y+b)*stato.MW+x+a);return mix(out)}
 
 // health pickups by size of the city: the full-health ones stay as they are, the ordinary ones make up the number
-const HEALTH=['h','r','e','f','s','pl','vt','bc'],FULL={fi:'r',ba:'r',ge:'r',to:'bc'};
-function sized(ks){if(!LV.ogni)return ks;const full=FULL[stato.C.id],plain=mix(ks.filter(k=>HEALTH.includes(k)&&k!==full));if(!plain.length)return ks;
+const HEALTH=['h','r','e','f','s','pl','vt','bc','sp'],FULL={fi:'r',ba:'r',ge:'r',to:'bc'};
+function sized(ks){if(!LV.ogni)return ks;const full=FULL[stato.C.id]||'sp',plain=mix(ks.filter(k=>HEALTH.includes(k)&&k!==full));if(!plain.length)return ks;
   const rest=ks.filter(k=>!plain.includes(k)),n=Math.max(10,Math.round(FREEC[stato.C.id].length/LV.ogni))-rest.filter(k=>k===full).length;
   return rest.concat(Array.from({length:Math.max(1,n)},(_,i)=>plain[i%plain.length]))}
 

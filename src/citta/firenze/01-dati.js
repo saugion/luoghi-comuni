@@ -146,7 +146,7 @@ CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. «Maremma impestata, che figura». Riprova.`}};
 furnish(CITIES.fi,{seed:512,props:{views:[[22.5,17,0]]},
   coll:[[3,3],[18,3],[50,3],[57,44],[2,45],[21,51],[46,55]],
-  foes:[['cal',8],['mac',7],['pel',7],['ame',9]],pick:[['h',9],['r',3],['a',18]],lamps:30,
+  foes:[['cal',8],['mac',7],['pel',7],['ame',9]],pick:[['h',10],['r',2],['a',18]],lamps:30,
   obs(ob){ob('fneptune',34.2,36,.7,1.9,1.6);ob('fcol',19.5,30.5,.45,2.4,1);
     for(const [x,y]of[[17.6,3.6],[17.6,6.8],[17.6,10],[20.4,5],[20.4,8.4],[23,8.8],[29,8.8]])ob('fbanco',x,y,.4,1,1.1);
     ob('fcarro',48.5,20.5,.5,1.2,1.3);ob('fbanco',26.4,39.6,.4,1,1.1);

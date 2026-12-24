@@ -143,7 +143,7 @@ CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. Il pastore scuote la testa: «E te l’avevo detto». Riprova, ajò.`}};
 furnish(CITIES.ca,{seed:808,props:{views:[[24.5,25.8,-1.57]]},
   coll:[[22,3],[28,12],[2,4],[2,35],[47,10],[45,37],[30,44]],
-  foes:[['pe',14],['pn',5],['ls',9]],pick:[['h',11],['a',18]],lamps:28,
+  foes:[['pe',14],['pn',5],['ls',9]],pick:[['h',9],['sp',2],['a',18]],lamps:28,
   obs(ob){
     for(const y of[28.6,31.5,34.5])for(const x of[8.35,11.65])ob('pal',x,y,.16,2.6,1.2);
     for(const x of[4.5,12.5,20.5,28.5,36.5,44.5])ob('pal',x,43.5,.16,2.6,1.2);
