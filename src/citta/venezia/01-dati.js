@@ -1,10 +1,22 @@
+import {stato} from '../../stato.js';
+import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
+import {BEH, ST, blank, rectOn, WATER, CITIES} from '../bologna-napoli/01-dati.js';
+import {talk} from '../../motore/03-voci.js';
+import {pick2} from '../palermo/01-dati.js';
+import {hsh} from '../../motore/03b-carica-mappa.js';
+import {obs} from '../../motore/04-stato-audio-input.js';
+
+let VMAS, VPIAZ, VSKY;
 // ================= Venezia: textures, sprites and the city =================
-function veFacade(base,lower){const t=veFacade_(base,lower);t.lay='ve';return t}
+function veFacade(base,lower){const t=stato.veFacade_(base,lower);t.lay='ve';return t}
+
 function veOgee(g,x,y,w,h,frame){   // a Venetian gothic window: white Istrian frame, ogee head, dark glass
   const head=(px,py,pw,ph)=>{g.beginPath();g.moveTo(px,py+ph);g.lineTo(px,py+ph*.42);g.quadraticCurveTo(px,py+ph*.16,px+pw*.3,py+ph*.12);g.quadraticCurveTo(px+pw*.48,py+ph*.08,px+pw/2,py);g.quadraticCurveTo(px+pw*.52,py+ph*.08,px+pw*.7,py+ph*.12);g.quadraticCurveTo(px+pw,py+ph*.16,px+pw,py+ph*.42);g.lineTo(px+pw,py+ph);g.closePath();g.fill()};
   g.fillStyle=frame||'#f2eee4';head(x-2,y-3,w+4,h+4);g.fillStyle='#14161a';head(x,y,w,h);
   g.fillStyle='#4a6274';g.beginPath();g.moveTo(x+1,y+h*.55);g.lineTo(x+w*.45,y+h*.25);g.lineTo(x+w*.6,y+h*.25);g.lineTo(x+1,y+h*.8);g.fill();
   g.fillStyle=frame||'#f2eee4';g.fillRect(x+w/2-.6,y+2,1.2,h-2);g.fillRect(x,y+h*.45,w,1)}
+
 function veFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,1100,['#0002','#fff2','#0001','#5a3a2a14']);
   // plaster eaten by the salt: patches of bare brick
   for(let i=0;i<4;i++){const px=rnd()*56,py=rnd()*110,pw=6+rnd()*12,ph=4+rnd()*9;g.fillStyle='#8a4a34';g.fillRect(px,py,pw,ph);for(let yy=py;yy<py+ph;yy+=2.2){g.fillStyle='#6a3424';g.fillRect(px,yy,pw,.6);for(let xx=px+((yy|0)%2)*2;xx<px+pw;xx+=4.4)g.fillRect(xx,yy,.5,2.2)}g.fillStyle='#ffffff18';g.fillRect(px-1,py-1,pw+2,1)}
@@ -45,11 +57,34 @@ function veFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRe
   else{g.fillStyle='#5e6066';g.fillRect(8,76,48,52);g.fillStyle='#4c4e54';for(let yy=78;yy<128;yy+=3)g.fillRect(8,yy,48,1);
     if(rnd()<.75){g.save();g.translate(32,98);g.rotate(-.12+rnd()*.14);const w=pick2(['NO GRANDI NAVI','SPRITZ','OSTREGA','CIÒ','VENEXIA','NO MOSE','W SAN MARCO']);const z=w.length>7?5.5:9;txt(g,w,0,0,z,'#111','900');txt(g,w,-1,-1,z,pick2(['#f0d040','#40c0f0','#f0f0f0','#f05a5a']),'900');g.restore()}}
   g.fillStyle='#5a5a52';g.fillRect(0,124,64,4)})}
+
 function veShop(){return texOf(64,64,g=>{g.fillStyle='#e8dcc8';g.fillRect(0,0,64,64)})}
-const VMAS=texOf(64,64,g=>{g.fillStyle='#6a6a6c';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<2;x++){g.fillStyle=hex('#8e8e90',(rnd()*20-10)|0);g.fillRect(x*32+(y%2)*16-16+1,y*16+1,30,14);g.fillRect(x*32+(y%2)*16+16+1,y*16+1,30,14);for(let i=0;i<24;i++){g.fillStyle='#0000001a';g.fillRect(x*32+(y%2)*16+rnd()*28|0,y*16+2+rnd()*12,.9,.35)}}speck(g,0,0,64,64,500,['#0002','#fff2'])});   // masegni, the grey trachyte slabs
-const VPIAZ=texOf(64,64,g=>{g.fillStyle='#6a6a6c';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#8a8a8e',(rnd()*20-10)|0);g.fillRect(x*16+1,y*16+1,14,14)}speck(g,0,0,64,64,500,['#0002','#fff2']);
-  g.fillStyle='#ece8dc';g.fillRect(0,0,64,3);g.fillRect(0,0,3,64);g.fillStyle='#0002';g.fillRect(3,3,61,1)});   // the Piazza's grid of white Istrian bands
-const VSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5a9ad8');gr.addColorStop(.5,'#a8cdec');gr.addColorStop(.86,'#f0e8d8');gr.addColorStop(1,'#e8dcc4');g.fillStyle=gr;g.fillRect(0,0,w,h);
+
+// Venetian "nizioleti": street names painted on the plaster in a black frame
+function veNiz(g,l){g.fillStyle='#f6f4ee';g.fillRect(6,40,52,l[1]?20:13);g.strokeStyle='#111';g.lineWidth=1;g.strokeRect(7.5,41.5,49,l[1]?17:10);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?46+i*7.5:46.5,s.length>11?4.2:s.length>8?5:6,'#111','900'))}
+
+// every bridge: the cells it spans, the axis it climbs along and how high its crest is (the camera climbs too)
+export const VBR=[{k:'rialto',x0:15,x1:17,y0:10.3,y1:14.7,ax:'y',H:.75},{k:'accademia',x0:5,x1:6,y0:10.3,y1:14.7,ax:'y',H:.55},
+  {k:'ponte',x0:11,x1:12,y0:3.4,y1:5.6,ax:'y',H:.38,cx:11.5,cy:4.5,rot:1},{k:'ponte',x0:11,x1:12,y0:7.4,y1:9.6,ax:'y',H:.38,cx:11.5,cy:8.5,rot:1},
+  {k:'ponte',x0:3,x1:4,y0:16.4,y1:18.6,ax:'y',H:.38,cx:3.5,cy:17.5,rot:1},{k:'ponte',x0:3,x1:4,y0:21.4,y1:23.6,ax:'y',H:.38,cx:3.5,cy:22.5,rot:1},
+  {k:'ponte',x0:30,x1:31,y0:25.4,y1:27.6,ax:'y',H:.38,cx:30.5,cy:26.5,rot:1}];
+
+export function veBH(x,y){for(const b of VBR){if(x<b.x0||x>b.x1||y<b.y0||y>b.y1)continue;const u=b.ax==='y'?(y-b.y0)/(b.y1-b.y0):(x-b.x0)/(b.x1-b.x0);return b.H*Math.sin(Math.PI*u)}return 0}
+
+// functions that other modules replace later: published before anything runs
+export function prepara(){
+stato.veFacade=veFacade;
+stato.veFacade_=veFacade_;
+}
+
+// run once, in the order listed in main.js
+export function avvia(){
+VMAS=texOf(64,64,g=>{g.fillStyle='#6a6a6c';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<2;x++){g.fillStyle=hex('#8e8e90',(rnd()*20-10)|0);g.fillRect(x*32+(y%2)*16-16+1,y*16+1,30,14);g.fillRect(x*32+(y%2)*16+16+1,y*16+1,30,14);for(let i=0;i<24;i++){g.fillStyle='#0000001a';g.fillRect(x*32+(y%2)*16+rnd()*28|0,y*16+2+rnd()*12,.9,.35)}}speck(g,0,0,64,64,500,['#0002','#fff2'])});
+// masegni, the grey trachyte slabs
+VPIAZ=texOf(64,64,g=>{g.fillStyle='#6a6a6c';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#8a8a8e',(rnd()*20-10)|0);g.fillRect(x*16+1,y*16+1,14,14)}speck(g,0,0,64,64,500,['#0002','#fff2']);
+  g.fillStyle='#ece8dc';g.fillRect(0,0,64,3);g.fillRect(0,0,3,64);g.fillStyle='#0002';g.fillRect(3,3,61,1)});
+// the Piazza's grid of white Istrian bands
+VSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5a9ad8');gr.addColorStop(.5,'#a8cdec');gr.addColorStop(.86,'#f0e8d8');gr.addColorStop(1,'#e8dcc4');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.3/6.2832*w;const sg=g.createRadialGradient(sx,58,2,sx,58,96);sg.addColorStop(0,'rgba(255,246,220,.95)');sg.addColorStop(.3,'rgba(255,232,190,.45)');sg.addColorStop(1,'rgba(255,220,180,0)');g.fillStyle=sg;g.fillRect(sx-96,0,192,128);
   for(let i=0;i<10;i++){g.fillStyle=`rgba(255,252,246,${.16+rnd()*.2})`;softCloud(g,rnd()*w,12+rnd()*40,50+rnd()*90,5+rnd()*8)}
   const hz=h-8,sil='#b8b0a8',sil2='#a8a098';
@@ -60,8 +95,6 @@ const VSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr
   dome(640,11,1);camp(668,1.05);g.fillStyle=sil2;g.fillRect(620,hz-9,60,9);      // San Giorgio Maggiore
   camp(120,.8);camp(470,.7);camp(860,.75);camp(960,.6);dome(180,8,1);dome(520,7,1);
   g.fillStyle='#d8d0c0';g.fillRect(0,hz,w,8)});
-// Venetian "nizioleti": street names painted on the plaster in a black frame
-function veNiz(g,l){g.fillStyle='#f6f4ee';g.fillRect(6,40,52,l[1]?20:13);g.strokeStyle='#111';g.lineWidth=1;g.strokeRect(7.5,41.5,49,l[1]?17:10);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?46+i*7.5:46.5,s.length>11?4.2:s.length>8?5:6,'#111','900'))}
 Object.assign(DRAW,{
  mv:(g,f)=>{g.fillStyle='#141416';g.fillRect(22,42,8,18);g.fillRect(34,42,8,18);g.fillStyle='#0a0a0a';g.fillRect(20,58,12,4);g.fillRect(32,58,12,4);
    g.fillStyle='#f4f4f2';g.beginPath();g.ellipse(32,32,14,13,0,0,7);g.fill();g.fillStyle='#1e2a7a';for(let y=22;y<44;y+=4)g.fillRect(18,y,28,2);g.fillStyle='#d81a20';g.fillRect(26,18,12,4);
@@ -89,14 +122,8 @@ Object.assign(DRAW,{
 Object.assign(SP,{mv:mk('mv',2),am:mk('am',2),tu:mk('tu',2),ci:mk('ci',3),cic:mk('cic'),spz:mk('spz'),gd:mk('gd'),sv:mk('sv'),mg:mk('mg')});
 Object.assign(BEH,{mv:'i',am:'w'});
 Object.assign(ST,{mv:{hp:3,sp:1.7,dmg:7,z:0,hs:1,ws:.62},am:{hp:2,sp:2.5,dmg:4,z:0,hs:.95,ws:.6}});
-// every bridge: the cells it spans, the axis it climbs along and how high its crest is (the camera climbs too)
-const VBR=[{k:'rialto',x0:15,x1:17,y0:10.3,y1:14.7,ax:'y',H:.75},{k:'accademia',x0:5,x1:6,y0:10.3,y1:14.7,ax:'y',H:.55},
-  {k:'ponte',x0:11,x1:12,y0:3.4,y1:5.6,ax:'y',H:.38,cx:11.5,cy:4.5,rot:1},{k:'ponte',x0:11,x1:12,y0:7.4,y1:9.6,ax:'y',H:.38,cx:11.5,cy:8.5,rot:1},
-  {k:'ponte',x0:3,x1:4,y0:16.4,y1:18.6,ax:'y',H:.38,cx:3.5,cy:17.5,rot:1},{k:'ponte',x0:3,x1:4,y0:21.4,y1:23.6,ax:'y',H:.38,cx:3.5,cy:22.5,rot:1},
-  {k:'ponte',x0:30,x1:31,y0:25.4,y1:27.6,ax:'y',H:.38,cx:30.5,cy:26.5,rot:1}];
 // small bridges cross the rii from west to east: their climbing axis is x
 for(const b of VBR)if(b.rot){const cx=b.cx,cy=b.cy;b.ax='x';b.x0=cx-1.1;b.x1=cx+1.1;b.y0=cy-.5;b.y1=cy+.5}
-function veBH(x,y){for(const b of VBR){if(x<b.x0||x>b.x1||y<b.y0||y>b.y1)continue;const u=b.ax==='y'?(y-b.y0)/(b.y1-b.y0):(x-b.x0)/(b.x1-b.x0);return b.H*Math.sin(Math.PI*u)}return 0}
 CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',mdl:{T:'basilica',X:'basilica',K:'campanile',D:'ducale',O:'orologio'},colCol:0xece6da,day:true,fog:[232,226,214],fogD:30,sunA:2.3,fogC:0xe8e2d4,fogN:12,fogF:50,bgC:0xa8cdec,sunI:3.1,hemiI:1.6,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,T:3.3,X:3.3,K:9,D:3.3,O:4.2,W:.1},facades:'abcd',hazard:'acquaalta',noBalu:true,wz:.3,ammoN:30,drop:.4,
   build(){const m=blank(),rect=rectOn(m);
@@ -129,18 +156,18 @@ CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',
     rect(29,19,29,22,'.');rect(30,19,30,25,'W');            // Rio di Palazzo
     rect(4,26,31,26,'.');rect(30,26,30,26,'B');             // the Molo and the Ponte della Paglia
     rect(0,27,31,27,'W');rect(2,26,3,26,'W');              // Bacino di San Marco
-    seed=7171;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<.3?'a':r<.55?'b':r<.8?'c':'d'}return m},
+    stato.seed=7171;for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<.3?'a':r<.55?'b':r<.8?'c':'d'}return m},
   signs:[[5,1,['CAMPO','SAN POLO']],[17,5,['ERBARIA','']],[20,9,['RIVA','DEL VIN']],[24,4,['PESCARIA','']],[9,14,['RIVA','DEL FERRO']],[16,17,['CAMPO','S. BORTOLOMIO']],[18,17,['MARZARIA','S. ZULIAN']],
     [9,18,['PROCURATIE','VECIE']],[25,14,['CAMPO S. MARIA','FORMOSA']],[29,17,['CALLE DE LA','CANONICA']],[5,23,['CALLE LARGA','XXII MARZO']],[11,18,['CAMPO','S. LUCA']],[2,14,['FONDAMENTA','S. MOISÈ']],[29,27,['RIVA DEI','SCHIAVONI']]],
   graf:[[13,16,['NO GRANDI NAVI','']],[8,8,['VENEXIA NO XE','DISNEYLAND']],[26,4,['TOURIST','GO HOME']],[2,20,['SPRITZ','O MORTE']],[29,10,['OSTREGA','']],[22,1,['W SAN MARCO','']],[12,24,['ACQUA ALTA?','BOH']]],
-  extraTex(ct){const m=this.build(),T=this.T;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(!'abcd'.includes(m[y][x])||ct.has(y*MW+x))continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>(m[y+dy]||[])[x+dx]==='W'))ct.set(y*MW+x,T.water[hsh(x,y)%4])}},
-  tex(){seed=88;const F=b=>[veFacade(b,'bacaro'),veFacade(b,'maschere'),veFacade(b,'murano'),veFacade(b,'portone'),veFacade(b,'souvenir'),veFacade(b,'shut')];
-    return{WT:{a:F('#c86a50'),b:F('#e0a878'),c:F('#d8806a'),d:F('#e8c89a'),T:[veFacade('#e8e0d0','portone')],X:[veFacade('#e8e0d0','portone'),veFacade('#e8e0d0','portone')],K:[veFacade('#a85a3a','shut')],D:[veFacade('#e8b0a0','shut')],O:[veFacade('#ece6da','portone')]},
-      ARCH:[veFacade('#c86a50','shut'),veFacade('#e0a878','shut')],SHOPS:[veShop()],
-      water:[veFacade('#c86a50','acqua'),veFacade('#e0a878','acqua'),veFacade('#d8806a','acqua'),veFacade('#e8c89a','acqua')],
-      plaque:l=>texOf(64,128,g=>{g.drawImage(veFacade_('#e0a878','portone').c,0,0,64,128);veNiz(g,l)}),
-      graffiti:l=>texOf(64,128,g=>{g.drawImage(veFacade_('#d8806a','shut').c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.1);l.forEach((s,i)=>{if(!s)return;const z=s.length>9?5:s.length>6?7:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#f0d040':'#40c0f0','900')});g.restore()})}},
-  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[VMAS,VMAS,VPIAZ,VMAS,WATER],outFloor:0,vault:VAULT,sky:VSKY,noShop:'TXKDO',
+  extraTex(ct){const m=this.build(),T=this.T;for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){if(!'abcd'.includes(m[y][x])||ct.has(y*stato.MW+x))continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>(m[y+dy]||[])[x+dx]==='W'))ct.set(y*stato.MW+x,T.water[hsh(x,y)%4])}},
+  tex(){stato.seed=88;const F=b=>[stato.veFacade(b,'bacaro'),stato.veFacade(b,'maschere'),stato.veFacade(b,'murano'),stato.veFacade(b,'portone'),stato.veFacade(b,'souvenir'),stato.veFacade(b,'shut')];
+    return{WT:{a:F('#c86a50'),b:F('#e0a878'),c:F('#d8806a'),d:F('#e8c89a'),T:[stato.veFacade('#e8e0d0','portone')],X:[stato.veFacade('#e8e0d0','portone'),stato.veFacade('#e8e0d0','portone')],K:[stato.veFacade('#a85a3a','shut')],D:[stato.veFacade('#e8b0a0','shut')],O:[stato.veFacade('#ece6da','portone')]},
+      ARCH:[stato.veFacade('#c86a50','shut'),stato.veFacade('#e0a878','shut')],SHOPS:[veShop()],
+      water:[stato.veFacade('#c86a50','acqua'),stato.veFacade('#e0a878','acqua'),stato.veFacade('#d8806a','acqua'),stato.veFacade('#e8c89a','acqua')],
+      plaque:l=>texOf(64,128,g=>{g.drawImage(stato.veFacade_('#e0a878','portone').c,0,0,64,128);veNiz(g,l)}),
+      graffiti:l=>texOf(64,128,g=>{g.drawImage(stato.veFacade_('#d8806a','shut').c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.1);l.forEach((s,i)=>{if(!s)return;const z=s.length>9?5:s.length>6?7:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#f0d040':'#40c0f0','900')});g.restore()})}},
+  arch:(x,y)=>stato.ARCH[hsh(x,y)%2],floors:[VMAS,VMAS,VPIAZ,VMAS,WATER],outFloor:0,vault:VAULT,sky:VSKY,noShop:'TXKDO',
   start:{x:4.5,y:3.5,a:Math.PI/2},menu:{x:9.5,y:20.5,a:0},exit:{x:23.3,y:21,label:'Basilica di San Marco'},
   foes:[['mv',3,3],['mv',7,5],['mv',18,7],['mv',23,6],['mv',28,4],['mv',17,15],['mv',10,21],['mv',19,21],['mv',22,24],['mv',26,16],
     ['am',14,2],['am',19,2],['am',13,8],['am',25,7],['am',8,14],['am',10,16],['am',1,20],['am',14,20],['am',28,19],['am',12,26],
@@ -159,9 +186,9 @@ CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',
     for(const [x,y]of[[25.2,18.15],[26.8,18.15]])ob('vl',x,y,.28,.5,.8)},                                                                // the red lions of the Leoncini
   lights:[],shot:'ci',bolt:'mg',hpS:'spz',amS:'cic',icon:'mv',band:['#f06a10','#f4f4f2','#1e2a7a'],noCorpse:'',
   mus:{bpm:118,bass:[57,50,55,48,53,50,52,45],arp:[[69,72,76,81],[69,74,77,81],[67,71,74,79],[67,72,76,79],[65,69,72,77],[65,69,74,77],[64,68,71,76],[64,69,72,76]]},
-  mini(mg,s){mg.fillStyle='#d8b070';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(map[y][x]==='B')mg.fillRect(x*s,y*s,s,s);
-    mg.fillStyle='#f0e6d0';mg.fillRect(24*s,19*s,4*s,4*s);mg.fillStyle=doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(24*s-1,20*s-1,s+2,2*s+2);mg.fillStyle='#e8a090';mg.fillRect(24*s,23*s,6*s,3*s);mg.fillStyle='#b85a3a';mg.fillRect(20*s,23*s,s,s);
-    mg.fillStyle='#ffd8b0';for(const t of VTOUR)mg.fillRect(t.x*s-1,t.y*s-1,2,2);mg.fillStyle='#111';for(const g of VGOND)mg.fillRect(g.x*s-2,g.y*s-1,4,2)},
+  mini(mg,s){mg.fillStyle='#d8b070';for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(stato.map[y][x]==='B')mg.fillRect(x*s,y*s,s,s);
+    mg.fillStyle='#f0e6d0';mg.fillRect(24*s,19*s,4*s,4*s);mg.fillStyle=stato.doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(24*s-1,20*s-1,s+2,2*s+2);mg.fillStyle='#e8a090';mg.fillRect(24*s,23*s,6*s,3*s);mg.fillStyle='#b85a3a';mg.fillRect(20*s,23*s,s,s);
+    mg.fillStyle='#ffd8b0';for(const t of stato.VTOUR)mg.fillRect(t.x*s-1,t.y*s-1,2,2);mg.fillStyle='#111';for(const g of stato.VGOND)mg.fillRect(g.x*s-2,g.y*s-1,4,2)},
   legend:[['mv','Venditore di "vetro di Murano"'],['am','Ambulante di gondole luminose'],['tu','Turisti: se ti chiudono, spara e scappano'],['gd','Gondolieri nei canali'],['sv','Stivali per l\'acqua alta'],['ci','Cicchetto, il tuo colpo'],['spz','Spritz, salute']],
   kill:{mv:['Venditore abbattuto: pioggia di vetro "di Murano" made in China','«Murano, Mur...» e giù una cascata di gondoline','Il vetro di Murano era plastica: rimbalza ovunque','Saldi finali: tutto a terra, gratis'],
     am:['Ambulante abbattuto: le gondole luminose lampeggiano ancora per terra','Piovono maschere di plastica da tre euro','Fine della svendita: «Ultimo prezzo, amico!»'],
@@ -179,16 +206,8 @@ CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',
     obj:n=>`Trova ancora ${n} stivali per aprire San Marco`,open:'La Basilica di San Marco è aperta: entra dal portale centrale',opened:'Tutti e 7 gli stivali! La Basilica di San Marco si è aperta',all:'Tutti i venditori abusivi eliminati!',
     winT:'Venezia è salva',win:(tm,k,t)=>`Sei entrato in San Marco in ${tm}, con 7 stivali di gomma e ${k} nemici eliminati su ${t}.${k===t?' Le calli sono libere dai venditori abusivi: spritz per tutti, anche per i piccioni.':' Qualche «amico» vende ancora gondoline luminose, ma ormai nessuno compra più.'}`,
     lose:(tm,k,t)=>`Ti hanno fermato dopo ${tm}, con ${k} nemici eliminati su ${t}. Ricorda: se i turisti ti chiudono, un colpo e scappano; e nell'acqua alta ogni stivale ti fa andare più svelto.`}};
-let VTOUR=[],VGOND=[],VSOUV=[],VALTA=null;
-
-const WAKE={m:()=>snd(150,.15,'square',.05,200),d:()=>snd(260,.15,'square',.05,200),c:()=>snd(1100,.15,'square',.05,-500),
-  s:()=>{for(const t of[0,.17]){snd(420,.12,'square',.06,0,t);snd(525,.12,'square',.05,0,t)}},w:()=>{snd(1800,.08,'sine',.08);snd(1500,.14,'sine',.08,0,.1)},u:()=>snd(1300,.35,'sawtooth',.05,-700),r:()=>noise(.4,.1,6000,3000)};
-function loadCity(id){C=CITIES[id];WH=C.wh;setDims(C);CLIP[1].constant=MW-1.02;
-  if(!C.T){C.T=C.tex();const m=C.build();C.ct=new Map();const T=C.T;
-    for(const [x,y,l]of placeSigns(m,C.signs,C.facades))C.ct.set(y*MW+x,T.plaque(l));for(const [x,y,l]of placeSigns(m,C.graf,C.facades))C.ct.set(y*MW+x,T.graffiti(l));if(C.extraTex)C.extraTex(C.ct);placeScritte(m,T)}
-  WT=C.T.WT;ARCH=C.T.ARCH;SHOPS=C.T.SHOPS;CELLTEX=C.ct;DAY=!!C.day;[FR,FG,FB]=C.fog||[24,12,34];FOGD=C.fogD||17;LMO=DAY?1:0;LC=DAY?[.6,.62,.64,.52,.74,.36]:[.74,1.05,.74,.7,.76,.22];SA=C.sunA||0;SUX=Math.cos(SA);SUY=Math.sin(SA);document.body.classList.toggle('day',DAY);
-  for(const [id2,k]of[['i_h',C.hpS],['i_t',C.shot]]){const g=$(id2).getContext('2d');g.clearRect(0,0,64,64);g.drawImage(SP[k].can[0],0,0)}{const g=$('i_e').getContext('2d');g.clearRect(0,0,64,64);g.font='46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(C.col.emo,32,35)}$('foesL').textContent=C.col.lab;
-  $('ammoL').textContent=C.txt.ammo;$('coverS').textContent=C.txt.coverS;$('coverT').textContent=C.txt.coverT}
-
-const hsh=(x,y)=>((x*73856093)^(y*19349663))>>>0;
-
+stato.VTOUR=[];
+stato.VGOND=[];
+stato.VSOUV=[];
+stato.VALTA=null;
+}

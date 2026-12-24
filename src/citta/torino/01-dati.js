@@ -1,6 +1,18 @@
+import {stato} from '../../stato.js';
+import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
+import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
+import {pick2} from '../palermo/01-dati.js';
+import {hsh} from '../../motore/03b-carica-mappa.js';
+import {COLS} from '../../motore/05-logica.js';
+import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
+
+export let TOWATER;
+let TOSKY;
 // ================= Torino: textures, sprites, the town plan =================
 // Plan after the street map (ArcGIS World_Street_Map, turned 26° so that Via Roma runs straight up-screen).
 const TOH=(x)=>'#'+x;
+
 function toUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0002','#fff2','#0001']);
   g.fillStyle='#f0e6cc';g.fillRect(0,0,64,5);g.fillStyle='#0004';g.fillRect(0,5,64,1.5);g.fillStyle='#e4d8bc';g.fillRect(0,33,64,2);
   g.fillStyle='#ffffff14';g.fillRect(0,0,3,64);g.fillStyle='#00000018';g.fillRect(61,0,3,64);
@@ -8,6 +20,7 @@ function toUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,
     const lit=rnd()<.22;g.fillStyle=lit?pick2(['#ffd880','#ffc060','#c8a0ff']):'#1c2230';g.fillRect(x,y,14,19);g.fillStyle='#6a5a48';g.fillRect(x+6.5,y,1,19);g.fillRect(x,y+7,14,1);
     if(rnd()<.3){g.fillStyle='#3a5a44';g.fillRect(x-4,y,3.5,19);g.fillRect(x+14.5,y,3.5,19)}
     if(y>30){g.fillStyle='#202024';g.fillRect(x-4,y+12,22,1.2);for(let i=x-4;i<=x+18;i+=2.6)g.fillRect(i,y+12,.7,8);g.fillStyle='#d8ccb0';g.fillRect(x-5,y+20,24,2.4)}}}
+
 function toFacade(base,lower){const t=texOf(64,128,g=>{toUpper(g,base);
   g.fillStyle='#c9c2b4';g.fillRect(0,64,64,64);for(let y=68;y<128;y+=9){g.fillStyle='#0002';g.fillRect(0,y,64,1)}speck(g,0,64,64,64,300,['#0003','#fff2']);g.fillStyle='#eee6d4';g.fillRect(0,64,64,3);
   const shop=(bg,title,fg,fill)=>{g.fillStyle='#3a2c20';g.fillRect(7,72,50,56);g.fillStyle='#1a120c';g.fillRect(10,83,44,45);fill();g.fillStyle=bg;g.fillRect(8,73,48,9);txt(g,title,32,77.8,title.length>11?4.4:5.4,fg,'900')};
@@ -19,15 +32,22 @@ function toFacade(base,lower){const t=texOf(64,128,g=>{toUpper(g,base);
   else if(lower==='portone'){g.fillStyle='#e4d8bc';g.fillRect(13,79,38,49);g.beginPath();g.arc(32,91,19,Math.PI,0);g.fill();g.fillStyle='#2e3a2a';g.fillRect(18,91,28,37);g.beginPath();g.arc(32,91,14,Math.PI,0);g.fill();g.fillStyle='#141a12';g.fillRect(31,78,2,50);g.fillStyle='#c9a24a';g.beginPath();g.arc(27,107,1.8,0,7);g.arc(37,107,1.8,0,7);g.fill()}
   else{g.fillStyle='#4a4c56';g.fillRect(9,77,46,51);g.fillStyle='#3a3c44';for(let y=79;y<128;y+=3)g.fillRect(9,y,46,1)}
   g.fillStyle='#7a766e';g.fillRect(0,123,64,5)});t.lay='na';return t}
+
 function toArch(base){const t=texOf(64,128,g=>{toUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle='#d8d0c0';g.fillRect(0,64,64,64);g.fillStyle='#f0e8d4';g.fillRect(0,64,64,4);g.fillRect(0,122,11,6);g.fillRect(53,122,11,6);speck(g,0,64,64,64,200,['#0002','#fff3']);
   g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();g.arc(32,95,23,Math.PI,0);g.lineTo(55,128);g.lineTo(9,128);g.fill();g.globalCompositeOperation='source-over';g.strokeStyle='#8a8070';g.lineWidth=2;g.beginPath();g.arc(32,95,24,Math.PI,0);g.stroke()});t.lay='na';return t}
+
 // the white stone of the Mole and the palaces, and the door that opens
 const toStone=(tone,extra)=>texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128);for(let y=0;y<128;y+=10){g.fillStyle='#0002';g.fillRect(0,y,64,1);for(let x=((y/10)%2)*9;x<64;x+=18)g.fillRect(x,y,1,10)}speck(g,0,0,64,128,700,['#0002','#fff3']);if(extra)extra(g)});
+
 const toDoor=open=>toStone('#d8cfbc',g=>{g.fillStyle='#f4eedc';g.fillRect(4,44,56,84);g.fillStyle='#e4dcc8';g.beginPath();g.moveTo(1,46);g.lineTo(32,26);g.lineTo(63,46);g.fill();txt(g,'MOLE',32,40,8,'#5a4a30','900');
   for(const x of[5,53]){g.fillStyle='#fffaf0';g.fillRect(x,48,6,80)}g.fillStyle=open?'#ffd070':'#24301e';g.fillRect(13,60,38,68);if(open){g.fillStyle='#fff6d0';g.fillRect(23,64,18,64);g.fillStyle='#24301e';g.fillRect(13,60,7,68);g.fillRect(44,60,7,68)}else{g.fillStyle='#141c10';g.fillRect(31,60,2,68);for(const y of[68,88,108]){g.fillStyle='#3a4a30';g.fillRect(17,y,11,14);g.fillRect(36,y,11,14)}g.fillStyle='#c9a24a';g.beginPath();g.arc(27,98,2,0,7);g.arc(37,98,2,0,7);g.fill()}});
+
 const toFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){g.fillStyle=hex(tone,(rnd()*20-10)|0);g.fillRect(x*s+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,500,['#0002','#fff2'])});
-const TOWATER=texOf(64,64,g=>{g.fillStyle='#35564e';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#5a7a78':'#243e3e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*10,1.2)}});
-const TOSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a3a82');gr.addColorStop(.5,'#8a6aae');gr.addColorStop(.82,'#e8a088');gr.addColorStop(1,'#f4c890');g.fillStyle=gr;g.fillRect(0,0,w,h);
+
+// run once, in the order listed in main.js
+export function avvia(){
+TOWATER=texOf(64,64,g=>{g.fillStyle='#35564e';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#5a7a78':'#243e3e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*10,1.2)}});
+TOSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a3a82');gr.addColorStop(.5,'#8a6aae');gr.addColorStop(.82,'#e8a088');gr.addColorStop(1,'#f4c890');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<60;i++){g.fillStyle=`rgba(255,255,255,${rnd()*.6})`;g.fillRect(rnd()*w,rnd()*30,1.2,1.2)}
   g.fillStyle='#f4f0e4';g.beginPath();g.arc(720,28,9,0,7);g.fill();
   for(let i=0;i<9;i++){g.fillStyle=`rgba(90,60,110,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,26+rnd()*40,40+rnd()*70,3+rnd()*5,0,0,7);g.fill()}
@@ -56,7 +76,6 @@ Object.assign(SP,{tma:mk('tma',2),tst:mk('tst',2),tum:mk('tum',2),tut:mk('tut',2
 Object.assign(BEH,{tma:'m',tst:'i',tum:'i',tut:'m'});
 Object.assign(ST,{tma:{hp:3,sp:1.25,dmg:8,z:0,hs:.96,ws:.6},tst:{hp:3,sp:1.2,dmg:8,z:0,hs:1.02,ws:.6},tum:{hp:3,sp:1.0,dmg:8,z:0,hs:.96,ws:.6},tut:{hp:3,sp:1.9,dmg:7,z:0,hs:1,ws:.6}});
 Object.assign(COLS,{tma:[0xff8a3a7a,0xff3020c0,0xffd8e8f0,0xff60c0f0],tst:[0xffc04080,0xff30183a,0xff30a0ff,0xffff60c0],tum:[0xff8a5a2a,0xffc8c0b8,0xff90d8ff,0xff5a5a4a],tut:[0xfff4f4f4,0xff141414,0xff30c4f4,0xffffffff],gdt:[0xff30b8e8,0xff103a5a,0xff88e4ff,0xffffffff],to:[0xffff40c0,0xff601868,0xffd8e0f0,0xff9a50ff]});
-
 CITIES.to={id:'to',name:'Torino',ht:{w:3.4,X:3.4,T:4},wh:{a:3.4,b:3.4,c:3.4,d:3.4,w:3.4,X:3.4,T:4,W:.4},full:'wXT',noShop:'wXT',colCol:0xe4dccb,day:true,fog:[168,146,178],fogD:30,sunA:2.6,
   fogC:0xa892b4,fogN:10,fogF:46,bgC:0x8a6aae,sunI:2.0,hemiI:1.6,expo:1.02,wet:.3,lay:'na',covSun:()=>.35,facades:'abcd',hazard:'toret',wz:.3,ammoN:30,drop:.4,w:72,h:45,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
@@ -104,13 +123,13 @@ CITIES.to={id:'to',name:'Torino',ht:{w:3.4,X:3.4,T:4},wh:{a:3.4,b:3.4,c:3.4,d:3.
     return skin(m,1864,'a','b','c','d')},
   signs:[[33,33,['VIA','ROMA']],[32,23,['PIAZZA','SAN CARLO']],[31,15,['PIAZZA','CASTELLO']],[16,13,['VIA','GARIBALDI']],[8,9,['PIAZZA','STATUTO']],[46,16,['VIA PO','']],[56,17,['PIAZZA','VITTORIO']],[47,10,['VIA','MONTEBELLO']],[43,26,['PIAZZA','CARLINA']],[24,24,['PIAZZA','SOLFERINO']],[30,39,['PORTA','NUOVA']],[39,18,['MUSEO','EGIZIO']],[22,3,['PORTA','PALAZZO']]],
   graf:[[34,35,['FALSO E','CORTESE']],[17,12,['ESAGERUMA','NEN']],[47,13,['LA MOLE È PIÙ ALTA','DELLA TUA AUTOSTIMA']],[3,10,['IL DIAVOLO','ABITA QUI']],[53,27,['SOLO','BICERIN']],[25,32,['AI TEMPI','DELL’AVVOCATO']]],
-  tex(){seed=64;const F=b=>[toFacade(b,'caffe'),toFacade(b,'gianduia'),toFacade(b,'portone'),toFacade(b,'esoterica'),toFacade(b,'vermut'),toFacade(b,'shut')];
+  tex(){stato.seed=64;const F=b=>[toFacade(b,'caffe'),toFacade(b,'gianduia'),toFacade(b,'portone'),toFacade(b,'esoterica'),toFacade(b,'vermut'),toFacade(b,'shut')];
     return{WT:{a:F('#d9a94e'),b:F('#e4c47c'),c:F('#c9874a'),d:F('#cfc4a8'),w:[toStone('#d8cfbc'),toStone('#cfc6b4'),toStone('#e0d8c6')],X:[toDoor(false),toDoor(true)],T:[toStone('#b86a48'),toStone('#b06040'),toStone('#c07050')]},
       ARCH:[toArch('#d9a94e'),toArch('#e4c47c')],SHOPS:['caffe','gianduia','vermut'].map(k=>texOf(64,64,g=>{const c=toFacade('#e4c47c',k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[toFacade('#d9a94e','shut')],
       plaque:l=>texOf(64,128,g=>{const t=toFacade('#e4c47c','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4f0ea';g.fillRect(6,41,52,l[1]?19:12);g.strokeStyle='#2a3a6a';g.strokeRect(7.5,42.5,49,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#1a2040','900'))}),
       graffiti:l=>texOf(64,128,g=>{const t=toFacade('#c9874a','shut');g.drawImage(t.c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.08);l.forEach((s,i)=>{if(!s)return;const z=s.length>13?4.6:s.length>9?5.8:s.length>6?7.4:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#c890ff':'#f4f4f4','900')});g.restore()})}},
-  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[toFloor('#77737a','#54505a',6),toFloor('#cdbfa8','#8a7e6a',4),toFloor('#b4aaa2','#827a76',4),toFloor('#77737a','#54505a',6),TOWATER],outFloor:0,vault:VAULT,sky:TOSKY,
+  arch:(x,y)=>stato.ARCH[hsh(x,y)%2],floors:[toFloor('#77737a','#54505a',6),toFloor('#cdbfa8','#8a7e6a',4),toFloor('#b4aaa2','#827a76',4),toFloor('#77737a','#54505a',6),TOWATER],outFloor:0,vault:VAULT,sky:TOSKY,
   start:{x:34.5,y:39.5,a:-Math.PI/2},menu:{x:52,y:20.5,a:-.02},exit:{x:49,y:10,label:'Mole Antonelliana'},
   zone:{statuto:[2,8,9,16]},
   npcs:[],lights:[],shot:'gdt',bolt:'to',hpS:'bic',amS:'gdb',icon:'tst',band:['#d8a830','#4a2810','#d8a830'],noCorpse:'',
@@ -137,3 +156,4 @@ furnish(CITIES.to,{seed:1861,props:{views:[[52,20.5,-.02],[33.5,28,-1.57],[5,12,
     for(const [x,y]of[[40.6,3.4],[43.5,6.4],[45.6,3.5],[31.8,37.2],[35.8,37.2],[24.4,28.4],[44,25.2]])ob('totree',x,y,.2,2.6,1.3);
     for(const [x,y]of[[2.6,9.5],[6.6,14.6],[46.6,11.6],[54.6,17.6]])ob('tocand',x,y,.15,.5,.5);
   }});
+}

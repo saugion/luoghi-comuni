@@ -2,16 +2,20 @@
 
 Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versione di lavoro.
 
-Il gioco (`index.html`) è generato: non modificarlo a mano.
+`index.html` è generato da `src/`: non modificarlo a mano.
 
-    python3 -I sculta/v33/patch.py
+    sh strumenti/costruisci.sh
 
-parte da `v21-base.html` e applica in catena le modifiche in `sculta/`.
-Alcuni script vecchi in `sculta/` (non usati dalla build) hanno percorsi assoluti.
+## Com'è fatto
 
-## Riordino in corso
+- `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
+- `src/citta/<nome>/`: dati, grafica 3D e pianta di ogni città.
+- `src/main.js`: l'elenco dei moduli. L'ordine conta: ogni parte si appoggia a quelle sopra.
+- `src/stato.js`: le cose che più moduli cambiano durante il gioco (`stato.qualcosa`).
+- Ogni modulo fa il suo lavoro iniziale in `avvia()`. `prepara()` pubblica le funzioni che altri moduli sostituiscono.
 
-`src/` è il gioco diviso in file (motore e città), nell'ordine di `src/ordine.txt`.
-`python3 -I strumenti/unisci.py` li riunisce in `index.html`, identico a oggi.
-Per ora `src/` è una copia generata con `strumenti/dividi.py`: si modifica ancora `sculta/`
-finché il passaggio non è confermato.
+Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`
+(prima di `motore/16-difficolta.js`, come le ultime aggiunte).
+
+`sculta/` contiene i modelli 3D e le voci, con i loro generatori.
+La vecchia catena di modifiche è nella storia di questo ramo (commit 76fd568).

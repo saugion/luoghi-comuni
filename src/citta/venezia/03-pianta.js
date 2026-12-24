@@ -1,10 +1,19 @@
+import {stato} from '../../stato.js';
+import {CITIES} from '../bologna-napoli/01-dati.js';
+import {VBR} from './01-dati.js';
+import {obs, cell} from '../../motore/04-stato-audio-input.js';
+import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
+
 // ---------- Venezia: the reverse S of the Canal Grande, Rialto and Accademia, the rii, Piazza San Marco and the Bacino ----------
 const veFlood=(x,y)=>{const c=cell(x,y);return(c==='q'&&x>=21&&x<=37&&y>=21&&y<=32)||(c==='.'&&y>=32&&y<=33&&x>=21)};
+
+// run once, in the order listed in main.js
+export function avvia(){
 furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.57],[38,33,.15],[28,11.5,3.14],[11.5,6,1.57]],w:52,h:46,bpos:[34,24],
   build(){const {m,set,rect,street,portico}=pen(),W='W';
     const canal=[[17,-2],[25,8],[24.5,13],[18,16],[9,20],[4,24],[4,31],[7,36.5],[16,37],[27,37],[34,38]];
     street(canal,3,W);
-    for(let y=30;y<MH;y++)for(let x=18;x<MW;x++)if(y>=34||(x>=48&&y>=33))set(x,y,W);                  // Bacino di San Marco
+    for(let y=30;y<stato.MH;y++)for(let x=18;x<stato.MW;x++)if(y>=34||(x>=48&&y>=33))set(x,y,W);                  // Bacino di San Marco
     // calli and campi north of the canal: San Polo and the Rialto markets
     street([[2,2],[14,2]],1);rect(5,8,13,13,'q');street([[2,2],[2,17],[9,13]],1);street([[9,2],[9,8]],1);street([[13,11],[20,11]],1);street([[13,2],[19,9],[20,11]],1);street([[2,8],[5,9]],1);street([[13,12],[14,16],[9,17],[2,17]],1);
     street([[14,2],[14,7],[19,9]],1);rect(17,9,21,11,'q');                                            // the Erbaria
@@ -44,9 +53,9 @@ furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.5
   sights:[[25,11.5],[9.5,10],[9.5,37],[27,24],[32,30],[44,32.6],[34,20],[41,16],[19,28],[10,29],[24,41],[40,33]],
   gond:[[[17,-4],[25,8],[24.5,13],[18,16],[9,20],[4,24],[4,31],[7,36.5],[16,37],[27,37],[40,41]],[[11.3,1.2],[11.3,13]],[[15.3,19],[15.3,33]],[[40.3,19.5],[40.3,31]],[[24,39],[46,36],[56,37]]],
   poles:[[19.5,3],[25.8,6],[22.6,9],[19,17.5],[10,21.8],[6,28],[12,36],[20,38.8],[30,39],[24,34.4],[31,34.4],[38,34.4],[46,34.4]],
-  mini(mg,s){mg.fillStyle='#d8b070';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(map[y][x]==='B')mg.fillRect(x*s,y*s,s,s);
-    mg.fillStyle='#f0e6d0';mg.fillRect(34*s,21*s,4*s,7*s);mg.fillStyle='#e8a090';mg.fillRect(34*s,28*s,6*s,4*s);mg.fillStyle='#b85a3a';mg.fillRect(31*s,27*s,s,2*s);miniDoor(mg,s,C);
-    mg.fillStyle='#ffd8b0';for(const t of VTOUR)mg.fillRect(t.x*s-1,t.y*s-1,2,2);mg.fillStyle='#111';for(const g of VGOND)mg.fillRect(g.x*s-2,g.y*s-1,4,2)}},
+  mini(mg,s){mg.fillStyle='#d8b070';for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(stato.map[y][x]==='B')mg.fillRect(x*s,y*s,s,s);
+    mg.fillStyle='#f0e6d0';mg.fillRect(34*s,21*s,4*s,7*s);mg.fillStyle='#e8a090';mg.fillRect(34*s,28*s,6*s,4*s);mg.fillStyle='#b85a3a';mg.fillRect(31*s,27*s,s,2*s);miniDoor(mg,s,stato.C);
+    mg.fillStyle='#ffd8b0';for(const t of stato.VTOUR)mg.fillRect(t.x*s-1,t.y*s-1,2,2);mg.fillStyle='#111';for(const g of stato.VGOND)mg.fillRect(g.x*s-2,g.y*s-1,4,2)}},
   coll:[[13,2],[2,16],[49,4],[3,45],[30,45],[45,16],[49,31]],
   foes:[['mv',11],['am',11],['c',7],['u',6]],pick:[['h',5],['r',5],['e',4],['a',19]],lamps:24,
   obs(ob){for(const [x,y]of[[9,10.5],[41.5,16.5],[20,28.5],[10.5,29.5]])ob('vp',x,y,.42,.9,1);
@@ -56,6 +65,8 @@ furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.5
     ob('vg',24,29,.32,1.8,.6);
     for(const [x,y]of[[31,33],[34,33]])ob('_cl',x,y,.3,4,.6);
     for(const [x,y]of[[35.5,20],[37.5,20]])ob('vl',x,y,.28,.5,.8)}});
-VBR.length=0;VBR.push({k:'rialto',x0:21.6,x1:29.4,y0:10.5,y1:12.5,ax:'x',H:.75},{k:'accademia',x0:8.5,x1:10.5,y0:33.6,y1:41.4,ax:'y',H:.55});
+VBR.length=0;
+VBR.push({k:'rialto',x0:21.6,x1:29.4,y0:10.5,y1:12.5,ax:'x',H:.75},{k:'accademia',x0:8.5,x1:10.5,y0:33.6,y1:41.4,ax:'y',H:.55});
 for(const [x,y,w,h,ax]of[[11,2,1,1,'x'],[11,9,1,1,'x'],[11,12,1,1,'x'],[15,23,1,1,'x'],[15,30,1,1,'x'],[15,32,1,2,'x'],[36,4,1,1,'x'],[36,11,1,1,'x'],[40,32,1,2,'x'],[45,21,2,2,'y'],[49,21,1,2,'y']])
   VBR.push(ax==='x'?{k:'ponte',x0:x-.6,x1:x+w+.6,y0:y,y1:y+h,ax,H:.34,cx:x+w/2,cy:y+h/2,rot:0}:{k:'ponte',x0:x,x1:x+w,y0:y-.6,y1:y+h+.6,ax,H:.34,cx:x+w/2,cy:y+h/2,rot:1});
+}

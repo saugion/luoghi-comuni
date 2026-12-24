@@ -1,3 +1,13 @@
+import {stato} from '../../stato.js';
+import {CITIES} from '../bologna-napoli/01-dati.js';
+import {OPEN, pen, skin, setDims, furnish, miniDoor} from '../piante/01-comune.js';
+
+// plaques and graffiti go on the nearest house wall that faces a street
+export function snapWalls(c){setDims(c);stato.C=c;const m=c.build(),ok=(x,y)=>(c.facades||'abcd').includes(m[y]?.[x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>OPEN(m[y+b]?.[x+a]||'#'))&&x>0&&y>0&&x<stato.MW-1&&y<stato.MH-1,used=new Set();
+  for(const list of[c.signs,c.graf])for(const g of list){let best=null,bd=1e9;for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const d=(x-g[0])**2+(y-g[1])**2;if(d<bd&&!used.has(y*stato.MW+x)&&ok(x,y)){bd=d;best=[x,y]}}if(best){g[0]=best[0];g[1]=best[1];used.add(best[1]*stato.MW+best[0])}}}
+
+// run once, in the order listed in main.js
+export function avvia(){
 // ---------- Bologna: Rizzoli and the tram, the Two Towers with the five streets fanning out, Piazza Maggiore, the Quadrilatero ----------
 furnish(CITIES.bo,{seed:101,props:{views:[[16.5,21,1.57],[25,29,0],[14.5,39,1.57],[33,29,-.3],[43,21.5,-.75],[24,37,0]],w:52,h:58,tr:29,ht:{N:4.4,X:4.4},
   towers:[[38,26],[36,26]],mpos:[14.5,44],wireX:44,expo:1.68,hemiI:2.4,fogF:40,
@@ -32,13 +42,10 @@ furnish(CITIES.bo,{seed:101,props:{views:[[16.5,21,1.57],[25,29,0],[14.5,39,1.57
   signs:[[18,20,['VIA','INDIPENDENZA']],[24,27,['VIA','RIZZOLI']],[10,27,['VIA UGO','BASSI']],[33,24,['PIAZZA','RAVEGNANA']],[47,27,['VIA','SAN VITALE']],[46,39,['STRADA','MAGGIORE']],[45,18,['VIA','ZAMBONI']],[43,45,['VIA SANTO','STEFANO']],[7,36,['PIAZZA','MAGGIORE']],[22,46,['VIA DELL’','ARCHIGINNASIO']],[29,32,['VIA DEGLI','OREFICI']],[29,38,['VIA','CLAVATURE']],[7,48,['VIA DE’','PIGNATTARI']]],
   graf:[[20,27,['BASTA','CANTIERI!']],[30,31,['TRAM?','NO GRAZIE']],[29,40,['VIVA LA','SFOGLIA']],[22,35,['UMARELL','APPROVA']],[3,27,['LAVORI','FINO AL 2030']],[10,20,['MORTE AI','MONOPATTINI']]],
   lights:[[14.5,43,5,1],[37,29,5,.7],[15.5,33,4,.7],[14,39,6,.5]],
-  mini(mg,s){mg.fillStyle='#4a8a3a';mg.fillRect(18*s,2*s,14*s,10*s);mg.fillStyle='#e0a070';for(const [x,y]of C.towers)mg.fillRect(x*s,y*s,s+1,s+1);miniDoor(mg,s,C)}},
+  mini(mg,s){mg.fillStyle='#4a8a3a';mg.fillRect(18*s,2*s,14*s,10*s);mg.fillStyle='#e0a070';for(const [x,y]of stato.C.towers)mg.fillRect(x*s,y*s,s+1,s+1);miniDoor(mg,s,stato.C)}},
   coll:[[2,6],[46,17],[50,40],[46,53],[2,53],[31,41],[23,55]],
   foes:[['m',11],['d',8],['c',10]],pick:[['h',14],['a',16]],lamps:38,
   props_:[['N',15.5,33.5,1,2.3,1.9]],
   obs(ob){const t=29;for(const x of[5,6,11,12,22,23,28,29])ob('B',x+.5,t-.7,.35,.75,1);for(const x of[3,8,9,19,20,25,26,31])ob('B',x+.5,t+1.7,.35,.75,1);
     for(const [x,y]of[[14.4,28.3],[18.6,30.6],[27.4,28.4],[32.6,30.5]])ob('K',x,y,.25,.5,.4)}});
-
-// plaques and graffiti go on the nearest house wall that faces a street
-function snapWalls(c){setDims(c);C=c;const m=c.build(),ok=(x,y)=>(c.facades||'abcd').includes(m[y]?.[x])&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>OPEN(m[y+b]?.[x+a]||'#'))&&x>0&&y>0&&x<MW-1&&y<MH-1,used=new Set();
-  for(const list of[c.signs,c.graf])for(const g of list){let best=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const d=(x-g[0])**2+(y-g[1])**2;if(d<bd&&!used.has(y*MW+x)&&ok(x,y)){bd=d;best=[x,y]}}if(best){g[0]=best[0];g[1]=best[1];used.add(best[1]*MW+best[0])}}}
+}

@@ -1,3 +1,10 @@
+import {stato} from '../../stato.js';
+import {CITIES} from '../bologna-napoli/01-dati.js';
+import {pen, skin, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
+import {snapWalls} from '../bologna/01-pianta.js';
+
+// run once, in the order listed in main.js
+export function avvia(){
 // ---------- Milano: the Duomo facing west onto its square, the Galleria up to La Scala, Cordusio, via Dante, via Torino ----------
 furnish(CITIES.mi,{seed:303,props:{views:[[37,43,0],[36,39,-1.57],[19,31,-1.57],[14,55,1.57],[57,65,-1.57],[10,14,-1.9]],w:66,h:68,tramRow:52,tr:52,
   lanes:[{y:50.5,dir:1},{y:51.5,dir:-1}],laneMid:52,laneSafe:[49.55,53.45],
@@ -38,9 +45,9 @@ furnish(CITIES.mi,{seed:303,props:{views:[[37,43,0],[36,39,-1.57],[19,31,-1.57],
   graf:[[28,54,['MILANO','DA BERE']],[44,54,['FRA, CHE','GUARDI?']],[38,13,['APERITIVO','ALLE 18']],[25,22,['NEBBIA IN','VAL PADANA']],[60,21,['MILANO NON','SI FERMA']],[52,48,['SCIURA','ATTENTA']]],
   lights:[[44,43.5,5,.6],[36,32,6,.5]],
   npcs:[[50,16.3,58,27],[45,25.5,60,31],[46,36.5,59,35],[33,25,39,25],[36,29,36,38],[33,45,43,45]],
-  mini(mg,s){mg.fillStyle='#5a8a46';mg.fillRect(2*s,2*s,20*s,17*s);mg.fillStyle='#3a86a8';mg.fillRect(9*s,56*s,10*s,5*s);mg.fillRect(1*s,59*s,8*s,2*s);mg.fillRect(13*s,61*s,2*s,6*s);mg.fillStyle='#f0ece4';mg.fillRect(45*s,39*s,6*s,8*s);mg.fillStyle='#b0583a';mg.fillRect(16*s,20*s,7*s,8*s);miniDoor(mg,s,C);miniCars(mg,s)}},
+  mini(mg,s){mg.fillStyle='#5a8a46';mg.fillRect(2*s,2*s,20*s,17*s);mg.fillStyle='#3a86a8';mg.fillRect(9*s,56*s,10*s,5*s);mg.fillRect(1*s,59*s,8*s,2*s);mg.fillRect(13*s,61*s,2*s,6*s);mg.fillStyle='#f0ece4';mg.fillRect(45*s,39*s,6*s,8*s);mg.fillStyle='#b0583a';mg.fillRect(16*s,20*s,7*s,8*s);miniDoor(mg,s,stato.C);miniCars(mg,s)}},
   coll:[[2,2],[20,3],[2,65],[62,65],[63,20],[3,23],[40,65]],
   foes:[['z',13],['i',10],['c',8]],pick:[['h',8],['r',7],['a',22]],lamps:36,
   obs:null});
 snapWalls(CITIES.mi);
-
+}

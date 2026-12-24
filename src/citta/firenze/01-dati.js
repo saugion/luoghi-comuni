@@ -1,5 +1,18 @@
+import {stato} from '../../stato.js';
+import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
+import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
+import {talk} from '../../motore/03-voci.js';
+import {pick2} from '../palermo/01-dati.js';
+import {hsh} from '../../motore/03b-carica-mappa.js';
+import {COLS} from '../../motore/05-logica.js';
+import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
+
+export let FIWATER;
+let FISKY;
 // ================= Firenze: textures, sprites and the town plan =================
 const fiShut=['#3f5a3a','#4a3a2a','#2f4a44','#6a4a2e'];
+
 function fiUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,900,['#0002','#fff2','#0001','#6a4a2a14']);
   g.fillStyle='#8c8478';g.fillRect(0,0,64,3);g.fillStyle='#0003';g.fillRect(0,3,64,1.5);g.fillStyle='#9a9286';g.fillRect(0,32,64,2.5);
   for(const y of[9,40]){const sc=fiShut[rnd()*4|0];for(const x of[10,40]){g.fillStyle='#8c8478';g.fillRect(x-2,y-2,18,25);g.beginPath();g.arc(x+7,y-1,9,Math.PI,0);if(y<20)g.fill();
@@ -7,6 +20,7 @@ function fiUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,
       if(shut){g.fillStyle='#0004';for(let i=y+1;i<y+21;i+=2)g.fillRect(x,i,14,.7);g.fillRect(x+6.6,y,.8,21)}else{g.fillStyle='#8fb0c8';g.fillRect(x+1,y+1,5,6);g.fillStyle='#e8dfc8';g.fillRect(x+6.6,y,.8,21);g.fillRect(x,y+9,14,.8);g.fillStyle=sc;g.fillRect(x-6,y,4.5,21);g.fillRect(x+15.5,y,4.5,21)}
       g.fillStyle='#9a9286';g.fillRect(x-4,y+21,22,2.5);
       if(rnd()<.18){g.fillStyle='#b8602a';g.fillRect(x+3,y+18,8,3);g.fillStyle=pick2(['#c8203a','#f0f0e8','#e86a20']);g.fillRect(x+2,y+15,10,3)}}}}
+
 function fiFacade(base,lower){const t=texOf(64,128,g=>{fiUpper(g,base);
   // the ground floor in rough blocks of pietra serena
   g.fillStyle='#a89c88';g.fillRect(0,64,64,64);for(let y=64;y<124;y+=10)for(let x=((y/10)%2)*-9;x<64;x+=18){g.fillStyle=hex('#a89c88',(rnd()*24-12)|0);g.fillRect(x+.7,y+.7,16.6,8.6)}g.fillStyle='#8c8478';g.fillRect(0,63,64,3);
@@ -18,8 +32,10 @@ function fiFacade(base,lower){const t=texOf(64,128,g=>{fiUpper(g,base);
   else if(lower==='portone'){g.fillStyle='#8c8478';g.beginPath();g.arc(32,92,19,Math.PI,0);g.fill();g.fillRect(13,92,38,36);g.fillStyle='#3a2414';g.beginPath();g.arc(32,92,14,Math.PI,0);g.fill();g.fillRect(18,92,28,36);g.fillStyle='#1e120a';g.fillRect(31,78,2,50);g.fillStyle='#c9a24a';g.beginPath();g.arc(28,108,1.6,0,7);g.arc(36,108,1.6,0,7);g.fill()}
   else{g.fillStyle='#4a4238';g.fillRect(10,82,44,42);g.fillStyle='#2a2018';for(const x of[18,32,46])g.fillRect(x,82,1.4,42);g.fillRect(10,96,44,1.4);g.fillRect(10,110,44,1.4);if(rnd()<.6){g.save();g.translate(32,104);g.rotate(-.1);const w=pick2(['DÉH','BOIA','GRULLO','TORNO SUBITO']);txt(g,w,0,0,w.length>6?6:9,'#111','900');txt(g,w,-1,-1,w.length>6?6:9,pick2(['#f0d040','#f05a5a','#c8a0f0']),'900');g.restore()}}
   g.fillStyle='#8a8272';g.fillRect(0,124,64,4)});t.lay='na';return t}
+
 function fiArch(base){const t=texOf(64,128,g=>{fiUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle='#d8d0c0';g.fillRect(0,64,64,64);g.fillStyle='#8c8478';g.fillRect(0,64,64,4);
   g.globalCompositeOperation='destination-out';g.beginPath();g.arc(32,96,25,Math.PI,0);g.lineTo(57,128);g.lineTo(7,128);g.fill();g.globalCompositeOperation='source-over';g.strokeStyle='#8c8478';g.lineWidth=2.5;g.beginPath();g.arc(32,96,26,Math.PI,0);g.stroke();g.fillStyle='#8c8478';g.fillRect(0,95,7,3);g.fillRect(57,95,7,3)});t.lay='na';return t}
+
 // marble of the Duomo: white, with green and pink inlays
 function fiMarble(kind,open){return texOf(64,128,g=>{g.fillStyle='#f4efe4';g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0001','#fff3','#a8988818']);const G='#2e5a48',R='#c8786a';
   for(const y of[0,30,62,94,122]){g.fillStyle=G;g.fillRect(0,y,64,3);g.fillStyle=R;g.fillRect(0,y+4,64,1.6)}
@@ -29,21 +45,28 @@ function fiMarble(kind,open){return texOf(64,128,g=>{g.fillStyle='#f4efe4';g.fil
     g.fillStyle=G;g.fillRect(9,74,46,54);g.fillStyle=open?'#ffc060':'#5a3a1a';g.fillRect(13,82,38,46);g.beginPath();g.arc(32,84,19,Math.PI,0);g.fill();
     if(open){g.fillStyle='#fff0c0';g.fillRect(25,80,14,48);g.fillStyle='#5a3a1a';g.fillRect(13,82,7,46);g.fillRect(44,82,7,46)}else{g.fillStyle='#2a1a0a';g.fillRect(31,66,2,62);g.fillStyle='#c9a24a';for(const y of[86,100,114])for(const x of[16,34])g.fillRect(x,y,13,9);g.fillStyle='#7a5a20';for(const y of[86,100,114])for(const x of[16,34])g.fillRect(x+3,y+2,7,5)}}
   else for(const x of[9,39]){g.fillStyle=G;g.fillRect(x,76,16,40);g.beginPath();g.arc(x+8,76,8,Math.PI,0);g.fill();g.fillStyle='#1e2a38';g.fillRect(x+4,78,8,36);g.beginPath();g.arc(x+8,78,4,Math.PI,0);g.fill()}})}
+
 // Santa Maria Novella and Santa Croce: a pediment, a rose window and a portal
 const fiChurch=(stripe,accent)=>texOf(64,128,g=>{g.fillStyle='#f2ecdf';g.fillRect(0,0,64,128);speck(g,0,0,64,128,600,['#0001','#fff3']);for(let y=4;y<128;y+=12){g.fillStyle=stripe;g.fillRect(0,y,64,2.4)}
   g.fillStyle=accent;g.beginPath();g.moveTo(0,26);g.lineTo(32,3);g.lineTo(64,26);g.fill();g.fillStyle='#f2ecdf';g.beginPath();g.moveTo(9,24);g.lineTo(32,8);g.lineTo(55,24);g.fill();
   g.fillStyle=accent;g.beginPath();g.arc(32,45,13,0,7);g.fill();g.fillStyle='#2a3a68';g.beginPath();g.arc(32,45,9,0,7);g.fill();g.strokeStyle='#e8c050';g.lineWidth=1;for(let i=0;i<8;i++){g.beginPath();g.moveTo(32,45);g.lineTo(32+Math.cos(i*.785)*9,45+Math.sin(i*.785)*9);g.stroke()}
   g.fillStyle=accent;g.beginPath();g.arc(32,92,17,Math.PI,0);g.fill();g.fillRect(15,92,34,36);g.fillStyle='#3a2414';g.beginPath();g.arc(32,92,11,Math.PI,0);g.fill();g.fillRect(21,92,22,36)});
+
 // rough brown stone of Palazzo Vecchio and Palazzo Pitti
 const fiRustic=(tone,win)=>texOf(64,128,g=>{g.fillStyle='#6a5a44';g.fillRect(0,0,64,128);for(let y=0;y<128;y+=9)for(let x=((y/9)%2)*-10;x<64;x+=20){g.fillStyle=hex(tone,(rnd()*36-18)|0);g.fillRect(x+1,y+1,18,7.4);g.fillStyle='#fff2';g.fillRect(x+2,y+1.5,16,1.4)}speck(g,0,0,64,128,700,['#0002','#fff1']);
   if(win)for(const y of[24,68]){for(const x of[14,38]){g.fillStyle='#d8c8a0';g.fillRect(x-2,y-2,16,27);g.beginPath();g.arc(x+6,y-1,8,Math.PI,0);g.fill();g.fillStyle='#22262e';g.fillRect(x,y,12,23);g.beginPath();g.arc(x+6,y,6,Math.PI,0);g.fill();g.fillStyle='#d8c8a0';g.fillRect(x+5.4,y-4,1.2,27)}}});
+
 // the Uffizi: grey stone frames on white plaster
 const fiUffizi=()=>{const t=texOf(64,128,g=>{g.fillStyle='#ece4d2';g.fillRect(0,0,64,128);speck(g,0,0,64,128,600,['#0001','#fff3']);g.fillStyle='#8c8478';for(const y of[0,22,56,88])g.fillRect(0,y,64,4);for(const x of[0,30,60])g.fillRect(x,0,4,128);
   for(const y of[30,64])for(const x of[10,40]){g.fillStyle='#8c8478';g.fillRect(x-2,y-2,18,22);g.beginPath();g.moveTo(x-3,y-2);g.lineTo(x+7,y-8);g.lineTo(x+17,y-2);g.fill();g.fillStyle='#22262e';g.fillRect(x,y,14,18);g.fillStyle='#ece4d2';g.fillRect(x+6.4,y,1.2,18)}
   g.fillStyle='#22262e';for(const x of[6,37]){g.fillRect(x,100,20,28);g.beginPath();g.arc(x+10,100,10,Math.PI,0);g.fill()}});return t};
+
 const fiFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){g.fillStyle=hex(tone,(rnd()*22-11)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2);if(y%2&&x===cells-1)g.fillRect(.6,y*s+.6,s/2-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff2'])});
-const FIWATER=texOf(64,64,g=>{g.fillStyle='#5a7a4a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#86a468':'#465f3c';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
-const FISKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.55,'#a8c8e4');gr.addColorStop(.86,'#f6e2c0');gr.addColorStop(1,'#eccc9c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+
+// run once, in the order listed in main.js
+export function avvia(){
+FIWATER=texOf(64,64,g=>{g.fillStyle='#5a7a4a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#86a468':'#465f3c';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
+FISKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.55,'#a8c8e4');gr.addColorStop(.86,'#f6e2c0');gr.addColorStop(1,'#eccc9c');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=1.9/6.2832*w,sg=g.createRadialGradient(sx,60,2,sx,60,90);sg.addColorStop(0,'rgba(255,244,214,1)');sg.addColorStop(.2,'rgba(255,224,170,.6)');sg.addColorStop(1,'rgba(255,210,150,0)');g.fillStyle=sg;g.fillRect(sx-90,0,180,140);
   const hz=h-8;for(const [col,base,amp]of[['#9aa4b4',14,14],['#7a8a62',6,10]]){g.fillStyle=col;g.beginPath();g.moveTo(0,hz+2);for(let x=0;x<=w;x+=32)g.lineTo(x,hz-base-rnd()*amp);g.lineTo(w,hz+2);g.fill()}
   for(let i=0;i<70;i++){const x=rnd()*w;g.fillStyle='#2e4a30';g.beginPath();g.ellipse(x,hz-8,1.8,7+rnd()*4,0,0,7);g.fill()}
@@ -66,7 +89,6 @@ Object.assign(SP,{cal:mk('cal',2),mac:mk('mac',2),pel:mk('pel',2),ame:mk('ame',2
 Object.assign(BEH,{cal:'k',mac:'i',pel:'w',ame:'i'});
 Object.assign(ST,{cal:{hp:4,sp:1.8,dmg:11,z:0,hs:1.02,ws:.7},mac:{hp:4,sp:1.2,dmg:9,z:0,hs:1,ws:.7},pel:{hp:3,sp:1.7,dmg:5,z:0,hs:1,ws:.6},ame:{hp:2,sp:1.5,dmg:6,z:0,hs:.97,ws:.55}});
 Object.assign(COLS,{cal:[0xff2028d0,0xff30c8f0,0xff7094d8,0xff101018],mac:[0xff2020c0,0xfff0f4f4,0xff30209a,0xffd8d0c8],pel:[0xff1a3a7a,0xff2a5aa0,0xff1a1a1a,0xff3090c8],ame:[0xff1a7af0,0xfff4f4f4,0xff60d0f0,0xffd87a3a],cnt:[0xff60b8e8,0xff2878b8,0xffa0e0f8],mn:[0xff1a7af0,0xffd8e0e8,0xff30a0ff,0xffffffff]});
-
 CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6},wh:{a:3,b:3,c:3,d:3,w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6,W:.4},full:'wMXNKVUT',noShop:'wMXNKVUT',colCol:0xd8d0c0,day:true,fog:[240,226,204],fogD:34,sunA:.9,
   fogC:0xecdcc4,fogN:14,fogF:52,bgC:0xa8c8e4,sunI:2.4,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'ztl',wz:.3,ammoN:30,drop:.4,w:60,h:58,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
@@ -97,19 +119,19 @@ CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:
     return skin(m,3120,'a','b','c','d')},
   signs:[[10,11,['SANTA MARIA','NOVELLA']],[22,10,['PIAZZA','SAN LORENZO']],[20,3,['MERCATO','CENTRALE']],[25,12,['PIAZZA DEL','DUOMO']],[29,27,['VIA DEI','CALZAIUOLI']],[18,26,['PIAZZA DELLA','REPUBBLICA']],[26,34,['PIAZZA DELLA','SIGNORIA']],[48,30,['PIAZZA','SANTA CROCE']],[14,47,['LUNGARNO','']],[24,48,['PONTE','VECCHIO']],[13,54,['PIAZZA','PITTI']],[30,47,['GALLERIA','DEGLI UFFIZI']]],
   graf:[[29,31,['O BISCHERO','']],[16,24,['LA BISTECCA','AL SANGUE!']],[41,30,['FIRENZE AI','FIORENTINI']],[10,35,['BOIA DÉH','']],[45,40,['CALCIO','STORICO']],[36,28,['VERA PELLE?','MAH']],[4,30,['TURISTA','TORNA A CASA']],[33,54,['DIACCIO','MARMATO']]],
-  tex(){seed=51;const F=b=>[fiFacade(b,'lampredotto'),fiFacade(b,'bistecche'),fiFacade(b,'portone'),fiFacade(b,'pelle'),fiFacade(b,'gelati'),fiFacade(b,'shut'),fiFacade(b,'portone')];
+  tex(){stato.seed=51;const F=b=>[fiFacade(b,'lampredotto'),fiFacade(b,'bistecche'),fiFacade(b,'portone'),fiFacade(b,'pelle'),fiFacade(b,'gelati'),fiFacade(b,'shut'),fiFacade(b,'portone')];
     return{WT:{a:F('#e2b86a'),b:F('#d89a62'),c:F('#e8d4a8'),d:F('#c88060'),w:[fiRustic('#c8a874',true),fiRustic('#c8a874',false)],M:[fiMarble('wall'),fiMarble('wall')],X:[fiMarble('door',false),fiMarble('door',true)],
         N:[fiChurch('#2e5a48','#2e5a48')],K:[fiChurch('#c8786a','#2e5a48')],V:[fiRustic('#b89868',true),fiRustic('#b89868',false),fiRustic('#b89868',true)],U:[fiUffizi()],T:[fiRustic('#c09458',true)]},
       ARCH:[fiArch('#e2b86a'),fiArch('#e8d4a8')],SHOPS:['lampredotto','bistecche','pelle','gelati'].map(k=>texOf(64,64,g=>{const c=fiFacade('#d89a62',k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[fiFacade('#e2b86a','shut')],
       plaque:l=>texOf(64,128,g=>{const t=fiFacade('#e8d4a8','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4f0ea';g.fillRect(5,41,54,l[1]?19:12);g.strokeStyle='#8a2a1a';g.strokeRect(6.5,42.5,51,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#2a1a10','900'))}),
       graffiti:l=>texOf(64,128,g=>{const t=fiFacade('#d89a62','shut');g.drawImage(t.c,0,0,64,128);g.save();g.translate(32,100);g.rotate(-.09);l.forEach((s,i)=>{if(!s)return;const z=s.length>9?5.6:s.length>6?7:11;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#f0d040':'#f4f4f4','900')});g.restore()})}},
-  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[fiFloor('#9a948c','#6e6860',4),fiFloor('#b8a080','#8a7456',5),fiFloor('#cfc2aa','#9c8e76',4),fiFloor('#9a948c','#6e6860',4),FIWATER],outFloor:0,vault:VAULT,sky:FISKY,
+  arch:(x,y)=>stato.ARCH[hsh(x,y)%2],floors:[fiFloor('#9a948c','#6e6860',4),fiFloor('#b8a080','#8a7456',5),fiFloor('#cfc2aa','#9c8e76',4),fiFloor('#9a948c','#6e6860',4),FIWATER],outFloor:0,vault:VAULT,sky:FISKY,
   start:{x:9.5,y:16.5,a:0},menu:{x:22.5,y:17,a:0},exit:{x:30,y:17,label:'il Duomo'},
   npcs:[[26.5,13,26.5,22],[46,33,51,38]],
   lights:[],shot:'cnt',bolt:'mn',hpS:'lam',amS:'cbx',icon:'bis',band:['#6a2a8a','#f4f4f2','#6a2a8a'],noCorpse:'',
   mus:{bpm:126,bass:[50,50,55,57,50,45,57,50],arp:[[74,78,81,78],[74,78,81,83],[79,83,86,83],[81,85,88,85],[74,78,81,86],[69,73,76,81],[73,76,81,85],[74,78,81,78]]},
-  mini(mg,s){mg.fillStyle='#f0e8d8';mg.fillRect(30*s,14*s,15*s,6*s);mg.fillRect(22*s,15*s,3*s,4*s);mg.fillStyle='#c86a40';mg.beginPath();mg.arc(42*s,17*s,3.2*s,0,7);mg.fill();mg.fillStyle='#b89868';mg.fillRect(36*s,36*s,6*s,7*s);miniDoor(mg,s,C)},
+  mini(mg,s){mg.fillStyle='#f0e8d8';mg.fillRect(30*s,14*s,15*s,6*s);mg.fillRect(22*s,15*s,3*s,4*s);mg.fillStyle='#c86a40';mg.beginPath();mg.arc(42*s,17*s,3.2*s,0,7);mg.fill();mg.fillStyle='#b89868';mg.fillRect(36*s,36*s,6*s,7*s);miniDoor(mg,s,stato.C)},
   legend:[['cal','Calciante del calcio storico'],['mac','Macellaio della fiorentina'],['pel','Pellettiere di San Lorenzo'],['ame','Studentessa in Erasmus']],
   kill:{cal:['Il calciante esce in barella, felice','Fallo! Ma l’arbitro non ha visto','Placcato il placcatore'],mac:['La bistecca ben cotta ha vinto','Il macellaio chiude per ferie','Mannaia a riposo'],pel:['Saldi di fine attività','Vera pelle… d’oca','La borsa è tornata sul banco'],ame:['Spritz rovesciato, Erasmus finito','«Oh my God!» e torna in Ohio','I tacchi hanno ceduto sul lastricato']},
   brag:['Oh my God, so cute!'],
@@ -129,3 +151,4 @@ furnish(CITIES.fi,{seed:512,props:{views:[[22.5,17,0]]},
     for(const [x,y]of[[17.6,3.6],[17.6,6.8],[17.6,10],[20.4,5],[20.4,8.4],[23,8.8],[29,8.8]])ob('fbanco',x,y,.4,1,1.1);
     ob('fcarro',48.5,20.5,.5,1.2,1.3);ob('fbanco',26.4,39.6,.4,1,1.1);
     for(const [x,y]of[[12.5,17],[7,13],[46.5,37.6],[13,54.6]])ob('mz',x,y,.22,.6,.9)}});
+}

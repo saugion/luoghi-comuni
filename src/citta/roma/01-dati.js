@@ -1,5 +1,14 @@
+import {stato} from '../../stato.js';
+import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
+import {BEH, ST, blank, rectOn, BALU, WATER, CITIES} from '../bologna-napoli/01-dati.js';
+import {talk} from '../../motore/03-voci.js';
+import {hsh} from '../../motore/03b-carica-mappa.js';
+
+let SAMPI, RTRAV, RPIAZ, RASPH, RSKY;
 // ================= Roma: textures, sprites and the city =================
-function rmFacade(base,lower){const t=rmFacade_(base,lower);t.lay='na';return t}
+function rmFacade(base,lower){const t=stato.rmFacade_(base,lower);t.lay='na';return t}
+
 function rmFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,900,['#0002','#fff2','#0001']);
   for(let i=0;i<7;i++){g.fillStyle=rnd()<.55?'#00000010':'#ffffff16';g.beginPath();g.ellipse(rnd()*64,rnd()*62,5+rnd()*12,4+rnd()*9,rnd()*3,0,7);g.fill()}   // washed, sun-bleached plaster
   g.fillStyle='#efe2c6';g.fillRect(0,0,64,5);g.fillStyle='#0003';g.fillRect(0,5,64,2);for(let x=1;x<64;x+=4){g.fillStyle='#d8c6a2';g.fillRect(x,5,2,3)}
@@ -27,11 +36,13 @@ function rmFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRe
   else{g.fillStyle='#64666c';g.fillRect(8,78,48,50);g.fillStyle='#50525a';for(let yy=80;yy<128;yy+=3)g.fillRect(8,yy,48,1);
     if(rnd()<.7){g.save();g.translate(32,102);g.rotate(-.1+rnd()*.1);const w=['DAJE','AHÓ','ROMA','ASR','SPQR','A.S.ROMA','LAZIO'][(rnd()*7)|0];txt(g,w,0,0,w.length>5?7:10,'#111','900');txt(g,w,-1,-1,w.length>5?7:10,['#ffcc1a','#c8102e','#3ad6ff','#7ad040'][(rnd()*4)|0],'900');g.restore()}}
   g.fillStyle='#55504a';g.fillRect(0,122,64,6)})}
-function rmArch(base){const t=texOf(64,128,g=>{const f=rmFacade_(base,'shut');g.drawImage(f.c,0,0,f.w,f.h);g.clearRect(0,64,64,64);
+
+function rmArch(base){const t=texOf(64,128,g=>{const f=stato.rmFacade_(base,'shut');g.drawImage(f.c,0,0,f.w,f.h);g.clearRect(0,64,64,64);
   g.fillStyle=hex(base,-14);g.fillRect(0,64,64,64);g.fillStyle='#ecdfc2';g.fillRect(0,64,64,4);g.fillRect(0,122,9,6);g.fillRect(55,122,9,6);
   g.fillStyle='#dccca8';g.beginPath();g.arc(32,94,26,Math.PI,0);g.lineTo(58,128);g.lineTo(6,128);g.fill();
   g.globalCompositeOperation='destination-out';g.beginPath();g.arc(32,94,22,Math.PI,0);g.lineTo(54,128);g.lineTo(10,128);g.fill();g.globalCompositeOperation='source-over';
   g.fillStyle='#c8b890';g.fillRect(30,66,4,7)});t.lay='na';return t}
+
 function rmShop(kind){return texOf(64,64,g=>{g.fillStyle='#e0d0b0';g.fillRect(0,0,64,64);speck(g,0,0,64,64,200,['#0002','#fff2']);g.fillStyle='#161414';g.fillRect(4,8,56,56);
   if(kind===0){g.fillStyle='#8a1a1a';g.fillRect(4,8,56,9);txt(g,'SUPPLÌ',32,13,7,'#ffe08a','900');g.fillStyle='#f4e8d0';g.fillRect(8,20,48,38);for(let i=0;i<9;i++){const x=14+(i%3)*14,y=28+(i/3|0)*10;g.fillStyle='#8a4a14';g.beginPath();g.ellipse(x,y,6,4,0,0,7);g.fill();g.fillStyle='#d8822a';g.beginPath();g.ellipse(x-1,y-1,5,3,0,0,7);g.fill()}txt(g,'€ 2',50,54,5,'#8a1a1a','900')}
   else if(kind===1){g.fillStyle='#2a5a2a';g.fillRect(4,8,56,9);txt(g,'TRATTORIA',32,13,6,'#fff','900');for(let y=20;y<58;y+=6)for(let x=8;x<56;x+=6){g.fillStyle=((x+y)/6|0)%2?'#c8202a':'#f4f0e8';g.fillRect(x,y,6,6)}g.fillStyle='#f4f4f4';g.beginPath();g.ellipse(32,40,12,6,0,0,7);g.fill();g.fillStyle='#f0d070';g.beginPath();g.ellipse(32,39,8,4,0,0,7);g.fill()}
@@ -39,14 +50,27 @@ function rmShop(kind){return texOf(64,64,g=>{g.fillStyle='#e0d0b0';g.fillRect(0,
   else if(kind===3){g.fillStyle='#1a2a6a';g.fillRect(4,8,56,9);txt(g,'TABACCHI',32,13,6,'#fff','900');g.fillStyle='#f4f0e8';g.fillRect(8,20,48,38);g.fillStyle='#1a2a6a';g.fillRect(26,22,12,14);txt(g,'T',32,29,11,'#fff','900');g.fillStyle='#e8e0c8';g.fillRect(10,40,44,14);txt(g,'BIGLIETTI',32,44,5,'#c8102e','900');txt(g,'ESAURITI',32,50,5,'#c8102e','900')}
   else if(kind===4){g.fillStyle='#c8a020';g.fillRect(4,8,56,9);txt(g,'SOUVENIR',32,13,6,'#5a0f1a','900');g.fillStyle='#f0e8d8';g.fillRect(8,20,48,38);for(const x of[18,32,46]){g.fillStyle='#d8d0c0';g.beginPath();g.arc(x,34,6,Math.PI,0);g.fill();g.fillStyle='#c8102e';g.fillRect(x-1,24,2,5)}txt(g,'SPQR',32,48,8,'#8a1a1a','900')}
   else{g.fillStyle='#6a4a2a';g.fillRect(4,8,56,9);txt(g,'FORNO',32,13,7,'#ffe9b0','900');g.fillStyle='#f4ead0';g.fillRect(8,20,48,38);for(const [x,y]of[[20,30],[42,30],[30,46]]){g.fillStyle='#e8c070';g.fillRect(x-9,y-5,18,10);g.fillStyle='#c8902a';for(let i=0;i<6;i++)g.fillRect(x-8+rnd()*16|0,y-4+rnd()*8|0,2,2)}g.fillStyle='#c8202a';g.fillRect(44,44,8,8)}})}
-function rmTunnel(){return texOf(64,128,g=>{const f=rmFacade_('#c8643a','shut');g.drawImage(f.c,0,0,f.w,f.h);g.fillStyle='#8a7e6a';g.fillRect(0,64,64,64);for(let y=66;y<128;y+=7)for(let x=-8;x<64;x+=16){g.fillStyle=hex('#b0a088',(rnd()*20-10)|0);g.fillRect(x+((y/7|0)%2)*8,y,15,6)}
+
+export function rmTunnel(){return texOf(64,128,g=>{const f=stato.rmFacade_('#c8643a','shut');g.drawImage(f.c,0,0,f.w,f.h);g.fillStyle='#8a7e6a';g.fillRect(0,64,64,64);for(let y=66;y<128;y+=7)for(let x=-8;x<64;x+=16){g.fillStyle=hex('#b0a088',(rnd()*20-10)|0);g.fillRect(x+((y/7|0)%2)*8,y,15,6)}
   g.fillStyle='#d8caa8';g.beginPath();g.arc(32,100,30,Math.PI,0);g.lineTo(62,128);g.lineTo(2,128);g.fill();const gr=g.createLinearGradient(0,74,0,128);gr.addColorStop(0,'#050404');gr.addColorStop(1,'#1a1612');g.fillStyle=gr;g.beginPath();g.arc(32,100,26,Math.PI,0);g.lineTo(58,128);g.lineTo(6,128);g.fill();
   for(const x of[14,32,50]){g.fillStyle='#ffd070';g.fillRect(x-2,80,4,2)}g.fillStyle='#1a3a8a';g.fillRect(14,66,36,8);txt(g,'GALLERIA',32,70,5,'#fff','900')})}
-const SAMPI=texOf(64,64,g=>{g.fillStyle='#1e1c1c';g.fillRect(0,0,64,64);for(let r=0;r<9;r++)for(let k=-1;k<10;k++){const y=r*7.2,x=k*7.2+(r%2?3.6:0)+Math.sin(r*.7)*1.5;g.fillStyle=hex('#5c5654',(rnd()*34-17)|0);g.fillRect(x+.6,y+.6,6.2,6.2);g.fillStyle='#ffffff10';g.fillRect(x+1,y+1,3,2)}speck(g,0,0,64,64,300,['#0003','#fff1'])});
-const RTRAV=texOf(64,64,g=>{g.fillStyle='#8a7e6a';g.fillRect(0,0,64,64);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=hex('#d8ccb0',(rnd()*20-10)|0);g.fillRect(x*32+1,y*32+1,30,30);for(let i=0;i<40;i++){g.fillStyle='#0000001a';g.fillRect(x*32+2+rnd()*27|0,y*32+2+rnd()*27|0,2+rnd()*4|0,1)}}speck(g,0,0,64,64,300,['#0002','#fff2'])});
-const RPIAZ=texOf(64,64,g=>{g.fillStyle='#3a3430';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<3;x++){g.fillStyle=hex('#9c8e76',(rnd()*28-14)|0);g.fillRect(x*22+(y%2)*11-5,y*16+1,20,14)}g.strokeStyle='#3a342e';g.lineWidth=.6;g.beginPath();g.moveTo(6,10);g.lineTo(14,18);g.lineTo(12,26);g.stroke();for(let i=0;i<30;i++){g.fillStyle='#5a7a2a';g.fillRect(rnd()*64|0,(rnd()*4|0)*16,1,1)}speck(g,0,0,64,64,400,['#0002','#fff1'])});
-const RASPH=texOf(64,64,g=>{g.fillStyle='#3c3a3c';g.fillRect(0,0,64,64);speck(g,0,0,64,64,1100,['#4e4c50','#2a282c','#58565a','#343236']);g.strokeStyle='#26242a';g.lineWidth=.8;g.beginPath();g.moveTo(4,40);g.lineTo(18,36);g.lineTo(26,44);g.lineTo(40,41);g.stroke();g.fillStyle='#2a282c';g.fillRect(44,12,12,8);g.fillStyle='#4a484c';g.fillRect(45,13,10,6)});
-const RSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.5,'#9cc4e4');gr.addColorStop(.85,'#f4d8a8');gr.addColorStop(1,'#f0c088');g.fillStyle=gr;g.fillRect(0,0,w,h);
+
+// the Colosseo's footprint: an ellipse of cells around (21.5,22.5)
+export const rmColo=(x,y)=>((x+.5-stato.C.colo[0])/5.3)**2+((y+.5-stato.C.colo[1])/4.4)**2<=1;
+
+// functions that other modules replace later: published before anything runs
+export function prepara(){
+stato.rmFacade=rmFacade;
+stato.rmFacade_=rmFacade_;
+}
+
+// run once, in the order listed in main.js
+export function avvia(){
+SAMPI=texOf(64,64,g=>{g.fillStyle='#1e1c1c';g.fillRect(0,0,64,64);for(let r=0;r<9;r++)for(let k=-1;k<10;k++){const y=r*7.2,x=k*7.2+(r%2?3.6:0)+Math.sin(r*.7)*1.5;g.fillStyle=hex('#5c5654',(rnd()*34-17)|0);g.fillRect(x+.6,y+.6,6.2,6.2);g.fillStyle='#ffffff10';g.fillRect(x+1,y+1,3,2)}speck(g,0,0,64,64,300,['#0003','#fff1'])});
+RTRAV=texOf(64,64,g=>{g.fillStyle='#8a7e6a';g.fillRect(0,0,64,64);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=hex('#d8ccb0',(rnd()*20-10)|0);g.fillRect(x*32+1,y*32+1,30,30);for(let i=0;i<40;i++){g.fillStyle='#0000001a';g.fillRect(x*32+2+rnd()*27|0,y*32+2+rnd()*27|0,2+rnd()*4|0,1)}}speck(g,0,0,64,64,300,['#0002','#fff2'])});
+RPIAZ=texOf(64,64,g=>{g.fillStyle='#3a3430';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<3;x++){g.fillStyle=hex('#9c8e76',(rnd()*28-14)|0);g.fillRect(x*22+(y%2)*11-5,y*16+1,20,14)}g.strokeStyle='#3a342e';g.lineWidth=.6;g.beginPath();g.moveTo(6,10);g.lineTo(14,18);g.lineTo(12,26);g.stroke();for(let i=0;i<30;i++){g.fillStyle='#5a7a2a';g.fillRect(rnd()*64|0,(rnd()*4|0)*16,1,1)}speck(g,0,0,64,64,400,['#0002','#fff1'])});
+RASPH=texOf(64,64,g=>{g.fillStyle='#3c3a3c';g.fillRect(0,0,64,64);speck(g,0,0,64,64,1100,['#4e4c50','#2a282c','#58565a','#343236']);g.strokeStyle='#26242a';g.lineWidth=.8;g.beginPath();g.moveTo(4,40);g.lineTo(18,36);g.lineTo(26,44);g.lineTo(40,41);g.stroke();g.fillStyle='#2a282c';g.fillRect(44,12,12,8);g.fillStyle='#4a484c';g.fillRect(45,13,10,6)});
+RSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.5,'#9cc4e4');gr.addColorStop(.85,'#f4d8a8');gr.addColorStop(1,'#f0c088');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.2/6.2832*w;const sg=g.createRadialGradient(sx,62,2,sx,62,90);sg.addColorStop(0,'rgba(255,240,200,.95)');sg.addColorStop(.3,'rgba(255,220,160,.45)');sg.addColorStop(1,'rgba(255,210,150,0)');g.fillStyle=sg;g.fillRect(sx-90,0,180,128);
   for(let i=0;i<10;i++){g.fillStyle=`rgba(255,250,240,${.15+rnd()*.2})`;softCloud(g,rnd()*w,16+rnd()*40,50+rnd()*80,6+rnd()*8)}
   const hz=h-8,sil='#b89a80',sil2='#a88a74';g.fillStyle=sil;for(let x=0;x<w;x+=7+(rnd()*9|0)){const hh=4+rnd()*10;g.fillRect(x,hz-hh,9,hh+8)}
@@ -77,8 +101,6 @@ Object.assign(DRAW,{
 Object.assign(SP,{cg:mk('cg',2),ga:mk('ga',2),ce:mk('ce',2),gu:mk('gu',3),gs:mk('gs'),kc:mk('kc'),ka:mk('ka'),kp:mk('kp'),tx:mk('tx'),bu:mk('bu')});
 Object.assign(BEH,{cg:'k',ga:'c',ce:'w'});
 Object.assign(ST,{cg:{hp:4,sp:1.9,dmg:14,z:0,hs:.6,ws:.8},ga:{hp:2,sp:2.5,dmg:7,z:1.3,hs:.55,ws:.75},ce:{hp:3,sp:2.0,dmg:3,z:0,hs:1,ws:.6}});
-// the Colosseo's footprint: an ellipse of cells around (21.5,22.5)
-const rmColo=(x,y)=>((x+.5-C.colo[0])/5.3)**2+((y+.5-C.colo[1])/4.4)**2<=1;
 CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'colosseo',X:'colosseo'},colCol:0xe8d8b8,day:true,fog:[236,214,186],fogD:30,sunA:2.2,fogC:0xead8bc,fogN:12,fogF:52,bgC:0xa8c8e8,sunI:3.1,hemiI:1.6,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,V:4.6,K:5,X:5,W:.4},facades:'abcd',hazard:'traffico',noBalu:true,
   lanes:[{y:15.5,dir:1},{y:16.5,dir:-1}],carTypes:['taxirm','taxirm','panda','taxirm','suv','taxirm'],laneMid:16,laneSafe:[14.45,17.55],taxiRage:true,trafficKill:'Il tassinaro ha fatto giustizia',ammoN:30,drop:.4,
@@ -89,15 +111,15 @@ CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'c
     rect(14,6,15,6,'.');rect(16,1,29,10,'q');                                       // Piazza Vittorio, its garden and the market
     rect(22,11,23,13,'.');rect(30,4,30,13,'.');
     rect(1,14,30,14,'.');rect(1,15,30,16,'=');rect(1,17,30,17,'.');                // Via dei Fori Imperiali
-    rect(1,18,30,26,'q');for(let y=18;y<MH;y++)for(let x=0;x<MW;x++)if(rmColo(x,y))m[y][x]='K';m[22][16]='X';   // Piazza del Colosseo
-    seed=1212;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<.3?'a':r<.55?'b':r<.8?'c':'d'}return m},
+    rect(1,18,30,26,'q');for(let y=18;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(rmColo(x,y))m[y][x]='K';m[22][16]='X';   // Piazza del Colosseo
+    stato.seed=1212;for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<.3?'a':r<.55?'b':r<.8?'c':'d'}return m},
   signs:[[13,0,['VIA','DEL CORSO']],[1,2,['FONTANA','DI TREVI']],[10,13,['VIA DEI FORI','IMPERIALI']],[24,10,['PIAZZA','VITTORIO']],[3,13,['RIONE','MONTI']],[30,3,['VIA','MERULANA']]],
   graf:[[14,13,['BUCHE: 3','ROMA: 0']],[11,9,['DAJE','ROMA']],[5,7,['LA CARBONARA','CO LA PANNA?']],[31,9,['ATAC:','FORSE PASSA']],[24,13,['IL 64','NUN PASSA']],[16,0,['AHÓ','GUARDA LÀ']]],
-  tex(){seed=41;const F=b=>[rmFacade(b,'bottega'),rmFacade(b,'portone'),rmFacade(b,'shut')];
-    return{WT:{a:F('#d89a4a'),b:F('#c8643a'),c:F('#e2b86a'),d:F('#b8452e'),V:[rmFacade('#e8dcc0','portone')],K:[rmFacade('#d8c8a0','portone')],X:[rmFacade('#d8c8a0','portone'),rmFacade('#d8c8a0','portone')],W:[BALU]},ARCH:[rmArch('#e2b86a'),rmArch('#d89a4a')],SHOPS:[0,1,2,3,4,5].map(rmShop),
-      plaque:l=>texOf(64,128,g=>{g.drawImage(rmFacade_('#e2b86a','portone').c,0,0,64,128);g.fillStyle='#f4f0e6';g.fillRect(6,68,52,22);g.strokeStyle='#8a1a1a';g.lineWidth=1.5;g.strokeRect(7.5,69.5,49,19);l.forEach((s,i)=>txt(g,s,32,74+i*9,s.length>9?6:8,'#1a1a1a'));txt(g,'S·P·Q·R',32,64,4,'#8a1a1a','900')}),
-      graffiti:l=>texOf(64,128,g=>{g.drawImage(rmFacade_('#c8643a','shut').c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.1);l.forEach((s,i)=>{const z=s.length>8?7:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#ffcc1a':'#ff4a2a','900')});g.restore()})}},
-  extraTex(ct){for(const y of[15,16])for(const x of[0,31])ct.set(y*MW+x,rmTunnel())},arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[SAMPI,RTRAV,RPIAZ,RASPH,WATER],outFloor:0,vault:VAULT,sky:RSKY,noShop:'VKXW',
+  tex(){stato.seed=41;const F=b=>[stato.rmFacade(b,'bottega'),stato.rmFacade(b,'portone'),stato.rmFacade(b,'shut')];
+    return{WT:{a:F('#d89a4a'),b:F('#c8643a'),c:F('#e2b86a'),d:F('#b8452e'),V:[stato.rmFacade('#e8dcc0','portone')],K:[stato.rmFacade('#d8c8a0','portone')],X:[stato.rmFacade('#d8c8a0','portone'),stato.rmFacade('#d8c8a0','portone')],W:[BALU]},ARCH:[rmArch('#e2b86a'),rmArch('#d89a4a')],SHOPS:[0,1,2,3,4,5].map(rmShop),
+      plaque:l=>texOf(64,128,g=>{g.drawImage(stato.rmFacade_('#e2b86a','portone').c,0,0,64,128);g.fillStyle='#f4f0e6';g.fillRect(6,68,52,22);g.strokeStyle='#8a1a1a';g.lineWidth=1.5;g.strokeRect(7.5,69.5,49,19);l.forEach((s,i)=>txt(g,s,32,74+i*9,s.length>9?6:8,'#1a1a1a'));txt(g,'S·P·Q·R',32,64,4,'#8a1a1a','900')}),
+      graffiti:l=>texOf(64,128,g=>{g.drawImage(stato.rmFacade_('#c8643a','shut').c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.1);l.forEach((s,i)=>{const z=s.length>8?7:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#ffcc1a':'#ff4a2a','900')});g.restore()})}},
+  extraTex(ct){for(const y of[15,16])for(const x of[0,31])ct.set(y*stato.MW+x,rmTunnel())},arch:(x,y)=>stato.ARCH[hsh(x,y)%2],floors:[SAMPI,RTRAV,RPIAZ,RASPH,WATER],outFloor:0,vault:VAULT,sky:RSKY,noShop:'VKXW',
   start:{x:5.5,y:4.2,a:Math.PI/2},menu:{x:5.5,y:5.4,a:-Math.PI/2},exit:{x:16,y:22.5,label:'Colosseo'},
   foes:[['cg',13,5],['cg',12,10],['cg',4,17],['cg',14,17],['cg',28,17],['cg',2,25],['cg',27,2],['cg',17,8],
     ['ce',14,19],['ce',13,23],['ce',17,18],['ce',27,18],['ce',28,24],['ce',14,26],
@@ -119,8 +141,8 @@ CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'c
     for(const [x,y]of[[12.3,13.8],[23.5,13.8],[30.3,13.8],[1.6,17.3],[16,17.3],[25.5,17.3],[11.5,6.5]])ob('L',x,y,.15,1.8,.45)},
   lights:[],shot:'gu',bolt:'b',hpS:'kc',amS:'gs',icon:'cg',band:['#8a1c2a','#f0b820','#8a1c2a'],noCorpse:'',
   mus:{bpm:132,bass:[45,45,40,40,43,43,45,45],arp:[[57,61,64,69],[57,61,64,69],[52,56,59,64],[52,56,59,64],[55,59,62,67],[55,59,62,67],[57,61,64,69],[57,64,61,69]]},
-  mini(mg,s){mg.fillStyle='#d8c8a0';for(let y=18;y<MH;y++)for(let x=0;x<MW;x++)if(rmColo(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#4a9ad0';mg.fillRect(3*s,1*s,6*s,2*s);mg.fillStyle='#e8dcc0';mg.fillRect(2*s,0,8*s,s);
-    mg.fillStyle='#1a1a1a';for(const [x,y]of C.buche)mg.fillRect(x*s-1,y*s-1,2,2);mg.fillStyle=doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(16*s-1,22*s-1,s+2,s+2);mg.fillStyle='#ffffff';for(const c of CARS)if(c.on)mg.fillRect(c.x*s-2,c.y*s-1,4,2)},
+  mini(mg,s){mg.fillStyle='#d8c8a0';for(let y=18;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(rmColo(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#4a9ad0';mg.fillRect(3*s,1*s,6*s,2*s);mg.fillStyle='#e8dcc0';mg.fillRect(2*s,0,8*s,s);
+    mg.fillStyle='#1a1a1a';for(const [x,y]of stato.C.buche)mg.fillRect(x*s-1,y*s-1,2,2);mg.fillStyle=stato.doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(16*s-1,22*s-1,s+2,s+2);mg.fillStyle='#ffffff';for(const c of stato.CARS)if(c.on)mg.fillRect(c.x*s-2,c.y*s-1,4,2)},
   legend:[['cg','Cinghiale da cassonetto'],['ga','Gabbiano reale'],['ce','Centurione (foto 10 €)'],['tx','Tassinaro'],['bu','Buca'],['gu','Guanciale, il tuo colpo'],['kc','Carbonara, salute'],['ka','Amatriciana, salute'],['kp','Cacio e pepe, salute']],
   kill:{cg:['Cinghiale abbattuto: stasera pappardelle','Un cinghiale in meno, l\'AMA ringrazia','Torna al cassonetto, ma per sempre'],ga:['Gabbiano abbattuto: il tuo supplì è salvo','Il gabbiano reale ha perso la corona'],ce:['Centurione congedato con disonore','Set fotografico chiuso','Ave atque vale, centurione']},
   hit:{taxirm:'Investito da un tassinaro: «A cecato! E so\' trenta euro de corsa»',panda:'Investito da una Panda: guidava la sora Lella co\' la spesa',suv:'Investito da un SUV in doppia fila davanti al bar'},
@@ -136,4 +158,4 @@ CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'c
     obj:n=>`Trova ancora ${n} biglietti ATAC per entrare nel Colosseo`,open:'Il Colosseo è aperto: entra dal cancello sul lato ovest',opened:'Tutti i biglietti trovati! Il cancello del Colosseo è aperto',all:'Tutti i nemici eliminati!',
     winT:'Roma è salva',win:(tm,k,t)=>`Sei entrato nel Colosseo in ${tm}, con ${k} nemici eliminati su ${t}.${k===t?' Roma ripulita del tutto: carbonara offerta, e guai a chi ci mette la panna.':' Qualche cinghiale è ancora nei cassonetti: tranquillo, stasera esce.'}`,
     lose:(tm,k,t)=>`Ti hanno fermato dopo ${tm}, con ${k} nemici eliminati su ${t}. Ricorda: schiva le cariche dei cinghiali spostandoti di lato, e guarda prima di attraversare i Fori Imperiali.`}};
-
+}

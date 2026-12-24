@@ -1,18 +1,34 @@
+import * as THREE from '../../three/three.module.min.js';
+import {RND, LBL, geo, bake, MODELS} from './06-render-base.js';
+
+let CT;
 // ================= detailed enemy models =================
-const std=(c,r=.6,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
-const stdE=(c,e,i=2)=>new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:i,roughness:.4});
-function mesh(g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o}
+export const std=(c,r=.6,m=0,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o});
+
+export const stdE=(c,e,i=2)=>new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:i,roughness:.4});
+
+export function mesh(g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o}
+
 const capG=(r,l)=>geo('cap'+r+l,()=>new THREE.CapsuleGeometry(r,l,4,10));
-const sphG=(r,ws=16,hs=12)=>geo('sp'+r+ws,()=>new THREE.SphereGeometry(r,ws,hs));
-const cylG=(a,b,h,s=16)=>geo('cy'+a+b+h+s,()=>new THREE.CylinderGeometry(a,b,h,s));
+
+export const sphG=(r,ws=16,hs=12)=>geo('sp'+r+ws,()=>new THREE.SphereGeometry(r,ws,hs));
+
+export const cylG=(a,b,h,s=16)=>geo('cy'+a+b+h+s,()=>new THREE.CylinderGeometry(a,b,h,s));
+
 function rboxG(w,h,d,r){return geo('rb'+w+h+d+r,()=>{const s=new THREE.Shape(),x=-w/2+r,y=-d/2+r;s.moveTo(-w/2+r,-d/2);s.lineTo(w/2-r,-d/2);s.quadraticCurveTo(w/2,-d/2,w/2,-d/2+r);s.lineTo(w/2,d/2-r);s.quadraticCurveTo(w/2,d/2,w/2-r,d/2);s.lineTo(-w/2+r,d/2);s.quadraticCurveTo(-w/2,d/2,-w/2,d/2-r);s.lineTo(-w/2,-d/2+r);s.quadraticCurveTo(-w/2,-d/2,-w/2+r,-d/2);
   const b=Math.min(r,h/2)*.8,g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,h-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b*.9,bevelSegments:3,curveSegments:5});g.rotateX(-Math.PI/2);g.translate(0,-(h-2*b)/2,0);g.computeVertexNormals();return g})}
-const rbox2=(w,h,d,r,m,x,y,z)=>mesh(rboxG(w,h,d,r),m,x,y,z);
+
+export const rbox2=(w,h,d,r,m,x,y,z)=>mesh(rboxG(w,h,d,r),m,x,y,z);
+
 function tire(r,t,mat,hub,x,y,z){const g=new THREE.Group();g.add(mesh(geo('tor'+r+t,()=>new THREE.TorusGeometry(r,t,10,24)),mat));const h=mesh(cylG(r*.62,r*.62,t*1.6,16),hub);h.rotation.x=Math.PI/2;g.add(h);for(let i=0;i<5;i++){const s=mesh(geo('spk'+r,()=>new THREE.BoxGeometry(r*1.2,r*.1,t*.6)),hub);s.rotation.z=i/5*Math.PI;g.add(s)}g.position.set(x,y,z);return g}
-const CT=new Map();function ctex(key,w,h,fn,em){if(CT.has(key))return CT.get(key);const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;CT.set(key,t);return t}
+
+export function ctex(key,w,h,fn,em){if(CT.has(key))return CT.get(key);const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;CT.set(key,t);return t}
+
 // feathers: soft noise with darker bands
 const featherT=(base,band,key)=>ctex('fe'+key,128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#00000014':'#ffffff18';const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.ellipse(x,y,6,2.5,Math.random()*.4,0,7);g.fill()}if(band){g.fillStyle=band;g.fillRect(0,h*.55,w,h*.09);g.fillRect(0,h*.75,w,h*.09)}});
+
 const wingT=(base,tip,key)=>ctex('wi'+key,128,64,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let x=0;x<w;x+=7){g.fillStyle='#0000001a';g.fillRect(x,0,1,h)}g.fillStyle=tip;g.fillRect(w*.72,0,w*.28,h);for(let i=0;i<5;i++){g.fillStyle='#ffffff';if(key==='gull'){g.beginPath();g.arc(w*.8+i*5,h*.8,1.6,0,7);g.fill()}}});
+
 // ---------- people ----------
 function human(o){const g=new THREE.Group(),sk=std(o.skin||0xe0a878,.55),sh=std(o.shirt,.85),pa=std(o.pants||0x2a3a5a,.9),shoe=std(0x18181a,.45),hr=std(o.hair||0x2a1a10,.95);
   const legs=[],arms=[];
@@ -32,14 +48,33 @@ function human(o){const g=new THREE.Group(),sk=std(o.skin||0xe0a878,.55),sh=std(
   if(o.glasses){const gl=std(0x0a0a0a,.15,.6);H.add(rbox2(.01,.024,.05,.006,gl,.078,.012,-.03),rbox2(.01,.024,.05,.006,gl,.078,.012,.03),rbox2(.008,.006,.02,.002,gl,.08,.016,0))}
   if(o.cap){const cm=std(o.cap,.8);H.add(mesh(geo('capH',()=>new THREE.SphereGeometry(.081,18,10,0,Math.PI*2,0,Math.PI*.45)),cm,0,.016,0),rbox2(.07,.008,.1,.004,cm,.07,.03,0))}
   g.userData={legs,arms,head:H};return g}
+
 // seated pose for scooter riders
 function sit(h,armsFwd=1.1){h.userData.legs.forEach(L=>{L.rotation.z=1.35});h.userData.arms.forEach(A=>{A.rotation.z=armsFwd});return h}
+
 // deep merge: each group keeps its own pivot, static meshes inside it are merged by material
-function bakeDeep(g,keep=[]){const ks=new Set();for(const k of keep)k.traverse(o=>{ks.add(o);o.userData.spin=1});const walk=n=>{for(const c of[...n.children])if(c.isGroup&&!ks.has(c))walk(c);bake(n,[...n.children].filter(c=>ks.has(c)))};walk(g);return g}
+export function bakeDeep(g,keep=[]){const ks=new Set();for(const k of keep)k.traverse(o=>{ks.add(o);o.userData.spin=1});const walk=n=>{for(const c of[...n.children])if(c.isGroup&&!ks.has(c))walk(c);bake(n,[...n.children].filter(c=>ks.has(c)))};walk(g);return g}
+
 // ---------- the enemies ----------
-const faceT=()=>ctex('ledface',128,128,(g,w,h)=>{g.fillStyle='#050505';g.fillRect(0,0,w,h);g.fillStyle='#ff2a10';g.shadowColor='#ff3010';g.shadowBlur=8;
+export const faceT=()=>ctex('ledface',128,128,(g,w,h)=>{g.fillStyle='#050505';g.fillRect(0,0,w,h);g.fillStyle='#ff2a10';g.shadowColor='#ff3010';g.shadowBlur=8;
   g.beginPath();g.moveTo(14,40);g.lineTo(54,54);g.lineTo(50,66);g.lineTo(18,58);g.fill();g.beginPath();g.moveTo(114,40);g.lineTo(74,54);g.lineTo(78,66);g.lineTo(110,58);g.fill();
   g.beginPath();g.moveTo(24,92);for(let i=0;i<=8;i++)g.lineTo(24+i*10,i%2?84:100);g.lineTo(104,106);g.lineTo(24,106);g.fill()});
+
+// image based lighting so the glossy materials of the enemies catch real reflections
+const ENVC={};
+
+export function envFor(day){if(ENVC[day])return ENVC[day];const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
+  if(day){gr.addColorStop(0,'#5a9ae8');gr.addColorStop(.48,'#cfe4fa');gr.addColorStop(.52,'#b8a888');gr.addColorStop(1,'#6a5a48')}else{gr.addColorStop(0,'#0b0a24');gr.addColorStop(.45,'#5a2a50');gr.addColorStop(.52,'#3a2418');gr.addColorStop(1,'#1a100c')}
+  g.fillStyle=gr;g.fillRect(0,0,512,256);if(day){const s=g.createRadialGradient(120,60,2,120,60,40);s.addColorStop(0,'#ffffff');s.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=s;g.fillRect(60,0,140,130)}
+  else for(let i=0;i<14;i++){const x=i*37%512,s=g.createRadialGradient(x,118,1,x,118,16);s.addColorStop(0,'#ffd090');s.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=s;g.fillRect(x-16,100,32,36)}
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(RND);ENVC[day]=pm.fromEquirectangular(t).texture;pm.dispose();return ENVC[day]}
+
+// ---------- enemies sculpted in Sculta (models/*.glb); the procedural models stay as size reference and fallback ----------
+export const GLB={};
+
+// run once, in the order listed in main.js
+export function avvia(){
+CT=new Map();
 Object.assign(MODELS,{
   m(){const g=new THREE.Group(),body=std(0x1e2226,.45,.5),grn=std(0x13a878,.35,.1,{emissive:0x0a4a30,emissiveIntensity:.6}),rub=std(0x111111,.9),al=std(0xc8ccd2,.25,.9),blk=std(0x0c0c0e,.5);
     g.add(rbox2(.58,.05,.15,.025,body,0,.1,0),mesh(geo('grip',()=>new THREE.PlaneGeometry(.44,.12)),std(0x0a0a0a,.95),-.02,.127,0));g.children.at(-1).rotation.x=-Math.PI/2;
@@ -96,12 +131,4 @@ Object.assign(MODELS,{
   w(){const h=human({shirt:0xf4f4f4,vest:std(0xf0d020,.6,0,{emissive:0x403400,emissiveIntensity:.5}),cap:0x1e1e22,glasses:true,mustache:true,chain:true,pants:0x2a2a34,skin:0xd89a6a,hair:0x1a1410});h.scale.setScalar(1.08);
     const A=h.userData.arms[0];const coin=mesh(cylG(.03,.03,.008,16),std(0xffd23a,.2,1,{emissive:0x403000,emissiveIntensity:.5}),.03,-.3,0);coin.rotation.x=Math.PI/2;A.add(coin);
     h.userData.arm=A;bakeDeep(h,[...h.userData.legs,...h.userData.arms]);return h}});
-// image based lighting so the glossy materials of the enemies catch real reflections
-const ENVC={};function envFor(day){if(ENVC[day])return ENVC[day];const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
-  if(day){gr.addColorStop(0,'#5a9ae8');gr.addColorStop(.48,'#cfe4fa');gr.addColorStop(.52,'#b8a888');gr.addColorStop(1,'#6a5a48')}else{gr.addColorStop(0,'#0b0a24');gr.addColorStop(.45,'#5a2a50');gr.addColorStop(.52,'#3a2418');gr.addColorStop(1,'#1a100c')}
-  g.fillStyle=gr;g.fillRect(0,0,512,256);if(day){const s=g.createRadialGradient(120,60,2,120,60,40);s.addColorStop(0,'#ffffff');s.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=s;g.fillRect(60,0,140,130)}
-  else for(let i=0;i<14;i++){const x=i*37%512,s=g.createRadialGradient(x,118,1,x,118,16);s.addColorStop(0,'#ffd090');s.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=s;g.fillRect(x-16,100,32,36)}
-  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(RND);ENVC[day]=pm.fromEquirectangular(t).texture;pm.dispose();return ENVC[day]}
-
-// ---------- enemies sculpted in Sculta (models/*.glb); the procedural models stay as size reference and fallback ----------
-const GLB={};
+}

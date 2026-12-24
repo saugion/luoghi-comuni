@@ -1,17 +1,56 @@
-// ---------- Napoli in 3D ----------
-let B2;function BALU2(){return B2||(B2=texOf(64,27,g=>g.drawImage(BALU.c,0,0,BALU.c.width,27*TS,0,0,64,27)))}
+import * as THREE from '../../../three/three.module.min.js';
+import {stato} from '../../stato.js';
+import {TS, texOf} from '../../motore/01-opzioni.js';
+import {SP} from '../../motore/02-grafica-2d.js';
+import {BALU, WATER} from '../bologna-napoli/01-dati.js';
+import {isSolid, cell} from '../../motore/04-stato-audio-input.js';
+import {SCN, WORLD, lam, glowM, T3, glbStatic, LBL, geo, box, cyl, sph, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
+import {glowS} from '../venezia/02-3d.js';
+
+let B2, PZT;
+export function BALU2(){return B2||(B2=texOf(64,27,g=>g.drawImage(BALU.c,0,0,BALU.c.width,27*TS,0,0,64,27)))}
+
 function buildNapoli3d(){
   // the gulf: one big shiny sea all the way to the horizon
   const wt=T3(WATER).clone();wt.repeat.set(120,60);wt.needsUpdate=true;
-  WATER3=new THREE.Mesh(new THREE.PlaneGeometry(240,120),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:0xfff4d8,shininess:90,emissive:0x0a2a4a,emissiveIntensity:.35}));
-  WATER3.rotation.x=-Math.PI/2;WATER3.position.set(MW/2,-.14,C.seaY+60);WATER3.receiveShadow=true;SCN.add(WATER3);
+  stato.WATER3=new THREE.Mesh(new THREE.PlaneGeometry(240,120),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:0xfff4d8,shininess:90,emissive:0x0a2a4a,emissiveIntensity:.35}));
+  stato.WATER3.rotation.x=-Math.PI/2;stato.WATER3.position.set(stato.MW/2,-.14,stato.C.seaY+60);stato.WATER3.receiveShadow=true;SCN.add(stato.WATER3);
   // rocks under the castle and the causeway
   for(const [x,z,s]of[[19.6,47.2,.5],[29.3,48,.6],[20,49.6,.55],[28.8,46.8,.4],[21.4,46.7,.3],[26.6,46.7,.32]]){const r=new THREE.Mesh(geo('rock',()=>new THREE.DodecahedronGeometry(1,0)),lam(0x6a6258));r.scale.set(s,s*.45,s);r.position.set(x,-.1,z);r.castShadow=true;WORLD.add(r)}
-  NCAS=null;const ch=glbStatic('church');if(ch){ch.g.position.set(C.mpos.church[0],0,C.mpos.church[1]);WORLD.add(ch.g)}
-  NCAS=glbStatic('castle',/^(door_|glow_in)/);if(NCAS){NCAS.g.position.set(C.mpos.castle[0],0,C.mpos.castle[1]);WORLD.add(NCAS.g);if(NCAS.nodes.glow_in)NCAS.nodes.glow_in.visible=false}
-  if(!VGLOW){VGLOW=glowS(0xff7a20,40);VGLOW.material.opacity=0;SCN.add(VGLOW)}}
+  stato.NCAS=null;const ch=glbStatic('church');if(ch){ch.g.position.set(stato.C.mpos.church[0],0,stato.C.mpos.church[1]);WORLD.add(ch.g)}
+  stato.NCAS=glbStatic('castle',/^(door_|glow_in)/);if(stato.NCAS){stato.NCAS.g.position.set(stato.C.mpos.castle[0],0,stato.C.mpos.castle[1]);WORLD.add(stato.NCAS.g);if(stato.NCAS.nodes.glow_in)stato.NCAS.nodes.glow_in.visible=false}
+  if(!stato.VGLOW){stato.VGLOW=glowS(0xff7a20,40);stato.VGLOW.material.opacity=0;SCN.add(stato.VGLOW)}}
+
 // tapered horn: rings along a curve
 function horn(mat,n,len,r0,bend){const g=new THREE.Group();for(let i=0;i<n;i++){const t=i/n,r=r0*(1-t*.92),seg=cyl(r*.92,r,len/n*1.08,mat,0,0,0,14);const a=t*bend;seg.position.set(Math.sin(a)*len*.45*t,len*t,0);seg.rotation.z=-a;g.add(seg)}return g}
+
+export function mkBaba(){const g=new THREE.Group(),gold=new THREE.MeshStandardMaterial({color:0xc8782a,roughness:.3,metalness:.05,emissive:0x2a1000});g.add(cyl(.2,.2,.02,lam(0xf4f0ea),0,.01,0,24),cyl(.1,.11,.14,gold,0,.09,0,18));const top=sph(.12,gold,0,.2,0);top.scale.y=.85;g.add(top,sph(.04,lam(0xffe8b0,{emissive:0x403010}),-.04,.27,.03));return bake(g)}
+
+export function mkPizzaBox(){const g=new THREE.Group(),c=lam(0xe8e0d0),top=new THREE.MeshLambertMaterial({map:LBL('PIZZA',64,64,'#f4ecdc','#d0281a',18),emissive:0x201810});g.add(new THREE.Mesh(geo('pbox',()=>new THREE.BoxGeometry(.36,.07,.36)),[c,c,top,c,c,c]));g.children[0].position.y=.05;
+  const sl=new THREE.Mesh(geo('slice',()=>new THREE.CylinderGeometry(.12,.12,.02,3,1,false,0,Math.PI*2)),new THREE.MeshLambertMaterial({map:pizzaTex()}));sl.position.set(.06,.13,0);sl.rotation.z=.3;g.add(sl);return g}
+
+function pizzaTex(){if(PZT)return PZT;PZT=new THREE.CanvasTexture(SP.pz.can[0]);PZT.colorSpace=THREE.SRGBColorSpace;return PZT}
+
+// a rope across the alley with laundry, or with blue and white bunting
+function lineOf(o,flags){const g=new THREE.Group(),alongX=!isSolid(cell(o.x-1,o.y))||isSolid(cell(o.x,o.y-1)),L=Math.max(1,o.ws)+.02;
+  const rope=box(L,.008,.008,lam(0xdddddd),0,.45,0);g.add(rope);const cols=flags?[0x3aa0e8,0xffffff]:[0xe84a4a,0x4a8ae8,0xffffff,0xf0d040,0xe87ad0,0x7ad07a];
+  for(let x=-L/2+.06,i=0;x<L/2-.06;i++){const w=flags?.09:.1+((i*37)%7)/40,h=flags?.13:.14+((i*53)%9)/40,y=.45-Math.sin((x+L/2)/L*Math.PI)*.08;
+    const m=new THREE.Mesh(flags?geo('flag',()=>{const s=new THREE.Shape();s.moveTo(-.045,0);s.lineTo(.045,0);s.lineTo(0,-.13);s.lineTo(-.045,0);return new THREE.ShapeGeometry(s)}):geo('cl'+w+h,()=>new THREE.PlaneGeometry(w,h)),new THREE.MeshLambertMaterial({color:cols[i%cols.length],side:THREE.DoubleSide}));
+    m.position.set(x+w/2,flags?y:y-h/2,0);g.add(m);x+=w+(flags?.03:.05)}
+  if(!alongX)g.rotation.y=Math.PI/2;return g}
+
+export const mkPizzaShot=()=>{const g=new THREE.Group();const d=new THREE.Mesh(geo('pzd',()=>new THREE.CylinderGeometry(.09,.09,.022,20)),[new THREE.MeshLambertMaterial({color:0xd8962a,emissive:0x402000}),new THREE.MeshLambertMaterial({map:pizzaTex(),emissive:0x301008}),new THREE.MeshLambertMaterial({color:0xd8962a})]);d.rotation.x=Math.PI/2;g.add(d,glowS(0xffb050,.32));return g};
+
+export const mkBotto=()=>{const g=new THREE.Group();const c=cyl(.04,.04,.18,lam(0xc81818,{emissive:0x400000}),0,0,0,10);c.rotation.z=1.2;g.add(c,glowS(0xffd040,.6));return g};
+
+// functions that other modules replace later: published before anything runs
+export function prepara(){
+stato.buildNapoli3d=buildNapoli3d;
+}
+
+// run once, in the order listed in main.js
+export function avvia(){
+// ---------- Napoli in 3D ----------
 Object.assign(MODELS,{
   s(){const g=new THREE.Group(),red=new THREE.MeshStandardMaterial({color:0xd8302a,roughness:.35,metalness:.2}),blk=lam(0x111111),chr=new THREE.MeshStandardMaterial({color:0xd8d8d8,metalness:.9,roughness:.25});
     const body=box(.5,.18,.22,red,-.04,.2,0);g.add(body,box(.12,.32,.22,red,.22,.36,0),box(.28,.06,.18,lam(0x222222),-.08,.33,0));const w=[];
@@ -35,10 +74,6 @@ Object.assign(MODELS,{
     g.userData={wings,rot:[r],eyes:eye};return bake(g,[r])},
   r(){const g=MODELS.d();g.traverse(o=>{if(o.isMesh&&Array.isArray(o.material)){o.material=[lam(0xd02020),lam(0xd02020),lam(0xb01818),lam(0xb01818),new THREE.MeshLambertMaterial({map:LBL('BOTTI',64,40,'#d02020','#fff',13)}),new THREE.MeshLambertMaterial({map:LBL('BOTTI',64,40,'#d02020','#fff',13)})]}});
     for(let i=0;i<4;i++)g.add(cyl(.012,.012,.07,glowM(0xffd23a),-.09+i*.06,-.07,.06,5));return g}});
-function mkBaba(){const g=new THREE.Group(),gold=new THREE.MeshStandardMaterial({color:0xc8782a,roughness:.3,metalness:.05,emissive:0x2a1000});g.add(cyl(.2,.2,.02,lam(0xf4f0ea),0,.01,0,24),cyl(.1,.11,.14,gold,0,.09,0,18));const top=sph(.12,gold,0,.2,0);top.scale.y=.85;g.add(top,sph(.04,lam(0xffe8b0,{emissive:0x403010}),-.04,.27,.03));return bake(g)}
-function mkPizzaBox(){const g=new THREE.Group(),c=lam(0xe8e0d0),top=new THREE.MeshLambertMaterial({map:LBL('PIZZA',64,64,'#f4ecdc','#d0281a',18),emissive:0x201810});g.add(new THREE.Mesh(geo('pbox',()=>new THREE.BoxGeometry(.36,.07,.36)),[c,c,top,c,c,c]));g.children[0].position.y=.05;
-  const sl=new THREE.Mesh(geo('slice',()=>new THREE.CylinderGeometry(.12,.12,.02,3,1,false,0,Math.PI*2)),new THREE.MeshLambertMaterial({map:pizzaTex()}));sl.position.set(.06,.13,0);sl.rotation.z=.3;g.add(sl);return g}
-let PZT;function pizzaTex(){if(PZT)return PZT;PZT=new THREE.CanvasTexture(SP.pz.can[0]);PZT.colorSpace=THREE.SRGBColorSpace;return PZT}
 Object.assign(PROPS,{
   cn(){const g=new THREE.Group(),red=new THREE.MeshStandardMaterial({color:0xd0181a,roughness:.18,metalness:.1});g.add(box(.7,.25,.7,lam(0xd8d0c4),0,.12,0),box(.5,.06,.5,new THREE.MeshStandardMaterial({color:0xf0c040,metalness:.9,roughness:.25}),0,.28,0));const h=horn(red,14,1.6,.24,1.3);h.position.y=.3;g.add(h);return g},
   mz(){const g=new THREE.Group(),bag=lam(0x16161a);for(const [x,z,r]of[[-.15,.05,.17],[.12,-.08,.19],[0,.16,.15],[.22,.18,.12],[-.24,-.16,.13]]){const b=sph(r,bag,x,r*.8,z);b.scale.y=.85;g.add(b)}g.add(sph(.1,lam(0xe8e0c0),.05,.42,.02),box(.12,.04,.08,lam(0xd03a2a),-.3,.02,.2));return g},
@@ -47,12 +82,4 @@ Object.assign(PROPS,{
   ln(o){return lineOf(o,false)},fe(o){return lineOf(o,true)},
   pm(){const g=new THREE.Group(),tr=lam(0x8a6a3a),leaf=lam(0x2f8a3a,{side:THREE.DoubleSide});for(let i=0;i<8;i++){const c=cyl(.07-i*.004,.08-i*.004,.3,i%2?tr:lam(0x7a5a2a),Math.sin(i/8*1.2)*.12,.15+i*.29,0,8);g.add(c)}
     for(let a=0;a<9;a++){const an=a/9*6.283,f=box(.7,.015,.16,leaf,0,0,0);f.position.set(.12+Math.cos(an)*.32,2.35,Math.sin(an)*.32);f.rotation.y=-an;f.rotation.z=-.5;g.add(f)}g.add(sph(.08,lam(0x8a5a2a),.12,2.3,0));return g}});
-// a rope across the alley with laundry, or with blue and white bunting
-function lineOf(o,flags){const g=new THREE.Group(),alongX=!isSolid(cell(o.x-1,o.y))||isSolid(cell(o.x,o.y-1)),L=Math.max(1,o.ws)+.02;
-  const rope=box(L,.008,.008,lam(0xdddddd),0,.45,0);g.add(rope);const cols=flags?[0x3aa0e8,0xffffff]:[0xe84a4a,0x4a8ae8,0xffffff,0xf0d040,0xe87ad0,0x7ad07a];
-  for(let x=-L/2+.06,i=0;x<L/2-.06;i++){const w=flags?.09:.1+((i*37)%7)/40,h=flags?.13:.14+((i*53)%9)/40,y=.45-Math.sin((x+L/2)/L*Math.PI)*.08;
-    const m=new THREE.Mesh(flags?geo('flag',()=>{const s=new THREE.Shape();s.moveTo(-.045,0);s.lineTo(.045,0);s.lineTo(0,-.13);s.lineTo(-.045,0);return new THREE.ShapeGeometry(s)}):geo('cl'+w+h,()=>new THREE.PlaneGeometry(w,h)),new THREE.MeshLambertMaterial({color:cols[i%cols.length],side:THREE.DoubleSide}));
-    m.position.set(x+w/2,flags?y:y-h/2,0);g.add(m);x+=w+(flags?.03:.05)}
-  if(!alongX)g.rotation.y=Math.PI/2;return g}
-const mkPizzaShot=()=>{const g=new THREE.Group();const d=new THREE.Mesh(geo('pzd',()=>new THREE.CylinderGeometry(.09,.09,.022,20)),[new THREE.MeshLambertMaterial({color:0xd8962a,emissive:0x402000}),new THREE.MeshLambertMaterial({map:pizzaTex(),emissive:0x301008}),new THREE.MeshLambertMaterial({color:0xd8962a})]);d.rotation.x=Math.PI/2;g.add(d,glowS(0xffb050,.32));return g};
-const mkBotto=()=>{const g=new THREE.Group();const c=cyl(.04,.04,.18,lam(0xc81818,{emissive:0x400000}),0,0,0,10);c.rotation.z=1.2;g.add(c,glowS(0xffd040,.6));return g};
+}

@@ -1,54 +1,64 @@
-// ---------- Firenze: models, pickups, cantucci, cleavers, the ZTL cameras and the city in 3D ----------
-CGLB.fi=['calciante','macellaio','pellettiere','studentessa','lucchetto','neptune','turista','turista2'];
-{const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
-  Object.assign(MODELS,{cal:man('calciante',1.05),mac:man('macellaio',1.02),pel:man('pellettiere',1),ame:man('studentessa',.99)})}
-snapWalls(CITIES.fi);
+import * as THREE from '../../../three/three.module.min.js';
+import {stato} from '../../stato.js';
+import {OPT} from '../../motore/01-opzioni.js';
+import {BEH, CITIES} from '../bologna-napoli/01-dati.js';
+import {pick} from '../milano/01-dati.js';
+import {talk} from '../../motore/03-voci.js';
+import {WAKE} from '../../motore/03b-carica-mappa.js';
+import {P, foes, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
+import {WORLD, T3, glbStatic, LBL, geo, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
+import {std, mesh, sphG} from '../../motore/07-nemici-3d.js';
+import {fromGLB, glowS} from '../venezia/02-3d.js';
+import {panni} from '../../motore/09-architetture.js';
+import {snapWalls} from '../bologna/01-pianta.js';
+import {CGLB} from '../../motore/14-caricamento.js';
+import {FIWATER} from './01-dati.js';
+
 // ---- pickups: bags of cantucci (ammunition), lampredotto rolls and the fiorentina (full health)
 function mkCantucci(){const g=new THREE.Group(),bag=std(0xa8703a,.95),bis=std(0xe8b860,.8,0,{emissive:0x3a2008}),al=std(0xf4e4c0,.8);
   g.add(cyl(.15,.12,.2,bag,0,.11,0,14),cyl(.163,.155,.035,std(0xc89050,.9),0,.215,0,14));
   for(let i=0;i<9;i++){const b=mesh(sphG(.05,10,8),bis,Math.cos(i*2.4)*(.03+i*.008),.23+(i%3)*.03,Math.sin(i*2.4)*(.03+i*.008));b.scale.set(1.7,.6,.8);b.rotation.set(.3*(i%2),i*1.3,.4);g.add(b,sph(.014,al,b.position.x,b.position.y+.027,b.position.z))}
   return bake(g)}
+
 function mkLampredotto(){const g=new THREE.Group(),bread=std(0xd89a48,.75,0,{emissive:0x301804}),meat=std(0x8a4a34,.6),green=std(0x3a9a3a,.5,0,{emissive:0x0a3a0a}),red=std(0xd8201a,.4);
   g.add(cyl(.19,.19,.008,std(0xf4f0e4,.9),0,.008,0,20),cyl(.14,.12,.055,bread,0,.04,0,18));
   for(let i=0;i<12;i++){const m=box(.07,.025,.05,meat,Math.cos(i*2.1)*.09,.082+(i%2)*.012,Math.sin(i*2.1)*.09);m.rotation.set(.3,i,.2);g.add(m)}
   for(let i=0;i<7;i++){const v=sph(.022,i%3?green:red,Math.cos(i*.9)*.11,.105,Math.sin(i*.9)*.11);v.scale.y=.4;g.add(v)}
   const top=mesh(sphG(.14,18,12),bread,0,.15,0);top.scale.set(1,.5,1);top.rotation.z=.12;g.add(top);return bake(g)}
+
 function mkBistecca(){const g=new THREE.Group(),wood=std(0x8a5a2a,.8),crust=std(0x5a2a14,.55),pink=std(0xc8485a,.45,0,{emissive:0x4a0814}),bone=std(0xf4e8d0,.5);
   g.add(cyl(.23,.23,.035,wood,0,.02,0,24),box(.13,.03,.06,wood,.27,.02,0));const s=cyl(.165,.17,.075,crust,0,.075,0,18);s.scale.z=.78;g.add(s);const p=cyl(.1,.1,.008,pink,.03,.117,0,16);p.scale.z=.75;g.add(p);
   g.add(box(.035,.04,.27,bone,-.09,.122,0),box(.18,.04,.035,bone,-.02,.122,0),glowS(0xff6040,.55));g.children[g.children.length-1].position.y=.16;return g}
-const mkFiItem=k=>k==='a'?mkCantucci():k==='r'?mkBistecca():mkLampredotto();
+
+export const mkFiItem=k=>k==='a'?mkCantucci():k==='r'?mkBistecca():mkLampredotto();
+
 // ---- what flies: cantucci from the launcher, cleavers and glasses of spritz at you
-const mkCntShot=()=>{const g=new THREE.Group(),a=mesh(sphG(.085,12,8),std(0xd8963c,.6,0,{emissive:0x6a3408,emissiveIntensity:.7}));a.scale.set(1.8,.55,.85);g.add(a);for(const [x,z]of[[-.07,.02],[.01,-.03],[.08,.01]]){const n=sph(.026,std(0xfff0cc,.5,0,{emissive:0x5a4a20}),x,.04,z);n.scale.set(1.3,.6,1);g.add(n)}g.add(glowS(0xffb040,.34));return g};
-const mkFiBolt=()=>{const g=new THREE.Group(),cl=new THREE.Group(),sp=new THREE.Group(),steel=std(0xd8e0ea,.15,1,{emissive:0x30384a});
+export const mkCntShot=()=>{const g=new THREE.Group(),a=mesh(sphG(.085,12,8),std(0xd8963c,.6,0,{emissive:0x6a3408,emissiveIntensity:.7}));a.scale.set(1.8,.55,.85);g.add(a);for(const [x,z]of[[-.07,.02],[.01,-.03],[.08,.01]]){const n=sph(.026,std(0xfff0cc,.5,0,{emissive:0x5a4a20}),x,.04,z);n.scale.set(1.3,.6,1);g.add(n)}g.add(glowS(0xffb040,.34));return g};
+
+export const mkFiBolt=()=>{const g=new THREE.Group(),cl=new THREE.Group(),sp=new THREE.Group(),steel=std(0xd8e0ea,.15,1,{emissive:0x30384a});
   cl.add(box(.19,.15,.025,steel,.05,0,0),box(.14,.038,.038,std(0x6a3a18,.7),-.11,-.04,0),glowS(0xff5040,.45));
   sp.add(cyl(.075,.055,.12,std(0xff6a1a,.15,0,{emissive:0xc83a00,emissiveIntensity:.8,transparent:true,opacity:.9}),0,.04,0,14),cyl(.008,.008,.09,std(0xe8f4fa,.1,.3),0,-.06,0,6),cyl(.04,.04,.008,std(0xe8f4fa,.1,.3),0,-.105,0,12),glowS(0xff9030,.45));
   g.add(cl,sp);g.userData={cl,sp};return g};
+
 const fiThrower=b=>{let k='ame',bd=1e9;for(const f of foes){if(f.dead||BEH[f.k]!=='i')continue;const d=Math.hypot(f.x-b.sx,f.y-b.sy);if(d<bd){bd=d;k=f.k}}return k};
+
 const FISAY={mac:['Ben cotta?! In casa mia?!','La fiorentina si mangia al sangue!','Du’ dita alta, o nulla!','Ti fo a fette, bischero!','Ketchup sulla bistecca? Ora ti sistemo!'],
   ame:['Oh my God, so cute!','Ciao bella! Grazie mille!','Where is the Ponte Veccio?','One cappuccino after dinner, please!','I live here now! Since three weeks!','Spritz number seven!'],
   cal:['Fatti sotto!','Un si passa!','Forza Azzurri di Santa Croce!','Ti butto in Arno!'],
   pel:['Vera pelle, amico!','Prezzo da amico, guarda!','Tocca, tocca: morbidissima!']};
-CITIES.fi.vl=FISAY;
-Object.defineProperty(CITIES.fi,'brag',{get:()=>FISAY[bolts.length?fiThrower(bolts[bolts.length-1]):'ame'],configurable:true});
-const fiCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(FISAY[k]);talk(q,k);if(msgT<=0)say('«'+q+'»',1.8)};
-Object.assign(WAKE,{cal:()=>{grunt(1.2);fiCry('cal')},mac:()=>{snd(1900,.1,'square',.05,-900);noise(.12,.08,3000,900);fiCry('mac')},pel:()=>{snd(300,.09,'square',.06);fiCry('pel')},ame:()=>{[1047,1319,1760].forEach((f,i)=>snd(f,.09,'sine',.06,0,i*.09));fiCry('ame')}});
-// ---- props
-Object.assign(PROPS,{
-  fneptune(){const g=new THREE.Group(),S=glbStatic('neptune');if(S){S.g.scale.setScalar(.8);g.add(S.g)}else g.add(cyl(.7,.75,.3,std(0xf0ece0,.6),0,.15,0,8));return g},
-  fcol(){const g=new THREE.Group(),st=std(0xd8d0bc,.8),br=std(0x8a7a50,.4,.6);g.add(cyl(.42,.46,.14,st,0,.07,0,16),box(.34,.4,.34,st,0,.34,0),cyl(.1,.12,2.3,st,0,1.68,0,14),box(.3,.12,.3,st,0,2.9,0),cyl(.05,.11,.34,br,0,3.14,0,10),sph(.07,br,0,3.38,0));return g},
-  fbanco(o){const g=new THREE.Group(),wood=std(0x6a4020,.8),red=std(0xb8202a,.8),white=std(0xf0e8d8,.8),col=[0x8a4a20,0x5a2a10,0xa8202a,0x1a1a1a,0xc89040].map(c=>std(c,.45));
-    g.add(box(.8,.06,.46,wood,0,.42,0));for(const x of[-.37,.37])for(const z of[-.2,.2])g.add(cyl(.02,.02,1.15,wood,x,.57,z,6));for(let i=0;i<6;i++){const t=box(.15,.025,.66,i%2?white:red,-.375+i*.15,1.17,.02);t.rotation.x=.16;g.add(t)}
-    for(let i=0;i<6;i++){const x=-.28+(i%3)*.28,z=i<3?-.1:.11,c=col[(i+(o.x|0))%5];g.add(box(.17,.13,.09,c,x,.52,z),box(.08,.05,.012,wood,x,.61,z))}for(let i=0;i<4;i++)g.add(box(.1,.3,.03,col[i],-.27+i*.18,.9,-.2));return g},
-  fcarro(){const g=new THREE.Group(),steel=std(0xd0d4da,.25,.9),green=std(0x2a5a3a,.6),white=std(0xf4f0e4,.8);g.add(box(1,.5,.56,green,0,.42,0),box(1.08,.05,.64,steel,0,.7,0));for(const x of[-.36,.36]){const w=cyl(.14,.14,.06,std(0x14141a,.8),x,.14,.3,14);w.rotation.x=Math.PI/2;g.add(w)}
-    for(const x of[-.48,.48])g.add(cyl(.018,.018,.7,steel,x,1.05,-.24,6));const t=box(1.2,.04,.72,std(0xb8202a,.8),0,1.42,0);t.rotation.x=.12;g.add(t,cyl(.14,.12,.18,steel,.2,.82,0,16),cyl(.145,.145,.02,steel,.2,.92,0,16),box(.24,.06,.16,std(0xd89a48,.8),-.24,.76,.04));
-    const s=new THREE.Mesh(geo('fics',()=>new THREE.PlaneGeometry(.9,.22)),new THREE.MeshLambertMaterial({map:LBL('LAMPREDOTTO',128,32,'#f4ecd8','#8a1a10',15),emissive:0x302418}));s.position.set(0,.44,.292);g.add(s);return g}});
+
+const fiCry=(k,p=1)=>{if(Math.random()>p)return;const q=pick(FISAY[k]);talk(q,k);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
+
 // ---- the landmarks
-let FIFX=null;const FIZTL=[[21.5,45],[36.5,26],[57.5,34],[9.5,39.5]];
-function buildFirenze3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
+let FIFX=null;
+
+const FIZTL=[[21.5,45],[36.5,26],[57.5,34],[9.5,39.5]];
+
+export function buildFirenze3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const white=std(0xf4efe4,.7),green=std(0x2e5a48,.7),pink=std(0xc8786a,.75),tile=std(0xc0532e,.75),stone=std(0xb89868,.9),stone2=std(0x9a7c52,.9),grey=std(0x8c8478,.85),dark=std(0x22262e,.9),gold=std(0xf0c040,.25,1,{emissive:0x403000}),roof=std(0xb86038,.85);
   const win=(x,y,z,w,h,ry=0,m=dark)=>{const b=box(w,h,.04,m,x,y,z);b.rotation.y=ry;put(b);const a=cyl(w/2,w/2,.04,m,x,y+h/2,z,16);a.rotation.set(Math.PI/2,0,ry,'YXZ');put(a)};
   // flat roofs: nobody must see the sky through a block
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=map[y][x];if('MXNKVUTw'.includes(c))put(box(1,.06,1,c==='M'||c==='X'?white:roof,x+.5,(C.ht[c])+.03,y+.5))}
+  for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const c=stato.map[y][x];if('MXNKVUTw'.includes(c))put(box(1,.06,1,c==='M'||c==='X'?white:roof,x+.5,(stato.C.ht[c])+.03,y+.5))}
   // ---- Santa Maria del Fiore: the nave, the three tribunes, Brunelleschi's dome
   for(const s of[-1,1]){put(box(15,.16,.14,green,37.5,4.66,17+s*3.04));for(let x=31;x<39;x+=2){const t=cyl(.34,.34,.06,green,x+.5,3.9,17+s*3.02,20);t.rotation.x=Math.PI/2;put(t);const u=cyl(.24,.24,.08,dark,x+.5,3.9,17+s*3.02,20);u.rotation.x=Math.PI/2;put(u)}}
   put(box(9,1.5,3.2,white,34.6,5.35,17));for(const s of[-1,1]){const r=box(9,.12,1.95,roof,34.6,6.45,17+s*.82);r.rotation.x=s*.52;put(r);for(let x=31.5;x<39;x+=2){const t=cyl(.3,.3,.04,dark,x,5.3,17+s*1.62,18);t.rotation.x=Math.PI/2;put(t)}}
@@ -103,15 +113,42 @@ function buildFirenze3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.
   {const F=new THREE.Group(),halo=glowS(0xffa030,2.4);halo.position.set(29.8,1,17.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(29.3,2.3,17.5);
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(29.3,3.3,17.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);FIFX.door=F}
   panni(.1,731)}
+
 // ---- the life of the city
-let FITUR=0;CITIES.fi.npcMdl=()=>fromGLB((FITUR++)%2?'turista2':'turista',MODELS.w,1,true);
-CITIES.fi.onNew=function(){for(const n of NPCS)n.m=null;if(FIFX)for(const c of FIFX.cams)c.cd=0};
+let FITUR=0;
+
+let FIEYE=null;
+
+function fiFlash(a){if(!FIEYE){FIEYE=document.createElement('div');FIEYE.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:#fff;opacity:0';document.body.appendChild(FIEYE)}FIEYE.style.opacity=a}
+
+// run once, in the order listed in main.js
+export function avvia(){
+// ---------- Firenze: models, pickups, cantucci, cleavers, the ZTL cameras and the city in 3D ----------
+CGLB.fi=['calciante','macellaio','pellettiere','studentessa','lucchetto','neptune','turista','turista2'];
+{const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
+  Object.assign(MODELS,{cal:man('calciante',1.05),mac:man('macellaio',1.02),pel:man('pellettiere',1),ame:man('studentessa',.99)})}
+snapWalls(CITIES.fi);
+CITIES.fi.vl=FISAY;
+Object.defineProperty(CITIES.fi,'brag',{get:()=>FISAY[stato.bolts.length?fiThrower(stato.bolts[stato.bolts.length-1]):'ame'],configurable:true});
+Object.assign(WAKE,{cal:()=>{stato.grunt(1.2);fiCry('cal')},mac:()=>{snd(1900,.1,'square',.05,-900);noise(.12,.08,3000,900);fiCry('mac')},pel:()=>{snd(300,.09,'square',.06);fiCry('pel')},ame:()=>{[1047,1319,1760].forEach((f,i)=>snd(f,.09,'sine',.06,0,i*.09));fiCry('ame')}});
+// ---- props
+Object.assign(PROPS,{
+  fneptune(){const g=new THREE.Group(),S=glbStatic('neptune');if(S){S.g.scale.setScalar(.8);g.add(S.g)}else g.add(cyl(.7,.75,.3,std(0xf0ece0,.6),0,.15,0,8));return g},
+  fcol(){const g=new THREE.Group(),st=std(0xd8d0bc,.8),br=std(0x8a7a50,.4,.6);g.add(cyl(.42,.46,.14,st,0,.07,0,16),box(.34,.4,.34,st,0,.34,0),cyl(.1,.12,2.3,st,0,1.68,0,14),box(.3,.12,.3,st,0,2.9,0),cyl(.05,.11,.34,br,0,3.14,0,10),sph(.07,br,0,3.38,0));return g},
+  fbanco(o){const g=new THREE.Group(),wood=std(0x6a4020,.8),red=std(0xb8202a,.8),white=std(0xf0e8d8,.8),col=[0x8a4a20,0x5a2a10,0xa8202a,0x1a1a1a,0xc89040].map(c=>std(c,.45));
+    g.add(box(.8,.06,.46,wood,0,.42,0));for(const x of[-.37,.37])for(const z of[-.2,.2])g.add(cyl(.02,.02,1.15,wood,x,.57,z,6));for(let i=0;i<6;i++){const t=box(.15,.025,.66,i%2?white:red,-.375+i*.15,1.17,.02);t.rotation.x=.16;g.add(t)}
+    for(let i=0;i<6;i++){const x=-.28+(i%3)*.28,z=i<3?-.1:.11,c=col[(i+(o.x|0))%5];g.add(box(.17,.13,.09,c,x,.52,z),box(.08,.05,.012,wood,x,.61,z))}for(let i=0;i<4;i++)g.add(box(.1,.3,.03,col[i],-.27+i*.18,.9,-.2));return g},
+  fcarro(){const g=new THREE.Group(),steel=std(0xd0d4da,.25,.9),green=std(0x2a5a3a,.6),white=std(0xf4f0e4,.8);g.add(box(1,.5,.56,green,0,.42,0),box(1.08,.05,.64,steel,0,.7,0));for(const x of[-.36,.36]){const w=cyl(.14,.14,.06,std(0x14141a,.8),x,.14,.3,14);w.rotation.x=Math.PI/2;g.add(w)}
+    for(const x of[-.48,.48])g.add(cyl(.018,.018,.7,steel,x,1.05,-.24,6));const t=box(1.2,.04,.72,std(0xb8202a,.8),0,1.42,0);t.rotation.x=.12;g.add(t,cyl(.14,.12,.18,steel,.2,.82,0,16),cyl(.145,.145,.02,steel,.2,.92,0,16),box(.24,.06,.16,std(0xd89a48,.8),-.24,.76,.04));
+    const s=new THREE.Mesh(geo('fics',()=>new THREE.PlaneGeometry(.9,.22)),new THREE.MeshLambertMaterial({map:LBL('LAMPREDOTTO',128,32,'#f4ecd8','#8a1a10',15),emissive:0x302418}));s.position.set(0,.44,.292);g.add(s);return g}});
+CITIES.fi.npcMdl=()=>fromGLB((FITUR++)%2?'turista2':'turista',MODELS.w,1,true);
+CITIES.fi.onNew=function(){for(const n of stato.NPCS)n.m=null;if(FIFX)for(const c of FIFX.cams)c.cd=0};
 CITIES.fi.onUpdate=function(dt){if(!FIFX)return;for(const c of FIFX.cams){c.cd-=dt;if(c.cd<=0&&Math.hypot(c.x-P.x,c.y-P.y)<1.1){c.cd=25;const n=Math.min(P.ammo,5);P.ammo-=n;snd(2400,.05,'square',.08);snd(1800,.08,'square',.08,0,.08);FIFX.flash=.5;
-      say(n?`Flash! Multa della ZTL: ti sequestrano ${n} cantucci`:'Flash! Multa della ZTL, ma hai le tasche vuote',2.4);updHud()}}
+      stato.say(n?`Flash! Multa della ZTL: ti sequestrano ${n} cantucci`:'Flash! Multa della ZTL, ma hai le tasche vuote',2.4);updHud()}}
   FIFX.flash=Math.max(0,(FIFX.flash||0)-dt*2)};
-let FIEYE=null;function fiFlash(a){if(!FIEYE){FIEYE=document.createElement('div');FIEYE.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:#fff;opacity:0';document.body.appendChild(FIEYE)}FIEYE.style.opacity=a}
-CITIES.fi.onRender=function(t){if(!FIFX)return;fiFlash(state==='play'&&!OPT.noflash?FIFX.flash||0:0);
+CITIES.fi.onRender=function(t){if(!FIFX)return;fiFlash(stato.state==='play'&&!OPT.noflash?FIFX.flash||0:0);
   FIFX.wt.offset.set(t*.03,Math.sin(t*.4)*.02);for(const c of FIFX.cams)c.l.material.opacity=.4+.6*(Math.sin(t*5+c.x)>0);
-  const F=FIFX.door;F.visible=doorOpen;if(doorOpen){F.userData.ar.position.y=2.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
-  const B=ENTS.userData.bolts;bolts.forEach((b,i)=>{const m=B[i];if(!m||!m.userData.cl)return;if(!b.fk)b.fk=fiThrower(b);m.userData.cl.visible=b.fk==='mac';m.userData.sp.visible=b.fk!=='mac';m.userData.cl.rotation.z=t*11;m.rotation.y=Math.atan2(-b.vy,b.vx)})};
-{const tm0=toMenu;toMenu=function(){if(FIEYE)fiFlash(0);tm0()}}
+  const F=FIFX.door;F.visible=stato.doorOpen;if(stato.doorOpen){F.userData.ar.position.y=2.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
+  const B=stato.ENTS.userData.bolts;stato.bolts.forEach((b,i)=>{const m=B[i];if(!m||!m.userData.cl)return;if(!b.fk)b.fk=fiThrower(b);m.userData.cl.visible=b.fk==='mac';m.userData.sp.visible=b.fk!=='mac';m.userData.cl.rotation.z=t*11;m.rotation.y=Math.atan2(-b.vy,b.vx)})};
+{const tm0=stato.toMenu;stato.toMenu=function(){if(FIEYE)fiFlash(0);tm0()}}
+}

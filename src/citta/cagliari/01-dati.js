@@ -1,5 +1,20 @@
+import {stato} from '../../stato.js';
+import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
+import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
+import {pick} from '../milano/01-dati.js';
+import {talk} from '../../motore/03-voci.js';
+import {pick2} from '../palermo/01-dati.js';
+import {WAKE, hsh} from '../../motore/03b-carica-mappa.js';
+import {AC, SFX, snd} from '../../motore/04-stato-audio-input.js';
+import {COLS} from '../../motore/05-logica.js';
+import {pen, skin, furnish} from '../piante/01-comune.js';
+
+export let CAWATER;
+let CASKY;
 // ================= Cagliari: textures, sprites and the city =================
 const caShut=['#2f6a52','#6a4024','#2a5a78','#7a2e22'];
+
 function caUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,900,['#0002','#fff2','#0001','#7a4a2a14']);
   for(let i=0;i<5;i++){g.fillStyle=rnd()<.6?'#00000010':'#ffffff18';g.beginPath();g.ellipse(rnd()*64,rnd()*64,5+rnd()*12,4+rnd()*9,rnd()*3,0,7);g.fill()}
   g.fillStyle='#efe6d2';g.fillRect(0,0,64,4);g.fillStyle='#0003';g.fillRect(0,4,64,1.5);g.fillStyle='#efe6d2';g.fillRect(0,32,64,2);
@@ -9,6 +24,7 @@ function caUpper(g,base){g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,
       g.fillStyle='#1c1c20';g.fillRect(x-4,y+13,22,1);for(let i=x-4;i<=x+18;i+=2.4)g.fillRect(i,y+13,.6,9);g.fillStyle='#efe6d2';g.fillRect(x-5,y+22,24,2);
       if(rnd()<.35){g.fillStyle='#b8602a';g.fillRect(x+1,y+18,4,4);g.fillStyle=pick2(['#e8304a','#f07ab0','#f0a020']);g.fillRect(x,y+15,6,3)}
       else if(rnd()<.2)for(let k=0;k<4;k++){g.fillStyle=pick2(['#f4f4f4','#d83a3a','#3a7ad8','#f0d040']);g.fillRect(x-3+k*5,y+14,4,6+rnd()*3)}}}}
+
 function caFacade(base,lower){const t=texOf(64,128,g=>{caUpper(g,base);
   g.fillStyle=hex(base,-18);g.fillRect(0,64,64,64);speck(g,0,64,64,64,300,['#0003','#fff1']);g.fillStyle='#efe6d2';g.fillRect(0,64,64,3);
   const shop=(bg,title,fg,fill)=>{g.fillStyle='#efe6d2';g.fillRect(7,73,50,55);g.fillStyle='#1a120c';g.fillRect(10,82,44,46);fill();g.fillStyle=bg;g.fillRect(6,70,52,9);txt(g,title,32,74.8,title.length>10?4.6:5.6,fg,'900')};
@@ -19,21 +35,33 @@ function caFacade(base,lower){const t=texOf(64,128,g=>{caUpper(g,base);
   else if(lower==='portone'){g.fillStyle='#e8ddc0';g.fillRect(14,78,36,50);g.beginPath();g.arc(32,90,18,Math.PI,0);g.fill();g.fillStyle='#3a2a1a';g.fillRect(18,90,28,38);g.beginPath();g.arc(32,90,14,Math.PI,0);g.fill();g.fillStyle='#1e140c';g.fillRect(31,78,2,50);g.fillStyle='#c9a24a';g.beginPath();g.arc(28,106,1.6,0,7);g.arc(36,106,1.6,0,7);g.fill()}
   else{g.fillStyle='#6a7078';g.fillRect(8,76,48,52);g.fillStyle='#585e66';for(let y=78;y<128;y+=3)g.fillRect(8,y,48,1);if(rnd()<.7){g.save();g.translate(32,100);g.rotate(-.1);const w=pick2(['AJÒ','EJA','CASTEDDU','AFFITTASI','TORNO SUBITO']);txt(g,w,0,0,w.length>6?6:10,'#111','900');txt(g,w,-1,-1,w.length>6?6:10,pick2(['#f0d040','#f05a5a','#60d0f0']),'900');g.restore()}}
   g.fillStyle='#8a8272';g.fillRect(0,124,64,4)});t.lay='na';return t}
+
 function caArch(base){const t=texOf(64,128,g=>{caUpper(g,base);g.clearRect(0,64,64,64);g.fillStyle=hex(base,-10);g.fillRect(0,64,64,64);g.fillStyle='#efe6d2';g.fillRect(0,64,64,4);g.fillRect(0,123,10,5);g.fillRect(54,123,10,5);
   g.fillStyle='#e8ddc6';g.beginPath();g.arc(32,94,27,Math.PI,0);g.lineTo(59,128);g.lineTo(5,128);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(32,94,23,Math.PI,0);g.lineTo(55,128);g.lineTo(9,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='na';return t}
+
 // the pale limestone of Castello, in big weathered blocks
 function caStone(tone,extra){return texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128);for(let y=0;y<128;y+=8)for(let x=((y/8)%2)*-8;x<64;x+=16){g.fillStyle=hex(tone,(rnd()*26-15)|0);g.fillRect(x+.5,y+.5,15,7)}speck(g,0,0,64,128,900,['#0002','#fff2','#6a5a3a18']);
   for(let i=0;i<6;i++){g.fillStyle='#4a5a2a40';g.beginPath();g.ellipse(rnd()*64,100+rnd()*26,2+rnd()*5,1+rnd()*3,0,0,7);g.fill()}if(extra)extra(g)})}
+
 const caDoor=open=>caStone('#d9bd84',g=>{g.fillStyle='#f6ecd2';g.fillRect(6,52,52,76);g.beginPath();g.arc(32,62,26,Math.PI,0);g.fill();
   g.fillStyle=open?'#ffc060':'#3a2414';g.fillRect(12,66,40,62);g.beginPath();g.arc(32,66,20,Math.PI,0);g.fill();
   if(open){g.fillStyle='#fff0c0';g.fillRect(24,70,16,58);g.fillStyle='#3a2414';g.fillRect(12,66,7,62);g.fillRect(45,66,7,62)}else{g.fillStyle='#1e120a';g.fillRect(31,48,2,80);for(const y of[72,92,112]){g.fillStyle='#4a3020';g.fillRect(16,y,12,12);g.fillRect(36,y,12,12)}g.fillStyle='#c9a24a';g.beginPath();g.arc(27,100,2,0,7);g.arc(37,100,2,0,7);g.fill()}});
+
 const caPisan=door=>caStone('#efe4c8',g=>{const arc=(x,y,w,h)=>{g.fillStyle='#8a7a58';g.fillRect(x,y+w/2,w,h-w/2);g.beginPath();g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.fill()};
   g.fillStyle='#fbf4e0';for(const y of[20,46,72])g.fillRect(0,y,64,3);for(const y of[24,50])for(let x=3;x<60;x+=12){arc(x,y,9,20);g.fillStyle='#fbf4e0';g.fillRect(x+10,y,2,22)}
   if(door){g.fillStyle='#fbf4e0';g.fillRect(16,84,32,44);arc(20,88,24,40);g.fillStyle='#4a2a16';g.fillRect(23,100,18,28);g.fillStyle='#d8b048';g.beginPath();g.arc(32,94,6,0,7);g.fill()}else{for(const x of[10,40])arc(x,88,14,34)}
   g.fillStyle='#8a7a58';g.beginPath();g.arc(32,11,7,0,7);g.fill();g.fillStyle='#e8c050';g.beginPath();g.arc(32,11,4,0,7);g.fill()});
+
 const caFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=0;x<cells;x++){g.fillStyle=hex(tone,(rnd()*22-11)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2);if(y%2&&x===cells-1)g.fillRect(.6-s/2+s/2,y*s+.6,s/2-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff2'])});
-const CAWATER=texOf(64,64,g=>{g.fillStyle='#1c7a9a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3ab0c8':'#14607e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
-const CASKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f86d8');gr.addColorStop(.55,'#86c4ee');gr.addColorStop(.88,'#e4f2f6');gr.addColorStop(1,'#efe6cc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+
+export function baa(v=1,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain(),f=300+Math.random()*130,d=.45+Math.random()*.25;
+  o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.86,t+d);l.frequency.value=17;lg.gain.value=f*.09;l.connect(lg);lg.connect(o.frequency);fl.type='bandpass';fl.frequency.value=950;fl.Q.value=1.6;
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16*v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl);fl.connect(g);g.connect(SFX);o.start(t);o.stop(t+d+.05);l.start(t);l.stop(t+d+.05)}
+
+// run once, in the order listed in main.js
+export function avvia(){
+CAWATER=texOf(64,64,g=>{g.fillStyle='#1c7a9a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3ab0c8':'#14607e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
+CASKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f86d8');gr.addColorStop(.55,'#86c4ee');gr.addColorStop(.88,'#e4f2f6');gr.addColorStop(1,'#efe6cc');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=1.9/6.2832*w,sg=g.createRadialGradient(sx,40,2,sx,40,80);sg.addColorStop(0,'rgba(255,250,230,1)');sg.addColorStop(.2,'rgba(255,240,200,.6)');sg.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sg;g.fillRect(sx-80,0,160,128);
   for(let i=0;i<8;i++){g.fillStyle=`rgba(255,255,255,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,40+rnd()*60,4+rnd()*6,0,0,7);g.fill()}
   const hz=h-8;g.fillStyle='#2f86a8';g.fillRect(0,hz-2,w,10);
@@ -59,12 +87,8 @@ Object.assign(SP,{pe:mk('pe',2),pn:mk('pn',2),ls:mk('ls',2),psb:mk('psb'),mur:mk
 Object.assign(BEH,{pe:'k',pn:'k',ls:'i'});
 Object.assign(ST,{pe:{hp:3,sp:1.7,dmg:9,z:0,hs:.6,ws:.8},pn:{hp:4,sp:2.2,dmg:11,z:0,hs:.62,ws:.8},ls:{hp:3,sp:1.7,dmg:6,z:0,hs:1,ws:.6}});
 Object.assign(COLS,{pe:[0xfff4f8fc,0xffdce8f0,0xffc8d8e0,0xff18202a],pn:[0xff201c22,0xff3a343c,0xff2030d0,0xff101014],ls:[0xff80c8f0,0xff1a7af0,0xfff4f4f4,0xff58a8e0],mur:[0xff30d8ff,0xff20a0ff,0xffffffff,0xff2040e0],sa:[0xff78c4ec,0xff60a8d8,0xffa0d8f8]});
-function baa(v=1,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain(),f=300+Math.random()*130,d=.45+Math.random()*.25;
-  o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.86,t+d);l.frequency.value=17;lg.gain.value=f*.09;l.connect(lg);lg.connect(o.frequency);fl.type='bandpass';fl.frequency.value=950;fl.Q.value=1.6;
-  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16*v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(fl);fl.connect(g);g.connect(SFX);o.start(t);o.stop(t+d+.05);l.start(t);l.stop(t+d+.05)}
-Object.assign(WAKE,{pe:()=>baa(1),pn:()=>{baa(1.2);snd(1500,.12,'triangle',.07);snd(1500,.12,'triangle',.06,0,.2)},ls:()=>{const q=pick(C.brag);talk(q,'i');if(msgT<=0)say('«'+q+'»',2.2)}});
-{const g0=grunt;grunt=function(v){if(C.id==='ca')baa(v);else g0(v)}}
-
+Object.assign(WAKE,{pe:()=>baa(1),pn:()=>{baa(1.2);snd(1500,.12,'triangle',.07);snd(1500,.12,'triangle',.06,0,.2)},ls:()=>{const q=pick(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}});
+{const g0=stato.grunt;stato.grunt=function(v){if(stato.C.id==='ca')baa(v);else g0(v)}}
 CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,w:3.6,M:5,X:5,T:4.8,W:.4},full:'wMXT',noShop:'wMXT',colCol:0xe8ddc4,day:true,fog:[216,234,238],fogD:34,sunA:.9,
   fogC:0xdcecf0,fogN:14,fogF:52,bgC:0x86c4ee,sunI:2.5,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'maestrale',wz:.3,ammoN:30,drop:.4,w:50,h:48,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
@@ -91,18 +115,18 @@ CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,
     return skin(m,2606,'a','b','c','d')},
   signs:[[8,37,['VIA','ROMA']],[11,30,['LARGO','CARLO FELICE']],[7,22,['PIAZZA','YENNE']],[15,25,['VIA','MANNO']],[18,22,['PIAZZA','COSTITUZIONE']],[17,9,['CASTELLO','']],[26,8,['PIAZZA','PALAZZO']],[20,29,['LA MARINA','']],[4,28,['STAMPACE','']],[40,24,['VILLANOVA','']],[21,18,['BASTIONE','SAINT REMY']]],
   graf:[[30,38,['AJÒ','MOVIDÌ!']],[13,30,['LA SABBIA','RESTA QUI']],[36,12,['FORZA','CASTEDDU']],[3,12,['SU PASTORI','HAT ARRAXONI']],[23,11,['CAGLIARI','O MURRA']],[44,20,['MAESTRALE','BASTARDO']],[6,33,['EJA','']],[31,30,['PECORE','IN CENTRO?']]],
-  tex(){seed=44;const F=b=>[caFacade(b,'bar'),caFacade(b,'pane'),caFacade(b,'portone'),caFacade(b,'sughero'),caFacade(b,'gelati'),caFacade(b,'shut')];
+  tex(){stato.seed=44;const F=b=>[caFacade(b,'bar'),caFacade(b,'pane'),caFacade(b,'portone'),caFacade(b,'sughero'),caFacade(b,'gelati'),caFacade(b,'shut')];
     return{WT:{a:F('#e8b45a'),b:F('#dc8a62'),c:F('#efd8a0'),d:F('#d8a08a'),w:[caStone('#dfcc9e'),caStone('#d8c393'),caStone('#e4d3a8')],M:[caStone('#d9bd84',g=>{g.fillStyle='#f6ecd2';g.fillRect(0,0,64,6);g.fillRect(0,56,64,4);g.fillStyle='#8a7650';g.fillRect(22,14,20,28);g.beginPath();g.arc(32,14,10,Math.PI,0);g.fill()})],X:[caDoor(false),caDoor(true)],T:[caPisan(false),caPisan(true),caPisan(false)]},
       ARCH:[caArch('#e8b45a'),caArch('#efd8a0')],SHOPS:[texOf(64,64,g=>{g.drawImage(caFacade('#efd8a0','bar').c,0,0,64,128);const c=caFacade('#efd8a0',pick2(['bar','pane','gelati','sughero'])).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)}),texOf(64,64,g=>{const c=caFacade('#e8b45a','gelati').c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)}),texOf(64,64,g=>{const c=caFacade('#dc8a62','pane').c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})],
       water:[caFacade('#e8b45a','shut')],
       plaque:l=>texOf(64,128,g=>{const t=caFacade('#efd8a0','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4f0ea';g.fillRect(6,41,52,l[1]?19:12);g.strokeStyle='#8a2a1a';g.strokeRect(7.5,42.5,49,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>11?4.2:5.6,'#2a1a10','900'))}),
       graffiti:l=>texOf(64,128,g=>{const t=caFacade('#dc8a62','shut');g.drawImage(t.c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.09);l.forEach((s,i)=>{if(!s)return;const z=s.length>9?5.6:s.length>6?7:11;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#f0d040':'#f4f4f4','900')});g.restore()})}},
-  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[caFloor('#a8a296','#7a746a',5),caFloor('#cbb894','#9a8a6c',4),caFloor('#d8ccb0','#a89c84',4),caFloor('#a8a296','#7a746a',5),CAWATER],outFloor:0,vault:VAULT,sky:CASKY,
+  arch:(x,y)=>stato.ARCH[hsh(x,y)%2],floors:[caFloor('#a8a296','#7a746a',5),caFloor('#cbb894','#9a8a6c',4),caFloor('#d8ccb0','#a89c84',4),caFloor('#a8a296','#7a746a',5),CAWATER],outFloor:0,vault:VAULT,sky:CASKY,
   start:{x:9.5,y:36.5,a:-Math.PI/2},menu:{x:24.5,y:25.8,a:-Math.PI/2},exit:{x:24.5,y:21.4,label:'Bastione di Saint Remy'},
   npcs:[[9.3,33.6,9.3,28.6]],
   lights:[],shot:'mur',bolt:'sa',hpS:'fil',amS:'can',icon:'pe',band:['#c8102e','#f4f4f2','#1a1a1a'],noCorpse:'',
   mus:{bpm:132,bass:[48,48,53,55,48,48,55,48],arp:[[72,76,79,76],[72,76,81,79],[72,77,81,77],[74,79,83,79],[72,76,79,84],[76,79,84,79],[74,79,83,86],[72,76,79,76]]},
-  mini(mg,s){mg.fillStyle='#e8d8a8';mg.fillRect(20*s,19*s,10*s,3*s);mg.fillRect(32*s,7*s,3*s,7*s);mg.fillStyle=doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(24*s-1,21*s-1,s+3,s+3)},
+  mini(mg,s){mg.fillStyle='#e8d8a8';mg.fillRect(20*s,19*s,10*s,3*s);mg.fillRect(32*s,7*s,3*s,7*s);mg.fillStyle=stato.doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(24*s-1,21*s-1,s+3,s+3)},
   legend:[['pe','Pecora in centro'],['pn','Pecora nera'],['ls','Turista ladro di sabbia']],
   kill:{pe:['Beee... sparita in una nuvola di lana','Una pecora in meno in Castello','Lana vergine per tutti'],pn:['La pecora nera della famiglia è sistemata','Il campanaccio ha smesso di suonare'],ls:['La sabbia torna al Poetto','Ladro di sabbia fermato: niente souvenir','Multa incassata!']},
   brag:['È solo un ricordino!','Tanto ne avete così tanta!','La metto nel mio acquario!','Non è rubare, è un souvenir!','Che spiaggia! Me la porto a casa!','Solo una bottiglietta, giuro!'],
@@ -127,3 +151,4 @@ furnish(CITIES.ca,{seed:808,props:{views:[[24.5,25.8,-1.57]]},
     for(const [x,y]of[[20.4,23.4],[21.4,7],[41,26.4],[23.4,30.6],[11.2,21.8]])ob('tmur',x,y,.55,1.1,1.2);   // old men playing murra
     ob('tosp',22.5,1.9,0,9,2);ob('tele',18.5,18.55,0,8,2);
     for(const [x,y]of[[2.3,24.5],[18.4,36.4],[42.4,12.5],[30.4,26.6],[47.4,33.5]])ob('mz',x,y,.22,.6,.9)}});
+}

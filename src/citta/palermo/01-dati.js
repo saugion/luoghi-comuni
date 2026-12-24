@@ -1,5 +1,15 @@
+import {stato} from '../../stato.js';
+import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
+import {BEH, ST, blank, rectOn, WATER, CITIES} from '../bologna-napoli/01-dati.js';
+import {talk} from '../../motore/03-voci.js';
+import {hsh} from '../../motore/03b-carica-mappa.js';
+import {obs} from '../../motore/04-stato-audio-input.js';
+
+let PBAL, PPIAZ, PASPH, PMKT, PSKY;
 // ================= Palermo: textures, sprites and the city =================
-function paFacade(base,lower){const t=paFacade_(base,lower);t.lay='na';return t}
+function paFacade(base,lower){const t=stato.paFacade_(base,lower);t.lay='na';return t}
+
 function paFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRect(0,0,64,128);speck(g,0,0,64,128,1000,['#0002','#fff2','#0001','#5a3a1a14']);
   for(let i=0;i<9;i++){g.fillStyle=rnd()<.6?'#00000012':'#ffffff14';g.beginPath();g.ellipse(rnd()*64,rnd()*62,5+rnd()*14,4+rnd()*10,rnd()*3,0,7);g.fill()}   // sea salt and scirocco on the tufo
   for(let i=0;i<5;i++){const x=rnd()*64;g.fillStyle='#00000014';g.fillRect(x,0,1+rnd()*2,30+rnd()*30)}                                                     // rain streaks
@@ -33,7 +43,9 @@ function paFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRe
   else{g.fillStyle='#62646a';g.fillRect(8,78,48,50);g.fillStyle='#4e5056';for(let yy=80;yy<128;yy+=3)g.fillRect(8,yy,48,1);
     if(rnd()<.75){g.save();g.translate(32,102);g.rotate(-.12+rnd()*.14);const w=pick2(['ROSANERO','AMUNÌ','TALÌA','FORZA PA','MINCHIA','U.S. PALERMO','CAMURRIA']);const z=w.length>6?6.5:9;txt(g,w,0,0,z,'#111','900');txt(g,w,-1,-1,z,pick2(['#f08ab0','#ff5ab0','#f0f0f0','#ffcc1a']),'900');g.restore()}}
   g.fillStyle='#5a5048';g.fillRect(0,122,64,6)})}
-function pick2(a){return a[(rnd()*a.length)|0]}
+
+export function pick2(a){return a[(rnd()*a.length)|0]}
+
 function paShop(kind){return texOf(64,64,g=>{g.fillStyle='#e8d6b0';g.fillRect(0,0,64,64);speck(g,0,0,64,64,200,['#0002','#fff2']);g.fillStyle='#161414';g.fillRect(4,8,56,56);
   if(kind===0){g.fillStyle='#9a2a1a';g.fillRect(4,8,56,9);txt(g,'ARANCINE',32,13,6.5,'#ffe08a','900');g.fillStyle='#f4e8d0';g.fillRect(8,20,48,38);for(let i=0;i<8;i++){const x=14+(i%4)*12,y=30+(i/4|0)*14;g.fillStyle='#a8601a';g.beginPath();g.ellipse(x,y,5,6,0,0,7);g.fill();g.fillStyle='#e8a038';g.beginPath();g.ellipse(x-1,y-1,4,5,0,0,7);g.fill()}txt(g,'AL BURRO · CARNE',32,54,3.6,'#9a2a1a','900')}
   else if(kind===1){g.fillStyle='#2a5a2a';g.fillRect(4,8,56,9);txt(g,"PANE CA' MEUSA",32,13,4.8,'#fff','900');g.fillStyle='#f4ead0';g.fillRect(8,20,48,38);for(const [x,y]of[[20,32],[42,32],[31,48]]){g.fillStyle='#d8a050';g.beginPath();g.ellipse(x,y,10,6,0,0,7);g.fill();g.fillStyle='#f0d8a0';g.fillRect(x-8,y-1,16,2);g.fillStyle='#5a2a1a';g.fillRect(x-7,y,14,2)}}
@@ -41,14 +53,29 @@ function paShop(kind){return texOf(64,64,g=>{g.fillStyle='#e8d6b0';g.fillRect(0,
   else if(kind===3){g.fillStyle='#2a6a9a';g.fillRect(4,8,56,9);txt(g,'GRANITE',32,13,7,'#fff','900');g.fillStyle='#eef6f8';g.fillRect(8,20,48,38);const cs=['#f8f0a0','#8a2a5a','#d8c8a0','#5a3020','#f8f8f0'];for(let i=0;i<5;i++){g.fillStyle='#cde';g.fillRect(10+i*9,32,7,18);g.fillStyle=cs[i];g.fillRect(10+i*9,32,7,12);g.beginPath();g.arc(13.5+i*9,32,3.5,Math.PI,0);g.fill()}txt(g,'+ BRIOSCIA',32,54,4,'#2a6a9a','900')}
   else if(kind===4){g.fillStyle='#8a1a1a';g.fillRect(4,8,56,9);txt(g,'OPERA DEI PUPI',32,13,4.5,'#ffd040','900');g.fillStyle='#2a1a12';g.fillRect(8,20,48,38);g.fillStyle='#b8202a';g.fillRect(8,20,48,4);for(const [x,c]of[[22,'#c8c8d8'],[42,'#e0b040']]){g.fillStyle=c;g.fillRect(x-4,32,8,14);g.fillStyle='#e8c8a0';g.beginPath();g.arc(x,29,3,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(x+4,30,1,14);g.fillStyle=c===('#c8c8d8')?'#c02020':'#2a4aa8';g.fillRect(x-4,38,8,3)}txt(g,'ORLANDO E RINALDO',32,53,3.4,'#ffd040','900')}
   else{g.fillStyle='#1a2a6a';g.fillRect(4,8,56,9);txt(g,'TABACCHI',32,13,6,'#fff','900');g.fillStyle='#f4f0e8';g.fillRect(8,20,48,38);g.fillStyle='#1a2a6a';g.fillRect(26,22,12,14);txt(g,'T',32,29,11,'#fff','900');txt(g,'LOTTO',32,44,6,'#c8102e','900');txt(g,'PALERMO 90',32,51,4,'#1a2a6a','900')}})}
+
 function paGate(kind){return texOf(64,128,g=>{g.fillStyle='#c8a878';g.fillRect(0,0,64,128);speck(g,0,0,64,128,500,['#0002','#fff2']);g.fillStyle='#e2cca0';g.fillRect(0,60,64,4);
   g.fillStyle='#d8c098';g.beginPath();g.arc(32,100,30,Math.PI,0);g.lineTo(62,128);g.lineTo(2,128);g.fill();const gr=g.createLinearGradient(0,74,0,128);gr.addColorStop(0,'#060404');gr.addColorStop(1,'#1a1410');g.fillStyle=gr;g.beginPath();g.arc(32,100,26,Math.PI,0);g.lineTo(58,128);g.lineTo(6,128);g.fill();
   txt(g,kind?'PORTA FELICE':'PORTA NUOVA',32,66,5,'#5a3a1a','900')})}
-const PBAL=texOf(64,64,g=>{g.fillStyle='#4a4848';g.fillRect(0,0,64,64);for(let y=0;y<2;y++)for(let x=0;x<3;x++){const w=x===1?24:20;g.fillStyle=hex('#8e8c88',(rnd()*22-11)|0);g.fillRect([0,20,44][x]+1,y*32+1,w-2,30);for(let i=0;i<30;i++){g.fillStyle='#0000001a';g.fillRect([0,20,44][x]+2+rnd()*(w-4)|0,y*32+2+rnd()*27,.9,.35)}}speck(g,0,0,64,64,400,['#0002','#fff2'])});   // the grey 'balate' of Via Maqueda
-const PPIAZ=texOf(64,64,g=>{g.fillStyle='#8a7c64';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#d8ccb0',(rnd()*22-11)|0);g.fillRect(x*16+(y%2)*8-8+1,y*16+1,14,14)}g.strokeStyle='#ffffff22';g.lineWidth=.5;g.beginPath();g.moveTo(0,32);g.lineTo(64,32);g.stroke();speck(g,0,0,64,64,400,['#0002','#fff2'])});
-const PASPH=texOf(64,64,g=>{g.fillStyle='#3e3c3e';g.fillRect(0,0,64,64);speck(g,0,0,64,64,1100,['#504e52','#2a282c','#5a585c','#343236']);g.fillStyle='#2e2c30';g.fillRect(6,40,20,10);g.fillStyle='#48464a';g.fillRect(36,8,14,9);g.strokeStyle='#262428';g.lineWidth=.8;g.beginPath();g.moveTo(30,50);g.lineTo(44,46);g.lineTo(52,58);g.stroke()});
-const PMKT=texOf(64,64,g=>{g.fillStyle='#5a5450';g.fillRect(0,0,64,64);for(let y=0;y<8;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#9a948c',(rnd()*26-13)|0);g.fillRect(x*16+(y%2)*8+1,y*8+1,14,6)}for(let i=0;i<10;i++){g.fillStyle=pick2(['#f0d040','#e86a1a','#3a8a2a','#c8202a']);g.fillRect(rnd()*64|0,rnd()*64|0,2,2)}g.fillStyle='#3a4a5a55';g.beginPath();g.ellipse(40,20,9,4,.3,0,7);g.fill()});   // market cobbles, squashed lemons and a puddle
-const PSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ec8');gr.addColorStop(.5,'#8cc0ea');gr.addColorStop(.86,'#f4e0b8');gr.addColorStop(1,'#f0cc98');g.fillStyle=gr;g.fillRect(0,0,w,h);
+
+// the Fontana Pretoria's footprint: an ellipse of cells around (21.5,20)
+export const paFont=(x,y)=>((x+.5-stato.C.pret[0])/2.2)**2+((y+.5-stato.C.pret[1])/2.0)**2<=1;
+
+// functions that other modules replace later: published before anything runs
+export function prepara(){
+stato.paFacade=paFacade;
+stato.paFacade_=paFacade_;
+}
+
+// run once, in the order listed in main.js
+export function avvia(){
+PBAL=texOf(64,64,g=>{g.fillStyle='#4a4848';g.fillRect(0,0,64,64);for(let y=0;y<2;y++)for(let x=0;x<3;x++){const w=x===1?24:20;g.fillStyle=hex('#8e8c88',(rnd()*22-11)|0);g.fillRect([0,20,44][x]+1,y*32+1,w-2,30);for(let i=0;i<30;i++){g.fillStyle='#0000001a';g.fillRect([0,20,44][x]+2+rnd()*(w-4)|0,y*32+2+rnd()*27,.9,.35)}}speck(g,0,0,64,64,400,['#0002','#fff2'])});
+// the grey 'balate' of Via Maqueda
+PPIAZ=texOf(64,64,g=>{g.fillStyle='#8a7c64';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#d8ccb0',(rnd()*22-11)|0);g.fillRect(x*16+(y%2)*8-8+1,y*16+1,14,14)}g.strokeStyle='#ffffff22';g.lineWidth=.5;g.beginPath();g.moveTo(0,32);g.lineTo(64,32);g.stroke();speck(g,0,0,64,64,400,['#0002','#fff2'])});
+PASPH=texOf(64,64,g=>{g.fillStyle='#3e3c3e';g.fillRect(0,0,64,64);speck(g,0,0,64,64,1100,['#504e52','#2a282c','#5a585c','#343236']);g.fillStyle='#2e2c30';g.fillRect(6,40,20,10);g.fillStyle='#48464a';g.fillRect(36,8,14,9);g.strokeStyle='#262428';g.lineWidth=.8;g.beginPath();g.moveTo(30,50);g.lineTo(44,46);g.lineTo(52,58);g.stroke()});
+PMKT=texOf(64,64,g=>{g.fillStyle='#5a5450';g.fillRect(0,0,64,64);for(let y=0;y<8;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#9a948c',(rnd()*26-13)|0);g.fillRect(x*16+(y%2)*8+1,y*8+1,14,6)}for(let i=0;i<10;i++){g.fillStyle=pick2(['#f0d040','#e86a1a','#3a8a2a','#c8202a']);g.fillRect(rnd()*64|0,rnd()*64|0,2,2)}g.fillStyle='#3a4a5a55';g.beginPath();g.ellipse(40,20,9,4,.3,0,7);g.fill()});
+// market cobbles, squashed lemons and a puddle
+PSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ec8');gr.addColorStop(.5,'#8cc0ea');gr.addColorStop(.86,'#f4e0b8');gr.addColorStop(1,'#f0cc98');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.4/6.2832*w;const sg=g.createRadialGradient(sx,58,2,sx,58,96);sg.addColorStop(0,'rgba(255,244,210,.95)');sg.addColorStop(.3,'rgba(255,226,170,.45)');sg.addColorStop(1,'rgba(255,214,160,0)');g.fillStyle=sg;g.fillRect(sx-96,0,192,128);
   for(let i=0;i<8;i++){g.fillStyle=`rgba(255,252,244,${.14+rnd()*.18})`;softCloud(g,rnd()*w,14+rnd()*36,50+rnd()*80,5+rnd()*7)}
   const hz=h-8;
@@ -90,8 +117,6 @@ Object.assign(DRAW,{
 Object.assign(SP,{mf:mk('mf',2),pc:mk('pc',2),mt:mk('mt',2),tf:mk('tf'),ar:mk('ar',3),art:mk('art'),cno:mk('cno'),gra:mk('gra'),dg:mk('dg',2),pl:mk('pl')});
 Object.assign(BEH,{mf:'i',pc:'w',mt:'v'});
 Object.assign(ST,{mf:{hp:4,sp:1.6,dmg:8,z:0,hs:1,ws:.62},pc:{hp:2,sp:2.4,dmg:4,z:0,hs:.95,ws:.6},mt:{hp:2,sp:3.4,dmg:14,z:0,hs:.85,ws:.95}});
-// the Fontana Pretoria's footprint: an ellipse of cells around (21.5,20)
-const paFont=(x,y)=>((x+.5-C.pret[0])/2.2)**2+((y+.5-C.pret[1])/2.0)**2<=1;
 CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:{T:'teatro',X:'teatro',F:'pretoria',n:'pnuova',f:'pfelice'},colCol:0xe2cfa6,day:true,fog:[240,222,192],fogD:30,sunA:2.4,fogC:0xf0dcbc,fogN:12,fogF:52,bgC:0x9cc8ec,sunI:3.3,hemiI:1.55,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,T:4.2,X:4.2,F:1,n:4,f:4},facades:'abcd',hazard:'traffico',noBalu:true,
   lanes:[{y:13.5,dir:1},{y:14.5,dir:-1}],carTypes:['ape','panda','suv','ape','taxi','panda','ape'],laneMid:14,laneSafe:[12.45,15.55],rageAll:true,trafficKill:'Il traffico di Palermo ha fatto giustizia',ammoN:30,drop:.4,
@@ -107,15 +132,15 @@ CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:
     rect(3,3,3,11,'.');rect(4,5,9,5,'.');rect(4,8,7,8,'.');rect(9,5,9,5,'.');      // the Capo's vicoli
     rect(27,10,27,11,'.');                                                           // from the Vucciria down to the Corso
     rect(27,16,27,25,'.');rect(26,20,26,20,'.');rect(17,25,26,25,'.');               // the Kalsa
-    for(let y=12;y<=15;y++){m[y][0]='n';m[y][MW-1]='f'}                              // Porta Nuova and Porta Felice
-    seed=4242;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<.3?'a':r<.55?'b':r<.8?'c':'d'}return m},
+    for(let y=12;y<=15;y++){m[y][0]='n';m[y][stato.MW-1]='f'}                              // Porta Nuova and Porta Felice
+    stato.seed=4242;for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if(m[y][x]==='#'){const r=rnd();m[y][x]=r<.3?'a':r<.55?'b':r<.8?'c':'d'}return m},
   signs:[[16,10,['TEATRO','MASSIMO']],[14,10,['VIA','MAQUEDA']],[8,11,['CORSO','V. EMANUELE']],[18,16,['QUATTRO','CANTI']],[24,16,['PIAZZA','PRETORIA']],[7,17,['MERCATO','BALLARÒ']],[30,4,['VUCCIRIA','']],[2,4,['IL CAPO','']],[28,26,['LA KALSA','']]],
   graf:[[12,11,['ADDIOPIZZO','']],[20,11,['ARANCINA','È FEMMINA']],[2,16,['PIZZO?','NO GRAZIE']],[13,19,['ROSANERO','PER SEMPRE']],[28,12,['SANTA ROSALIA','PENSACI TU']],[20,26,['TALÌA','CHI SUCCIRI']],[4,26,['CAMURRIA','']]],
-  tex(){seed=77;const F=b=>[paFacade(b,'putia'),paFacade(b,'portone'),paFacade(b,'shut')];
-    return{WT:{a:F('#e0b468'),b:F('#d89a5a'),c:F('#ecd08a'),d:F('#c88a6a'),T:[paFacade('#e2cfa6','portone')],X:[paFacade('#e2cfa6','portone'),paFacade('#e2cfa6','portone')],F:[paFacade('#e2cfa6','portone')],n:[paGate(0)],f:[paGate(1)]},ARCH:[paFacade('#e0b468','shut'),paFacade('#d89a5a','shut')],SHOPS:[0,1,2,3,4,5].map(paShop),
-      plaque:l=>texOf(64,128,g=>{g.drawImage(paFacade_('#ecd08a','portone').c,0,0,64,128);g.fillStyle='#f4f0e6';g.fillRect(6,68,52,22);g.strokeStyle='#5a3a1a';g.lineWidth=1.5;g.strokeRect(7.5,69.5,49,19);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?74+i*9:79,s.length>9?6:8,'#1a1a1a'))}),
-      graffiti:l=>texOf(64,128,g=>{g.drawImage(paFacade_('#d89a5a','shut').c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.1);l.forEach((s,i)=>{if(!s)return;const z=s.length>8?6.5:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#ffcc1a':'#f08ab0','900')});g.restore()})}},
-  arch:(x,y)=>ARCH[hsh(x,y)%2],floors:[PBAL,PMKT,PPIAZ,PASPH,WATER],outFloor:0,vault:VAULT,sky:PSKY,noShop:'TXFnf',
+  tex(){stato.seed=77;const F=b=>[stato.paFacade(b,'putia'),stato.paFacade(b,'portone'),stato.paFacade(b,'shut')];
+    return{WT:{a:F('#e0b468'),b:F('#d89a5a'),c:F('#ecd08a'),d:F('#c88a6a'),T:[stato.paFacade('#e2cfa6','portone')],X:[stato.paFacade('#e2cfa6','portone'),stato.paFacade('#e2cfa6','portone')],F:[stato.paFacade('#e2cfa6','portone')],n:[paGate(0)],f:[paGate(1)]},ARCH:[stato.paFacade('#e0b468','shut'),stato.paFacade('#d89a5a','shut')],SHOPS:[0,1,2,3,4,5].map(paShop),
+      plaque:l=>texOf(64,128,g=>{g.drawImage(stato.paFacade_('#ecd08a','portone').c,0,0,64,128);g.fillStyle='#f4f0e6';g.fillRect(6,68,52,22);g.strokeStyle='#5a3a1a';g.lineWidth=1.5;g.strokeRect(7.5,69.5,49,19);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?74+i*9:79,s.length>9?6:8,'#1a1a1a'))}),
+      graffiti:l=>texOf(64,128,g=>{g.drawImage(stato.paFacade_('#d89a5a','shut').c,0,0,64,128);g.save();g.translate(32,98);g.rotate(-.1);l.forEach((s,i)=>{if(!s)return;const z=s.length>8?6.5:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#ffcc1a':'#f08ab0','900')});g.restore()})}},
+  arch:(x,y)=>stato.ARCH[hsh(x,y)%2],floors:[PBAL,PMKT,PPIAZ,PASPH,WATER],outFloor:0,vault:VAULT,sky:PSKY,noShop:'TXFnf',
   start:{x:7.5,y:23.5,a:-Math.PI/2},menu:{x:16,y:18.5,a:-Math.PI/2},exit:{x:16,y:6.2,label:'Teatro Massimo'},
   foes:[['mf',12,8],['mf',19,8],['mf',27,5],['mf',19,22],['mf',24,18],['mf',9,19],['mf',4,23],['mf',3,6],['mf',27,21],
     ['pc',6,5],['pc',13,9],['pc',26,7],['pc',10,22],['pc',16,19],['pc',20,23],['pc',27,17],['pc',6,24],
@@ -136,8 +161,8 @@ CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:
   apes:[[22,23.2,0],[10.4,23.6,0]],
   lights:[],shot:'ar',bolt:'pl',hpS:'cno',amS:'art',icon:'mf',band:['#f08ab0','#141414','#f08ab0'],noCorpse:'',
   mus:{bpm:138,bass:[50,50,45,45,43,43,45,45],arp:[[62,65,69,74],[62,65,69,74],[61,64,69,73],[61,64,69,73],[62,67,70,74],[62,67,70,74],[61,64,69,73],[57,61,64,69]]},
-  mini(mg,s){mg.fillStyle='#e8e2d6';for(let y=17;y<=23;y++)for(let x=18;x<=25;x++)if(paFont(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e2cfa6';mg.fillRect(10*s,1*s,12*s,5*s);mg.fillStyle=doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(15*s-1,5*s-1,2*s+2,s+2);
-    mg.fillStyle='#ffffff';for(const c of CARS)if(c.on)mg.fillRect(c.x*s-2,c.y*s-1,4,2);mg.fillStyle='#f0a060';for(const d of PADOG)mg.fillRect(d.x*s-1,d.y*s-1,3,3)},
+  mini(mg,s){mg.fillStyle='#e8e2d6';for(let y=17;y<=23;y++)for(let x=18;x<=25;x++)if(paFont(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e2cfa6';mg.fillRect(10*s,1*s,12*s,5*s);mg.fillStyle=stato.doorOpen?'#2fd27a':'#6a4a2a';mg.fillRect(15*s-1,5*s-1,2*s+2,s+2);
+    mg.fillStyle='#ffffff';for(const c of stato.CARS)if(c.on)mg.fillRect(c.x*s-2,c.y*s-1,4,2);mg.fillStyle='#f0a060';for(const d of stato.PADOG)mg.fillRect(d.x*s-1,d.y*s-1,3,3)},
   legend:[['mf','Mafioso con la lupara'],['pc','Picciotto del pizzo'],['mt','Motorino sul marciapiede'],['tf','Traffico caotico'],['dg','Cane randagio da adottare'],['ar','Arancina, il tuo colpo'],['cno','Cannolo, salute'],['gra','Granita, salute']],
   kill:{mf:['Mafioso abbattuto: il pizzo è scaduto','«Baciamo le mani»... ma stavolta no','Il boss è andato a dormire con i pesci','Pentito? No, abbattuto'],pc:['Picciotto fermato: la busta era vuota','Niente pizzo oggi, picciotto','Il picciotto è tornato a fare il garzone'],mt:['Motorino fermato: tre ragazzini, zero caschi','Il marciapiede torna ai pedoni','Motorino rottamato: i ragazzini scappano a piedi']},
   hit:{ape:"Investito da un'Ape carica di limoni: «Limuni! Limuni frischi!»",panda:'Investito da una Panda: frecce? Mai viste',suv:'Investito da un SUV in tripla fila davanti al bar',taxi:'Investito da un taxi: il semaforo era solo un consiglio'},
@@ -155,5 +180,5 @@ CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:
     obj:n=>`Adotta ancora ${n} cani randagi per entrare al Teatro Massimo`,open:'Il Teatro Massimo è aperto: sali la scalinata con i tuoi cani',opened:'Tutti e 7 i cani adottati! Il Teatro Massimo vi aspetta',all:'Tutti i nemici eliminati!',
     winT:'Palermo è salva',win:(tm,k,t)=>`Sei entrato al Teatro Massimo in ${tm} con i tuoi 7 cani, e ${k} nemici eliminati su ${t}.${k===t?' Palermo libera dal pizzo: arancine offerte a tutti, e ai cani pure.':' Qualche picciotto gira ancora, ma il pizzo ormai non lo paga più nessuno.'}`,
     lose:(tm,k,t)=>`Ti hanno fermato dopo ${tm}, con ${k} nemici eliminati su ${t}. Ricorda: i motorini corrono dritti sui marciapiedi, schivali di lato; e attraversa il Corso solo quando non arriva nessuno (cioè mai).`}};
-let PADOG=[];
-
+stato.PADOG=[];
+}

@@ -1,3 +1,10 @@
+import {stato} from '../../stato.js';
+import {CITIES} from '../bologna-napoli/01-dati.js';
+import {rmTunnel, rmColo} from './01-dati.js';
+import {pen, skin, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
+
+// run once, in the order listed in main.js
+export function avvia(){
 // ---------- Roma: the Fori run west-east from Piazza Venezia to the Colosseum; the Corso climbs to Trevi ----------
 furnish(CITIES.rm,{seed:404,props:{views:[[37.5,8,1.57],[29.3,14.4,.9],[21.5,27,-1.57],[50,39,.8],[14,12,3.6],[48.5,12,-1.57]],w:67,h:54,
   lanes:[{y:30.5,dir:1},{y:31.5,dir:-1}],laneMid:31,laneSafe:[29.45,32.55],
@@ -34,20 +41,20 @@ furnish(CITIES.rm,{seed:404,props:{views:[[37.5,8,1.57],[29.3,14.4,.9],[21.5,27,
     street([[47,33],[50,38],[54,41]],4);                                              // Via dei Fori Imperiali
     rect(38,44,47,50,'q');street([[35,47],[38,47]],2);                                // the Roman Forum
     rect(50,39,65,52,'q');street([[47,47],[50,47]],2);
-    for(let y=39;y<=52;y++)for(let x=50;x<MW;x++)if(rmColo(x,y))m[y][x]='K';set(53,46,'X');   // the Colosseum, its door facing the Fori
+    for(let y=39;y<=52;y++)for(let x=50;x<stato.MW;x++)if(rmColo(x,y))m[y][x]='K';set(53,46,'X');   // the Colosseum, its door facing the Fori
     street([[24,52],[65,52]],1);street([[24,45],[24,52]],1);
     return skin(m,1212,'a','b','c','d')},
   start:{x:37.5,y:5.5,a:Math.PI/2},menu:{x:29.3,y:14.4,a:.9},exit:{x:53,y:46.5,label:'Colosseo'},
   signs:[[36,7,['VIA','DEL CORSO']],[44,14,['FONTANA','DI TREVI']],[44,7,['PIAZZA','DI SPAGNA']],[19,15,['PIAZZA','NAVONA']],[27,13,['PIAZZA DELLA','ROTONDA']],[34,28,['PIAZZA','VENEZIA']],[18,33,['CORSO VITTORIO','EMANUELE II']],[18,42,['CAMPO','DE’ FIORI']],[14,11,['LUNGOTEVERE','']],[34,5,['PIAZZA','DEL POPOLO']],[46,37,['VIA DEI FORI','IMPERIALI']],[55,26,['VIA','NAZIONALE']]],
   graf:[[28,33,['BUCHE: 3','ROMA: 0']],[24,30,['DAJE','ROMA']],[26,16,['LA CARBONARA','CO LA PANNA?']],[54,7,['ATAC:','FORSE PASSA']],[30,26,['IL 64','NUN PASSA']],[44,23,['AHÓ','GUARDA LÀ']]],
-  extraTex(ct){for(const y of[30,31])for(const x of[0,MW-1])ct.set(y*MW+x,rmTunnel())},
+  extraTex(ct){for(const y of[30,31])for(const x of[0,stato.MW-1])ct.set(y*stato.MW+x,rmTunnel())},
   tex0:CITIES.rm.tex0||CITIES.rm.tex,
-  tex(){const T=this.tex0();T.WT.M=[rmFacade('#f0e8d8','portone')];return T},
+  tex(){const T=this.tex0();T.WT.M=[stato.rmFacade('#f0e8d8','portone')];return T},
   ht:{V:4.6,K:5,X:5,M:4.4},wh:{a:3,b:3,c:3,d:3,V:4.6,K:5,X:5,M:4.4,W:.4},full:'VKXM',
   buche:[[37.4,12.5],[37.8,21.5],[25.5,15.5],[22.5,35.5],[29.5,44],[18.5,30.6],[33.6,31.5],[44.5,30.4],[57,31.6],[43.5,18],[59.5,15],[16,26.5],[53.5,24],[47.5,9.5],[12.5,30.5],[36.5,47]],
   bins:[[26,3.5],[41,12.5],[55,18.5],[31,43.5],[14,35.5],[45,22.5],[62,12.5],[26,52.5],[3.5,26],[32,25.5]],
-  mini(mg,s){mg.fillStyle='#d8c8a0';for(let y=39;y<MH;y++)for(let x=50;x<MW;x++)if(rmColo(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e8dcc0';mg.fillRect(45*s,14*s,8*s,s);mg.fillRect(37*s,35*s,9*s,5*s);mg.fillRect(28*s,18*s,7*s,7*s);mg.fillRect(7*s,2*s,5*s,5*s);
-    mg.fillStyle='#1a1a1a';for(const [x,y]of C.buche)mg.fillRect(x*s-1,y*s-1,2,2);miniDoor(mg,s,C);miniCars(mg,s)}},
+  mini(mg,s){mg.fillStyle='#d8c8a0';for(let y=39;y<stato.MH;y++)for(let x=50;x<stato.MW;x++)if(rmColo(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e8dcc0';mg.fillRect(45*s,14*s,8*s,s);mg.fillRect(37*s,35*s,9*s,5*s);mg.fillRect(28*s,18*s,7*s,7*s);mg.fillRect(7*s,2*s,5*s,5*s);
+    mg.fillStyle='#1a1a1a';for(const [x,y]of stato.C.buche)mg.fillRect(x*s-1,y*s-1,2,2);miniDoor(mg,s,stato.C);miniCars(mg,s)}},
   coll:[[1,4],[3,51],[64,3],[64,51],[24,51],[41,2],[3,38]],
   foes:[['cg',11],['ce',9],['ga',12]],pick:[['h',6],['r',6],['e',4],['a',19]],lamps:30,
   obs(ob){for(const [x,y]of CITIES.rm.bins)ob('cs',x,y,.3,.6,.8);
@@ -57,4 +64,4 @@ furnish(CITIES.rm,{seed:404,props:{views:[[37.5,8,1.57],[29.3,14.4,.9],[21.5,27,
     for(const [x,y]of[[31,37],[33,39]])ob('cl',x,y,.2,1,1);
     ob('fm',24.5,29.4,0,1.4,.5);ob('fm',48,32.9,0,1.4,.5);
     for(const [x,y]of[[15,24],[25,22],[35,21],[14,35]])ob('ln',x,y+.5,0,.7,1,1.25)}});
-
+}

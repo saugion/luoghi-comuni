@@ -1,16 +1,22 @@
-// ================= v26: second graphics pass. Better light, skies, glass and stone, paid for by a cheaper shadow filter =================
-// Shadows: five taps first; only where they disagree (the soft edge) the full filter runs. Same edge, far fewer texture reads.
-{const k='shadowmap_pars_fragment',a='vec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\tfloat dx = texelSize.x;\n\t\t\tfloat dy = texelSize.y;\n\t\t\tvec2 uv = shadowCoord.xy;\n\t\t\tvec2 f = fract( uv * shadowMapSize + 0.5 );\n\t\t\tuv -= f * texelSize;\n\t\t\tshadow = (',c=THREE.ShaderChunk[k],i=c.indexOf(a),z=') * ( 1.0 / 9.0 );';
-  if(i>0){const e=c.indexOf(z,i)+z.length;THREE.ShaderChunk[k]=c.slice(0,i)+a.replace('shadow = (',`vec2 o5 = texelSize * 1.5; vec2 u5 = shadowCoord.xy;
-			float q5 = texture2DCompare( shadowMap, u5 - o5, shadowCoord.z ) + texture2DCompare( shadowMap, u5 + o5, shadowCoord.z ) + texture2DCompare( shadowMap, u5 + vec2( o5.x, -o5.y ), shadowCoord.z ) + texture2DCompare( shadowMap, u5 + vec2( -o5.x, o5.y ), shadowCoord.z ) + texture2DCompare( shadowMap, u5, shadowCoord.z );
-			if ( q5 < 0.5 ) shadow = 0.0; else if ( q5 > 4.5 ) shadow = 1.0; else shadow = (`)+c.slice(i+a.length,e)+c.slice(e)}else console.warn('shadow filter not found')}
+import * as THREE from '../../three/three.module.min.js';
+import {stato} from '../stato.js';
+import {canvasOf} from './01-opzioni.js';
+import {CITIES} from '../citta/bologna-napoli/01-dati.js';
+import {MOON, RND, SCN, WORLD, SKYC} from './06-render-base.js';
+import {std} from './07-nemici-3d.js';
+import {noiseT} from './11-grafica.js';
 
+let SOFTF;
 // ---- skies: painted clouds with lit tops and shaded bellies, a glow round the sun, haze on the horizon
 const SKYF={ba:{g:[[0,36,116,208],[.55,120,188,238],[.9,228,242,248],[1,244,238,220]],top:0.5,o:0.57,col:[255,250,240],sh:[186,196,214],cov:.45,soft:.14,a:.9,sy:.8},fi:{g:[[0,74,134,200],[.5,160,196,228],[.85,246,222,184],[1,238,200,154]],top:0.5,o:0.57,col:[255,246,230],sh:[184,178,196],cov:.5,soft:.14,a:.92,sy:.85},bo:{g:[[0,11,10,36],[.55,59,24,70],[.85,168,64,46],[1,224,122,58]],top:0.0,o:0,col:[206,92,70],sh:[52,24,62],cov:.5,soft:.2,a:.75,sy:.9,low:1,stars:1},na:{g:[[0,42,114,208],[.6,127,184,236],[1,216,236,250]],top:0.44,o:0.31,col:[255,255,255],sh:[150,176,212],cov:.5,soft:.13,a:.96,sy:.8,plume:1},mi:{g:[[0,126,148,174],[.6,184,196,208],[1,221,226,230]],top:0.55,o:0.62,col:[232,236,240],sh:[132,146,162],cov:.36,soft:.26,a:.85,sy:1},
   rm:{g:[[0,74,134,200],[.5,156,196,228],[.85,244,216,168],[1,240,192,136]],top:0.56,o:0.17,col:[255,244,226],sh:[186,176,190],cov:.5,soft:.15,a:.9,sy:.9},pa:{g:[[0,58,126,200],[.5,140,192,234],[.86,244,224,184],[1,240,204,152]],top:0.48,o:0.83,col:[255,250,240],sh:[176,186,206],cov:.53,soft:.12,a:.9,sy:.8},ve:{g:[[0,90,154,216],[.5,168,205,236],[.86,240,232,216],[1,232,220,196]],top:0.64,o:0.47,col:[255,248,238],sh:[172,184,204],cov:.46,soft:.22,a:.85,sy:1.2},ca:{g:[[0,47,134,216],[.55,134,196,238],[.88,228,242,246],[1,239,230,204]],top:0.638,o:0.71,col:[255,255,255],sh:[160,190,216],cov:.53,soft:.11,a:.96,sy:.7}};
-let FBM=null;function fbmGrid(){if(FBM)return FBM;const N=256,G=new Float32Array(N*N);let s=9341;const r=()=>(s=(s*16807)%2147483647)/2147483647;let am=.5,sum=0;
+
+let FBM=null;
+
+function fbmGrid(){if(FBM)return FBM;const N=256,G=new Float32Array(N*N);let s=9341;const r=()=>(s=(s*16807)%2147483647)/2147483647;let am=.5,sum=0;
   for(let o=4;o<=128;o*=2){const L=new Float32Array(o*o).map(r),k=o/N;for(let y=0;y<N;y++){const fy=y*k,y0=fy|0,ty=fy-y0,wy=ty*ty*(3-2*ty),a=y0*o,b=(y0+1)%o*o;for(let x=0;x<N;x++){const fx=x*k,x0=fx|0,tx=fx-x0,wx=tx*tx*(3-2*tx),x1=(x0+1)%o;G[y*N+x]+=am*((L[a+x0]*(1-wx)+L[a+x1]*wx)*(1-wy)+(L[b+x0]*(1-wx)+L[b+x1]*wx)*wy)}}sum+=am;am*=.55}
   for(let i=0;i<N*N;i++)G[i]/=sum;return FBM=G}
+
 function skyRepaint(src,id){const W=1024,H=256,F=SKYF[id],CY=CITIES[id],c=canvasOf(2048,512,g=>g.drawImage(src,0,0,2048,512));if(!F)return c;
   const lo=canvasOf(W,H,g=>g.drawImage(src,0,0,W,H)),D=lo.getContext('2d').getImageData(0,0,W,H).data,G=fbmGrid(),at=(u,v)=>{const x=((u%1)+1)%1*256,y=((v%1)+1)%1*256,x0=x|0,y0=y|0,tx=x-x0,ty=y-y0,x1=(x0+1)&255,y1=(y0+1)&255;return(G[y0*256+x0]*(1-tx)+G[y0*256+x1]*tx)*(1-ty)+(G[y1*256+x0]*(1-tx)+G[y1*256+x1]*tx)*ty};
   const lay=canvasOf(W,H,()=>{}),lg=lay.getContext('2d'),im=lg.createImageData(W,H),o=im.data,clear=new Uint8Array(W).fill(1),su=F.stars?-9:((CY.sunA||0)/6.28319%1+1)%1,sv=.2;
@@ -30,26 +36,18 @@ function skyRepaint(src,id){const W=1024,H=256,F=SKYF[id],CY=CITIES[id],c=canvas
   if(F.plume)for(let i=0;i<46;i++){const x=(188+i*1.7+Math.sin(i*.7)*6)*2,y=(54-i*1.25)*4,rr=(5+i*.42)*2.6,k=226+((i*37)%5-2)*7,p=g.createRadialGradient(x-rr*.2,y-rr*.5,0,x,y,rr*1.6);p.addColorStop(0,`rgba(${k+18},${k+10},${k+12},.5)`);p.addColorStop(.6,`rgba(${k-28},${k-32},${k-16},.28)`);p.addColorStop(1,`rgba(${k-30},${k-34},${k-16},0)`);g.fillStyle=p;g.fillRect(x-rr*2,y-rr*2,rr*4,rr*4)}
   // haze where the sky meets the roofs
   const hz=g.createLinearGradient(0,300,0,512),hc=F.stars?'255,120,70':'255,246,230';hz.addColorStop(0,`rgba(${hc},0)`);hz.addColorStop(1,`rgba(${hc},${F.stars?.16:.2})`);g.fillStyle=hz;g.fillRect(0,300,2048,212);return c}
-{let last=null;skyTex=function(t){let x=SKYC.get(t.c);if(!x){x=new THREE.CanvasTexture(skyRepaint(t.c,(Object.values(CITIES).find(c=>c.sky===t)||C).id));x.colorSpace=THREE.SRGBColorSpace;x.wrapS=THREE.RepeatWrapping;x.repeat.x=-1;x.offset.x=.25;SKYC.set(t.c,x)}if(last&&last!==x)last.dispose();return last=x}}
 
 // ---- ambient light per city: brighter towards the sun, cooler away from it, warm bounce from the paving. It is baked once, so relief in the shade costs nothing
-const CENV={},ENVG={ba:'#d8ccb0',fi:'#c4ac8c',bo:'#4a2c3c',na:'#a59a88',mi:'#a8a6a4',rm:'#c0a684',pa:'#c4ae88',ve:'#b8ac9a',ca:'#cdbd9c'};
-function cityEnv(){if(CENV[C.id])return CENV[C.id];const W=512,H=256,day=DAY,c=canvasOf(W,H,()=>{}),g=c.getContext('2d'),sk=C.sky.c,d=MOON.position.clone().sub(MOON.target.position).normalize(),su=(Math.atan2(d.z,d.x)/6.28319+.5)*W,sv=(.5-Math.asin(d.y)/3.14159)*H;
-  g.drawImage(sk,0,0,sk.width,sk.height*.8,0,0,W,H*.51);const gd=g.createLinearGradient(0,H*.5,0,H);gd.addColorStop(0,ENVG[C.id]||'#b0a488');gd.addColorStop(1,day?'#5e5244':'#160c12');g.fillStyle=gd;g.fillRect(0,H*.505,W,H);
+const CENV={};
+
+export const ENVG={ba:'#d8ccb0',fi:'#c4ac8c',bo:'#4a2c3c',na:'#a59a88',mi:'#a8a6a4',rm:'#c0a684',pa:'#c4ae88',ve:'#b8ac9a',ca:'#cdbd9c'};
+
+function cityEnv(){if(CENV[stato.C.id])return CENV[stato.C.id];const W=512,H=256,day=stato.DAY,c=canvasOf(W,H,()=>{}),g=c.getContext('2d'),sk=stato.C.sky.c,d=MOON.position.clone().sub(MOON.target.position).normalize(),su=(Math.atan2(d.z,d.x)/6.28319+.5)*W,sv=(.5-Math.asin(d.y)/3.14159)*H;
+  g.drawImage(sk,0,0,sk.width,sk.height*.8,0,0,W,H*.51);const gd=g.createLinearGradient(0,H*.5,0,H);gd.addColorStop(0,ENVG[stato.C.id]||'#b0a488');gd.addColorStop(1,day?'#5e5244':'#160c12');g.fillStyle=gd;g.fillRect(0,H*.505,W,H);
   g.globalCompositeOperation='multiply';for(const o of[-W,0,W]){const sh=g.createLinearGradient(su+o-W/2,0,su+o+W/2,0),k=day?'#8e9cb8':'#7a6a90';sh.addColorStop(0,k);sh.addColorStop(.3,day?'#c8d0dc':'#b0a0b0');sh.addColorStop(.5,'#ffffff');sh.addColorStop(.7,day?'#c8d0dc':'#b0a0b0');sh.addColorStop(1,k);g.fillStyle=sh;g.fillRect(su+o-W/2,0,W,H)}
   g.globalCompositeOperation='lighter';for(const o of[-W,0,W]){const r=day?74:40,s=g.createRadialGradient(su+o,sv,2,su+o,sv,r);s.addColorStop(0,day?'rgba(255,248,226,1)':'rgba(150,160,220,.8)');s.addColorStop(.25,day?'rgba(255,238,200,.55)':'rgba(90,90,150,.3)');s.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=s;g.fillRect(su+o-r,sv-r,2*r,2*r)}
   if(!day)for(let i=0;i<14;i++){const x=i*37%W,s=g.createRadialGradient(x,118,1,x,118,16);s.addColorStop(0,'#ffd090');s.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=s;g.fillRect(x-16,100,32,36)}
-  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(RND);CENV[C.id]=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return CENV[C.id]}
-
-// ---- window panes: the dark glass of the facades mirrors the sky, each pane at its own slight angle
-{const w0=weather;weather=function(m,floor){w0(m,floor);if(floor)return m;const k0=m.customProgramCacheKey,b0=m.onBeforeCompile;m.customProgramCacheKey=()=>k0()+'g';m.onBeforeCompile=s=>{b0(s);
-  s.fragmentShader=s.fragmentShader.replace('float gPud=0.','float gGl=0.,gPud=0.')
-   .replace('#include <map_fragment>',`#include <map_fragment>
-    {vec3 t=diffuseColor.rgb;float l=max(t.r,max(t.g,t.b));gGl=(1.-smoothstep(.045,.075,l))*(1.-smoothstep(.01,.02,t.r-t.b))*step(1.,vWP.y);}`)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.09,gGl);')
-   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(gGl>.01){vec2 q=floor(vec2(vWP.x+vWP.z,vWP.y)*vec2(3.,2.)+.01);vec2 h=fract(sin(vec2(dot(q,vec2(12.98,78.23)),dot(q,vec2(39.34,11.13))))*43758.5)-.5;normal=normalize(mix(normal,nonPerturbedNormal,gGl)+vec3(h.x*.1,h.y*.07+.05,0.)*gGl);}`)
-   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(${C.day?'.42,.45,.48':'.3,.28,.34'}),gGl);`)};return m}}
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(RND);CENV[stato.C.id]=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return CENV[stato.C.id]}
 
 // ---- monuments, bridges and stairs: stone with courses, stains and dirt instead of one flat colour
 function stoneMat(m){if(m.userData.stone)return;m.userData.stone=1;const bk=m.customProgramCacheKey&&m.customProgramCacheKey()==='bk',b0=m.onBeforeCompile;m.customProgramCacheKey=()=>(bk?'bk':'st')+'S';m.onBeforeCompile=s=>{if(bk)b0(s);s.uniforms.uNz={value:noiseT()};
@@ -67,13 +65,33 @@ function stoneMat(m){if(m.userData.stone)return;m.userData.stone=1;const bk=m.cu
      v*=1.-.2*max(j.x,j.y)*far;v*=1.+(fract(sin(dot(vec2(floor(q.x),r),vec2(12.98,78.23)))*43758.5)-.5)*.13*far;}}
     vec3 tint=mix(vec3(1.),mix(vec3(1.05,.99,.9),vec3(.95,.99,1.04),a.b),.6);diffuseColor.rgb*=mix(vec3(1.),v*tint,k);}}`)};m.needsUpdate=true}
 
-// ---- paving: calmer joints, so the ground supports the scene instead of shouting, and shimmers less in the distance
-const SOFTF=new WeakSet();function softFloor(t){if(SOFTF.has(t.c))return;SOFTF.add(t.c);const p=canvasOf(32,32,g=>g.drawImage(t.c,0,0,32,32)).getContext('2d').getImageData(0,0,32,32).data;let s=0,q=0,cr=0;const m=[0,0,0];for(let i=0;i<4096;i+=4){const l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255;s+=l;q+=l*l;for(let k=0;k<3;k++)m[k]+=p[i+k]/1024;cr=Math.max(cr,Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2]))}
+function softFloor(t){if(SOFTF.has(t.c))return;SOFTF.add(t.c);const p=canvasOf(32,32,g=>g.drawImage(t.c,0,0,32,32)).getContext('2d').getImageData(0,0,32,32).data;let s=0,q=0,cr=0;const m=[0,0,0];for(let i=0;i<4096;i+=4){const l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255;s+=l;q+=l*l;for(let k=0;k<3;k++)m[k]+=p[i+k]/1024;cr=Math.max(cr,Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2]))}
   const sd=Math.sqrt(Math.max(0,q/1024-(s/1024)**2));if(cr>110)return;   // coloured mosaics stay as they are
   const a=Math.min(.42,Math.max(0,(sd-.03)*5));if(a>.02){const g=t.c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=a;g.fillStyle=`rgb(${m.map(Math.round)})`;g.fillRect(0,0,t.c.width,t.c.height);g.restore()}}
 
-{const bw=buildWorld;buildWorld=function(){for(const f of C.floors)softFloor(f);bw();SCN.environment=cityEnv();SCN.environmentIntensity=DAY?1.05:.7;
+// run once, in the order listed in main.js
+export function avvia(){
+// ================= v26: second graphics pass. Better light, skies, glass and stone, paid for by a cheaper shadow filter =================
+// Shadows: five taps first; only where they disagree (the soft edge) the full filter runs. Same edge, far fewer texture reads.
+{const k='shadowmap_pars_fragment',a='vec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\tfloat dx = texelSize.x;\n\t\t\tfloat dy = texelSize.y;\n\t\t\tvec2 uv = shadowCoord.xy;\n\t\t\tvec2 f = fract( uv * shadowMapSize + 0.5 );\n\t\t\tuv -= f * texelSize;\n\t\t\tshadow = (',c=THREE.ShaderChunk[k],i=c.indexOf(a),z=') * ( 1.0 / 9.0 );';
+  if(i>0){const e=c.indexOf(z,i)+z.length;THREE.ShaderChunk[k]=c.slice(0,i)+a.replace('shadow = (',`vec2 o5 = texelSize * 1.5; vec2 u5 = shadowCoord.xy;
+			float q5 = texture2DCompare( shadowMap, u5 - o5, shadowCoord.z ) + texture2DCompare( shadowMap, u5 + o5, shadowCoord.z ) + texture2DCompare( shadowMap, u5 + vec2( o5.x, -o5.y ), shadowCoord.z ) + texture2DCompare( shadowMap, u5 + vec2( -o5.x, o5.y ), shadowCoord.z ) + texture2DCompare( shadowMap, u5, shadowCoord.z );
+			if ( q5 < 0.5 ) shadow = 0.0; else if ( q5 > 4.5 ) shadow = 1.0; else shadow = (`)+c.slice(i+a.length,e)+c.slice(e)}else console.warn('shadow filter not found')}
+{let last=null;stato.skyTex=function(t){let x=SKYC.get(t.c);if(!x){x=new THREE.CanvasTexture(skyRepaint(t.c,(Object.values(CITIES).find(c=>c.sky===t)||stato.C).id));x.colorSpace=THREE.SRGBColorSpace;x.wrapS=THREE.RepeatWrapping;x.repeat.x=-1;x.offset.x=.25;SKYC.set(t.c,x)}if(last&&last!==x)last.dispose();return last=x}}
+// ---- window panes: the dark glass of the facades mirrors the sky, each pane at its own slight angle
+{const w0=stato.weather;stato.weather=function(m,floor){w0(m,floor);if(floor)return m;const k0=m.customProgramCacheKey,b0=m.onBeforeCompile;m.customProgramCacheKey=()=>k0()+'g';m.onBeforeCompile=s=>{b0(s);
+  s.fragmentShader=s.fragmentShader.replace('float gPud=0.','float gGl=0.,gPud=0.')
+   .replace('#include <map_fragment>',`#include <map_fragment>
+    {vec3 t=diffuseColor.rgb;float l=max(t.r,max(t.g,t.b));gGl=(1.-smoothstep(.045,.075,l))*(1.-smoothstep(.01,.02,t.r-t.b))*step(1.,vWP.y);}`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.09,gGl);')
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    if(gGl>.01){vec2 q=floor(vec2(vWP.x+vWP.z,vWP.y)*vec2(3.,2.)+.01);vec2 h=fract(sin(vec2(dot(q,vec2(12.98,78.23)),dot(q,vec2(39.34,11.13))))*43758.5)-.5;normal=normalize(mix(normal,nonPerturbedNormal,gGl)+vec3(h.x*.1,h.y*.07+.05,0.)*gGl);}`)
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\nmaterial.specularColor=mix(material.specularColor,vec3(${stato.C.day?'.42,.45,.48':'.3,.28,.34'}),gGl);`)};return m}}
+// ---- paving: calmer joints, so the ground supports the scene instead of shouting, and shimmers less in the distance
+SOFTF=new WeakSet();
+{const bw=stato.buildWorld;stato.buildWorld=function(){for(const f of stato.C.floors)softFloor(f);bw();SCN.environment=cityEnv();SCN.environmentIntensity=stato.DAY?1.05:.7;
   for(const o of WORLD.children)if(o.isInstancedMesh&&o.material.isMeshLambertMaterial){const c=o.material.color;o.material.dispose();o.material=std(c,.9)}   // the pillars of the porticoes
   WORLD.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(m.alphaTest>0&&m.isMeshStandardMaterial)m.alphaToCoverage=true;
     if(!m.isMeshStandardMaterial||m.map||m.transparent||m.alphaTest||m.isMeshPhysicalMaterial||(m.vertexColors?m.customProgramCacheKey()!=='bk':m.metalness>.3||m.roughness<.3))continue;
     const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');if(own&&m.customProgramCacheKey()!=='bk')continue;stoneMat(m)}})}}
+}

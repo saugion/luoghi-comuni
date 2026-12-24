@@ -1,3 +1,12 @@
+import * as THREE from '../../three/three.module.min.js';
+import {stato} from '../stato.js';
+import {WATER} from '../citta/bologna-napoli/01-dati.js';
+import {WORLD, T3, LBL, geo, box, cyl} from './06-render-base.js';
+import {std, mesh, sphG} from './07-nemici-3d.js';
+import {DUOMO} from '../citta/milano/02-3d.js';
+
+// run once, in the order listed in main.js
+export function avvia(){
 // ================= v27: the monuments that belong to each square =================
 // Each one stands on a block of 'Z' cells of the town plan. f = side the front looks to: 'n','s','e','w'.
 {const M=(c,r=.9)=>std(c,r,0),dark=M(0x1c1612),gold=std(0xc9a23a,.35,.8),bronze=std(0x4c5a3e,.45,.6);
@@ -37,7 +46,7 @@ const MON={
    g.add(box(2.6,.2,.4,st,0,2.4,D/2+.05));pediment(g,0,2.68,D/2,2.6,.6,ye)}},
  rm(){ romaExtra();
   // the ground of the amphitheatre
-  {const d=mesh(geo('arena',()=>new THREE.CircleGeometry(1,48)),M(0xb8a888),C.colo[0],.004,C.colo[1]);d.rotation.x=-Math.PI/2;d.scale.set(5.9,5,1);WORLD.add(d)}
+  {const d=mesh(geo('arena',()=>new THREE.CircleGeometry(1,48)),M(0xb8a888),stato.C.colo[0],.004,stato.C.colo[1]);d.rotation.x=-Math.PI/2;d.scale.set(5.9,5,1);WORLD.add(d)}
   // Altare della Patria: steps, the long colonnade, the two quadrigae and the equestrian statue, facing Piazza Venezia
   const {g,W,D}=place(37,35,45,39,'n'),wh=M(0xf2eee4,.7),sh=M(0xd8d2c4,.7);
   for(let i=0;i<5;i++)g.add(box(W-i*.22,.22,D-i*.52,i%2?sh:wh,0,.11+i*.22,-i*.26));
@@ -98,13 +107,13 @@ function fountain(x,y,r,mat,mid){const g=prop(x,y);g.add(cyl(r,r*1.08,.3,mat,0,.
   return g}
 function obelisk(x,y,h,mat,ball=true){const g=prop(x,y);g.add(box(.8,.3,.8,M(0xd8d0c0),0,.15,0),box(.5,.5,.5,M(0xd8d0c0),0,.55,0),cyl(.1,.2,h,mat,0,.8+h/2,0,4),cyl(0,.14,.3,gold,0,.95+h,0,4));if(ball)g.add(mesh(sphG(.07,8,6),gold,0,1.14+h,0))}
 // low stone parapets wherever a street meets the river or a canal
-function embankments(mat,cap,rail){const MAP=C.build(),op=c=>'.pq='.includes(c||'#'),a=[],b=[];
-  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(MAP[y][x]!=='W')continue;for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){if(!op(MAP[y+dy][x+dx]))continue;const cx=x+.5+dx*.46,cz=y+.5+dy*.46;a.push([cx,cz,dx?0:1]);}}
+function embankments(mat,cap,rail){const MAP=stato.C.build(),op=c=>'.pq='.includes(c||'#'),a=[],b=[];
+  for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(MAP[y][x]!=='W')continue;for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){if(!op(MAP[y+dy][x+dx]))continue;const cx=x+.5+dx*.46,cz=y+.5+dy*.46;a.push([cx,cz,dx?0:1]);}}
   if(rail){const iron=M(0x1a2620,.5);for(const [cx,cz,flat]of a){const g=prop(cx,cz);g.add(box(flat?1.04:.16,.07,flat?.16:1.04,cap,0,.035,0),box(flat?1.04:.03,.025,flat?.03:1.04,iron,0,.3,0));for(let i=0;i<4;i++)g.add(box(.028,.25,.028,iron,flat?-.39+i*.26:0,.185,flat?0:-.39+i*.26))}return}
   for(const [cx,cz,flat]of a){WORLD.add(box(flat?1.04:.14,.3,flat?.14:1.04,mat,cx,.15,cz),box(flat?1.04:.2,.05,flat?.2:1.04,cap,cx,.32,cz))}}
 // river and canals: one moving sheet laid over the water cells
-function riverSheet(col,skip){const MAP=C.build(),pos=[],uv=[],idx=[];let n=0;
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(MAP[y][x]!=='W'||(skip&&skip(x,y)))continue;pos.push(x,.02,y+1,x+1,.02,y+1,x+1,.02,y,x,.02,y);uv.push(x/3,-(y+1)/3,(x+1)/3,-(y+1)/3,(x+1)/3,-y/3,x/3,-y/3);idx.push(n,n+1,n+2,n,n+2,n+3);n+=4}
+function riverSheet(col,skip){const MAP=stato.C.build(),pos=[],uv=[],idx=[];let n=0;
+  for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){if(MAP[y][x]!=='W'||(skip&&skip(x,y)))continue;pos.push(x,.02,y+1,x+1,.02,y+1,x+1,.02,y,x,.02,y);uv.push(x/3,-(y+1)/3,(x+1)/3,-(y+1)/3,(x+1)/3,-y/3,x/3,-y/3);idx.push(n,n+1,n+2,n,n+2,n+3);n+=4}
   if(!n)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const t=T3(WATER).clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;
   const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({map:t,color:col,specular:0xfff0d0,shininess:80,emissive:0x0a2a30,emissiveIntensity:.4}));m.receiveShadow=true;
@@ -143,11 +152,11 @@ function romaExtra(){riverSheet(0x8fd0c0,(x,y)=>x>=45&&y>=14&&y<=16);const tr=M(
    const g=prop(42.5,47);g.add(box(3.5,.24,.42,st,0,2.12,0));pediment(g,0,2.22,0,3.5,.6,st)}
 }
 // the Duomo a little smaller, so that a street runs along each of its flanks (inside buildMilano3d: the player's collisions are read afterwards)
-{const o=buildMilano3d;buildMilano3d=()=>{o();if(DUOMO)DUOMO.g.scale.setScalar(.78)}}
+{const o=stato.buildMilano3d;stato.buildMilano3d=()=>{o();if(DUOMO)DUOMO.g.scale.setScalar(.78)}}
 // where the road or the tram rails reach the edge of the town they go into an underpass, not into a house
 function underpass(z0,z1,h,label,off=1.16){const st=M(0xb9b2a4),black=new THREE.MeshBasicMaterial({color:0x07060a}),w=z1-z0,zc=(z0+z1)/2;
   const plate=new THREE.MeshBasicMaterial({map:LBL(label,128,24,'#1a3a8a','#ffffff',16)});
-  for(const [x,d]of[[off,1],[MW-off,-1]]){const g=new THREE.Group();g.position.set(x,0,zc);g.rotation.y=d*Math.PI/2;WORLD.add(g);
+  for(const [x,d]of[[off,1],[stato.MW-off,-1]]){const g=new THREE.Group();g.position.set(x,0,zc);g.rotation.y=d*Math.PI/2;WORLD.add(g);
     g.add(mesh(geo('up'+w+h,()=>new THREE.PlaneGeometry(w,h)),black,0,h/2,0),box(.22,h+.1,.2,st,-w/2-.11,(h+.1)/2,.08),box(.22,h+.1,.2,st,w/2+.11,(h+.1)/2,.08),box(w+.5,.46,.22,st,0,h+.23,.08),
       mesh(geo('upl'+w,()=>new THREE.PlaneGeometry(Math.min(w,1.9),.34)),plate,0,h+.23,.2))}}
 // an arch you can walk under: two piers on 'Z' cells, the vault and the attic above
@@ -158,7 +167,7 @@ function gate(xa,xb,z,d,h,mat,trim,top){const g=prop((xa+xb)/2,z),w=xb-xa,sp=w-1
   if(top==='sestiga'){for(const x of[-.5,-.25,0,.25,.5])g.add(box(.12,.24,.34,bronze,x,h+1.38,.1),box(.08,.22,.1,bronze,x,h+1.55,.28));statue(g,0,h+1.3,-.15,2.2,bronze);for(const x of[-w*.36,w*.36])statue(g,x,h+1.22,0,1.6,bronze)}
   else pediment(g,0,h+1.2,0,w*.7,.45,mat)}
 function lawn(x0,y0,x1,y1,skip){const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='#4f7a34';q.fillRect(0,0,128,128);for(let i=0;i<900;i++){q.fillStyle=['#5c8a3c','#44692c','#6a9444'][i%3];q.fillRect(Math.random()*128,Math.random()*128,2,3)}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;const mat=new THREE.MeshLambertMaterial({map:t});const MAP=C.build();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;const mat=new THREE.MeshLambertMaterial({map:t});const MAP=stato.C.build();
   const pos=[],uv=[],idx=[];let n=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(MAP[y][x]!=='q'||(skip&&skip(x,y)))continue;pos.push(x,.006,y+1,x+1,.006,y+1,x+1,.006,y,x,.006,y);uv.push(x/2,-(y+1)/2,(x+1)/2,-(y+1)/2,(x+1)/2,-y/2,x/2,-y/2);idx.push(n,n+1,n+2,n,n+2,n+3);n+=4}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;WORLD.add(m)}
 function milanoExtra(){const wh=M(0xece6da,.75),st=M(0xcfc4ac),br=M(0x9a4a30),dk=M(0x3a3026),roof=M(0x8a4a34);
@@ -183,7 +192,7 @@ function milanoExtra(){const wh=M(0xece6da,.75),st=M(0xcfc4ac),br=M(0x9a4a30),dk
 // Piazza del Plebiscito as everybody knows it, Gesu Nuovo and the Duomo
 function plebiscito(){const wh=M(0xe8e2d4,.75),st=M(0xc8c0ae),lead=std(0x9aa4ac,.45,.5),pip=M(0x6a645c);
   const P=t=>[12-5*Math.cos(t),31.5+6.5*Math.sin(t)],P2=t=>[12-5.75*Math.cos(t),31.5+7.25*Math.sin(t)],N=13;
-  {const MAP=C.build(),slab=M(0x8f8a80);for(let y=23;y<=39;y++)for(let x=4;x<12;x++)if(MAP[y][x]==='Z')WORLD.add(box(1,.03,1,slab,x+.5,.015,y+.5))}
+  {const MAP=stato.C.build(),slab=M(0x8f8a80);for(let y=23;y<=39;y++)for(let x=4;x<12;x++)if(MAP[y][x]==='Z')WORLD.add(box(1,.03,1,slab,x+.5,.015,y+.5))}
   for(const s of[-1,1])for(let i=0;i<=N;i++){const t=s*(.5+(Math.PI/2-.5)*i/N);
     for(const Q of[P,P2]){const [x,z]=Q(t),g=prop(x,z);g.add(cyl(.11,.14,2.3,wh,0,1.2,0,10),box(.34,.1,.34,st,0,.05,0),box(.34,.12,.34,st,0,2.4,0))}
     if(i<N){const t2=s*(.5+(Math.PI/2-.5)*(i+1)/N),a=P(t),b=P(t2),c=P2(t),d=P2(t2),x=(a[0]+b[0]+c[0]+d[0])/4,z=(a[1]+b[1]+c[1]+d[1])/4,len=Math.hypot(d[0]-c[0],d[1]-c[1])+.12,g=prop(x,z);g.rotation.y=-Math.atan2(d[1]-c[1],d[0]-c[0]);
@@ -230,5 +239,6 @@ function weldMonuments(made){const bins=new Map(),v=new THREE.Vector3();WORLD.up
     for(const [name,size]of[['position',3],['normal',3],['uv',2],...(list[0].material.vertexColors?[['color',3]]:[])]){const arr=new Float32Array(n*size);let at=0;
       for(const g of gs){if(g.attributes[name])arr.set(g.attributes[name].array,at);at+=g.attributes.position.count*size}out.setAttribute(name,new THREE.BufferAttribute(arr,size))}
     const w=new THREE.Mesh(out,list[0].material);w.castShadow=list[0].castShadow;w.receiveShadow=list[0].receiveShadow;WORLD.add(w);for(const o of list)o.removeFromParent();gs.forEach(g=>g.dispose())}}
-{const bw=buildWorld;buildWorld=function(){bw();if(MON[C.id]){const had=new Set(WORLD.children);MON[C.id]();weldMonuments(WORLD.children.filter(o=>!had.has(o)))}}}
+{const bw=stato.buildWorld;stato.buildWorld=function(){bw();if(MON[stato.C.id]){const had=new Set(WORLD.children);MON[stato.C.id]();weldMonuments(WORLD.children.filter(o=>!had.has(o)))}}}
+}
 }

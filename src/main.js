@@ -1,0 +1,57 @@
+import * as m0 from './motore/00-base.js';
+import * as m1 from './motore/01-opzioni.js';
+import * as m2 from './motore/02-grafica-2d.js';
+import * as m3 from './citta/bologna-napoli/01-dati.js';
+import * as m4 from './citta/milano/01-dati.js';
+import * as m5 from './motore/03-voci.js';
+import * as m6 from './citta/roma/01-dati.js';
+import * as m7 from './citta/palermo/01-dati.js';
+import * as m8 from './citta/venezia/01-dati.js';
+import * as m9 from './motore/03b-carica-mappa.js';
+import * as m10 from './motore/04-stato-audio-input.js';
+import * as m11 from './motore/05-logica.js';
+import * as m12 from './motore/06-render-base.js';
+import * as m13 from './citta/napoli/02-3d.js';
+import * as m14 from './motore/07-nemici-3d.js';
+import * as m15 from './citta/milano/02-3d.js';
+import * as m16 from './citta/roma/02-3d.js';
+import * as m17 from './citta/palermo/02-3d.js';
+import * as m18 from './citta/venezia/02-3d.js';
+import * as m19 from './motore/08-ciclo.js';
+import * as m20 from './citta/piante/01-comune.js';
+import * as m21 from './motore/09-architetture.js';
+import * as m22 from './citta/bologna/01-pianta.js';
+import * as m23 from './citta/napoli/03-pianta.js';
+import * as m24 from './citta/milano/03-pianta.js';
+import * as m25 from './citta/roma/03-pianta.js';
+import * as m26 from './citta/palermo/03-pianta.js';
+import * as m27 from './citta/venezia/03-pianta.js';
+import * as m28 from './motore/10-gabbiano-menu.js';
+import * as m29 from './motore/11-grafica.js';
+import * as m30 from './motore/12-collisioni.js';
+import * as m31 from './motore/13-casualita.js';
+import * as m32 from './motore/14-caricamento.js';
+import * as m33 from './motore/15-ottimizzazione.js';
+import * as m34 from './citta/cagliari/01-dati.js';
+import * as m35 from './citta/cagliari/02-3d.js';
+import * as m36 from './citta/bologna/02-studenti-montagnola.js';
+import * as m37 from './citta/firenze/01-dati.js';
+import * as m38 from './citta/firenze/02-3d.js';
+import * as m39 from './citta/torino/01-dati.js';
+import * as m40 from './citta/torino/02-3d.js';
+import * as m41 from './citta/bari/01-dati.js';
+import * as m42 from './citta/bari/02-3d.js';
+import * as m43 from './motore/16-difficolta.js';
+import * as m44 from './motore/17-passanti.js';
+import * as m45 from './citta/venezia/04-gondoliere.js';
+import * as m46 from './motore/18-scritte-muri.js';
+import * as m47 from './motore/19-grafica-2.js';
+import * as m48 from './motore/20-monumenti.js';
+import * as m49 from './citta/torino/03-menu.js';
+
+// the order matters: each part builds on the ones above it
+const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,m43,m44,m45,m46,m47,m48,m49];
+{
+  for(const p of parts)p.prepara?.();
+  for(const p of parts)p.avvia?.();
+}
