@@ -15,6 +15,8 @@ furnish(CITIES.pa,{seed:505,props:{views:[[24,31,-1.57],[19,13,-1.57],[14,39,-1.
     pret:[31,30],seaX:52,lum:[29,33,37],apes:[[34,13,0],[13,39,0]],expo:.9,sunI:2.6,hemiI:1.35,fogC:0xe4d2b4,
   build(){const {m,set,rect,street,portico}=pen();
     rect(12,2,25,7,'T');set(18,7,'X');set(19,7,'X');rect(12,8,26,14,'q');            // Teatro Massimo and Piazza Verdi
+    // the model is narrower than its cells: where the street looks open you can walk, down both sides and into the front corners
+    rect(12,2,12,7,'q');rect(25,2,25,7,'q');set(13,7,'q');set(24,7,'q');
     rect(23,14,25,45);                                                                // Via Maqueda
     rect(1,22,50,22,'.');rect(1,23,50,24,'=');rect(1,25,50,25,'.');                   // Corso Vittorio Emanuele, the Cassaro
     for(const [x,y]of[[22,21],[26,21],[22,26],[26,26]])set(x,y,'.');                  // the four chamfered corners of the Quattro Canti
