@@ -17,5 +17,12 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`
 (prima di `motore/16-difficolta.js`, come le ultime aggiunte).
 
+## Modelli e voci
+
+Il gioco scarica i modelli compressi di `models/` e le voci della sola città (`models/voci-<città>.json`).
+Gli originali stanno in `modelli-originali/`, che non va sul sito.
+Dopo aver aggiunto o rigenerato un modello, mettilo in chiaro in `models/` (le voci: aggiungile a
+`modelli-originali/voci.json`) e lancia `sh strumenti/comprimi.sh`. La decodifica è in `src/motore/03c-modelli.js`.
+
 `sculta/` contiene i modelli 3D e le voci, con i loro generatori.
 La vecchia catena di modifiche è nella storia di questo ramo (commit 76fd568).

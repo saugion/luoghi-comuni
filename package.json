@@ -2,6 +2,11 @@
   "name": "luoghi-comuni",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node strumenti/build.mjs" },
-  "devDependencies": { "vite": "^8.4.5" }
+  "scripts": {
+    "build": "node strumenti/build.mjs"
+  },
+  "devDependencies": {
+    "meshoptimizer": "^1.3.0",
+    "vite": "^8.4.5"
+  }
 }

@@ -1,3 +1,4 @@
+import {spacchetta} from '../../motore/03c-modelli.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {OPT, rnd} from '../../motore/01-opzioni.js';
@@ -209,7 +210,7 @@ function veSouvModel(k,c){const g=new THREE.Group(),cols=[0xe83a6a,0x3a8ae8,0x3a
 const GLBP={};
 
 export async function preloadGLB(names){try{const {GLTFLoader}=await import('./three/GLTFLoader.js');const L=new GLTFLoader();
-  const toGLB=j=>{const u=j.buffers&&j.buffers[0]&&j.buffers[0].uri;let bin=new Uint8Array(0);if(u&&u.startsWith('data:')){const b=atob(u.slice(u.indexOf(',')+1));bin=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bin[i]=b.charCodeAt(i);delete j.buffers[0].uri}
+  const toGLB=j=>{const u=j.buffers&&j.buffers[0]&&j.buffers[0].uri;let bin=j.lc?spacchetta(j):new Uint8Array(0);if(u&&u.startsWith('data:')){const b=atob(u.slice(u.indexOf(',')+1));bin=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bin[i]=b.charCodeAt(i);delete j.buffers[0].uri}
     const js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);
     dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
     dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);return out.buffer};

@@ -16,9 +16,10 @@ export const nap=ms=>new Promise(r=>setTimeout(r,ms));
 
 export const cityGLB=(id,tick)=>{let n=0;const L=CGLB[id];return Promise.all(L.map(k=>preloadGLB([k]).then(()=>tick&&tick(++n/L.length))))};
 
-let VOXP=null;
+// each city brings its own voices too; they add up in stato.VCLIP as cities are visited
+const VOXP={};
 
-export const loadVoices=()=>VOXP||(VOXP=fetch('./models/voci.json').then(r=>r.ok?r.json():null).then(j=>{stato.VCLIP=j}).catch(()=>{VOXP=null}));
+export const loadVoices=id=>VOXP[id]||(VOXP[id]=fetch(`./models/voci-${id}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{stato.VCLIP={...stato.VCLIP,...j}}).catch(()=>{delete VOXP[id]}));
 
 export let wanted=null;
 
@@ -32,5 +33,5 @@ export function avvia(){
   stato.start=async id=>{initAudio();id=id||stato.C.id;if(wanted===id)return;wanted=id;const tick=k=>{if(wanted===id)bar.firstChild.style.transform=`scaleX(${k})`};
     if(stato.state==='menu'){tick(0);bar.lastChild.textContent=`Carico ${document.querySelector(`.city[data-city=${id}] .cn`).textContent.replace(' 3D','')}…`;bar.classList.remove('hide')}
     await cityGLB(id,tick);if(wanted!==id)return;if(stato.state==='menu')await nap(60);if(wanted!==id)return;   // let the bar show before the city is built
-    if(!RND)boot3d(id);wanted=null;bar.classList.add('hide');start0(id);loadVoices()}}
+    if(!RND)boot3d(id);wanted=null;bar.classList.add('hide');start0(id);loadVoices(id)}}
 }
