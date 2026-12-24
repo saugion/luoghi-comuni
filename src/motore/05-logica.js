@@ -30,7 +30,7 @@ function shoot(){if(P.ammo<=0){if(P.cd<=0){snd(120,.08,'triangle',.1);P.cd=.35;s
   const c=cam();let best=null,bs=1e9;
   for(const f of foes){if(f.dead||f.hid)continue;const sx=f.x-P.x,sy=f.y-P.y,d=Math.hypot(sx,sy);if(d>16)continue;let da=Math.atan2(sy,sx)-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));
     if(Math.abs(da)<Math.max(.07,.32/d)+.05&&los(P.x,P.y,f.x,f.y)){const sc=Math.abs(da)*3+d*.05;if(sc<bs){bs=sc;best=f}}}
-  const sp=13,z0=.42+(P.jz||0);let vx=c.dx*sp,vy=c.dy*sp,vz=0;
+  const sp=13,z0=.42+(P.jz||0);let vx=c.dx*sp,vy=c.dy*sp,vz=Math.tan(P.pitch||0)*sp;   // with no target the shot goes where you look
   if(best){const tz=best.z+best.hs*.5,dx=best.x-P.x,dy=best.y-P.y,d=Math.hypot(dx,dy);vx=dx/d*sp;vy=dy/d*sp;vz=(tz-z0)/d*sp;best.awake=true}
   // the view follows a shot that goes up (drones, birds, windows): the eye is at .5
   const tz=best?best.z+best.hs*.5:0;P.aim=tz>.8?Math.max(0,Math.min(.6,Math.atan2(tz-.5-(P.jz||0),Math.hypot(best.x-P.x,best.y-P.y)))):0;P.aimT=.7;
@@ -49,8 +49,11 @@ function update(dt){
   if(gp){const dzv=(x,y)=>{const m=Math.hypot(x,y);if(m<.18)return[0,0];const k=Math.min(1,(m-.18)/.82)/m;return[x*k,y*k]};const [lx,ly]=dzv(gp.axes[0]||0,gp.axes[1]||0),[rx]=dzv(gp.axes[2]||0,gp.axes[3]||0);
     fwd-=ly;str+=lx;turn+=Math.sign(rx)*Math.abs(rx)**1.5*1.3;const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;stato.gpFire=b(7)||b(0)||b(5);if(b(9)&&!stato.gpPause){stato.gpPause=true;pause(true)}else if(!b(9))stato.gpPause=false}
   P.a+=turn*2.6*dt+stato.mouseDX*.0035;stato.mouseDX=0;
+  // up and down by hand (finger or mouse); the view stays there until you walk again
+  P.lookT=(P.lookT||0)-dt;if(stato.mouseDY){P.look=P.pitch=Math.max(-.6,Math.min(.6,(P.pitch||0)+stato.mouseDY*.005));P.lookT=.4;stato.mouseDY=0}
+  else if(P.look&&P.lookT<=0&&Math.hypot(fwd,str)>.15)P.look=Math.abs(P.look)<.005?0:P.look*Math.exp(-dt*5);
   // up quickly, back to level gently once the shooting up is over
-  P.aimT=(P.aimT||0)-dt;{const g=P.aimT>0?P.aim:0;P.pitch=(P.pitch||0)+(g-(P.pitch||0))*(1-Math.exp(-dt*(g>(P.pitch||0)?9:4)))}
+  P.aimT=(P.aimT||0)-dt;if(P.lookT<=0){const g=P.aimT>0&&P.aim?P.aim:P.look||0;P.pitch=(P.pitch||0)+(g-(P.pitch||0))*(1-Math.exp(-dt*(g>(P.pitch||0)?9:4)))}
   const sp=3.4*dt*(P.slow||1);let mx=(c.dx*fwd-c.dy*str)*sp,my=(c.dy*fwd+c.dx*str)*sp;const ml=Math.hypot(mx,my);if(ml>sp){mx*=sp/ml;my*=sp/ml}
   stato.tryMove(P,mx,my,.22,false);if(ml>0){const ob=P.bob;P.bob+=dt*10;if(((ob/Math.PI)|0)!==((P.bob/Math.PI)|0)){const t=stato.FT[(P.y|0)*stato.MW+(P.x|0)];if(t===1||t===2)snd(1400,.03,'square',.018);else{noise(.05,.05,700,200);snd(140,.04,'triangle',.05)}}}
   if(ml>0){const fx=P.x+Math.sign(mx)*.4,fy=P.y+Math.sign(my)*.4;if(cell(fx,P.y)==='X'||cell(P.x,fy)==='X'){if(stato.doorOpen)return finish(true);if(stato.msgT<=0)stato.say(`Porta chiusa: trova ancora ${need-stato.coll} ${stato.C.col.many}`,1.8)}}

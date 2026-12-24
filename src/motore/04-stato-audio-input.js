@@ -179,6 +179,7 @@ intensity=0;
 stato.intensityT=0;
 setInterval(musicTick,25);
 stato.mouseDX=0;
+stato.mouseDY=0;
 stato.stick=null;
 look=null;
 stato.fireHeld=false;
@@ -186,7 +187,7 @@ addEventListener('keydown',e=>{K[e.code]=true;if(e.code==='KeyM')showMap=!showMa
 addEventListener('keyup',e=>K[e.code]=false);
 cv.addEventListener('mousedown',e=>{if(stato.state!=='play'||document.body.classList.contains('touch'))return;if(document.pointerLockElement!==cv){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(_){}}stato.fireHeld=true;stato.fireTap=true});
 addEventListener('mouseup',()=>{if(!document.body.classList.contains('touch'))stato.fireHeld=false});
-addEventListener('mousemove',e=>{if(document.pointerLockElement===cv)stato.mouseDX+=e.movementX});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){stato.mouseDX+=e.movementX;stato.mouseDY-=e.movementY}});
 stickEl=$('stick');
 knobEl=$('knob');
 fireEl=$('fire');
@@ -196,9 +197,10 @@ addEventListener('touchstart',e=>{document.body.classList.add('touch');if(stato.
   // only the lower left corner is the joystick: a finger anywhere else turns the view without moving
   for(const t of e.changedTouches){if(t.target===fireEl)continue;
   if(t.clientX<innerWidth/2&&t.clientY>innerHeight/2&&!stato.stick){stato.stick={id:t.identifier,x0:t.clientX,y0:t.clientY,dx:0,dy:0};stickEl.style.display=knobEl.style.display='block';stickEl.style.left=knobEl.style.left=t.clientX+'px';stickEl.style.top=knobEl.style.top=t.clientY+'px'}
-  else if(!look)look={id:t.identifier,x:t.clientX}}e.preventDefault()},{passive:false});
+  else if(!look)look={id:t.identifier,x:t.clientX,y:t.clientY}}e.preventDefault()},{passive:false});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(stato.stick&&t.identifier===stato.stick.id){let dx=t.clientX-stato.stick.x0,dy=t.clientY-stato.stick.y0;const m=Math.hypot(dx,dy),R=55;if(m>R){dx*=R/m;dy*=R/m}stato.stick.dx=dx/R;stato.stick.dy=dy/R;knobEl.style.left=stato.stick.x0+dx+'px';knobEl.style.top=stato.stick.y0+dy+'px'}
-  else if(look&&t.identifier===look.id){stato.mouseDX+=(t.clientX-look.x)*2.2;look.x=t.clientX}}if(stato.state==='play')e.preventDefault()},{passive:false});
+  else if(look&&t.identifier===look.id){const dx=t.clientX-look.x,dy=look.y-t.clientY;stato.mouseDX+=dx*2.2;look.x=t.clientX;look.y=t.clientY;
+    if(Math.abs(dy)>Math.abs(dx)*.5)stato.mouseDY+=dy/* a wobbly sideways swipe does not tilt */}}if(stato.state==='play')e.preventDefault()},{passive:false});
 addEventListener('touchend',tend);
 addEventListener('touchcancel',tend);
 fireEl.addEventListener('touchstart',e=>{stato.fireHeld=true;stato.fireTap=true;e.preventDefault();e.stopPropagation()},{passive:false});

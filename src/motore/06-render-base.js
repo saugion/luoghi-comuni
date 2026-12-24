@@ -50,7 +50,9 @@ export function init3d(){
   PLIGHT=new THREE.PointLight(0xffc48a,1.6,4.5,1.4);SCN.add(PLIGHT);MUZ=new THREE.PointLight(0xffd27a,0,7,1.4);SCN.add(MUZ);
   const sky=new THREE.CylinderGeometry(60,60,90,48,1,true);SKYM=new THREE.Mesh(sky,new THREE.MeshBasicMaterial({map:stato.skyTex(SKY),side:THREE.BackSide,fog:false,depthWrite:false}));SKYM.renderOrder=-1;SCN.add(SKYM);
   // the lid of the sky: the view tilts up after high shots, and above the cylinder there was nothing
-  {const g=new THREE.ConeGeometry(60,30,48,1,true),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,.999);const lid=new THREE.Mesh(g,SKYM.material);lid.position.y=60;lid.renderOrder=-1;SKYM.add(lid)}
+  {const g=new THREE.ConeGeometry(60,30,48,1,true),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.5,.999);   // one plain colour, no stars stretched into rays
+   // the top of the sky is farther than the camera's far plane: pin its depth so it is never cut away
+   SKYM.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z=gl_Position.w*.9999;')};const lid=new THREE.Mesh(g,SKYM.material);lid.position.y=60;lid.renderOrder=-1;lid.frustumCulled=SKYM.frustumCulled=false;SKYM.add(lid)}
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(900*3),3));pg.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(900*3),3));
   PTS=new THREE.Points(pg,new THREE.PointsMaterial({size:.085,map:GLOWT(),alphaTest:.35,vertexColors:true,sizeAttenuation:true,fog:true}));PTS.frustumCulled=false;PTS.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <logdepthbuf_vertex>','gl_PointSize=min(gl_PointSize,16.);\n#include <logdepthbuf_vertex>')};SCN.add(PTS);
   GSCN=new THREE.Scene();GCAM=new THREE.PerspectiveCamera(55,1,.01,10);GSCN.add(new THREE.HemisphereLight(0xffe8d4,0x4a2c20,1.1));const gl=new THREE.DirectionalLight(0xfff0d8,2);gl.position.set(1,2,1.5);GSCN.add(gl);
