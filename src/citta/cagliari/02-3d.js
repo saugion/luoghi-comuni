@@ -2,8 +2,8 @@ import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {OPT} from '../../motore/01-opzioni.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
-import {VBUF, b64ab, talk, frase} from '../../motore/03-voci.js';
-import {P, foes, items, obs, cell, covered, AC, SFX, noise, N4} from '../../motore/04-stato-audio-input.js';
+import {talk, frase, riproduci} from '../../motore/03-voci.js';
+import {P, foes, items, obs, cell, covered, noise, N4} from '../../motore/04-stato-audio-input.js';
 import {RND, GSCN, GUN, WORLD, lam, T3, glbStatic, LBL, geo, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
 import {std, mesh, sphG} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
@@ -60,10 +60,8 @@ function buildMur(){MUR=new THREE.Group();for(let n=0;n<6;n++){const h=caHand(n)
 // ---- the voice of the murra: its own channel, so it never silences the others
 const CASH={2:'Dus!',3:'Tres!',4:'Cuatru!',5:'Cincu!',6:'Ses!',7:'Seti!',8:'Otu!',9:'Noi!',10:'Murra!'};
 
-let CAEND=0;
 
-function murSay(n){if(!OPT.voci||!OPT.audio||!AC||!stato.VCLIP)return;const k=CASH[n];if(!stato.VCLIP[k])return;const go=b=>{if(!b)return;VBUF[k]=b;if(AC.currentTime<CAEND)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=1.1;s.connect(g);g.connect(SFX);s.start();CAEND=AC.currentTime+Math.max(.42,b.duration)};
-  if(VBUF[k])go(VBUF[k]);else{const p=AC.decodeAudioData(b64ab(stato.VCLIP[k]),go,()=>{});if(p&&p.catch)p.catch(()=>{})}}
+const murSay=n=>{if(OPT.voci&&OPT.audio)riproduci(CASH[n],{gain:1.1,duck:false})};
 
 // the two Pisan towers of Castello: three sides of white stone, the fourth open with its wooden galleries
 function caTower(h,eleph){const g=new THREE.Group(),st=std(0xe6d8b0,.9),edge=std(0xf2e8c8,.85),wood=std(0x5a3418,.8),dark=std(0x2a1c10,.95);

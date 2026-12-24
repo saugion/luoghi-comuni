@@ -11,7 +11,7 @@ def say(t):
     t=t.replace(a,b)
   return t
 V={'mv':('mb-it3',178,70,'highpass=f=110,acompressor=threshold=-16dB:ratio=3,volume=1.9'),
-   'am':('mb-it3',190,92,'highpass=f=140,acompressor=threshold=-16dB:ratio=4,volume=1.9'),
+   'am':('mb-it3',190,55,'highpass=f=140,acompressor=threshold=-16dB:ratio=4,volume=1.9'),
    'gd':('mb-it3',140,38,'highpass=f=70,aecho=0.8:0.5:60:0.15,acompressor=threshold=-18dB:ratio=3,volume=1.8'),
    'mo':('mb-it4',130,62,'highpass=f=120,aecho=0.8:0.4:35:0.12,acompressor=threshold=-16dB:ratio=3,volume=1.8')}
 out=json.load(open(OUT))

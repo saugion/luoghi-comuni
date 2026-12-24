@@ -32,6 +32,6 @@ export function avvia(){
 #ld.hide{display:none}#ld i{position:absolute;inset:0;background:#d8622a;transform-origin:0 50%;transform:scaleX(0);transition:transform .2s}#ld span{position:relative}`;document.head.appendChild(css);document.body.appendChild(bar);
   stato.start=async id=>{initAudio();id=id||stato.C.id;if(wanted===id)return;wanted=id;const tick=k=>{if(wanted===id)bar.firstChild.style.transform=`scaleX(${k})`};
     if(stato.state==='menu'){tick(0);bar.lastChild.textContent=`Carico ${document.querySelector(`.city[data-city=${id}] .cn`).textContent.replace(' 3D','')}…`;bar.classList.remove('hide')}
-    await cityGLB(id,tick);if(wanted!==id)return;if(stato.state==='menu')await nap(60);if(wanted!==id)return;   // let the bar show before the city is built
-    if(!RND)boot3d(id);wanted=null;bar.classList.add('hide');start0(id);loadVoices(id)}}
+    loadVoices(id);await cityGLB(id,tick);if(wanted!==id)return;if(stato.state==='menu')await nap(60);if(wanted!==id)return;   // let the bar show before the city is built
+    if(!RND)boot3d(id);wanted=null;bar.classList.add('hide');start0(id)}}
 }

@@ -12,7 +12,7 @@ def say(t):
   return t
 V={'mf':('mb-it3',120,18,'highpass=f=60,aecho=0.8:0.4:40:0.1,acompressor=threshold=-18dB:ratio=3,volume=1.8'),
    'pc':('mb-it3',165,42,'highpass=f=90,acompressor=threshold=-16dB:ratio=3,volume=1.8'),
-   'mt':('mb-it3',195,95,'highpass=f=150,acompressor=threshold=-16dB:ratio=4,volume=1.9'),
+   'mt':('mb-it3',195,55,'highpass=f=150,acompressor=threshold=-16dB:ratio=4,volume=1.9'),
    'tx':('mb-it3',185,55,'highpass=f=120,acompressor=threshold=-16dB:ratio=4,volume=1.9')}
 out=json.load(open(OUT))
 for who,lines in [('mf',mf),('pc',pc),('mt',mt),('tx',tx)]:

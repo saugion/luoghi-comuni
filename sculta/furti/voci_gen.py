@@ -13,7 +13,7 @@ LINES=[
    ["Selfie fatto, mo' se paga!","Cesare nun fa sconti","Senza scontrino, è tradizione antica"]),
   (voice('mb-it3',165,42,90),                                           # Palermo, picciotto
    ["È 'na tassa di quartiere, cumpà","Pi' la festa d'a santuzza, offri!","Paga e stai sereno"]),
-  (voice('mb-it3',190,92,140,ratio=4),                                  # Venezia, street seller
+  (voice('mb-it3',190,55,140,ratio=4),                                  # Venezia, street seller
    ["Selfie stick in omaggio, paga solo il resto!","Amico, oggi offri tu!","Prezzo speciale: tutto quello che hai!"]),
   (voice('mb-it3',185,60,90),                                           # Firenze, leather seller
    ["L'è vera pelle, te lo giuro sulla mi' nonna!","Un portafoglio? Tanto ti resta vòto!","Sconto fiorentino: paghi doppio!"]),

@@ -4,9 +4,9 @@ H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);OUT=H+'/../../
 from linee import VL,say
 V={('bo','m'):('mb-it3',185,70,'highpass=f=110,flanger=delay=2:depth=3:speed=2,acompressor=threshold=-16dB:ratio=3,volume=1.9'),
    ('bo','d'):('mb-it3',160,40,'highpass=f=280,lowpass=f=3600,acompressor=threshold=-18dB:ratio=4,volume=2.1'),
-   ('na','s'):('mb-it3',205,88,'highpass=f=140,acompressor=threshold=-16dB:ratio=4,volume=1.9'),
+   ('na','s'):('mb-it3',205,55,'highpass=f=140,acompressor=threshold=-16dB:ratio=4,volume=1.9'),
    ('na','w'):('mb-it3',145,28,'highpass=f=70,aecho=0.8:0.4:30:0.12,acompressor=threshold=-18dB:ratio=3,volume=1.9'),
-   ('na','r'):('mb-it4',175,60,'highpass=f=120,aecho=0.8:0.5:60:0.2,acompressor=threshold=-16dB:ratio=3,volume=1.9')}
+   ('na','r'):('mb-it3',175,40,'highpass=f=120,aecho=0.8:0.5:60:0.2,acompressor=threshold=-16dB:ratio=3,volume=1.9')}
 out=json.load(open(OUT));n=0
 for city,d in VL.items():
   for who,lines in d.items():

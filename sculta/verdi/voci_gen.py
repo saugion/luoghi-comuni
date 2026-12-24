@@ -3,7 +3,7 @@ import subprocess,json,base64,re,os,tempfile
 H=os.path.dirname(os.path.abspath(__file__));OUT=H+'/../../models/voci.json';T=tempfile.mkdtemp()
 S=open(H+'/verdi.js').read();Q=r"'((?:[^'\\]|\\.)*)'"
 def arr(k): return [x.replace('’',"'") and x for x in re.findall(Q,re.search(r'\n  '+k+r':\[(.*?)\][,}]',S,re.S).group(1))]
-V={'su':('mb-it3',155,70),'sl':('mb-it3',170,60),'fz':('mb-it4',125,30)}
+V={'su':('mb-it3',155,70),'sl':('mb-it3',170,60),'fz':('mb-it3',125,30)}
 F={'su':'highpass=f=90,vibrato=f=4:d=0.25,acompressor=threshold=-16dB:ratio=3,volume=1.9',
    'sl':'highpass=f=100,aecho=0.8:0.5:40:0.18,acompressor=threshold=-16dB:ratio=3,volume=1.9',
    'fz':'highpass=f=70,tremolo=f=6:d=0.2,acompressor=threshold=-18dB:ratio=3,volume=2.0'}
