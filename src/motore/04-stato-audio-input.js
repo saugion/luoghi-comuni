@@ -23,7 +23,7 @@ function newGame(){
   items=stato.C.pick.map(([k,x,y])=>({k,x:x+.5,y:y+.5}));for(const [x,y] of stato.C.col.pts)items.push({k:'q',x:x+.5,y:y+.5});
   stato.NPCS=(stato.C.npcs||[]).map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,u:(i*.37)%1,dir:1,pause:0,x:x0,y:y0}));stato.CARS=[];if(stato.C.lanes)stato.C.lanes.forEach((L,li)=>{for(let k=0;k<4;k++)stato.CARS.push({lane:li,y:L.y,dir:L.dir,x:L.dir>0?2+k*(stato.MW-3)/4:stato.MW-3-k*(stato.MW-3)/4,v:3,vmax:2.6+Math.random()*3.2,type:pick(stato.C.carTypes||['taxi','suv','panda','lambo','taxi','panda']),on:true,honk:0})});
   obs=[];const ob=(k,x,y,r,hs,ws,z=0)=>obs.push({k,x,y,r,hs,ws,z});stato.C.obs(ob);
-  stato.shots=[];stato.bolts=[];stato.parts=[];stato.kills=0;total=foes.length;need=stato.C.col.pts.length;stato.coll=0;stato.doorOpen=false;
+  stato.shots=[];stato.bolts=[];stato.parts=[];stato.kills=0;total=foes.length;stato.total=()=>total;need=stato.C.col.pts.length;stato.coll=0;stato.doorOpen=false;
   tram={x:-10,dir:1,on:false,t:6,bell:false};VES={t:11,warned:false,rocks:[],glow:0};if(stato.C.onNew)stato.C.onNew();t0=performance.now();FLOW.cell=-1;bakeLight();buildFlow();if(RND){if(WORLDC!==stato.C.id)stato.buildWorld();stato.buildEnts()}stato.trauma=0;updHud();for(const k in prevHud)delete prevHud[k];
 }
 

@@ -1,3 +1,4 @@
+import {secondi} from './21-cartolina.js';
 import {stato} from '../stato.js';
 import {$, W, F} from './00-base.js';
 import {OPT, rnd} from './01-opzioni.js';
@@ -5,7 +6,7 @@ import {BEH, ground} from '../citta/bologna-napoli/01-dati.js';
 import {pick} from '../citta/milano/01-dati.js';
 import {vlWake, talk} from './03-voci.js';
 import {WAKE} from './03b-carica-mappa.js';
-import {P, foes, items, obs, total, need, t0, tram, VES, isSolid, cell, covered, opaque, VDX, VDY, snd, noise, boom, burp, rumble, bell, K, stickEl, knobEl, updHud, addTrauma, hitStop, pause, buildFlow, flowStep} from './04-stato-audio-input.js';
+import {P, foes, items, obs, total, need, tram, VES, isSolid, cell, covered, opaque, VDX, VDY, snd, noise, boom, burp, rumble, bell, K, stickEl, knobEl, updHud, addTrauma, hitStop, pause, buildFlow, flowStep} from './04-stato-audio-input.js';
 import {honk} from '../citta/milano/02-3d.js';
 import {vespaHorn} from '../citta/palermo/02-3d.js';
 
@@ -140,11 +141,11 @@ function update(dt){
   if(stato.msgT>0){stato.msgT-=dt;if(stato.msgT<=0)$('msg').style.opacity=0}
 }
 
-function finish(win){stato.state='end';$('lowhp').classList.remove('on');stato.fireHeld=false;stato.stick=null;stickEl.style.display=knobEl.style.display='none';try{document.exitPointerLock()}catch(_){}
-  const s=Math.round((performance.now()-t0)/1000),tm=`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+function finish(win){if(stato.state==='end')return;stato.state='end';$('lowhp').classList.remove('on');stato.fireHeld=false;stato.stick=null;stickEl.style.display=knobEl.style.display='none';try{document.exitPointerLock()}catch(_){}
+  const s=secondi(),tm=`${s/60|0}:${String(s%60).padStart(2,'0')}`;
   $('endT').textContent=win?stato.C.txt.winT:'Abbattuto';
   $('endS').textContent=win?stato.C.txt.win(tm,stato.kills,total):stato.C.txt.lose(tm,stato.kills,total);
-  $('end').classList.remove('hide');snd(win?660:160,.6,'triangle',.15,win?400:-100)}
+  $('end').classList.remove('hide');stato.onFinish(win);snd(win?660:160,.6,'triangle',.15,win?400:-100)}
 
 function updCompass(){let tx,ty,label;if(stato.doorOpen){tx=stato.C.exit.x;ty=stato.C.exit.y;label=stato.C.exit.label}else{let best=null,bd=1e9;for(const f of items)if(f.k==='q'&&!f.got){const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;best=f}}if(!best){$('compass').style.display='none';return}tx=best.x;ty=best.y;label=stato.C.col.one}
   $('compass').style.display='flex';let a=Math.atan2(ty-P.y,tx-P.x)-P.a;$('arrow').style.transform=`rotate(${a-Math.PI/2}rad)`;
