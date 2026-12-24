@@ -30,7 +30,7 @@ function shoot(){if(P.ammo<=0){if(P.cd<=0){snd(120,.08,'triangle',.1);P.cd=.35;s
   const c=cam();let best=null,bs=1e9;
   for(const f of foes){if(f.dead||f.hid)continue;const sx=f.x-P.x,sy=f.y-P.y,d=Math.hypot(sx,sy);if(d>16)continue;let da=Math.atan2(sy,sx)-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));
     if(Math.abs(da)<Math.max(.07,.32/d)+.05&&los(P.x,P.y,f.x,f.y)){const sc=Math.abs(da)*3+d*.05;if(sc<bs){bs=sc;best=f}}}
-  const sp=13,z0=.42;let vx=c.dx*sp,vy=c.dy*sp,vz=0;
+  const sp=13,z0=.42+(P.jz||0);let vx=c.dx*sp,vy=c.dy*sp,vz=0;
   if(best){const tz=best.z+best.hs*.5,dx=best.x-P.x,dy=best.y-P.y,d=Math.hypot(dx,dy);vx=dx/d*sp;vy=dy/d*sp;vz=(tz-z0)/d*sp;best.awake=true}
   stato.shots.push({x:P.x+c.dx*.25,y:P.y+c.dy*.25,z:z0,vx,vy,vz,life:1.6,f:0});
   for(const f of foes)if(!f.dead&&!f.awake&&Math.hypot(f.x-P.x,f.y-P.y)<7)f.awake=true;
@@ -74,7 +74,7 @@ function update(dt){
       mode=(f.stun>0||f.chg>0||f.wind>0||(see&&d<2.6))?'hold':'path';
       if(f.stun>0)f.stun-=dt;
       else if(f.chg>0){f.chg-=dt;const v=(OPT.easy?5.4:6.6)*dt;if(!stato.tryMove(f,f.cx*v,f.cy*v,.25,false)){f.chg=0;f.stun=1.1;f.cd=1.5;noise(.25,.22,500,80);snd(90,.2,'sine',.15,-30);burst(f.x+f.cx*.3,f.y+f.cy*.3,.3,10,[0xff8a9aa8,0xff5a6a7a],1.5,.4);if(d<6)addTrauma(.12)}
-        else if(d<.75&&f.cd<=0){f.chg=0;f.cd=1.8;stato.hurtP(f.dmg,f.x,f.y,.55);for(let i=0;i<8;i++)stato.tryMove(P,f.cx*.1,f.cy*.1,.22,false);snd(120,.2,'square',.1,-60);stato.say(pick(stato.C.boarHit||['Travolto da un cinghiale!']),1.8)}}
+        else if(d<.75&&f.cd<=0&&!(P.jz>.1)){f.chg=0;f.cd=1.8;stato.hurtP(f.dmg,f.x,f.y,.55);for(let i=0;i<8;i++)stato.tryMove(P,f.cx*.1,f.cy*.1,.22,false);snd(120,.2,'square',.1,-60);stato.say(pick(stato.C.boarHit||['Travolto da un cinghiale!']),1.8)}}
       else if(f.wind>0){f.wind-=dt;if(f.wind<=0){f.chg=1.3;f.cx=dx/d;f.cy=dy/d;stato.grunt(1.2)}}
       else if(see&&f.cd<=0&&d<8&&d>1){f.wind=OPT.easy?.8:.6;stato.grunt(.7);noise(.5,.06,300,100)}
       else if(d<.8&&f.cd<=0){stato.hurtP(f.dmg*.5,f.x,f.y,.3);f.cd=1.3}}
