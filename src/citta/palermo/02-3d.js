@@ -51,7 +51,8 @@ let PRET=null;
 export let PSEA=null;
 
 function buildPalermo3d(){
-  TEATRO=glbStatic('teatro',/^(door_|glow_in)/);if(TEATRO){TEATRO.g.position.set(stato.C.teatro[0],0,stato.C.teatro[1]);WORLD.add(TEATRO.g);if(TEATRO.nodes.glow_in){TEATRO.nodes.glow_in.visible=false;TEATRO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffc060})})}
+  TEATRO=glbStatic('teatro',/^(door_|glow_in)/);if(TEATRO){TEATRO.g.position.set(stato.C.teatro[0],0,stato.C.teatro[1]);TEATRO.g.scale.setScalar(.95);   // the model is 14.7 wide and 6.35 deep: at .95 it sits inside its 14x6 cells, clear of the houses
+    WORLD.add(TEATRO.g);if(TEATRO.nodes.glow_in){TEATRO.nodes.glow_in.visible=false;TEATRO.nodes.glow_in.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0xffc060})})}
     const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(16,1.3,4.2);const halo2=glowS(0xffd080,1.1);halo2.position.set(16,.9,4.5);F.add(halo,halo2);
     const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a});const cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(16,2.6,6.5);F.add(ar);
     const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(16,3.6,6.5);F.add(sg);

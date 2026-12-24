@@ -11,9 +11,10 @@ export function avvia(){
 snapWalls(CITIES.rm);
 furnish(CITIES.pa,{seed:505,props:{views:[[24,31,-1.57],[19,13,-1.57],[14,39,-1.57],[24,42,-1.57],[10,22.5,0],[31,30,-.3]],w:52,h:48,
   lanes:[{y:23.5,dir:1},{y:24.5,dir:-1}],laneMid:24,laneSafe:[22.45,25.55],
-  qc:[24,24],teatro:[19,8],pret:[31,30],seaX:52,lum:[29,33,37],apes:[[34,13,0],[13,39,0]],expo:.9,sunI:2.6,hemiI:1.35,fogC:0xe4d2b4,
+  qc:[24,24],teatro:[19,8],backs:'T',   // houses around the theatre keep their fronts: the model doesn't fill its corners
+    pret:[31,30],seaX:52,lum:[29,33,37],apes:[[34,13,0],[13,39,0]],expo:.9,sunI:2.6,hemiI:1.35,fogC:0xe4d2b4,
   build(){const {m,set,rect,street,portico}=pen();
-    rect(13,3,24,7,'T');set(18,7,'X');set(19,7,'X');rect(12,8,26,14,'q');            // Teatro Massimo and Piazza Verdi
+    rect(12,2,25,7,'T');set(18,7,'X');set(19,7,'X');rect(12,8,26,14,'q');            // Teatro Massimo and Piazza Verdi
     rect(23,14,25,45);                                                                // Via Maqueda
     rect(1,22,50,22,'.');rect(1,23,50,24,'=');rect(1,25,50,25,'.');                   // Corso Vittorio Emanuele, the Cassaro
     for(const [x,y]of[[22,21],[26,21],[22,26],[26,26]])set(x,y,'.');                  // the four chamfered corners of the Quattro Canti
@@ -34,7 +35,7 @@ furnish(CITIES.pa,{seed:505,props:{views:[[24,31,-1.57],[19,13,-1.57],[14,39,-1.
     rect(43,26,48,31,'q');set(45,28,'Z');set(45,29,'Z');                               // Piazza Marina and the great ficus
     return skin(m,4242,'a','b','c','d')},
   start:{x:14.5,y:39.5,a:-Math.PI/2},menu:{x:24,y:29,a:-Math.PI/2},exit:{x:19,y:8.2,label:'Teatro Massimo'},
-  signs:[[19,8,['TEATRO','MASSIMO']],[22,16,['VIA','MAQUEDA']],[15,21,['CORSO','V. EMANUELE']],[26,20,['QUATTRO','CANTI']],[36,30,['PIAZZA','PRETORIA']],[15,35,['MERCATO','BALLARÒ']],[30,12,['VUCCIRIA','']],[6,9,['IL CAPO','']],[45,32,['LA KALSA','']],[42,10,['LA CALA','']],[37,27,['VIA','ROMA']]],
+  signs:[[22,16,['VIA','MAQUEDA']],[15,21,['CORSO','V. EMANUELE']],[26,20,['QUATTRO','CANTI']],[36,30,['PIAZZA','PRETORIA']],[15,35,['MERCATO','BALLARÒ']],[30,12,['VUCCIRIA','']],[6,9,['IL CAPO','']],[45,32,['LA KALSA','']],[42,10,['LA CALA','']],[37,27,['VIA','ROMA']]],
   graf:[[10,16,['ADDIOPIZZO','']],[28,21,['ARANCINA','È FEMMINA']],[3,33,['PIZZO?','NO GRAZIE']],[21,29,['ROSANERO','PER SEMPRE']],[47,30,['SANTA ROSALIA','PENSACI TU']],[34,44,['TALÌA','CHI SUCCIRI']],[6,44,['CAMURRIA','']]],
   tex0:CITIES.pa.tex0||CITIES.pa.tex,
   tex(){const T=this.tex0();T.WT.M=[stato.paFacade('#d8b880','portone')];return T},
@@ -42,7 +43,7 @@ furnish(CITIES.pa,{seed:505,props:{views:[[24,31,-1.57],[19,13,-1.57],[14,39,-1.
   ht:{T:4.2,X:4.2,F:1,n:4,f:4,M:4.6},wh:{a:3,b:3,c:3,d:3,T:4.2,X:4.2,F:1,n:4,f:4,M:4.6,W:.4},full:'TXFnfM',
   moto:[[1.5,22.4,20.5,22.4],[50.5,25.6,28,25.6],[24.5,26.6,24.5,44.5],[13.5,9.5,25.5,9.5],[50.5,22.4,28,22.4],[1.5,25.6,20.5,25.6],[2.5,45.4,44.5,45.4]],
   lights:[],
-  mini(mg,s){mg.fillStyle='#e8e2d6';for(let y=25;y<=35;y++)for(let x=26;x<=36;x++)if(paFont(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e2cfa6';mg.fillRect(13*s,3*s,12*s,5*s);mg.fillRect(7*s,18*s,5*s,3*s);miniDoor(mg,s,stato.C);miniCars(mg,s);mg.fillStyle='#f0a060';for(const d of stato.PADOG)mg.fillRect(d.x*s-1,d.y*s-1,3,3)}},
+  mini(mg,s){mg.fillStyle='#e8e2d6';for(let y=25;y<=35;y++)for(let x=26;x<=36;x++)if(paFont(x,y))mg.fillRect(x*s,y*s,s,s);mg.fillStyle='#e2cfa6';mg.fillRect(12*s,2*s,14*s,6*s);mg.fillRect(7*s,18*s,5*s,3*s);miniDoor(mg,s,stato.C);miniCars(mg,s);mg.fillStyle='#f0a060';for(const d of stato.PADOG)mg.fillRect(d.x*s-1,d.y*s-1,3,3)}},
   coll:[[2,2],[41,4],[50,45],[2,45],[46,38],[3,11],[34,18]],
   foes:[['mf',11],['pc',10],['mt',7]],pick:[['h',6],['r',5],['e',3],['a',18]],lamps:26,
   obs(ob){for(const [x,y]of[[13,9],[25,9],[13,13.6],[25,13.6],[27.4,26.4],[35.6,26.4],[27.4,34.6],[35.6,34.6]])ob('pa',x,y,.18,3.4,2.6);

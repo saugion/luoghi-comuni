@@ -111,7 +111,7 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
   const cols=[],CHK=new Map(),chunk=()=>{let c=CHK.get(CK);if(!c){c=[new GB(),new GB(),new GB(),new GB()];CHK.set(CK,c)}return c};let eave,DET,RAIL,ROOF;
   for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const ch=stato.map[y][x];CK=((y/13)|0)*16+((x/13)|0);[eave,DET,RAIL,ROOF]=chunk();
     if(!open(ch)){if(ch==='A'||ch==='G'||ch==='W'||ch==='B')continue;if((ch==='Z'||stato.C.mdl&&stato.C.mdl[ch])&&ch!=='C'){const ft=grp(stato.C.floors[0]),c=warm(lmAt(x+.5,y+.5)*.9);ft.quad([x,0,y+1],[x+1,0,y+1],[x+1,0,y],[x,0,y],[[x,-y-1],[x+1,-y-1],[x+1,-y],[x,-y]],[c,c,c,c])}
-      for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(open(n)||n==='W'||n==='B'||(n==='Z'&&ch!=='Z'))||x+dx<0||y+dy<0||x+dx>=stato.MW||y+dy>=stato.MH)continue;
+      for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(open(n)||n==='W'||n==='B'||(n==='Z'&&ch!=='Z')||(stato.C.backs&&stato.C.backs.includes(n)&&ch!==n))||x+dx<0||y+dy<0||x+dx>=stato.MW||y+dy>=stato.MH)continue;
         const l=lmAt(x+.5+dx*.62,y+.5+dy*.62),c0=warm(l),c1=warm(l,.12);
         if(ch==='Z')continue;if(n==='p'&&!(stato.C.noShop||'').includes(ch)){const t=stato.SHOPS[hsh(x,y)%stato.SHOPS.length];face(grp(t),x,y,dx,dy,0,1,1,warm(l*1.2+.25),warm(l*1.2+.25));const vh=vH(x+dx,y+dy);if(vh>1){let tu=stato.CELLTEX.get(y*stato.MW+x)||stato.WT[ch][hsh(x,y)%stato.WT[ch].length];face(grp(tall(tu)),x,y,dx,dy,1,vh,3,warm(.5),warm(.6))}continue}
         let t=stato.CELLTEX.get(y*stato.MW+x);if(!t){const arr=stato.WT[ch];t=ch==='X'?arr[0]:arr[hsh(x,y)%arr.length]}
