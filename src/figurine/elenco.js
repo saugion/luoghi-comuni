@@ -1,0 +1,67 @@
+// The stickers of the album, four per city, in this order: two common, one rare, one legendary.
+// `img` names both the picture in figurine/ and the model it was taken from (strumenti/figurine.mjs),
+// and is what the saved album and the gift links remember: do not rename it once published.
+// `nemico` is the kind of foe that counts towards a common sticker.
+const citta=(id,nome,a,b,rara,leggenda)=>({id,nome,figure:[
+  {...a,tipo:'comune'},{...b,tipo:'comune'},{...rara,tipo:'rara'},{...leggenda,tipo:'leggendaria'}]});
+const f=(img,nome,battuta,nemico)=>({img,nome,battuta,nemico});
+
+export const CITTA=[
+  citta('bo','Bologna',
+    f('scooter','Il monopattino ribelle','Noleggiato nel 2022, mai restituito. Ora si vendica.','m'),
+    f('studente','Lo studente fuorisede','Paga 600 euro un posto letto e due un divano.','su'),
+    f('laureato','Il laureato','Corona d’alloro, zero neuroni, contratto zero.'),
+    f('neptune','Il Nettuno','Il tridente lo tiene per i turisti.')),
+  citta('na','Napoli',
+    f('vespa','Tre sul motorino','Zero caschi in tre: media perfetta.','s'),
+    f('parking','Il parcheggiatore','Il posto è pubblico. La tariffa è sua.','w'),
+    f('gull','Il gabbiano-drone','Punta la sfogliatella da 40 metri.'),
+    f('cornetto','Il cornetto','Non è vero, ma ci credo.')),
+  citta('mi','Milano',
+    f('maranza','Il maranza','Borsello a tracolla, dentro non c’è niente.','z'),
+    f('pigeon','Il piccione del Duomo','Ha più foto lui della Madonnina.','c'),
+    f('impr','L’imprenditore','Fattura poco, ma in inglese.'),
+    f('modella','La modella','Non mangia dalla Fashion Week. Di quale anno, non si sa.')),
+  citta('rm','Roma',
+    f('cinghiale','Il cinghiale','Residente a Roma Nord, domicilio nel cassonetto.','cg'),
+    f('centurione','Il centurione','Ave! Sono dieci euro a foto.','ce'),
+    f('taxirm','Il tassinaro','Il POS è rotto. Da sempre.'),
+    f('colosseo','Il Colosseo','Lavori mai finiti da duemila anni.')),
+  citta('pa','Palermo',
+    f('picciotto','Il picciotto','Porta la busta. Non chiede cosa c’è dentro.','pc'),
+    f('motorino','Il motorino sul marciapiede','Il marciapiede è la corsia preferenziale.','mt'),
+    f('mafioso','Il mafioso','La mafia non esiste. Lui conferma.'),
+    f('cane','Il randagio adottato','L’unico onesto del quartiere. Vuole un’arancina.')),
+  citta('ve','Venezia',
+    f('murano','Il vetraio di Murano','Autentico vetro di Murano, prodotto altrove.','mv'),
+    f('ambulante','Il venditore di gondoline','Si illuminano. Per circa un’ora.','am'),
+    f('maschera','La maschera','Fa la foto ferma. Poi presenta il conto.'),
+    f('gondoliere','Il gondoliere','Ottanta euro, e «O sole mio» è extra.')),
+  citta('ca','Cagliari',
+    f('pecora','La pecora in centro','Ha il permesso ZTL. Nessuno sa come.','pe'),
+    f('ladro','Il ladro di sabbia','Ne porta via solo un pochino. Tre chili.','ls'),
+    f('pecoranera','La pecora nera','La vergogna del gregge, e ci tiene.'),
+    f('pastore','Il pastore','Parla poco. Ti invita a pranzo e non te ne vai più.')),
+  citta('fi','Firenze',
+    f('calciante','Il calciante','Il pallone è un optional.','cal'),
+    f('studentessa','L’americana in Erasmus','«Oh my God», detto davanti a qualunque sasso.','ame'),
+    f('macellaio','Il macellaio','Chiedi la bistecca ben cotta, se hai coraggio.'),
+    f('lucchetto','Il lucchetto dell’amore','Loro si sono lasciati. Lui resiste.')),
+  citta('to','Torino',
+    f('madama','La madama','Non si offende mai. Però se lo segna.','tma'),
+    f('umarell','L’umarell ex Fiat','Trent’anni in catena, ora controlla i cantieri.','tum'),
+    f('satanista','Il satanista','Sabba in Piazza Statuto, poi a casa: domani lavora.'),
+    f('toret','Il toret','Butta acqua da sempre e non manda la bolletta.')),
+  citta('ba','Bari',
+    f('signora','La signora delle orecchiette','Fatte a mano. Il supermercato non esiste.','si'),
+    f('pescatore','Il pescatore','Sbatte il polpo finché non confessa.','pp'),
+    f('parente','Lo zio al matrimonio','Alla diciannovesima portata dice «non mangi niente».'),
+    f('postofisso','Il posto fisso','Tutti ne conoscono almeno uno.')),
+  citta('ge','Genova',
+    f('vecchietta','La vecchietta del mugugno','Si lamenta anche quando va tutto bene. Soprattutto.','ve'),
+    f('camallo','Il camallo','In sciopero da prima che tu nascessi.','cm'),
+    f('braccino','Il braccino corto','Offre volentieri. Il resto lo pagate voi.'),
+    f('mazzo','Il mazzo di banconote','Avvistato una volta sola, subito sparito sotto il materasso.'))];
+
+export const FIGURE=CITTA.flatMap(c=>c.figure.map(x=>Object.assign(x,{citta:c.id,luogo:c.nome})));
+FIGURE.forEach((x,i)=>x.numero=i+1);

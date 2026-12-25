@@ -10,6 +10,7 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 
 - `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
 - `src/speciali/`: l'arma speciale di ogni città e gli oggetti che lancia. La combo è in `src/motore/25-combo.js`.
+- `src/figurine/`: l'album. Elenco delle figurine, raccolta salvata nel browser, schermata e invio agli amici.
 - `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
 - `supabase/`: le tabelle e le funzioni delle classifiche.
 - `src/citta/<nome>/`: dati, grafica 3D e pianta di ogni città.
@@ -27,6 +28,9 @@ Il gioco scarica i modelli compressi di `models/` e le voci della sola città (`
 Gli originali stanno in `modelli-originali/`, che non va sul sito.
 Dopo aver aggiunto o rigenerato un modello, mettilo in chiaro in `models/` (le voci: aggiungile a
 `modelli-originali/voci.json`) e lancia `sh strumenti/comprimi.sh`. La decodifica è in `src/motore/03c-modelli.js`.
+
+Le immagini delle figurine (`figurine/`) sono foto dei modelli: dopo averne aggiunta una a
+`src/figurine/elenco.js`, lancia `sh strumenti/figurine.sh` (con `--tutte` le rifà tutte).
 
 `sculta/` contiene i modelli 3D e le voci, con i loro generatori.
 La vecchia catena di modifiche è nella storia di questo ramo (commit 76fd568).

@@ -47,6 +47,10 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Bari | Le orecchiette della nonna |
 | Genova | Ondata di pesto |
 
+## L'album di figurine
+
+44 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
+
 ## Come si gioca
 
 - **Telefono:** pollice sinistro per muoverti, trascina a destra per mirare, tasto rosso per sparare, SPECIALE quando la barra è piena.
