@@ -109,7 +109,7 @@ async function salva(partita,mio){
 // run once, in the order listed in main.js
 export function avvia(){
 try{const g=JSON.parse(localStorage.getItem(CASSA));if(g?.codice&&g?.nickname)io=g}catch(_){}
-const css=document.createElement('style');css.textContent=`#cl{z-index:40;touch-action:pan-y;background:#170c12}
+const css=document.createElement('style');css.textContent=`#cl{z-index:40;background:#170c12}
 #cl .card{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px}
 #cl h2{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:32px;margin:0;color:var(--ochre)}
 #cl label{display:flex;flex-direction:column;gap:6px;width:100%;font-weight:800}
