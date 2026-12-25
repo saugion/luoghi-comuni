@@ -4,6 +4,7 @@ import {OPT} from '../motore/01-opzioni.js';
 import {P} from '../motore/04-stato-audio-input.js';
 import {LIV} from '../motore/16-difficolta.js';
 import {secondi} from '../motore/21-cartolina.js';
+import {puntiCombo} from '../motore/25-combo.js';
 import {salvaArcade, classificaRaggiungibile, mostraClassifica} from '../motore/24-classifica.js';
 import {PERCORSO} from './percorso.js';
 import {mappa} from './mappa.js';
@@ -73,7 +74,7 @@ function fine(vinta){
   const citta=prossima(viaggio);
   if(citta?.id!==stato.C.id)return;
   // kept inside what salva_arcade accepts, or one odd city would keep the whole journey off the leaderboard
-  if(vinta)viaggio.tappe.push({secondi:Math.max(30,secondi()),nemici:stato.kills,salute:Math.max(1,Math.round(P.hp))});else viaggio.morti++;
+  if(vinta)viaggio.tappe.push({secondi:Math.max(30,secondi()),nemici:stato.kills,salute:Math.max(1,Math.round(P.hp)),combo:puntiCombo()});else viaggio.morti++;
   scrivi(viaggio);
   const dopo=prossima(viaggio),riga=$('ar-fine');
   riga.textContent=`Arcade: ${viaggio.tappe.length}/${PERCORSO.length} città, ${cifre(punteggio())} punti in tutto.`;riga.hidden=false;

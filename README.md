@@ -29,10 +29,28 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 - **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Venezia. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
 - **Modalità libera:** scegli la città che vuoi, con una classifica per ogni città.
 
+## Combo e arma speciale
+
+Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempie la barra. Quando è piena parte la specialità della città: vale un colpo, poi si ricarica.
+
+| Città | Specialità |
+|---|---|
+| Bologna | Ondata di tagliatelle al ragù |
+| Napoli | Il Vesuvio sta con te |
+| Milano | Smog della Madonnina |
+| Roma | Pioggia di pecorino |
+| Palermo | Arrivano i vigili |
+| Venezia | Acqua alta |
+| Cagliari | Maestrale |
+| Firenze | La bistecca gigante |
+| Torino | Il toro di Piazza San Carlo |
+| Bari | Le orecchiette della nonna |
+| Genova | Ondata di pesto |
+
 ## Come si gioca
 
-- **Telefono:** pollice sinistro per muoverti, trascina a destra per mirare, tasto rosso per sparare.
-- **Computer:** WASD o frecce per muoverti, mouse o Q/E per girare, Spazio o clic per sparare, M per la mappa, Esc per la pausa.
+- **Telefono:** pollice sinistro per muoverti, trascina a destra per mirare, tasto rosso per sparare, SPECIALE quando la barra è piena.
+- **Computer:** WASD o frecce per muoverti, mouse o Q/E per girare, Spazio o clic per sparare, F per l'arma speciale, M per la mappa, Esc per la pausa.
 - **Gamepad:** funziona anche quello.
 
 Ci sono tre livelli (Facile, Medio, Difficile) e nel menu puoi spegnere suoni, voci, musica, tremolio dello schermo e ridurre i lampi. A fine livello ti arriva una cartolina della città con tempo e punti, da mandare agli amici per sfidarli.

@@ -2,7 +2,7 @@ import {PERCORSO} from './percorso.js';
 import {punti} from '../motore/21-cartolina.js';
 
 // ================= the journey being played, kept in the browser so it can be resumed another day =================
-// {livello:'medio', tappe:[{secondi,nemici,salute}], morti:0}: one tappa for each city freed, in PERCORSO order
+// {livello:'medio', tappe:[{secondi,nemici,salute,combo}], morti:0}: one tappa for each city freed, in PERCORSO order
 const CASSA='lc-arcade';
 
 export function leggi(){try{const v=JSON.parse(localStorage.getItem(CASSA));return Array.isArray(v?.tappe)?v:null}catch(_){return null}}

@@ -39,7 +39,8 @@ function shoot(){if(P.ammo<=0){if(P.cd<=0){snd(120,.08,'triangle',.1);P.cd=.35;s
   for(const f of foes)if(!f.dead&&!f.awake&&Math.hypot(f.x-P.x,f.y-P.y)<7)f.awake=true;
   updHud()}
 
-export function killFoe(f,why){f.dead=true;if(rnd()<(P.ammo<30?1:Math.max(stato.C.drop||0,.35))){const it={k:'a',x:f.x,y:f.y};items.push(it);if(stato.ENTS)stato.mkItem3(it)}f.vz=0;f.wind=0;stato.kills++;burst(f.x,f.y,f.z+f.hs/2,60,COLS[f.k],3.6,1.1);burst(f.x,f.y,f.z+f.hs/2,26,[0xff40c0ff,0xff2090ff,0xffffffff],5.5,.45);boom(BEH[f.k]==='d');snd(160,.4,'sawtooth',.08,-120);hitStop(.06);addTrauma(.3);
+// why is set when the city did it (tram, traffic, Vesuvius): those do not count for the combo
+export function killFoe(f,why){if(!why)stato.onKill?.();f.dead=true;if(rnd()<(P.ammo<30?1:Math.max(stato.C.drop||0,.35))){const it={k:'a',x:f.x,y:f.y};items.push(it);if(stato.ENTS)stato.mkItem3(it)}f.vz=0;f.wind=0;stato.kills++;burst(f.x,f.y,f.z+f.hs/2,60,COLS[f.k],3.6,1.1);burst(f.x,f.y,f.z+f.hs/2,26,[0xff40c0ff,0xff2090ff,0xffffffff],5.5,.45);boom(BEH[f.k]==='d');snd(160,.4,'sawtooth',.08,-120);hitStop(.06);addTrauma(.3);
   const km=stato.C.kill[f.k];if(!why&&km&&rnd()<.45)why=frase(km);if(why)stato.say(why,2);if(stato.kills===total)stato.say(stato.C.txt.all,3);updHud()}
 
 function update(dt){

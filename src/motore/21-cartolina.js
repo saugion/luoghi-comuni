@@ -3,6 +3,7 @@ import {$, cv} from './00-base.js';
 import {P} from './04-stato-audio-input.js';
 import {RND, CAM, GUN, resize3d} from './06-render-base.js';
 import {LV} from './16-difficolta.js';
+import {puntiCombo, comboMigliore} from './25-combo.js';
 
 // ================= the postcard at the end of a level: time, points and a dare for friends =================
 const SITE='https://luoghi-comuni.vercel.app';
@@ -15,8 +16,8 @@ const MOLT={Facile:1,Medio:1.5,Difficile:2};
 const VEDUTE={fi:{x:27,y:13,a:1},ge:{x:12.5,y:41.5,a:2.3}};
 let played=0,last=0,box,img,note,grande,dl=null,card=null,turn=0;
 
-// finishing always counts; being quick, thorough and unhurt counts more, and so does a harder level
-export function punti({secondi,nemici,salute,livello}){return Math.round((5000+nemici*100+Math.max(0,900-secondi)*5+Math.max(0,salute)*20)*(MOLT[livello]??1)/10)*10}
+// finishing always counts; being quick, thorough, unhurt and taking foes in a row counts more, and so does a harder level
+export function punti({secondi,nemici,salute,livello,combo=0}){return Math.round((5000+nemici*100+Math.max(0,900-secondi)*5+Math.max(0,salute)*20+combo)*(MOLT[livello]??1)/10)*10}
 // seconds actually played: pauses and the phone in a pocket do not count
 export const secondi=()=>Math.round(played);
 
@@ -49,7 +50,7 @@ function disegna(d){
   g.globalCompositeOperation='source-over';g.fillStyle='#b8361f';g.fillRect(-72,-88,144,176);scrivi('LIVELLO',0,-34,24,'#fbeedd','800',130);scrivi(d.livello.toUpperCase(),0,18,34,'#ffd23a','800',130);scrivi('★'.repeat(['Facile','Medio','Difficile'].indexOf(d.livello)+1),0,66,30,'#fbeedd');g.restore();
   scrivi(cifre(d.punti),540,880,150,'#b8361f','400',1000,'Bungee,Impact,sans-serif');
   scrivi('PUNTI',540,930,34,'#8a5a2e');
-  scrivi(`Tempo ${orario(d.secondi)}  ·  Nemici ${d.nemici}/${d.totale}  ·  Salute ${d.salute}%`,540,1000,38,'#2a1020');
+  scrivi(`Tempo ${orario(d.secondi)}  ·  Nemici ${d.nemici}/${d.totale}  ·  Salute ${d.salute}%${d.catena>1?`  ·  Combo ×${d.catena}`:''}`,540,1000,38,'#2a1020');
   scrivi(d.rango,540,1070,48,'#2a1020','400',1000,'Bungee,Impact,sans-serif');
   scrivi(d.battuta,540,1122,34,'#6a3a2a','italic 600');
   g.fillStyle='#8f2a1a';g.fillRect(0,1170,1080,180);
@@ -88,7 +89,7 @@ function ingrandisci(){
 
 async function cartolina(){
   const mio=++turn,dati={citta:document.querySelector(`.city[data-city=${stato.C.id}] .cn`)?.textContent.replace(' 3D','')||'Italia',
-    secondi:secondi(),nemici:stato.kills,totale:stato.total(),salute:Math.max(0,Math.round(P.hp)),livello:LV.n,battuta:BATTUTA[stato.C.id]||''};
+    secondi:secondi(),nemici:stato.kills,totale:stato.total(),salute:Math.max(0,Math.round(P.hp)),livello:LV.n,combo:puntiCombo(),catena:comboMigliore(),battuta:BATTUTA[stato.C.id]||''};
   dati.punti=punti(dati);dati.rango=RANGHI.find(r=>dati.punti>=r[0])[1];
   try{dati.foto=veduta()}catch(e){console.warn(e);dati.foto=document.createElement('canvas')}
   $('end').classList.add('vinto');box.hidden=false;img.removeAttribute('src');card=null;box.querySelector('.cbtn').textContent='';note.textContent=`${cifre(dati.punti)} punti. Preparo la cartolina…`;

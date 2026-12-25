@@ -9,6 +9,7 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 ## Com'è fatto
 
 - `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
+- `src/speciali/`: l'arma speciale di ogni città e gli oggetti che lancia. La combo è in `src/motore/25-combo.js`.
 - `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
 - `supabase/`: le tabelle e le funzioni delle classifiche.
 - `src/citta/<nome>/`: dati, grafica 3D e pianta di ogni città.

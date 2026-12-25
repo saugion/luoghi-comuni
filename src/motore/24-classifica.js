@@ -3,6 +3,7 @@ import {$} from './00-base.js';
 import {P, initAudio} from './04-stato-audio-input.js';
 import {LV} from './16-difficolta.js';
 import {secondi} from './21-cartolina.js';
+import {puntiCombo} from './25-combo.js';
 import {PERCORSO} from '../arcade/percorso.js';
 
 // ================= nickname and leaderboard =================
@@ -17,9 +18,13 @@ let io=null,online=null,saltato=false,dlg,corpo,fine,riga,turno=0,ritorno=null;
 async function chiama(fn,dati){
   const stop=new AbortController(),t=setTimeout(()=>stop.abort(),6000);
   try{const r=await fetch(API+fn,{method:'POST',signal:stop.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(dati)});
-    const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.message),{codice:j.message});return j}
+    const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.message),{codice:j.message,tipo:j.code});return j}
   finally{clearTimeout(t)}}
 const spiega=e=>ERRORI[e?.codice]||'La classifica non risponde. Controlla la connessione e riprova.';
+// a database still without supabase/combo.sql does not know the combo: the score goes in without it
+const salvaPunteggio=async({p_combo,...partita})=>{
+  try{return await chiama('salva_punteggio',{...partita,p_combo})}
+  catch(e){if(e?.tipo!=='PGRST202')throw e;return chiama('salva_punteggio',partita)}};
 // is there a leaderboard to talk to? (not in the private preview, which cannot reach other sites)
 export const classificaRaggiungibile=()=>online??=chiama('classifica',{p_citta:'bo',p_livello:'Medio'}).then(()=>true,()=>{setTimeout(()=>online=null,60000);return false});
 
@@ -95,7 +100,7 @@ export const salvaArcade=async(livello,tappe)=>io?chiama('salva_arcade',{p_codic
 // ---------- end of a level ----------
 async function salva(partita,mio){
   fine.replaceChildren(crea('p','Salvo il punteggio…','cl-nota'));fine.hidden=false;
-  try{const r=await chiama('salva_punteggio',partita);if(mio!==ritorno)return;
+  try{const r=await salvaPunteggio(partita);if(mio!==ritorno)return;
     const c=r.classifica,posto=c.io?`Sei ${c.io.posto}° su ${c.totale} a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()}).`:'';
     fine.replaceChildren(crea('p',(r.record?'Nuovo record personale! ':'Il tuo record resta migliore. ')+posto,'cl-posto'),tabella(c))}
   catch(e){if(mio!==ritorno)return;const p=crea('p',spiega(e),'cl-nota');fine.replaceChildren(p);
@@ -134,6 +139,6 @@ classificaRaggiungibile().then(si=>riga.hidden=!si);
   if(!si)return start0(id);
   riga.hidden=false;chiediNome(()=>start0(id))}}
 {const f=stato.onFinish;stato.onFinish=win=>{f(win);ritorno=++turno;fine.hidden=true;fine.replaceChildren();
-  if(win&&io)salva({p_codice:io.codice,p_citta:stato.C.id,p_livello:LV.n,p_secondi:secondi(),p_nemici:stato.kills,p_salute:Math.max(0,Math.round(P.hp))},ritorno)}}
+  if(win&&io)salva({p_codice:io.codice,p_citta:stato.C.id,p_livello:LV.n,p_secondi:secondi(),p_nemici:stato.kills,p_salute:Math.max(0,Math.round(P.hp)),p_combo:puntiCombo()},ritorno)}}
 {const ng=stato.newGame;stato.newGame=function(){ritorno=null;ng()}}
 }
