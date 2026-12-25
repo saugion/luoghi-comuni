@@ -6,7 +6,7 @@ import {snd} from './04-stato-audio-input.js';
 // The same numbers are checked by the leaderboard (supabase/combo.sql): PREMIO_MAX is the most one foe can add.
 const FINESTRA=8;            // seconds to the next foe before the chain breaks
 const PREMIO=50,PREMIO_MAX=250;
-const PIENA=8;               // charge needed: about six foes in a row, eight one at a time
+const PIENA=10;              // charge needed: seven foes in a row, ten one at a time
 let catena=0,resta=0,premi=0,migliore=0,carica=0,hud,cifra,tempo,piu;
 
 export const puntiCombo=()=>premi;
@@ -19,7 +19,7 @@ export const svuotaCarica=()=>{carica=0};
 export function contaNemico(daSpeciale){
   catena++;resta=FINESTRA;migliore=Math.max(migliore,catena);
   const premio=Math.min(PREMIO_MAX,(catena-1)*PREMIO);premi+=premio;
-  if(!daSpeciale&&!caricaPiena()){carica=Math.min(PIENA,carica+1+Math.min(catena-1,4)*.25);
+  if(!daSpeciale&&!caricaPiena()){carica=Math.min(PIENA,carica+1+Math.min(catena-1,4)*.2);
     if(caricaPiena())[523,784,1046].forEach((f,i)=>snd(f,.14,'square',.07,0,.15+i*.08))}
   if(catena<2)return;
   snd(440+Math.min(catena,9)*90,.1,'triangle',.1,200,.05);
