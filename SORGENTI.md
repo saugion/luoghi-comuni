@@ -20,6 +20,9 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 - `src/stato.js`: le cose che più moduli cambiano durante il gioco (`stato.qualcosa`).
 - Ogni modulo fa il suo lavoro iniziale in `avvia()`. `prepara()` pubblica le funzioni che altri moduli sostituiscono.
 
+`src/motore/26-blocchi.js` disegna in un colpo solo muri e strade di ogni quadrato di città (per ora solo Bologna).
+Per provare sul telefono aggiungi all'indirizzo `?fps` (contatore di fotogrammi) o `?blocchi=0` (senza blocchi).
+
 Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`
 (prima di `motore/16-difficolta.js`, come le ultime aggiunte).
 Per metterla nel viaggio Arcade aggiungila a `src/arcade/percorso.js` e aggiorna il massimo di tappe in `supabase/arcade.sql`.
