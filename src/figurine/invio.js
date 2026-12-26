@@ -3,7 +3,7 @@ const SITO='https://luoghi-comuni.vercel.app/';
 const COLORI={rara:'#4aa8e8',leggendaria:'#e8b020'};
 
 // inside the Claude app the page has no address of its own
-const sito=()=>window.claude||!location.protocol.startsWith('http')?SITO:location.origin+location.pathname;
+export const sito=()=>window.claude||!location.protocol.startsWith('http')?SITO:location.origin+location.pathname;
 
 const carica=src=>new Promise((si,no)=>{const i=new Image();i.onload=()=>si(i);i.onerror=no;i.src=src});
 

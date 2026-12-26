@@ -4,6 +4,7 @@ import {P} from './04-stato-audio-input.js';
 import {RND, CAM, GUN, resize3d} from './06-render-base.js';
 import {LV} from './16-difficolta.js';
 import {puntiCombo, comboMigliore} from './25-combo.js';
+import {sito} from '../figurine/invio.js';
 
 // ================= the postcard at the end of a level: time, points and a dare for friends =================
 const SITE='https://luoghi-comuni.vercel.app';
@@ -17,7 +18,7 @@ const VEDUTE={fi:{x:27,y:13,a:1},ge:{x:12.5,y:41.5,a:2.3}};
 let played=0,last=0,box,img,note,grande,dl=null,card=null,turn=0;
 
 // finishing always counts; being quick, thorough, unhurt and taking foes in a row counts more, and so does a harder level
-export function punti({secondi,nemici,salute,livello,combo=0}){return Math.round((5000+nemici*100+Math.max(0,900-secondi)*5+Math.max(0,salute)*20+combo)*(MOLT[livello]??1)/10)*10}
+export function punti({secondi,nemici,salute,livello,combo=0,penalita=0}){return Math.round(Math.max(0,5000+nemici*100+Math.max(0,900-secondi)*5+Math.max(0,salute)*20+combo-penalita)*(MOLT[livello]??1)/10)*10}
 // seconds actually played: pauses and the phone in a pocket do not count
 export const secondi=()=>Math.round(played);
 
@@ -55,10 +56,10 @@ function disegna(d){
   scrivi(d.battuta,540,1122,34,'#6a3a2a','italic 600');
   g.fillStyle='#8f2a1a';g.fillRect(0,1170,1080,180);
   scrivi('Fai di meglio, se sei capace!',540,1246,46,'#ffd23a','400',1000,'Bungee,Impact,sans-serif');
-  scrivi(SITE.replace('https://',''),540,1306,36,'#fbeedd');
+  scrivi(SITE.replace('https://','')+(d.sfida?' · Sfida del giorno':''),540,1306,36,'#fbeedd');
   return c}
 
-const sfida=d=>`Ho salvato ${d.citta} in ${orario(d.secondi)} e ho fatto ${cifre(d.punti)} punti (livello ${d.livello.toLowerCase()}) su Luoghi Comuni. Riesci a fare di meglio? ${SITE}`;
+const sfida=d=>d.sfida?`${d.battuta}. L’ho superata in ${orario(d.secondi)} con ${cifre(d.punti)} punti: riesci a fare di meglio? ${sito()}?sfida`:`Ho salvato ${d.citta} in ${orario(d.secondi)} e ho fatto ${cifre(d.punti)} punti (livello ${d.livello.toLowerCase()}) su Luoghi Comuni. Riesci a fare di meglio? ${SITE}`;
 
 async function copia(testo){
   try{await navigator.clipboard.writeText(testo);return true}catch(_){}
@@ -89,7 +90,8 @@ function ingrandisci(){
 
 async function cartolina(){
   const mio=++turn,dati={citta:document.querySelector(`.city[data-city=${stato.C.id}] .cn`)?.textContent.replace(' 3D','')||'Italia',
-    secondi:secondi(),nemici:stato.kills,totale:stato.total(),salute:Math.max(0,Math.round(P.hp)),livello:LV.n,combo:puntiCombo(),catena:comboMigliore(),battuta:BATTUTA[stato.C.id]||''};
+    secondi:secondi(),nemici:stato.kills,totale:stato.total(),salute:Math.max(0,Math.round(P.hp)),livello:LV.n,combo:puntiCombo(),catena:comboMigliore(),penalita:stato.sfida?.penalita??0,
+    battuta:stato.sfida?`Sfida del ${stato.sfida.data}: ${stato.sfida.nome}`:BATTUTA[stato.C.id]||'',sfida:!!stato.sfida};
   dati.punti=punti(dati);dati.rango=RANGHI.find(r=>dati.punti>=r[0])[1];
   try{dati.foto=veduta()}catch(e){console.warn(e);dati.foto=document.createElement('canvas')}
   $('end').classList.add('vinto');box.hidden=false;img.removeAttribute('src');card=null;box.querySelector('.cbtn').textContent='';note.textContent=`${cifre(dati.punti)} punti. Preparo la cartolina…`;

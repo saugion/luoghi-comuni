@@ -68,7 +68,7 @@ function update(dt){
     f.hurt-=dt;f.cd-=dt;f.ph+=dt*8;const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy);
     f.seeT-=dt;if(f.seeT<=0){f.seeT=.12;f.see=d<13&&los(f.x,f.y,P.x,P.y)}   // perception at about 8 Hz
     const see=f.see;if(see&&!f.awake&&(ground(f.k)||!pc||d<5)&&(!f.hid||d<6.5)){f.awake=true;f.cd=Math.max(f.cd,.8);WAKE[f.k]();vlWake(f.k)}
-    if(!f.awake)continue;if(see&&d<10)fight=1;
+    if(!f.awake||f.quieto)continue;if(see&&d<10)fight=1;
     const fly=!ground(f.k),B=BEH[f.k];let mode='path';
     if(B==='d'){f.z=1.6+Math.sin(f.ph*.4)*.08;
       if(see){mode=d>5.5?'path':d<2.8?'away':'hold'}
@@ -127,7 +127,7 @@ function update(dt){
       for(const f of foes)if(!f.dead&&!f.hid&&f.z<1&&Math.abs(f.y-c.y)<.5&&Math.abs(f.x-c.x)<.7&&c.v>1)killFoe(f,stato.C.trafficKill||'Il traffico di Milano ha fatto giustizia')}
     if(Math.random()<dt*.45&&Math.abs(P.y-(stato.C.laneMid||24))<7)honk(pick(['taxi','suv','panda']),.35)}
   if(stato.NPCS.length){stato.npcSay-=dt;for(const n of stato.NPCS){if(n.pause>0)n.pause-=dt;else{const L=Math.hypot(n.x1-n.x0,n.y1-n.y0);n.u+=n.dir*dt*.75/L;if(n.u>=1||n.u<=0){n.u=Math.max(0,Math.min(1,n.u));n.dir*=-1;n.pause=1.6}}
-    n.x=n.x0+(n.x1-n.x0)*n.u;n.y=n.y0+(n.y1-n.y0)*n.u;if(stato.npcSay<=0&&stato.msgT<=0&&Math.hypot(n.x-P.x,n.y-P.y)<1.1){stato.npcSay=7;const q=frase(stato.C.chic);talk(q,'mo');stato.say(q,1.8)}}}
+    n.x=n.x0+(n.x1-n.x0)*n.u;n.y=n.y0+(n.y1-n.y0)*n.u;if(stato.C.chic&&stato.npcSay<=0&&stato.msgT<=0&&Math.hypot(n.x-P.x,n.y-P.y)<1.1){stato.npcSay=7;const q=frase(stato.C.chic);talk(q,'mo');stato.say(q,1.8)}}}
   // Vesuvius burps: a rumble, then glowing lapilli rain around you. Covered cells are safe.
   if(stato.C.hazard==='vesuvio'){VES.t-=dt;VES.glow=Math.max(0,VES.glow-dt*.45);
     if(!VES.warned&&VES.t<2.6){VES.warned=true;stato.say('Il Vesuvio brontola... riparati!',2.2);rumble();addTrauma(.15)}

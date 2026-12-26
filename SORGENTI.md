@@ -12,6 +12,8 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 - `src/speciali/`: l'arma speciale di ogni città e gli oggetti che lancia. La combo è in `src/motore/25-combo.js`.
 - `src/figurine/`: l'album. Elenco delle figurine, raccolta salvata nel browser, schermata e invio agli amici.
 - `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
+- `src/sfida/`: la Sfida del giorno. Le regole e il giro dei giorni sono in `regole.js`; `?prova=<sigla città>` prova
+  una regola fuori dal suo giorno (non sul sito pubblico, e il punteggio non si salva).
 - `supabase/`: le tabelle e le funzioni delle classifiche.
 - `src/citta/<nome>/`: dati, grafica 3D e pianta di ogni città.
 - `src/main.js`: l'elenco dei moduli. L'ordine conta: ogni parte si appoggia a quelle sopra.

@@ -1,0 +1,2 @@
+// The lines of the daily challenge. They live with their city so that its voice file carries them (sculta/sfida/voci_gen.py).
+export const GUIDATORI=['Aò, e levate dar cazzo!','Ma ’ndo cazzo vai, a cojone!','Li mortacci tua!','A ’mbecille, le strisce nun so’ mica ’n divano!','Daje, che è verde! Più verde de così se secca!','Ma chi t’ha dato la patente?','E sòna, sòna, ’sto fijo de ’na mignotta!','Sto ’n doppia fila da du’ minuti!','Te stiro e poi te chiedo pure li danni!','Anvedi questo, cammina come mi’ socera!'];

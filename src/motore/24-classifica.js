@@ -12,7 +12,7 @@ import {PERCORSO} from '../arcade/percorso.js';
 const API='https://rkgsdarizichzuvubnyl.supabase.co/rest/v1/rpc/', KEY='sb_publishable_l39LZvVmWGav_mphNX6cPA_xQ4huF2G';
 const CASSA='lc-giocatore', LIVELLI=['Facile','Medio','Difficile'];
 const ERRORI={NICK_PRESO:'Questo nickname è già preso, provane un altro.',NICK_NON_VALIDO:'Da 3 a 16 caratteri: lettere, numeri, spazio, punto, trattino.',
-  CODICE_ERRATO:'Codice non riconosciuto.',TROPPE_ISCRIZIONI:'Troppe iscrizioni in questo momento, riprova più tardi.',PARTITA_NON_VALIDA:'Questa partita non entra in classifica.'};
+  CODICE_ERRATO:'Codice non riconosciuto.',TROPPE_ISCRIZIONI:'Troppe iscrizioni in questo momento, riprova più tardi.',PARTITA_NON_VALIDA:'Questa partita non entra in classifica.',SFIDA_SCADUTA:'Questa sfida è scaduta: oggi ce n’è una nuova.'};
 let io=null,online=null,saltato=false,dlg,corpo,fine,riga,turno=0,ritorno=null;
 
 async function chiama(fn,dati){
@@ -75,13 +75,15 @@ function tabella(c){
     tr.append(crea('td',`${r.posto}°`),crea('td',r.nickname),crea('td',r.tappe?`${r.tappe}/${PERCORSO.length} città`:orario(r.secondi)),crea('td',cifre(r.punti)));t.appendChild(tr)}
   return righe.length?t:crea('p','Ancora nessuno: il primo posto è tuo.','cl-nota')}
 
-export function mostraClassifica(citta=stato.C.id,livello=LV.n){
+export function mostraClassifica(citta=stato.sfida?'sfida':stato.C.id,livello=LV.n){
   const scelta=(voci,val,label)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [v,n] of voci){const o=crea('option',n);o.value=v;s.appendChild(o)}s.value=val;return s};
-  const sc=scelta([['arcade','Arcade'],...[...document.querySelectorAll('.city[data-city]')].map(b=>[b.dataset.city,nomeCitta(b.dataset.city)])],citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
+  const sc=scelta([['sfida','Sfida di oggi'],['arcade','Arcade'],...[...document.querySelectorAll('.city[data-city]')].map(b=>[b.dataset.city,nomeCitta(b.dataset.city)])],citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
   const lista=crea('div');lista.setAttribute('role','status');
   const carica=async()=>{const mio=++turno;lista.replaceChildren(crea('p','Carico…','cl-nota'));
     const dati={p_livello:sl.value,p_codice:io?.codice??null};
-    try{const c=await(sc.value==='arcade'?chiama('classifica_arcade',dati):chiama('classifica',{p_citta:sc.value,...dati}));if(mio===turno)lista.replaceChildren(tabella(c))}
+    // the daily challenge is at one level for everybody
+    sl.hidden=sc.value==='sfida';
+    try{const c=await(sc.value==='sfida'?chiama('classifica_sfida',{p_codice:dati.p_codice}):sc.value==='arcade'?chiama('classifica_arcade',dati):chiama('classifica',{p_citta:sc.value,...dati}));if(mio===turno)lista.replaceChildren(tabella(c))}
     catch(e){if(mio===turno)lista.replaceChildren(crea('p',spiega(e),'cl-nota'))}};
   sc.addEventListener('change',carica);sl.addEventListener('change',carica);
   const sel=crea('div',null,'cl-riga');sel.append(sc,sl);
@@ -100,8 +102,9 @@ export const salvaArcade=async(livello,tappe)=>io?chiama('salva_arcade',{p_codic
 // ---------- end of a level ----------
 async function salva(partita,mio){
   fine.replaceChildren(crea('p','Salvo il punteggio…','cl-nota'));fine.hidden=false;
-  try{const r=await salvaPunteggio(partita);if(mio!==ritorno)return;
-    const c=r.classifica,posto=c.io?`Sei ${c.io.posto}° su ${c.totale} a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()}).`:'';
+  try{const sfida='p_giorno'in partita;
+    const r=await(sfida?chiama('salva_sfida',partita):salvaPunteggio(partita));if(mio!==ritorno)return;
+    const c=r.classifica,dove=sfida?'nella sfida di oggi':`a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()})`,posto=c.io?`Sei ${c.io.posto}° su ${c.totale} ${dove}.`:'';
     fine.replaceChildren(crea('p',(r.record?'Nuovo record personale! ':'Il tuo record resta migliore. ')+posto,'cl-posto'),tabella(c))}
   catch(e){if(mio!==ritorno)return;const p=crea('p',spiega(e),'cl-nota');fine.replaceChildren(p);
     if(!ERRORI[e?.codice])fine.appendChild(tasto('Riprova',()=>salva(partita,mio),'cl-link'))}}
@@ -139,6 +142,8 @@ classificaRaggiungibile().then(si=>riga.hidden=!si);
   if(!si)return start0(id);
   riga.hidden=false;chiediNome(()=>start0(id))}}
 {const f=stato.onFinish;stato.onFinish=win=>{f(win);ritorno=++turno;fine.hidden=true;fine.replaceChildren();
-  if(win&&io)salva({p_codice:io.codice,p_citta:stato.C.id,p_livello:LV.n,p_secondi:secondi(),p_nemici:stato.kills,p_salute:Math.max(0,Math.round(P.hp)),p_combo:puntiCombo()},ritorno)}}
+  if(!win||!io||stato.sfida?.prova)return;
+  const partita={p_codice:io.codice,p_secondi:secondi(),p_nemici:stato.kills,p_salute:Math.max(0,Math.round(P.hp)),p_combo:puntiCombo()};
+  salva(stato.sfida?{...partita,p_giorno:stato.sfida.giorno,p_penalita:stato.sfida.penalita}:{...partita,p_citta:stato.C.id,p_livello:LV.n},ritorno)}}
 {const ng=stato.newGame;stato.newGame=function(){ritorno=null;ng()}}
 }

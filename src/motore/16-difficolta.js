@@ -22,7 +22,7 @@ LV=LIV[OPT.lvl];
 // the level of the game being played: a change in the pause menu counts from the next one
 for(const c of Object.values(CITIES))if(c.foes&&c.pick){c.foes0=c.foes.slice();c.pick0=c.pick.slice()}
 // an arcade journey keeps the level it started with
-{const ng=stato.newGame;stato.newGame=function(){LV=LIV[stato.arcade?.livello??OPT.lvl];OPT.easy=LV.easy;
+{const ng=stato.newGame;stato.newGame=function(){LV=LIV[stato.sfida?.livello??stato.arcade?.livello??OPT.lvl];OPT.easy=LV.easy;
   if(stato.C.foes0){stato.C.foes=scaled(stato.C.foes0,()=>LV.foes);stato.C.pick=scaled(stato.C.pick0,k=>k==='a'?LV.am:LV.hp)}
   ng();P.ammo=LV.ammo;P.jamT=0;P.anchor=null;updHud()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;OPT.lvl=b.dataset.l;try{localStorage.setItem('portici2026-opt',JSON.stringify(OPT))}catch(_){}renderLiv()});
