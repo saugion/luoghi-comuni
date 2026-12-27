@@ -58,14 +58,29 @@ const geDoor=open=>geStone('#d8d0bc',g=>{g.fillStyle='#f4f0e4';g.fillRect(8,54,4
 
 const geFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*20-10)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff3'])});
 
+// the hills behind the city: terraces of tall painted houses climbing them, thinning out towards the forts on the crests.
+// The sky is stretched round a wide cylinder, so a house is only a few pixels of it
+function geColline(g,w,hz){
+  const tinte=['#e8b878','#d9785a','#efe0b0','#e8a890','#c8d0b0','#f0ead8','#d8a050'];
+  for(const [verde,amp,base,velo]of[['#8aa89a',22,14,.45],['#5f8a6a',14,6,.15]]){
+    const cima=x=>hz-base-Math.abs(Math.sin(x*.011+amp))*amp;
+    g.fillStyle=verde;g.beginPath();g.moveTo(0,hz+6);for(let x=0;x<=w;x+=8)g.lineTo(x,cima(x));g.lineTo(w,hz+6);g.fill();
+    for(let y=hz-30;y<=hz+4;y+=3.2)for(let x=rnd()*4;x<w-4;x+=3.4+rnd()*2.4){
+      const l=2.6+rnd()*1.4,a=2.4+rnd()*1.8,su=y-a,alto=(hz-y)/(hz-cima(x));
+      if(su<cima(x+l/2)+1||rnd()<alto*.9)continue;
+      g.fillStyle=tinte[rnd()*tinte.length|0];g.fillRect(x,su,l,a);
+      g.fillStyle='#9a5a48';g.fillRect(x-.2,su-.5,l+.4,.7);
+      g.fillStyle='#3a4650';for(let v=su+.7;v<y-.6;v+=1.2)for(let u=x+.5;u<x+l-.6;u+=1.1)g.fillRect(u,v,.45,.6);
+      g.globalAlpha=velo;g.fillStyle=verde;g.fillRect(x-.2,su-.5,l+.4,a+.5);g.globalAlpha=1}
+    // a fort on each other crest: a low wall with its battlements
+    for(let n=1;n<5;n+=2){const x=((n+.5)*Math.PI-amp)/.011,y=cima(x);if(x>w-12)continue;g.fillStyle='#b8a890';g.fillRect(x-6,y-2,12,3);g.fillRect(x-2,y-4.5,4,3);for(let u=-6;u<6;u+=2.4)g.fillRect(x+u,y-3,1.2,1)}}}
+
 // run once, in the order listed in main.js
 export function avvia(){
 GEWATER=texOf(64,64,g=>{g.fillStyle='#1c5a86';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3a88ae':'#124468';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
 GESKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ac0');gr.addColorStop(.55,'#8ab8de');gr.addColorStop(.9,'#dde9ee');gr.addColorStop(1,'#ece8da');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.25+rnd()*.3})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,30+rnd()*60,5+rnd()*7,0,0,7);g.fill()}
-  // the hills behind the city, with their forts
-  const hz=h-6;for(const [col,amp,base]of[['#8aa89a',22,14],['#5f8a6a',14,6]]){g.fillStyle=col;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=20)g.lineTo(x,hz-base-Math.abs(Math.sin(x*.011+amp))*amp-rnd()*4);g.lineTo(w,h);g.fill()}
-  g.fillStyle='#e8d8b8';for(let x=0;x<w;x+=9+(rnd()*14|0))g.fillRect(x,hz-4-rnd()*12,6,8)});
+  geColline(g,w,h-6)});
 Object.assign(DRAW,{
  ve:(g,f)=>{g.fillStyle='#5a3420';g.fillRect(10,4,44,56);g.fillStyle='#1a1008';g.fillRect(15,9,34,42);g.fillStyle='#522460';g.fillRect(21,32,22,19);g.fillStyle='#d8906a';g.beginPath();g.arc(32,24,8,0,7);g.fill();g.fillStyle='#d8d4d0';g.beginPath();g.arc(32,21,9,Math.PI,0);g.fill();g.beginPath();g.arc(32,12,4,0,7);g.fill();g.fillStyle='#111';g.fillRect(28,23,3,2);g.fillRect(34,23,3,2);g.fillStyle='#8a929c';g.beginPath();g.moveTo(34,f?36:40);g.lineTo(52,f?36:40);g.lineTo(49,f?52:56);g.lineTo(37,f?52:56);g.fill();g.fillStyle='#c8c0b0';g.fillRect(8,50,48,6)},
  cm:(g,f)=>{g.fillStyle='#283248';g.fillRect(23,44,8,16+(f?-3:0));g.fillRect(34,44,8,16+(f?0:-3));g.fillStyle='#f4f4f0';g.fillRect(20,22,24,24);g.fillStyle='#c81a14';for(let y=25;y<44;y+=5)g.fillRect(20,y,24,2);g.fillStyle='#a86844';g.beginPath();g.arc(32,14,7,0,7);g.fill();g.fillStyle='#14244a';g.beginPath();g.arc(32,11,8,Math.PI,0);g.fill();g.fillStyle='#b88c50';g.beginPath();g.ellipse(48,18,11,15,.3,0,7);g.fill();g.fillStyle='#8a5a28';g.fillRect(8,32,14,13)},
