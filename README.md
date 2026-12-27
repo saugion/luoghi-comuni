@@ -24,10 +24,11 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Bari | Burrate | signore delle orecchiette, pescatori col polpo e parenti al matrimonio | posti fissi | San Nicola |
 | Genova | Pesto | vecchiette del mugugno, camalli, focacciai offesi, genovesi col braccino corto e la macaia | mazzi di banconote | Lanterna |
 | Campobasso | Cavatelli | zampognari, nonne che ti ingozzano, turisti che cercano il Molise, impiegati che negano la tua esistenza e la transumanza, tutto in salita | prove che il Molise esiste | Castello Monforte |
+| Bolzano | Canederli | tirolesi che non sono italiani, signore in dirndl col mattarello, contadini che tirano mele, sciatori in discesa libera e ghiaccio, con la neve in salita | speck | Castel Roncolo |
 
 ## Due modi di giocare
 
-- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Venezia. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
+- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Bolzano. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
 - **Modalità libera:** scegli la città che vuoi, con una classifica per ogni città.
 
 ## Combo e arma speciale
@@ -48,10 +49,11 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Bari | Le orecchiette della nonna |
 | Genova | Ondata di pesto |
 | Campobasso | Le campane di Agnone (stordiscono tutti) |
+| Bolzano | La banda tirolese (ballano e si prendono a sberle) |
 
 ## L'album di figurine
 
-48 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
+52 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
 
 ## Come si gioca
 

@@ -10,7 +10,7 @@ import {GLOWT} from '../citta/venezia/02-3d.js';
 // ================= one special weapon for each city, fired once for each full bar =================
 // They differ in looks, not in strength: each takes up to QUANTI foes within PORTATA cells.
 // The bells of Campobasso are the exception: they drop nobody, but stun everybody for STORDITI seconds.
-const QUANTI=8,PORTATA=11,STORDITI=8;
+const QUANTI=8,PORTATA=11,STORDITI=8,BALLO=3.6;
 export const SPECIALI={
   bo:{nome:'Ondata di tagliatelle al ragù',tipo:'onda',cosa:'tagliatelle',colore:0xb8340e,colori:[0xff0e28b8,0xff1a5ad8,0xff44c0f2]},
   na:{nome:'Il Vesuvio sta con te',tipo:'pioggia',cosa:'lapillo',colori:[0xff2a7aff,0xff1030c0,0xff60e0ff]},
@@ -23,7 +23,8 @@ export const SPECIALI={
   to:{nome:'Il toro di Piazza San Carlo',tipo:'carica',cosa:'toro',colori:[0xff40a0c8,0xffffffff,0xff40344a]},
   ba:{nome:'Le orecchiette della nonna',tipo:'lancio',cosa:'orecchietta',colori:[0xff88d4f4,0xff248a3a,0xffffffff]},
   ge:{nome:'Ondata di pesto',tipo:'onda',cosa:'basilico',colore:0x4aa81c,colori:[0xff1a9a3a,0xff4ad08a,0xff147a20],effetto:'verde'},
-  cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]}};
+  cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]},
+  bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -139,6 +140,26 @@ const MODI={
       campane.forEach((c,i)=>{c.m.position.set(c.x,1.55+Math.sin(t*2+i)*.05,c.y);c.m.rotation.set(Math.sin(t*5.2+i*2.1)*.55,-P.a,0);c.m.scale.setScalar(Math.max(.01,Math.min(1,t*4)*fade))});
       cerchi.forEach((c,i)=>{const e=t-i*.6,r=.3+Math.max(0,e)*7;c.visible=e>0;c.position.set(x,.3+i*.15,y);c.scale.set(r,r,1);c.material.opacity=.7*Math.max(0,1-e/1.6)});
       return t>2.5}},
+
+  // the village band strikes up the oompah: everybody pairs off, dances and slaps each other, until they all drop
+  banda(s,L){
+    const banda=[-1,0,1].map(i=>{const a=P.a+i*.5;let x=P.x+Math.cos(a)*1.9,y=P.y+Math.sin(a)*1.9;if(isSolid(cell(x,y))){x=P.x+Math.cos(P.a)*.9;y=P.y+Math.sin(P.a)*.9}
+      const m=nuovo(s.cosa);m.position.set(x,0,y);return{m,x,y}});
+    for(const f of L){f.hid=false;f.awake=true;f.stordito=BALLO+1;f.wind=0;f.chg=0}
+    let t=0,battuta=0,sberla=.5;
+    return dt=>{t+=dt;
+      // oom on the low note, pah on the two high ones
+      if(t<BALLO&&t>=battuta*.24){const forte=battuta%2===0;if(forte)snd(battuta%4?98:131,.2,'sawtooth',.16,-6);else for(const f of[392,494])snd(f,.1,'square',.045);battuta++}
+      banda.forEach((b,i)=>{b.m.position.y=Math.abs(Math.sin(t*13+i))*.09;b.m.rotation.set(Math.sin(t*6.5+i)*.12,Math.atan2(-(P.y-b.y),P.x-b.x),0,'YXZ');b.m.scale.setScalar(Math.max(.01,Math.min(1,t*5)*Math.min(1,(BALLO+.6-t)*4)))});
+      const schiaffo=t>=sberla&&t<BALLO;if(schiaffo){sberla+=.45;noise(.07,.3,2600,500)}
+      L.forEach((f,i)=>{if(f.dead)return;
+        // towards the partner, as far as arm's length
+        const c=L[i^1];if(c&&!c.dead){const dx=c.x-f.x,dy=c.y-f.y,d=Math.hypot(dx,dy);if(d>.6&&d<6)stato.tryMove(f,dx/d*dt*1.6,dy/d*dt*1.6,.2,false)}
+        f.z=Math.abs(Math.sin(t*13+i*1.7))*.16;if(f.m)f.m.rotation.z=Math.sin(t*13+i*Math.PI)*.3;
+        if(schiaffo&&(i+Math.round(t/.45))%2)burst(f.x,f.y,f.z+f.hs*.85,9,s.colori,1.6,.35)});
+      if(t<BALLO)return false;
+      for(const f of L){if(f.dead)continue;f.stordito=0;if(f.m)f.m.rotation.z=0;f.z=0;colpisci(f,s.colori)}
+      return t>BALLO+.6}},
 
   // the bull runs off down the streets and takes them one after the other
   carica(s,L){
