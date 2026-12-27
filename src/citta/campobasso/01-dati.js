@@ -80,8 +80,10 @@ Object.assign(COLS,{zm:[0xffd0e4ec,0xff20406a,0xff30a0d0,0xff202020],nn:[0xff181
   cvt:[0xff78d4f4,0xffa8e8ff,0xff2a8ad8,0xffffffff],nta:[0xffffe0a0,0xffffffff,0xff30d0ff,0xff202020]});
 CITIES.cb={id:'cb',name:'Campobasso',ht:{w:2.6,M:4.4,X:3.4},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:2.6,M:4.4,X:3.4},full:'wMX',noShop:'wMX',colCol:0xc4b8a0,day:true,fog:[206,218,228],fogD:34,sunA:.9,
   fogC:0xd0dce4,fogN:14,fogF:52,bgC:0x86b2dc,sunI:2.4,hemiI:1.45,expo:.9,wet:0,lay:'cb',det:cbDet,covSun:()=>.3,facades:'abcd',hazard:'transumanza',ammoN:25,drop:.45,w:56,h:62,tr:14,
-  // the hill: flat in the lower town, up through the borgo antico, flat again around the castle
-  rilievo:{verso:[0,-1],da:-44,a:-12,alto:7},
+  // the hill: flat in the lower town, up through the borgo antico, flat again around the castle. Only the streets
+  // slope: each house stands upright (`case`), the three churches of the borgo each in one piece (`piani`)
+  rilievo:{verso:[0,-1],da:-44,a:-12,alto:7,segui:true,
+    case:{piani:[[23,17,25,19],[9,23,12,25],[27,28,28,29]],fianchi:{a:0xd8c098,b:0xc8947a,c:0xe0cc9c,d:0xc4b8a0,other:0xb0a48c,volta:0x8a6a44}}},
   build(){const {m,set,rect,street,portico}=pen();
     // ---- Castello Monforte on the top of the hill, with its open terrace
     rect(17,7,35,12,'q');rect(21,2,31,7,'w');set(26,7,'X');rect(19,8,20,8,'q');
