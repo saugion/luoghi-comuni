@@ -6,12 +6,19 @@ import {P} from './04-stato-audio-input.js';
 // The game still plays on a flat plan: only the picture is bent, in the vertex shader, so walls, foes, shots and
 // shadows need nothing of their own. Everything is drawn relative to the height under the player's feet.
 // A city asks for it with `rilievo:{verso:[x,y],da,a,alto}`: the ground rises by `alto` going from `da` to `a`,
-// both measured along the direction `verso` on the plan.
-const U=new Float32Array(6);   // alto, da, a, verso x, verso y, height under the player
+// both measured along the direction `verso` on the plan. With `segui` the view tilts with the street. A second edge `riva:{verso,da,a}` keeps the ground low
+// along another side too (a coast that turns a corner).
+const U=new Float32Array(10);   // alto, da, a, verso x, verso y, height under the player, riva: da, a, verso x, verso y
+const SENZA_RIVA={verso:[0,0],da:-2,a:-1};
 
-export function quota(x,y){const r=stato.C?.rilievo;if(!r)return 0;
-  const t=Math.max(0,Math.min(1,(x*r.verso[0]+y*r.verso[1]-r.da)/(r.a-r.da)));return r.alto*t*t*(3-2*t)}
+const salita=(x,y,{verso,da,a})=>{const t=Math.max(0,Math.min(1,(x*verso[0]+y*verso[1]-da)/(a-da)));return t*t*(3-2*t)};
+export function quota(x,y){const r=stato.C?.rilievo;return r?r.alto*salita(x,y,r)*salita(x,y,r.riva||SENZA_RIVA):0}
 
+// Where buildings stand upright (see 29-case.js) a vertex carries `aPiede`, the point of the plan its house stands
+// on: the whole house rises by the height there, and only its foot follows the street down.
+const ALTEZZA=`attribute vec3 aPiede;
+  float rilAlt(vec2 p){return uRil[0]*smoothstep(uRil[1],uRil[2],dot(p,vec2(uRil[3],uRil[4])))*smoothstep(uRil[6],uRil[7],dot(p,vec2(uRil[8],uRil[9])));}
+`;
 // the sky (60 cells away) and the gun (its camera sits at the origin) are not part of the ground
 const PIEGA=`
   if(uRil[0]!=0.&&cameraPosition!=vec3(0.)){vec4 rp=vec4(PUNTO,1.);
@@ -19,20 +26,32 @@ const PIEGA=`
       rp=instanceMatrix*rp;
     #endif
     rp=modelMatrix*rp;
-    if(length(rp.xz-cameraPosition.xz)<55.){mvPosition+=viewMatrix*vec4(0.,uRil[0]*smoothstep(uRil[1],uRil[2],dot(rp.xz,vec2(uRil[3],uRil[4])))-uRil[5],0.,0.);gl_Position=projectionMatrix*mvPosition;}}`;
+    if(length(rp.xz-cameraPosition.xz)<55.){float h=rilAlt(rp.xz);
+      if(aPiede.z>.5){float casa=rilAlt(aPiede.xy);h=rp.y<.1?min(h,casa):casa;}
+      mvPosition+=viewMatrix*vec4(0.,h-uRil[5],0.,0.);gl_Position=projectionMatrix*mvPosition;}}`;
+
+// the eyes follow the street: up before a climb, down before a descent. Only the camera tilts, so shots keep flying
+// along the ground (which is drawn bent) and a drag still looks up and down from there
+let prima=0;
+function inclina(now){const r=stato.C.rilievo,dt=Math.min(.1,Math.max(0,(now-prima)/1000));prima=now;
+  if(!r?.segui){stato.inclina=0;return}
+  const c=Math.cos(P.a),s=Math.sin(P.a),salto=quota(P.x+c*2,P.y+s*2)-quota(P.x-c*.5,P.y-s*.5);
+  stato.inclina+=(Math.atan2(salto,2.5)-stato.inclina)*(1-Math.exp(-dt*6))}
 
 // run once, in the order listed in main.js
 export function avvia(){
   const C=THREE.ShaderChunk,L=THREE.ShaderLib;
-  C.common='uniform float uRil[6];\n'+C.common;
+  C.common='uniform float uRil[10];\n'+C.common;
+  C.clipping_planes_pars_vertex+='\n'+ALTEZZA;
   C.project_vertex+=PIEGA.replace('PUNTO','transformed');
   L.sprite.vertexShader=L.sprite.vertexShader.replace('mvPosition.xy += rotatedPosition;',PIEGA.replace('PUNTO','vec3(0.)').replace('gl_Position=projectionMatrix*mvPosition;','')+'\n\tmvPosition.xy += rotatedPosition;');
   // the depth materials are left out on purpose: shadows are worked out on the flat plan, where they are sampled
   for(const k of['basic','lambert','phong','standard','physical','points','sprite'])L[k].uniforms.uRil={value:U};
 
+  stato.inclina=0;
   const r3=stato.render3d;stato.render3d=function(now){const r=stato.C.rilievo;
-    if(r){U.set([r.alto,r.da,r.a,r.verso[0],r.verso[1],quota(P.x,P.y)])}else U[0]=0;
-    r3(now)};
+    if(r){const v=r.riva||SENZA_RIVA;U.set([r.alto,r.da,r.a,...r.verso,quota(P.x,P.y),v.da,v.a,...v.verso])}else U[0]=0;
+    inclina(now);r3(now)};
   // uphill is slower, downhill faster
   const tm=stato.tryMove;stato.tryMove=function(o,dx,dy,ra,fly){const l=o===P&&stato.C.rilievo?Math.hypot(dx,dy):0;
     if(l){const k=Math.max(.75,Math.min(1.2,1-(quota(o.x+dx,o.y+dy)-quota(o.x,o.y))/l*.8));dx*=k;dy*=k}
