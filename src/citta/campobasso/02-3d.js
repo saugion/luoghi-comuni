@@ -68,8 +68,7 @@ function mistero(k){const g=new THREE.Group(),wood=std(0x7a4a22,.7),gold=std(0xe
   for(const [x,y,z,i]of[[0,2.75,0,0],[.04,1.9,.5,1],[-.04,2.2,-.52,2]]){volo.add(figura(x,y,z,colori[i],i===0));if(z){const s=Math.hypot(z,.35),b=cyl(.016,.016,s,iron,0,y-.17,z/2,6);b.rotation.x=Math.atan2(z,.35);volo.add(b)}}
   g.add(figura(0,.82,0,colori[2]),volo);g.userData={volo};return g}
 
-export function buildCampobasso3d(){const colle=[],citta=[];let list=colle;   // merged apart: the hill's buildings stand upright on the slope
-  const put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
+export function buildCampobasso3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const st=std(0xb8ac92,.9),st2=std(0xa09478,.95),chiaro=std(0xd8ceb4,.85),dark=std(0x1c1814,.95),tile=std(0xa84a2a,.8),iron=std(0x2a2a30,.5,.6),flag=std(0x1a6a3a,.7),white=std(0xf4f0e8,.7),red=std(0xc81a20,.7);
   // square Guelph merlons round a rectangle
   const merli=(x0,z0,x1,z1,y)=>{for(let x=x0+.18;x<x1;x+=.62)for(const z of[z0+.14,z1-.14])put(box(.34,.42,.24,st,x,y,z));for(let z=z0+.62;z<z1-.4;z+=.62)for(const x of[x0+.14,x1-.14])put(box(.24,.42,.34,st,x,y,z))};
@@ -83,7 +82,6 @@ export function buildCampobasso3d(){const colle=[],citta=[];let list=colle;   //
   for(const [x0,y0,x1,y1,tx,ty]of[[23,17,25,19,24.7,17.3],[9,23,12,25,9.3,23.3],[27,28,28,29,27.5,28.5]]){const cx=(x0+x1)/2,cz=(y0+y1)/2,h=4.4;
     put(box(x1-x0+.1,.14,y1-y0+.1,tile,cx,h+.05,cz));put(box(.8,2.2,.8,st,tx,h+1.1,ty));for(const d of[-.41,.41]){put(box(.3,.55,.03,dark,tx,h+1.6,ty+d));put(box(.03,.55,.3,dark,tx+d,h+1.6,ty))}
     const tetto=cyl(0,.66,.7,tile,tx,h+2.55,ty,4);tetto.rotation.y=Math.PI/4;put(tetto);put(box(.05,.5,.05,iron,tx,h+3.15,ty));put(box(.26,.05,.05,iron,tx,h+3.2,ty))}
-  list=citta;
   // ---- the cathedral in Piazza Pepe: a portico of columns under a pediment
   {const X=36.5,Z=46,h=4.4;put(box(5.1,.14,2.1,chiaro,X,h+.05,45));for(let i=0;i<6;i++){const x=34.3+i*.88;put(cyl(.13,.15,2.9,white,x,1.45,Z+.12,12));put(box(.36,.14,.36,chiaro,x,2.95,Z+.12))}
     put(box(5.1,.34,.6,chiaro,X,3.2,Z+.1));const f=new THREE.Shape();f.moveTo(-2.55,0);f.lineTo(2.55,0);f.lineTo(0,1.1);f.lineTo(-2.55,0);const p=new THREE.Mesh(new THREE.ExtrudeGeometry(f,{depth:.3,bevelEnabled:false}),chiaro);p.position.set(X,3.36,Z);put(p)}
@@ -93,9 +91,9 @@ export function buildCampobasso3d(){const colle=[],citta=[];let list=colle;   //
     const s=piano(nome,2.4,.34,'#f4f0e4','#1a3a6a',13);s.rotation.y=Math.PI;s.position.set(cx,h-.34,y0-.02);WORLD.add(s)}
   // ---- the rails behind the station
   for(const z of[59.3,59.7])put(box(7,.03,.05,iron,47.5,.02,z));
-  for(const l of[colle,citta])for(const m of mergeByMat(l))WORLD.add(m);
+  for(const m of mergeByMat(list))WORLD.add(m);
   // ---- the three misteri going up and down the straight streets
-  const misteri=MISTERI=[[5,42.5,52,.55],[52,52.5,5,.5],[30,42.5,5,.45]].map(([x,z,fino,v],k)=>{const g=mistero(k);g.position.set(x,0,z);WORLD.add(g);return{g,x,z,da:x,a:fino,v,dir:Math.sign(fino-x),volo:g.userData.volo}});
+  const misteri=MISTERI=[[5,42.5,52,.55],[52,52.5,5,.5],[30,42.5,5,.45]].map(([x,z,fino,v],k)=>{const g=mistero(k);g.position.set(x,0,z);return{g,x,z,da:x,a:fino,v,dir:Math.sign(fino-x),volo:g.userData.volo}});
   // ---- the open door of the castle: glow, arrow and sign
   const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(26.5,1,8.2);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cono=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cono.rotation.x=Math.PI;ar.add(cono,box(.15,.4,.15,gm,0,.4,0));ar.position.set(26.5,2,8.7);
   const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(26.5,3,8.7);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);
@@ -132,7 +130,7 @@ C.onUpdate=function(dt){
   for(const b of stato.bolts)if(!b.kind){b.kind=b.by==='im'?'t':'n';if(b.kind==='n')snd(330+Math.random()*200,.35,'sawtooth',.04,4)}};
 C.onRender=function(t){if(!FX)return;
   const dt=FX.t===null?0:Math.min(.05,t-FX.t);FX.t=t;
-  for(const m of FX.misteri){const play=stato.state==='play';
+  for(const m of FX.misteri){const play=stato.state==='play';if(!m.g.parent)WORLD.add(m.g);
     if(play&&Math.hypot(P.x-m.x,P.y-m.z)>1.9){m.x+=m.dir*m.v*dt;if((m.x-m.a)*m.dir>0){[m.da,m.a]=[m.a,m.da];m.dir=-m.dir}}
     m.g.position.set(m.x,Math.abs(Math.sin(t*3+m.v*9))*.04,m.z);m.g.rotation.y=m.dir>0?0:Math.PI;m.volo.position.y=Math.sin(t*1.7+m.v*20)*.09;m.volo.rotation.x=Math.sin(t*1.2+m.v*11)*.05}
   const D=FX.door;D.visible=stato.doorOpen;if(stato.doorOpen){D.userData.ar.position.y=2+Math.sin(t*4)*.18;D.userData.ar.rotation.y=t*2;D.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}

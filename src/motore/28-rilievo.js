@@ -3,11 +3,14 @@ import {stato} from '../stato.js';
 import {P} from './04-stato-audio-input.js';
 
 // ================= streets that climb and drop =================
-// The game still plays on a flat plan: only the picture is bent, in the vertex shader, so walls, foes, shots and
-// shadows need nothing of their own. Everything is drawn relative to the height under the player's feet.
-// A city asks for it with `rilievo:{verso:[x,y],da,a,alto}`: the ground rises by `alto` going from `da` to `a`,
-// both measured along the direction `verso` on the plan. With `segui` the view tilts with the street. A second edge `riva:{verso,da,a}` keeps the ground low
-// along another side too (a coast that turns a corner).
+// One set of rules for every city with slopes; a city only gives its heights, `rilievo:{verso:[x,y],da,a,alto}`:
+// the ground rises by `alto` going from `da` to `a`, both measured along the direction `verso` on the plan. A second
+// edge `riva:{verso,da,a}` keeps the ground low along another side too (a coast that turns a corner).
+//  - The game still plays on a flat plan: only the picture is moved, in the vertex shader.
+//  - Only the ground slopes. Houses, porticoes, pillars and monuments are level and upright, with a stone base that
+//    goes down to the street (29-case.js). Nothing with a picture on it is ever stretched.
+//  - People and things stand upright on the slope; vehicles lie on it.
+//  - The view tilts with the street; shots are not affected. Uphill is slower, downhill faster.
 const U=new Float32Array(10);   // alto, da, a, verso x, verso y, height under the player, riva: da, a, verso x, verso y
 const SENZA_RIVA={verso:[0,0],da:-2,a:-1};
 
@@ -15,7 +18,7 @@ const salita=(x,y,{verso,da,a})=>{const t=Math.max(0,Math.min(1,(x*verso[0]+y*ve
 export function quota(x,y){const r=stato.C?.rilievo;return r?r.alto*salita(x,y,r)*salita(x,y,r.riva||SENZA_RIVA):0}
 
 // Where buildings stand upright (see 29-case.js) a vertex carries `aPiede`, the point of the plan its house stands
-// on: the whole house rises by the height there, and only its foot follows the street down.
+// on: the whole house rises by the height there, rigid, so nothing on it leans or stretches.
 const ALTEZZA=`attribute vec3 aPiede;
   float rilAlt(vec2 p){return uRil[0]*smoothstep(uRil[1],uRil[2],dot(p,vec2(uRil[3],uRil[4])))*smoothstep(uRil[6],uRil[7],dot(p,vec2(uRil[8],uRil[9])));}
 `;
@@ -26,15 +29,15 @@ const PIEGA=`
       rp=instanceMatrix*rp;
     #endif
     rp=modelMatrix*rp;
-    if(length(rp.xz-cameraPosition.xz)<55.){float h=rilAlt(rp.xz);
-      if(aPiede.z>.5){float casa=rilAlt(aPiede.xy);h=rp.y<.1?min(h,casa):casa;}
+    if(length(rp.xz-cameraPosition.xz)<55.){vec2 dove=aPiede.z>1.5?modelMatrix[3].xz:aPiede.z>.5?aPiede.xy:rp.xz;
+      float h=rilAlt(dove);
       mvPosition+=viewMatrix*vec4(0.,h-uRil[5],0.,0.);gl_Position=projectionMatrix*mvPosition;}}`;
 
 // the eyes follow the street: up before a climb, down before a descent. Only the camera tilts, so shots keep flying
 // along the ground (which is drawn bent) and a drag still looks up and down from there
 let prima=0;
 function inclina(now){const r=stato.C.rilievo,dt=Math.min(.1,Math.max(0,(now-prima)/1000));prima=now;
-  if(!r?.segui){stato.inclina=0;return}
+  if(!r){stato.inclina=0;return}
   const c=Math.cos(P.a),s=Math.sin(P.a),salto=quota(P.x+c*2,P.y+s*2)-quota(P.x-c*.5,P.y-s*.5);
   stato.inclina+=(Math.atan2(salto,2.5)-stato.inclina)*(1-Math.exp(-dt*6))}
 
