@@ -90,7 +90,7 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
   // the hill: flat along the harbour and Corso Italia, up through the caruggi to Castelletto. The rules of the slopes
   // are in motore/28-rilievo.js; here only the heights, the two monuments wider than their cells and Genoa's stone
   rilievo:{verso:[.94,-.34],da:21,a:52,alto:7,riva:{verso:[0,-1],da:-52,a:-36},
-    case:{piani:[[39,30,46,35],[46,44,53,46]],fianchi:{a:0xd8883a,b:0xc2523a,c:0xe8b84a,d:0xd88a72}}},fog:[206,222,230],fogD:34,sunA:.9,
+    case:{inMezzo:true,piani:[[39,30,46,35],[46,44,53,46]],fianchi:{a:0xd8883a,b:0xc2523a,c:0xe8b84a,d:0xd88a72}}},fog:[206,222,230],fogD:34,sunA:.9,
   fogC:0xd2e0e6,fogN:14,fogF:52,bgC:0x8ab8de,sunI:2.3,hemiI:1.45,expo:.9,wet:0,lay:'ge',det:geDet,covSun:()=>.3,facades:'abcd',hazard:'macaia',wz:.3,ammoN:25,drop:.45,w:68,h:64,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
     const poly=(pts,c)=>{for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){let n=0;const px=x+.5,py=y+.5;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [ax,ay]=pts[i],[bx,by]=pts[j];if((ay>py)!==(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax)n^=1}if(n)set(x,y,c)}};
