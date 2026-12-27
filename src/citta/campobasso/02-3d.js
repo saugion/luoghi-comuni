@@ -93,7 +93,7 @@ export function buildCampobasso3d(){const list=[],put=m=>{m.updateMatrix();list.
   for(const z of[59.3,59.7])put(box(7,.03,.05,iron,47.5,.02,z));
   for(const m of mergeByMat(list))WORLD.add(m);
   // ---- the three misteri going up and down the straight streets
-  const misteri=MISTERI=[[5,42.5,52,.55],[52,52.5,5,.5],[30,42.5,5,.45]].map(([x,z,fino,v],k)=>{const g=mistero(k);g.position.set(x,0,z);WORLD.add(g);return{g,x,z,da:x,a:fino,v,dir:Math.sign(fino-x),volo:g.userData.volo}});
+  const misteri=MISTERI=[[5,42.5,52,.55],[52,52.5,5,.5],[30,42.5,5,.45]].map(([x,z,fino,v],k)=>{const g=mistero(k);g.position.set(x,0,z);return{g,x,z,da:x,a:fino,v,dir:Math.sign(fino-x),volo:g.userData.volo}});
   // ---- the open door of the castle: glow, arrow and sign
   const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(26.5,1,8.2);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cono=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cono.rotation.x=Math.PI;ar.add(cono,box(.15,.4,.15,gm,0,.4,0));ar.position.set(26.5,2,8.7);
   const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(26.5,3,8.7);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);
@@ -130,7 +130,7 @@ C.onUpdate=function(dt){
   for(const b of stato.bolts)if(!b.kind){b.kind=b.by==='im'?'t':'n';if(b.kind==='n')snd(330+Math.random()*200,.35,'sawtooth',.04,4)}};
 C.onRender=function(t){if(!FX)return;
   const dt=FX.t===null?0:Math.min(.05,t-FX.t);FX.t=t;
-  for(const m of FX.misteri){const play=stato.state==='play';
+  for(const m of FX.misteri){const play=stato.state==='play';if(!m.g.parent)WORLD.add(m.g);
     if(play&&Math.hypot(P.x-m.x,P.y-m.z)>1.9){m.x+=m.dir*m.v*dt;if((m.x-m.a)*m.dir>0){[m.da,m.a]=[m.a,m.da];m.dir=-m.dir}}
     m.g.position.set(m.x,Math.abs(Math.sin(t*3+m.v*9))*.04,m.z);m.g.rotation.y=m.dir>0?0:Math.PI;m.volo.position.y=Math.sin(t*1.7+m.v*20)*.09;m.volo.rotation.x=Math.sin(t*1.2+m.v*11)*.05}
   const D=FX.door;D.visible=stato.doorOpen;if(stato.doorOpen){D.userData.ar.position.y=2+Math.sin(t*4)*.18;D.userData.ar.rotation.y=t*2;D.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}

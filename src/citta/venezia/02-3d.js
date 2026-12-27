@@ -256,7 +256,7 @@ function buildEnts(){if(stato.ENTS){SCN.remove(stato.ENTS);stato.ENTS.traverse(o
     if(BEH[f.k]==='d'){const gs=glowS(0xff3020,.5);gs.visible=false;m.add(gs);m.userData.tg=gs}m.userData.mats=mats;f.m=m;stato.ENTS.add(m)}
   for(const it of items)stato.mkItem3(it);
   const pl=[],multi=[];for(const o of obs){const f=PROPS[o.k];if(!f)continue;const m=f(o);m.position.set(o.x,o.z||0,o.y);m.updateMatrixWorld(true);m.traverse(q=>{if(q.isMesh){if(Array.isArray(q.material))multi.push(q);else pl.push([q,q.matrixWorld.clone()])}})}
-  for(const q of multi){const w=q.matrixWorld.clone();q.parent.remove(q);w.decompose(q.position,q.quaternion,q.scale);q.castShadow=true;stato.ENTS.add(q)}for(const m of mergeByMat(pl))stato.ENTS.add(m);
+  for(const q of multi){const w=q.matrixWorld.clone();q.parent.remove(q);w.decompose(q.position,q.quaternion,q.scale);q.castShadow=true;stato.ENTS.add(q)}for(const m of mergeByMat(pl)){m.userData.fermi=true;stato.ENTS.add(m)}
   if(!stato.TRAM3)stato.TRAM3=buildTram();stato.ENTS.userData.shots=[];stato.ENTS.userData.bolts=[];stato.RK=[];stato.MK=[]}
 
 function pool(arr,n,mk){while(arr.length<n){const m=mk();stato.ENTS.add(m);arr.push(m)}for(let i=0;i<arr.length;i++)arr[i].visible=i<n;return arr}
@@ -271,7 +271,7 @@ function render3d(now){if(!RND)return;const t=now/1000;
   // adaptive resolution: if frames are slow for two seconds, render fewer pixels
   if(PR.last){PR.acc+=now-PR.last;PR.n++;if(PR.acc>2000){const avg=PR.acc/PR.n,pr=RND.getPixelRatio();if(avg>30&&pr<=1&&OPT.fx&&!stato.FXOFF)stato.FXOFF=true;else if(avg>26&&pr>.7){RND.setPixelRatio(pr*.8);resize3d()}else if(avg<14&&pr<Math.min(devicePixelRatio,1.75)*.99){RND.setPixelRatio(Math.min(devicePixelRatio,1.75,pr*1.15));resize3d()}PR.acc=PR.n=0}}PR.last=now;
   if(WORLDC!==stato.C.id)stato.buildWorld();if(XMAT)XMAT.map=stato.doorOpen?XMAT.userData.b:XMAT.userData.a;if(PETRO&&stato.C.id==='bo'&&PETRO.nodes.door_l){const n=PETRO.nodes,tg=stato.doorOpen?1.25:0;n.door_l.rotation.y+=(tg-n.door_l.rotation.y)*.04;n.door_r.rotation.y=-n.door_l.rotation.y;if(n.glow_in)n.glow_in.visible=stato.doorOpen}if(stato.NCAS&&stato.C.id==='na'&&stato.NCAS.nodes.door_l){const n=stato.NCAS.nodes,tg=stato.doorOpen?1.3:0;n.door_l.rotation.y+=(tg-n.door_l.rotation.y)*.04;n.door_r.rotation.y=-n.door_l.rotation.y;if(n.glow_in)n.glow_in.visible=stato.doorOpen}
-  const bob=Math.abs(Math.sin(P.bob))*.018;CAM.position.set(P.x,.5+bob,P.y);CAM.rotation.set(P.pitch||0,-P.a-Math.PI/2,0);
+  const bob=Math.abs(Math.sin(P.bob))*.018;CAM.position.set(P.x,.5+bob,P.y);CAM.rotation.set((P.pitch||0)+stato.inclina,-P.a-Math.PI/2,0);
   SKYM.position.set(P.x,41,P.y);{const tx=Math.round(P.x),tz=Math.round(P.y);MOON.target.position.set(tx,0,tz);if(stato.DAY)MOON.position.set(tx+stato.SUX*30,24,tz+stato.SUY*30);else MOON.position.set(tx+18,30,tz-18)}PLIGHT.position.set(P.x+Math.cos(P.a)*.3,.85,P.y+Math.sin(P.a)*.3);
   MUZ.intensity=P.flash>0&&!OPT.noflash?5:0;MUZ.position.set(P.x+Math.cos(P.a)*.5,.5,P.y+Math.sin(P.a)*.5);
   if(stato.ENTS){

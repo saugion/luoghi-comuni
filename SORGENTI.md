@@ -21,9 +21,8 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 - Ogni modulo fa il suo lavoro iniziale in `avvia()`. `prepara()` pubblica le funzioni che altri moduli sostituiscono.
 
 `src/motore/26-blocchi.js` disegna in un colpo solo muri e strade di ogni quadrato di città.
-Una città in salita chiede `rilievo` nei suoi dati (vedi `src/motore/28-rilievo.js`): il gioco resta in piano e
-si piega solo il disegno, nel vertex shader, quindi muri, nemici e colpi non hanno bisogno di altro.
-Con `fianco` la salita arriva da due lati (Bolzano).
+Una città in salita dà solo le sue altezze, `rilievo` nei suoi dati: le regole delle salite sono uguali per tutte e
+stanno in testa a `src/motore/28-rilievo.js` (strada, case, portici, monumenti, personaggi, visuale).
 
 Per provare sul telefono aggiungi all'indirizzo `?fps` (contatore di fotogrammi) o `?blocchi=0` (senza blocchi).
 

@@ -25,7 +25,8 @@ export function stendiGhiaccio(){
   for(let prove=0;prove<200&&lastre.length<LASTRE&&celle.length;prove++){
     const [a,b]=celle[Math.random()*celle.length|0],x=a+.5,y=b+.5;if(!lastre.some(([p,q])=>Math.hypot(p-x,q-y)<7))lastre.push([x,y])}}
 
-function stendi(geometria,materiale,x,y){const m=new THREE.Mesh(geometria,materiale);m.rotation.x=-Math.PI/2;m.position.set(x,.045,y);m.renderOrder=1;m.receiveShadow=true;fogli.add(m)}
+function stendi(geometria,materiale,x,y){// laid flat in the geometry itself: on the slopes a flat thing lies on the road instead of standing on it
+  const m=new THREE.Mesh(geometria.rotateX(-Math.PI/2),materiale);m.position.set(x,.045,y);m.renderOrder=1;m.receiveShadow=true;fogli.add(m)}
 
 export function disegnaGhiaccio(){
   if(fogli?.parent===stato.ENTS)return;

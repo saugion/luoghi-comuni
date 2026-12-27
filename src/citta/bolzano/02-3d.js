@@ -80,7 +80,8 @@ export function buildBolzano3d(){const list=[],put=m=>{m.updateMatrix();list.pus
   for(const [x0,y0,x1,y1,h,nome]of[[49,49,54,51,2.8,'BOLZANO · BOZEN'],[51,29,54,32,2.6,'FUNIVIA DEL RENON']]){const cx=(x0+x1)/2,cz=(y0+y1)/2;
     put(tetto(tile,x1-x0+.2,.8,y1-y0+.2,cx,4.4,cz));const s=piano(nome,2.6,.36,'#f4f0e4','#1a3a6a',11);s.position.set(cx,h,y0-.02);s.rotation.y=Math.PI;WORLD.add(s)}
   // ---- the rails south-east of the station
-  for(const z of[53.1,53.5])put(box(5,.03,.05,ferro,52.5,.02,z));
+  // (in short pieces, so that they follow the slope under them)
+  for(const z of[53.1,53.5])for(let x=50.25;x<55;x+=.5)put(box(.5,.03,.05,ferro,x,.02,z));
   // ---- the cable up to the Renon
   for(const [x,h]of[[54,5],[60,9]]){put(box(.2,h,.2,ferro,x,h/2,30));put(box(.2,.14,1.6,ferro,x,h,30))}
   for(const z of[29.4,30.6]){const c=box(10.4,.025,.025,ferro,57,7,z);c.rotation.z=Math.atan2(4,6);put(c)}
