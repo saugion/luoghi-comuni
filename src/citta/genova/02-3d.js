@@ -12,6 +12,7 @@ import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {panni} from '../../motore/09-architetture.js';
 import {FREEC} from '../../motore/13-casualita.js';
 import {CGLB} from '../../motore/14-caricamento.js';
+import {quota} from '../../motore/28-rilievo.js';
 import {GEWATER} from './01-dati.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -125,7 +126,7 @@ export function buildGenova3d(){const list=[],put=m=>{m.updateMatrix();list.push
   for(const m of mergeByMat(list))WORLD.add(m);
   // the open door: glow, arrow and sign
   {const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(7.5,1.0,48.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.15,.4,.15,gm,0,.4,0));ar.position.set(8.1,2,48.5);
-    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(8.1,3,48.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);GEFX={wt,door:F,gulls:[]}}
+    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(8.1,3,48.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);GEFX={wt,sea,door:F,gulls:[]}}
   panni(.25,611);
   // gulls over the harbour
   {const wh=new THREE.MeshLambertMaterial({color:0xf8f8f8,emissive:0x303038,side:THREE.DoubleSide}),grey=new THREE.MeshLambertMaterial({color:0x8a929c,side:THREE.DoubleSide});
@@ -194,7 +195,9 @@ Object.assign(PROPS,{
 // the haze over the screen, for the sky that the fog does not reach
 const veil=document.createElement('div');veil.style.cssText='position:fixed;inset:0;pointer-events:none;background:#b4bcb6;opacity:0;z-index:1';document.body.insertBefore(veil,$('hud'));
 {const r3=stato.render3d;stato.render3d=function(now){if(stato.C.id!=='ge')veil.style.opacity=0;r3(now)}}
-CITIES.ge.onRender=function(t){if(!GEFX)return;GEFX.wt.offset.set(t*.015,Math.sin(t*.4)*.02);const D=GEFX.door;D.visible=stato.doorOpen;if(stato.doorOpen){D.userData.ar.position.y=2+Math.sin(t*4)*.18;D.userData.ar.rotation.y=t*2;D.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
+CITIES.ge.onRender=function(t){if(!GEFX)return;
+  GEFX.sea.position.y=-.09-quota(P.x,P.y);   // too wide to be bent with the ground: it sinks as you climb
+  GEFX.wt.offset.set(t*.015,Math.sin(t*.4)*.02);const D=GEFX.door;D.visible=stato.doorOpen;if(stato.doorOpen){D.userData.ar.position.y=2+Math.sin(t*4)*.18;D.userData.ar.rotation.y=t*2;D.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
   for(const q of GEFX.gulls){const a=t*(.14+q.i*.012)+q.i*1.7,r=7+q.i*1.3;q.g.position.set(20+Math.cos(a)*r,4.5+q.i*.35+Math.sin(t*.7+q.i)*.3,28+Math.sin(a)*r*1.4);q.g.rotation.y=-a-Math.PI/2;for(const [w,s]of q.wings)w.rotation.x=s*Math.sin(t*5+q.i)*.55}
   const lv=GEST.fog&&(stato.state==='play'||stato.state==='pause')?GEST.fog.lv:0,b=BASE();SCN.fog.near=b.n+(1.2-b.n)*lv;SCN.fog.far=b.f+(10-b.f)*lv;SCN.fog.color.copy(b.c).lerp(MACAIA,lv);veil.style.opacity=(lv*.22).toFixed(2);
   for(const f of foes){if(f.k!=='ve'||f.wx===undefined)continue;if(!f.win||f.win.parent!==stato.ENTS){f.win=geFinestra();f.win.position.set(f.x+f.wx*.16,0,f.y+f.wy*.16);f.win.rotation.y=Math.atan2(f.wy,-f.wx);stato.ENTS.add(f.win)}if(f.m&&!f.awake&&!f.dead)f.m.rotation.y=Math.atan2(f.wy,-f.wx)}

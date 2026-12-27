@@ -86,7 +86,9 @@ Object.assign(BEH,{ve:'i',cm:'i',fo:'m',br:'w'});
 Object.assign(ST,{ve:{hp:2,sp:0,dmg:8,z:.82,hs:.62,ws:.7},cm:{hp:4,sp:1.4,dmg:8,z:0,hs:1.05,ws:.7},fo:{hp:4,sp:2.1,dmg:9,z:0,hs:1.1,ws:.65},br:{hp:3,sp:2.3,dmg:4,z:0,hs:1,ws:.55}});
 Object.assign(COLS,{ve:[0xff602452,0xffd8d4d0,0xff6a92d8,0xffe0a060],cm:[0xfff0f4f4,0xff141ac8,0xff508cb8,0xff28344a],fo:[0xfff0f4f4,0xff30a0d8,0xff386a2a,0xff60c8f0],br:[0xff304048,0xff105878,0xff40b8e8,0xffd8e0e8],
   pst:[0xff24a04a,0xff4ad08a,0xff187a2a,0xff80e8c0],csc:[0xff38689a,0xff20486a,0xff508cb8,0xff283850],sec:[0xffe0b050,0xfffff0d0,0xffd89030,0xffffffff]});
-CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:2.4,M:4.6,X:4,W:.4},full:'wMX',noShop:'wMX',colCol:0xd8d4cc,day:true,fog:[206,222,230],fogD:34,sunA:.9,
+CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:2.4,M:4.6,X:4,W:.4},full:'wMX',noShop:'wMX',colCol:0xd8d4cc,day:true,
+  // the hill: flat along the harbour and Corso Italia, up through the caruggi to Castelletto
+  rilievo:{verso:[.94,-.34],da:21,a:52,alto:7,riva:{verso:[0,-1],da:-52,a:-36}},fog:[206,222,230],fogD:34,sunA:.9,
   fogC:0xd2e0e6,fogN:14,fogF:52,bgC:0x8ab8de,sunI:2.3,hemiI:1.45,expo:.9,wet:0,lay:'ge',det:geDet,covSun:()=>.3,facades:'abcd',hazard:'macaia',wz:.3,ammoN:25,drop:.45,w:68,h:64,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
     const poly=(pts,c)=>{for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){let n=0;const px=x+.5,py=y+.5;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [ax,ay]=pts[i],[bx,by]=pts[j];if((ay>py)!==(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax)n^=1}if(n)set(x,y,c)}};
@@ -115,6 +117,8 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
     street([[33,31],[31,35],[33,38],[32,42]],1);street([[39,37],[36,40],[37,45]],1);street([[43,42],[41,47],[39,50],[43,54]],1);
     street([[46,40],[49,45],[45,48],[43,54]],1);street([[29,39],[30,45],[35,49],[39,50]],1);street([[37,45],[41,47],[45,48]],1);
     street([[28,34],[29,39],[32,42]],1);
+    // ---- the creuze that climb to the belvedere of Castelletto
+    rect(46,3,53,6,'q');street([[40,5],[43,7],[47,6]],1);street([[51,17],[51,12],[53,9],[52,6]],1);
     // ---- the wide streets
     street([[26,29],[32,29],[38,34],[44,36],[50,36]],2);                       // Via San Lorenzo, past the cathedral to De Ferrari
     street([[37,7],[41,13],[46,15],[51,17]],2);                                // Via Garibaldi
@@ -135,7 +139,7 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
     street([[65,44],[64,50],[61,53],[58,54]],2);street([[48,54],[54,52],[61,53]],2);
     rect(54,52,62,55,'q');rect(53,49,66,51,'.');street([[56,49],[55,54]],1);rect(57,49,59,50,'a');rect(62,49,63,50,'b');
     return skin(m,4471,'a','b','c','d')},
-  signs:[[50,31,['PIAZZA','DE FERRARI']],[37,29,['SAN','LORENZO']],[52,46,['PORTA','SOPRANA']],[44,13,['VIA','GARIBALDI']],[32,22,['PIAZZA','CARICAMENTO']],[34,15,['VIA','SAN LUCA']],[31,13,['SOTTORIPA','']],[30,32,['PORTO','ANTICO']],[58,48,['BOCCADASSE','']],[58,39,['VIA XX','SETTEMBRE']],[36,44,['VIA SAN','BERNARDO']],[40,22,['VIA','OREFICI']]],
+  signs:[[50,31,['PIAZZA','DE FERRARI']],[37,29,['SAN','LORENZO']],[52,46,['PORTA','SOPRANA']],[44,13,['VIA','GARIBALDI']],[32,22,['PIAZZA','CARICAMENTO']],[34,15,['VIA','SAN LUCA']],[31,13,['SOTTORIPA','']],[30,32,['PORTO','ANTICO']],[58,48,['BOCCADASSE','']],[58,39,['VIA XX','SETTEMBRE']],[36,44,['VIA SAN','BERNARDO']],[40,22,['VIA','OREFICI']],[49,8,['CASTELLETTO','']]],
   graf:[[36,21,['BELIN!']],[33,34,['MUGUGNO','LIBERO']],[41,45,['IL PESTO COL','FRULLATORE','È REATO']],[31,41,['TORTA DI RISO?','FINITA!']],[37,17,['CHI OFFRE?','...']],[50,22,['SPENDI MENO,','SPENDI GENOVA']],[35,9,['SAMPDORIA','O GENOA?']],[47,52,['CHI VA CIAN','VA SAN']],[29,44,['FOCACCIA NEL','CAPPUCCINO']]],
   tex(){stato.seed=88;const F=b=>[geFacade(b,'foca'),geFacade(b,'pesto'),geFacade(b,'portone'),geFacade(b,'fritto'),geFacade(b,'banco'),geFacade(b,'strisce')];
     return{WT:{a:F('#d8883a'),b:F('#c2523a'),c:F('#e8b84a'),d:F('#d88a72'),w:[geStone('#b8b0a0'),geStone('#aca494'),geStone('#c4bcac')],
