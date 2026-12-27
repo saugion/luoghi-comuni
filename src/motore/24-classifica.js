@@ -43,11 +43,18 @@ function apri(...nodi){corpo.replaceChildren(...nodi);dlg.classList.remove('hide
 function chiudi(){turno++;dlg.classList.add('hide')}
 
 // ---------- first game: choose a nickname (or bring back an old one) ----------
+// a recovery code typed as a nickname logs its owner in; true if it did. Written with its dashes it is never taken as a name
+async function rientra(testo){
+  if(testo.replace(/[^a-z0-9]/gi,'').length!==12)return false;
+  try{const g=await chiama('accedi',{p_codice:testo});ricorda({nickname:g.nickname,codice:testo.trim().toUpperCase()});return true}
+  catch(e){if(e?.codice!=='CODICE_ERRATO'||/^\s*[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}\s*$/i.test(testo))throw e;return false}}
+
 function chiediNome(poi){
   const nota=crea('p',io?`Prima di cambiare, segnati il codice di ${io.nickname}: ${io.codice}`:'Il nickname è pubblico in classifica: meglio non usare nome e cognome.','cl-nota');nota.setAttribute('role','status');
   const [l,i]=campo('Il tuo nickname',{maxLength:16,autocapitalize:'words',enterKeyHint:'go'});
   const ok=tasto('Gioca',async()=>{ok.disabled=true;nota.textContent='Un momento…';const mio=turno;
-    try{const g=await chiama('registra',{p_nickname:i.value});ricorda({nickname:g.nickname,codice:g.codice});if(mio===turno)mostraCodice(poi)}
+    try{if(await rientra(i.value)){if(mio===turno){chiudi();poi?.()}return}
+      const g=await chiama('registra',{p_nickname:i.value});ricorda({nickname:g.nickname,codice:g.codice});if(mio===turno)mostraCodice(poi)}
     catch(e){nota.textContent=spiega(e);ok.disabled=false}});
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!ok.disabled)ok.click()});
   const altro=crea('div',null,'cl-riga');altro.append(tasto('Ho già un codice',()=>chiediCodice(poi),'cl-link'),tasto(poi?'Gioca senza classifica':'Chiudi',()=>{if(poi)saltato=true;chiudi();poi?.()},'cl-link'));
@@ -68,26 +75,44 @@ function mostraCodice(poi){
   apri(crea('h2',`Ciao, ${io.nickname}!`),crea('p','Il tuo codice di recupero'),crea('p',io.codice,'cl-codice'),nota,tasto(poi?'Gioca':'Chiudi',()=>{chiudi();poi?.()}),copia)}
 
 // ---------- the board ----------
-function tabella(c){
-  const t=crea('table');
+// what goes under the name: cities summed, arcade journey or time, according to the board
+const sotto=r=>r.citta!=null?`${r.citta} città su ${SCHEDE.length}`:r.tappe?`${r.tappe}/${PERCORSO.length} città`:r.secondi==null?'':`in ${orario(r.secondi)}`;
+// who has points, in order; everybody still at 0 shares one box at the bottom
+function elenco(c){
   const righe=c.primi.slice();if(c.io&&!righe.some(r=>r.posto===c.io.posto))righe.push(c.io);
-  for(const r of righe){const tr=crea('tr',null,c.io&&r.posto===c.io.posto?'io':'');// a city shows the time, the arcade journey how far it got
-    tr.append(crea('td',`${r.posto}°`),crea('td',r.nickname),crea('td',r.tappe?`${r.tappe}/${PERCORSO.length} città`:r.secondi==null?'—':orario(r.secondi)),crea('td',cifre(r.punti)));t.appendChild(tr)}
-  return righe.length?t:crea('p','Ancora nessuno: il primo posto è tuo.','cl-nota')}
+  const mio=r=>c.io&&r.posto===c.io.posto,conPunti=righe.filter(r=>r.punti>0),zero=righe.filter(r=>!r.punti);
+  const lista=crea('ol',null,'cl-lista');
+  for(const r of conPunti){const li=crea('li',null,mio(r)?'io':''),chi=crea('span',null,'cl-chi');
+    chi.append(crea('b',r.nickname),crea('small',sotto(r)));li.append(crea('b',`${r.posto}°`),chi,crea('b',cifre(r.punti)));lista.appendChild(li)}
+  const nodi=[conPunti.length?lista:crea('p','Ancora nessuno: il primo posto è tuo.','cl-nota')];
+  if(zero.length){const box=crea('div',null,'cl-zero'),nomi=crea('p');
+    zero.forEach((r,i)=>nomi.append(i?' · ':'',mio(r)?crea('mark',r.nickname):r.nickname));
+    box.append(crea('b',`Ancora a 0 punti (${zero.length})`),nomi);nodi.push(box)}
+  return nodi}
 
-export function mostraClassifica(citta=stato.sfida?'sfida':stato.C.id,livello=LV.n){
+const SCHEDE_CL=[['generale','Generale'],['citta','Città'],['sfida','Oggi'],['arcade','Arcade']];
+
+// `quale` is 'generale', 'sfida', 'arcade' or a city id
+export function mostraClassifica(quale='generale',livello=LV.n){
   const scelta=(voci,val,label)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [v,n] of voci){const o=crea('option',n);o.value=v;s.appendChild(o)}s.value=val;return s};
-  const sc=scelta([['sfida','Sfida di oggi'],['arcade','Arcade'],...SCHEDE.map(c=>[c.id,c.nome])],citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
-  const lista=crea('div');lista.setAttribute('role','status');
-  const carica=async()=>{const mio=++turno;lista.replaceChildren(crea('p','Carico…','cl-nota'));
-    const dati={p_livello:sl.value,p_codice:io?.codice??null};
-    // the daily challenge is at one level for everybody
-    sl.hidden=sc.value==='sfida';
-    try{const c=await(sc.value==='sfida'?chiama('classifica_sfida',{p_codice:dati.p_codice}):sc.value==='arcade'?chiama('classifica_arcade',dati):chiama('classifica',{p_citta:sc.value,...dati}));if(mio===turno)lista.replaceChildren(tabella(c))}
+  const fissa=['generale','sfida','arcade'].includes(quale);
+  const sc=scelta(SCHEDE.map(c=>[c.id,c.nome]),fissa?stato.C.id:quale,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
+  let scheda=fissa?quale:'citta';
+  const nota=crea('p','','cl-nota'),lista=crea('div',null,'cl-corpo');lista.setAttribute('role','status');
+  const carica=async()=>{const mio=++turno,p_codice=io?.codice??null;
+    for(const t of tasti)t.setAttribute('aria-pressed',t.dataset.scheda===scheda);
+    sc.hidden=scheda!=='citta';sl.hidden=scheda!=='citta'&&scheda!=='arcade';
+    nota.textContent={generale:'Il miglior punteggio di ogni città, sommati.',citta:'Solo le partite normali in questa città.',
+      sfida:`La Sfida del giorno: oggi ${stato.cittaDiOggi()}, uguale per tutti.`,arcade:'Il viaggio per tutta l’Italia.'}[scheda];
+    lista.replaceChildren(crea('p','Carico…','cl-nota'));
+    try{const c=await(scheda==='generale'?chiama('classifica_generale',{p_codice}):scheda==='sfida'?chiama('classifica_sfida',{p_codice})
+        :scheda==='arcade'?chiama('classifica_arcade',{p_livello:sl.value,p_codice}):chiama('classifica',{p_citta:sc.value,p_livello:sl.value,p_codice}));
+      if(mio===turno)lista.replaceChildren(...elenco(c))}
     catch(e){if(mio===turno)lista.replaceChildren(crea('p',spiega(e),'cl-nota'))}};
+  const tasti=SCHEDE_CL.map(([id,nome])=>{const t=tasto(nome,()=>{scheda=id;carica()},'cl-scheda');t.dataset.scheda=id;return t});
   sc.addEventListener('change',carica);sl.addEventListener('change',carica);
-  const sel=crea('div',null,'cl-riga');sel.append(sc,sl);
-  apri(crea('h2','Classifica'),sel,lista,tasto('Chiudi',chiudi));carica()}
+  const schede=crea('div',null,'cl-schede'),sel=crea('div',null,'cl-riga');schede.append(...tasti);sel.append(sc,sl);
+  apri(crea('h2','Classifica'),schede,sel,nota,lista,tasto('Chiudi',chiudi));carica()}
 
 function aggiornaRiga(){
   riga.replaceChildren();
@@ -104,8 +129,10 @@ async function salva(partita,mio){
   fine.replaceChildren(crea('p','Salvo il punteggio…','cl-nota'));fine.hidden=false;
   try{const sfida='p_giorno'in partita;
     const r=await(sfida?chiama('salva_sfida',partita):salvaPunteggio(partita));if(mio!==ritorno)return;
-    const c=r.classifica,dove=sfida?'nella sfida di oggi':`a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()})`,posto=c.io?`Sei ${c.io.posto}° su ${c.totale} ${dove}.`:'';
-    fine.replaceChildren(crea('p',(r.record?'Nuovo record personale! ':'Il tuo record resta migliore. ')+posto,'cl-posto'),tabella(c))}
+    const c=r.classifica,dove=sfida?'nella Sfida di oggi':`a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()})`;
+    fine.replaceChildren(crea('p',c.io?`Sei ${c.io.posto}° ${dove}!`:'Punteggio salvato.','cl-posto'),
+      crea('p',r.record?'Nuovo record personale.':'Il tuo record resta migliore.','cl-nota'),
+      tasto('Vedi la classifica',()=>mostraClassifica(sfida?'sfida':partita.p_citta,partita.p_livello),'cl-link'))}
   catch(e){if(mio!==ritorno)return;const p=crea('p',spiega(e),'cl-nota');fine.replaceChildren(p);
     if(!ERRORI[e?.codice])fine.appendChild(tasto('Riprova',()=>salva(partita,mio),'cl-link'))}}
 
@@ -122,11 +149,17 @@ const css=document.createElement('style');css.textContent=`#cl{z-index:40;backgr
 .cl-riga{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;align-items:center}
 button.cl-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0;box-shadow:none;color:#ffe3b0;text-decoration:underline;padding:6px 4px;min-height:44px}
 #cl-io{margin:0 auto 12px;font-size:14px;color:#f3dcc4}#cl-io>button:not(.cl-link){font-size:16px;padding:8px 18px;min-height:44px}
-#cl table,#cl-fine table{width:100%;max-width:420px;margin:8px auto 0;border-collapse:collapse;font:600 14px Rubik,system-ui,sans-serif;color:#fbeedd;font-variant-numeric:tabular-nums}
-#cl td,#cl-fine td{padding:5px 6px;border-bottom:1px solid #e3a43c33;text-align:right}
-#cl td:nth-child(2),#cl-fine td:nth-child(2){text-align:left;width:100%}
-#cl td:nth-child(3){white-space:nowrap}
-#cl tr.io td,#cl-fine tr.io td{background:#ffd23a;color:#2a1020}
+.cl-schede{display:flex;gap:6px;width:100%}
+#cl button.cl-scheda{flex:1;min-width:0;min-height:44px;padding:8px 2px;font:800 14px Rubik,system-ui,sans-serif;border:2px solid #e8a83a;border-radius:10px;background:none;box-shadow:none;color:#ffe3b0}
+#cl button.cl-scheda[aria-pressed=true]{background:#e8a83a;color:#2a1020}
+#cl select[hidden]{display:none}
+.cl-corpo{width:100%;display:flex;flex-direction:column;gap:12px}
+.cl-lista{list-style:none;margin:0;padding:0;font:600 15px Rubik,system-ui,sans-serif;color:#fbeedd;font-variant-numeric:tabular-nums}
+.cl-lista li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #e3a43c33}
+.cl-lista li.io{background:#ffd23a;color:#2a1020;border-radius:8px}
+.cl-chi{display:flex;flex-direction:column;text-align:left;min-width:0;overflow-wrap:anywhere}.cl-chi small{font-size:12px;opacity:.8}
+.cl-zero{text-align:left;font:600 13px/1.5 Rubik,system-ui,sans-serif;color:#f3dcc4;border:1px dashed #e3a43c66;border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.cl-zero mark{background:#ffd23a;color:#2a1020;border-radius:4px;padding:0 4px}
 #cl-fine{margin-top:14px}.cl-posto{margin:0;font-weight:800;color:#ffd23a}
 @media(orientation:landscape) and (max-height:620px){#end.vinto #cl-fine{grid-column:2}}`;
 document.head.appendChild(css);

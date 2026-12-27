@@ -36,6 +36,8 @@ function esci(){stato.sfida=null;ripristina();etichetta()}
 
 // run once, in the order listed in main.js
 export function avvia(){
+// the leaderboard says which city today's board is about
+stato.cittaDiOggi=()=>nomeCitta(diOggi().citta);
 const css=document.createElement('style');css.textContent=`#sfidaBtn{background:#2f6a4a}
 #sfidaBtn small{display:block;font:800 11px Rubik,system-ui,sans-serif}`;
 document.head.appendChild(css);
