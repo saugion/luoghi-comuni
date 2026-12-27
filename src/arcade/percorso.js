@@ -12,4 +12,5 @@ export const PERCORSO=[
   {id:'ge',nome:'Genova',lon:8.93,lat:44.41,lato:'sotto'},
   {id:'to',nome:'Torino',lon:7.69,lat:45.07,lato:'sinistra'},
   {id:'mi',nome:'Milano',lon:9.19,lat:45.46,lato:'sopra'},
-  {id:'ve',nome:'Venezia',lon:12.34,lat:45.44,lato:'sopra'}];
+  {id:'ve',nome:'Venezia',lon:12.34,lat:45.44,lato:'destra'},
+  {id:'bz',nome:'Bolzano',lon:11.35,lat:46.50,lato:'sopra'}];

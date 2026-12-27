@@ -1,5 +1,5 @@
 import * as THREE from '../../three/three.module.min.js';
-import {box, cyl, sph, bake} from '../motore/06-render-base.js';
+import {box, cyl, sph, bake, glbStatic} from '../motore/06-render-base.js';
 import {std} from '../motore/07-nemici-3d.js';
 import {glowS} from '../citta/venezia/02-3d.js';
 
@@ -39,6 +39,8 @@ export const OGGETTI={
   // one of the bells of Agnone, hanging from its wooden yoke
   campana(){const bronzo=lucido(0xd09a30,.3,.85),legno=lucido(0x6a4218,.8);
     return gruppo(cyl(.2,.36,.46,bronzo,0,-.26,0,20),sph(.2,bronzo,0,-.04,0),cyl(.39,.39,.06,bronzo,0,-.49,0,22),sph(.08,lucido(0x3a3028,.5,.6),0,-.56,0),box(.62,.1,.14,legno,0,.2,0),cyl(.03,.03,.1,bronzo,0,.14,0,8),glowS(0xffd860,.9))},
+  // a player of the village band, tuba and all: the sculpted figure, brought down to the size of the others
+  musicista(){const m=glbStatic('tubista');return gruppo(ovale(m.g,0,0,0,.62,.62,.62),glowS(0xffd860,.8))},
   // a traffic warden in summer uniform: white helmet and gloves, a red paddle in the raised hand
   vigile(){const blu=lucido(0x1a2a5a,.8),bianco=lucido(0xf4f4f0,.5),pelle=lucido(0xd8986a),g=new THREE.Group();
     for(const z of[-.07,.07]){const l=gruppo(cyl(.05,.045,.34,blu,0,-.17,0,8),box(.13,.05,.08,lucido(0x101014),.02,-.35,0));l.position.set(0,.38,z);l.name='gamba';g.add(l)}

@@ -1,0 +1,7 @@
+smooth(45)
+_tagliere = box(0.5,0.34,0.03) | bevel(all,0.01,segs=1) | move(0,0,0.015) | mat("wood", color=(0.66,0.44,0.2), roughness=0.7, metallic=0, emissive=(0.07,0.04,0.01))
+_pezzo = box(0.28,0.17,0.13) | bevel(all,0.05,segs=3) | move(-0.06,0,0.095) | mat("rind", color=(0.32,0.1,0.05), roughness=0.75, metallic=0, emissive=(0.05,0.01,0))
+_taglio = box(0.012,0.14,0.1, at=(0.085,0,0.095)) | mat("meat", color=(0.72,0.1,0.08), roughness=0.5, metallic=0, emissive=(0.14,0.01,0)) | add(box(0.014,0.14,0.022, at=(0.086,0,0.13)) | mat("fat", color=(0.98,0.9,0.8), roughness=0.55, metallic=0, emissive=(0.14,0.11,0.08))) | add(box(0.014,0.14,0.01, at=(0.086,0,0.083)) | mat("fat", color=(0.98,0.9,0.8), roughness=0.55, metallic=0, emissive=(0.14,0.11,0.08)))
+_fette = [box(0.075,0.14,0.014, at=(0.145+0.022*i,0,0.038+0.01*i)) for i in range(3)] | mat("meat", color=(0.72,0.1,0.08), roughness=0.5, metallic=0, emissive=(0.14,0.01,0)) | add([box(0.076,0.03,0.016, at=(0.145+0.022*i,0.04,0.039+0.01*i)) for i in range(3)] | mat("fat", color=(0.98,0.9,0.8), roughness=0.55, metallic=0, emissive=(0.14,0.11,0.08)))
+_spago = torus(0.092,0.008, segs=24) | rot(0,90,0) | move(-0.1,0,0.095) | mat("string", color=(0.92,0.86,0.66), roughness=0.9, metallic=0.0)
+body = _tagliere | add(_pezzo) | add(_taglio) | add(_fette) | add(_spago)
