@@ -65,7 +65,8 @@ function update(dt){
   buildFlow();let fight=0;
   for(const f of foes){
     if(f.dead){if(f.z>0){f.vz-=9*dt;f.z=Math.max(0,f.z+f.vz*dt)}continue}
-    f.hurt-=dt;f.cd-=dt;f.ph+=dt*8;const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy);
+    f.hurt-=dt;f.cd-=dt;f.ph+=dt*8;
+    if(f.stordito>0){f.stordito-=dt;continue}const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy);
     f.seeT-=dt;if(f.seeT<=0){f.seeT=.12;f.see=d<13&&los(f.x,f.y,P.x,P.y)}   // perception at about 8 Hz
     const see=f.see;if(see&&!f.awake&&(ground(f.k)||!pc||d<5)&&(!f.hid||d<6.5)){f.awake=true;f.cd=Math.max(f.cd,.8);WAKE[f.k]();vlWake(f.k)}
     if(!f.awake||f.quieto)continue;if(see&&d<10)fight=1;

@@ -23,6 +23,7 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Torino | Gianduiotti | madame con la borsetta, satanisti di Piazza Statuto, umarell ex Fiat, ultrà e i toret | scarabei del Museo Egizio | Mole Antonelliana |
 | Bari | Burrate | signore delle orecchiette, pescatori col polpo e parenti al matrimonio | posti fissi | San Nicola |
 | Genova | Pesto | vecchiette del mugugno, camalli, focacciai offesi, genovesi col braccino corto e la macaia | mazzi di banconote | Lanterna |
+| Campobasso | Cavatelli | zampognari, nonne che ti ingozzano, turisti che cercano il Molise, impiegati che negano la tua esistenza e la transumanza, tutto in salita | prove che il Molise esiste | Castello Monforte |
 
 ## Due modi di giocare
 
@@ -46,10 +47,11 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Torino | Il toro di Piazza San Carlo |
 | Bari | Le orecchiette della nonna |
 | Genova | Ondata di pesto |
+| Campobasso | Le campane di Agnone (stordiscono tutti) |
 
 ## L'album di figurine
 
-44 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
+48 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
 
 ## Come si gioca
 

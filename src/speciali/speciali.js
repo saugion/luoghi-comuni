@@ -9,7 +9,8 @@ import {GLOWT} from '../citta/venezia/02-3d.js';
 
 // ================= one special weapon for each city, fired once for each full bar =================
 // They differ in looks, not in strength: each takes up to QUANTI foes within PORTATA cells.
-const QUANTI=8,PORTATA=11;
+// The bells of Campobasso are the exception: they drop nobody, but stun everybody for STORDITI seconds.
+const QUANTI=8,PORTATA=11,STORDITI=8;
 export const SPECIALI={
   bo:{nome:'Ondata di tagliatelle al ragù',tipo:'onda',cosa:'tagliatelle',colore:0xb8340e,colori:[0xff0e28b8,0xff1a5ad8,0xff44c0f2]},
   na:{nome:'Il Vesuvio sta con te',tipo:'pioggia',cosa:'lapillo',colori:[0xff2a7aff,0xff1030c0,0xff60e0ff]},
@@ -21,7 +22,8 @@ export const SPECIALI={
   fi:{nome:'La bistecca gigante',tipo:'schianto',cosa:'bistecca',colori:[0xff1c2ac0,0xffc0e0f4,0xff2090ff]},
   to:{nome:'Il toro di Piazza San Carlo',tipo:'carica',cosa:'toro',colori:[0xff40a0c8,0xffffffff,0xff40344a]},
   ba:{nome:'Le orecchiette della nonna',tipo:'lancio',cosa:'orecchietta',colori:[0xff88d4f4,0xff248a3a,0xffffffff]},
-  ge:{nome:'Ondata di pesto',tipo:'onda',cosa:'basilico',colore:0x4aa81c,colori:[0xff1a9a3a,0xff4ad08a,0xff147a20],effetto:'verde'}};
+  ge:{nome:'Ondata di pesto',tipo:'onda',cosa:'basilico',colore:0x4aa81c,colori:[0xff1a9a3a,0xff4ad08a,0xff147a20],effetto:'verde'},
+  cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -123,6 +125,20 @@ const MODI={
         if(s.effetto==='vola'){f.z+=dt*4.5;const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1;f.x+=dx/d*dt*3;f.y+=dy/d*dt*3;if(f.m)f.m.rotation.z=a.t*14}
         if(a.t>(s.effetto==='vola'?.55:.3))colpisci(f,s.colori)}
       return t>2.4&&!resta}},
+
+  // three strokes of the great bells: everybody around stands there stunned, and one shot is enough to drop them
+  campane(s){
+    const sordi=foes.filter(f=>!f.dead&&distanza(f,P)<PORTATA),x=P.x,y=P.y;
+    for(const f of sordi){f.hid=false;f.awake=true;f.stordito=STORDITI;f.wind=0;f.chg=0;f.hp=1}
+    const campane=[0,1,2].map(i=>{const a=P.a+(i-1)*.75,m=nuovo(s.cosa);return{m,x:x+Math.cos(a)*2.2,y:y+Math.sin(a)*2.2}}),
+      cerchi=[0,1,2].map(()=>{const c=usaEGetta(new THREE.RingGeometry(.9,1,48),0xffd860,.7,THREE.DoubleSide);c.rotation.x=-Math.PI/2;return c});
+    let t=0,rintocchi=0;
+    return dt=>{t+=dt;
+      if(rintocchi<3&&t>=rintocchi*.6){rintocchi++;for(const [f,v]of[[196,.2],[392,.1],[587,.06]])snd(f,1.3,'sine',v,-4);addTrauma(.2)}
+      const fade=Math.max(0,1-Math.max(0,t-2)/.5);
+      campane.forEach((c,i)=>{c.m.position.set(c.x,1.55+Math.sin(t*2+i)*.05,c.y);c.m.rotation.set(Math.sin(t*5.2+i*2.1)*.55,-P.a,0);c.m.scale.setScalar(Math.max(.01,Math.min(1,t*4)*fade))});
+      cerchi.forEach((c,i)=>{const e=t-i*.6,r=.3+Math.max(0,e)*7;c.visible=e>0;c.position.set(x,.3+i*.15,y);c.scale.set(r,r,1);c.material.opacity=.7*Math.max(0,1-e/1.6)});
+      return t>2.5}},
 
   // the bull runs off down the streets and takes them one after the other
   carica(s,L){

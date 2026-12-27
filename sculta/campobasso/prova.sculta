@@ -1,0 +1,8 @@
+smooth(45)
+_sheet = box(0.34,0.4,0.035) | move(0,0,0.04) | mat("parch", color=(0.95,0.86,0.6), roughness=0.7, metallic=0, emissive=(0.14,0.11,0.05))
+_rolls = [cyl(0.038,0.44, segs=16) | rot(90,0,0) | move(x,0,0.045) for x in [-0.19,0.19]] | mat("roll", color=(0.86,0.72,0.42), roughness=0.7, metallic=0, emissive=(0.1,0.07,0.02))
+_t = text3d("MOLISE", height=0.075, depth=0.01) | rot(0,0,90) | move(-0.07,0,0.058) | mat("ink", color=(0.14,0.08,0.04), roughness=0.6, metallic=0.0)
+_t2 = text3d("ESISTE", height=0.055, depth=0.01) | rot(0,0,90) | move(0.02,0,0.058) | mat("ink", color=(0.14,0.08,0.04), roughness=0.6, metallic=0.0)
+_seal = cyl(0.062,0.028, segs=20, at=(0.11,-0.11,0.066)) | mat("red", color=(0.82,0.07,0.05), roughness=0.4, metallic=0, emissive=(0.16,0.01,0))
+_ribbon = [box(0.11,0.03,0.008, at=(0.165,y,0.062)) for y in [-0.14,-0.085]] | mat("red", color=(0.82,0.07,0.05), roughness=0.4, metallic=0, emissive=(0.16,0.01,0))
+body = _sheet | add(_rolls) | add(_t) | add(_t2) | add(_seal) | add(_ribbon)

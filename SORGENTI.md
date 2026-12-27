@@ -21,6 +21,9 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 - Ogni modulo fa il suo lavoro iniziale in `avvia()`. `prepara()` pubblica le funzioni che altri moduli sostituiscono.
 
 `src/motore/26-blocchi.js` disegna in un colpo solo muri e strade di ogni quadrato di città.
+Una città in salita chiede `rilievo` nei suoi dati (vedi `src/motore/28-rilievo.js`): il gioco resta in piano e
+si piega solo il disegno, nel vertex shader, quindi muri, nemici e colpi non hanno bisogno di altro.
+
 Per provare sul telefono aggiungi all'indirizzo `?fps` (contatore di fotogrammi) o `?blocchi=0` (senza blocchi).
 
 Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`

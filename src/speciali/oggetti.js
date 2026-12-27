@@ -36,6 +36,9 @@ export const OGGETTI={
     return bake(gruppo(ovale(sph(1,carne),0,0,0,1.25,.32,.95),ovale(sph(1,grasso),0,-.04,0,1.36,.24,1.05),box(.22,.2,1.5,osso,.05,.26,0),box(1,.2,.22,osso,-.45,.26,0),sph(.14,osso,.05,.26,.78),sph(.14,osso,.05,.26,-.78)))},
   orecchietta(){const pasta=lucido(0xf4d488),g=gruppo(ovale(sph(.14,pasta),0,0,0,1,.45,1),new THREE.Mesh(new THREE.TorusGeometry(.13,.028,8,18),lucido(0xfce4a8)),sph(.04,lucido(0x3a8a24),.02,.07,0),glowS(0xffd870,.4));g.children[1].rotation.x=Math.PI/2;return g},
   arancina(){return gruppo(sph(.11,lucido(0xd8821c,.9)),sph(.05,lucido(0xd8821c,.9),0,.09,0),glowS(0xffa030,.45))},
+  // one of the bells of Agnone, hanging from its wooden yoke
+  campana(){const bronzo=lucido(0xd09a30,.3,.85),legno=lucido(0x6a4218,.8);
+    return gruppo(cyl(.2,.36,.46,bronzo,0,-.26,0,20),sph(.2,bronzo,0,-.04,0),cyl(.39,.39,.06,bronzo,0,-.49,0,22),sph(.08,lucido(0x3a3028,.5,.6),0,-.56,0),box(.62,.1,.14,legno,0,.2,0),cyl(.03,.03,.1,bronzo,0,.14,0,8),glowS(0xffd860,.9))},
   // a traffic warden in summer uniform: white helmet and gloves, a red paddle in the raised hand
   vigile(){const blu=lucido(0x1a2a5a,.8),bianco=lucido(0xf4f4f0,.5),pelle=lucido(0xd8986a),g=new THREE.Group();
     for(const z of[-.07,.07]){const l=gruppo(cyl(.05,.045,.34,blu,0,-.17,0,8),box(.13,.05,.08,lucido(0x101014),.02,-.35,0));l.position.set(0,.38,z);l.name='gamba';g.add(l)}

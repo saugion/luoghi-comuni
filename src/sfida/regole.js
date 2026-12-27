@@ -156,7 +156,9 @@ export const REGOLE={
         if(messi.some(([a,b])=>Math.hypot(a-x,b-y)<2.6))continue;
         for(const [dx,dy]of caso()<.5?[[1,0],[0,1]]:[[0,1],[1,0]]){const celle=strettoia(x,y,dx,dy);if(!celle)continue;for(const c of celle)bucato(c,dx,caso);messi.push([x,y]);break}}}},
   ge:{nome:'Braccino corto',testo:'Pochi colpi e ricariche misere: non sprecarne uno.',
-    inizia(){P.ammo=30;updHud()},ricarica:8}};
+    inizia(){P.ammo=30;updHud()},ricarica:8},
+  // the herds themselves are in citta/campobasso/04-transumanza.js, which reads that a challenge is on
+  cb:{nome:'Transumanza straordinaria',testo:'Le mandrie passano una dietro l’altra: mai fermi in mezzo alla strada.'}};
 
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb'];

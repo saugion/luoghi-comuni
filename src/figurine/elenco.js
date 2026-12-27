@@ -61,7 +61,12 @@ export const CITTA=[
     f('vecchietta','La vecchietta del mugugno','Si lamenta anche quando va tutto bene. Soprattutto.','ve'),
     f('camallo','Il camallo','In sciopero da prima che tu nascessi.','cm'),
     f('braccino','Il braccino corto','Offre volentieri. Il resto lo pagate voi.'),
-    f('mazzo','Il mazzo di banconote','Avvistato una volta sola, subito sparito sotto il materasso.'))];
+    f('mazzo','Il mazzo di banconote','Avvistato una volta sola, subito sparito sotto il materasso.')),
+  citta('cb','Campobasso',
+    f('zampognaro','Lo zampognaro','Suona a Natale. Si allena da gennaio.','zm'),
+    f('nonna','La nonna','Il terzo piatto non è una proposta.','nn'),
+    f('mucca','La mucca della transumanza','Ha la precedenza. L’ha sempre avuta.'),
+    f('prova','La prova che il Molise esiste','Autenticata, timbrata e subito smarrita.'))];
 
 export const FIGURE=CITTA.flatMap(c=>c.figure.map(x=>Object.assign(x,{citta:c.id,luogo:c.nome})));
 FIGURE.forEach((x,i)=>x.numero=i+1);

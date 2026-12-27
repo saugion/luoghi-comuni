@@ -44,6 +44,9 @@ import * as m42 from './citta/bari/02-3d.js';
 import * as g1 from './citta/genova/01-dati.js';
 import * as g2 from './citta/genova/02-3d.js';
 import * as g3 from './citta/genova/03-menu.js';
+import * as c1 from './citta/campobasso/01-dati.js';
+import * as c2 from './citta/campobasso/02-3d.js';
+import * as c3 from './citta/campobasso/03-menu.js';
 import * as m43 from './motore/16-difficolta.js';
 import * as m44 from './motore/17-passanti.js';
 import * as m45 from './citta/venezia/04-gondoliere.js';
@@ -59,12 +62,13 @@ import * as m54 from './motore/25-combo.js';
 import * as m55 from './speciali/speciali.js';
 import * as m56 from './motore/26-blocchi.js';
 import * as m57 from './motore/27-fotogrammi.js';
+import * as ri from './motore/28-rilievo.js';
 import * as ar from './arcade/arcade.js';
 import * as sf from './sfida/sfida.js';
 import * as fg from './figurine/album.js';
 
 // the order matters: each part builds on the ones above it
-const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,g1,g2,m43,m51,m44,m45,m46,m47,m48,m49,g3,m50,m52,m53,m54,m55,ar,sf,fg,m56,m57];
+const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,g1,g2,c1,c2,m43,m51,m44,m45,m46,m47,m48,m49,g3,c3,m50,m52,m53,m54,m55,ar,sf,fg,m56,m57,ri];
 {
   for(const p of parts)p.prepara?.();
   for(const p of parts)p.avvia?.();
