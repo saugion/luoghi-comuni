@@ -103,7 +103,6 @@ button.ar-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0
 @media(prefers-reduced-motion:reduce){.ar-mappa .qui circle{animation:none}}
 @media(orientation:landscape) and (max-height:620px){#arcade .card{max-width:860px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-content:center}
 #arcade .card>*{grid-column:2;justify-self:center}#arcade .ar-mappa{grid-column:1;grid-row:1/span 7;width:42vw}.ar-mappa svg{max-height:88vh}}
-#arcadeBtn{width:100%;max-width:520px;margin:0 auto 4px;display:block}#arcadeBtn small{display:block;font:600 13px Rubik,system-ui,sans-serif}
 #ar-fine{margin:0 auto 12px}`;
 document.head.appendChild(css);
 schermo=$('arcade');corpo=schermo.firstElementChild;stato.arcade=null;

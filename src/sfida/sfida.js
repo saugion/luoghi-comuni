@@ -13,7 +13,7 @@ const PUBBLICO='luoghi-comuni.vercel.app';
 const parametri=new URLSearchParams(location.search);
 // ?prova=to plays another city's challenge to try it out; its score is not saved. Not on the public site
 const prova=location.hostname===PUBBLICO?null:parametri.get('prova');
-let tasto,nebbia=null,ricarica;
+let tasto,regola,nebbia=null,ricarica;
 
 function diOggi(){
   const o=oggi(),citta=REGOLE[prova]?prova:GIRO[o.numero%GIRO.length];
@@ -21,10 +21,10 @@ function diOggi(){
 
 
 function etichetta(){
-  const s=diOggi(),sotto=document.createElement('small'),che=document.createElement('small');
+  const s=diOggi(),sotto=document.createElement('small');
   sotto.textContent=`${parametri.has('sfida')?'Ti hanno sfidato! ':''}Oggi ${nomeCitta(s.citta)}: ${s.nome.toLowerCase()}${s.prova?' (prova)':''}`;
-  che.textContent=s.testo;che.className='sf-testo';
-  tasto.replaceChildren('Sfida del giorno',sotto,che)}
+  tasto.replaceChildren('Sfida del giorno',sotto);
+  regola.textContent=s.testo}
 
 // what a challenge changed on things that outlive the game goes back before the next city is built
 function ripristina(){
@@ -36,11 +36,12 @@ function esci(){stato.sfida=null;ripristina();etichetta()}
 
 // run once, in the order listed in main.js
 export function avvia(){
-const css=document.createElement('style');css.textContent=`#sfidaBtn{width:100%;max-width:520px;margin:10px auto 4px;display:block;background:#2f6a4a}
-#sfidaBtn small{display:block;font:800 14px Rubik,system-ui,sans-serif}#sfidaBtn .sf-testo{font-weight:400;font-size:13px}`;
+const css=document.createElement('style');css.textContent=`#sfidaBtn{background:#2f6a4a}
+#sfidaBtn small{display:block;font:800 11px Rubik,system-ui,sans-serif}`;
 document.head.appendChild(css);
 stato.sfida=null;
-tasto=document.createElement('button');tasto.type='button';tasto.id='sfidaBtn';$('arcadeBtn').after(tasto);etichetta();
+tasto=document.createElement('button');tasto.type='button';tasto.id='sfidaBtn';$('arcadeBtn').after(tasto);
+regola=document.createElement('p');regola.className='sub nota';tasto.parentNode.after(regola);etichetta();
 tasto.addEventListener('click',()=>{stato.arcade=null;stato.sfida=diOggi();stato.start(stato.sfida.citta)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)etichetta()});
 // any other way of playing leaves the challenge

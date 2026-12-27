@@ -1,4 +1,4 @@
-export const STILE=`#albumBtn{display:block;width:100%;max-width:520px;margin:8px auto 0;background:#170c12aa}
+export const STILE=`#albumBtn{background:#170c12aa}
 #album{z-index:12;background:#2a1020}
 #album .card{max-width:520px}
 #album h2{font:400 34px/1.1 Bungee,Impact,sans-serif;color:#ffd23a;margin:0}

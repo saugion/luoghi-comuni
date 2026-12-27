@@ -39,9 +39,8 @@ const css=document.createElement('style');css.textContent=`#start .card{display:
 @media(max-width:340px){#cartina button{font-size:11px;padding:2px 5px;min-height:28px}}
 #cartina button:active{transform:translate(-50%,calc(-50% + 2px));box-shadow:0 1px 0 #0008}
 .modi{display:flex;gap:8px;width:100%;max-width:520px}
-.modi>button{flex:1;margin:0;padding:6px 4px;font-size:15px;line-height:1.15;min-height:56px;width:auto;display:block}
+.modi>button{flex:1;margin:0;padding:6px 4px;font-size:15px;line-height:1.15;min-height:56px}
 .modi #arcadeBtn{order:1}.modi #sfidaBtn{order:2;flex:1.5}.modi #albumBtn{order:3}
-.modi #sfidaBtn small{font-size:11px}.modi #sfidaBtn .sf-testo{display:none}
 @media(orientation:landscape) and (max-height:620px){#start .card{max-width:860px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-content:start}
 #start h1{font-size:36px}#start .card>*{grid-column:2;justify-self:center}#start #cartina{grid-column:1;grid-row:1/span 12;align-self:start;width:calc((100dvh - 40px)*${(QUADRO.w/QUADRO.h).toFixed(3)});min-width:300px}}
 #scheda{width:min(100%,560px);height:100%;max-width:100%;max-height:100%;margin:auto;padding:0 12px;border:0;background:#170c12;color:var(--ink)}
