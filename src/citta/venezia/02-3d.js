@@ -256,7 +256,7 @@ function buildEnts(){if(stato.ENTS){SCN.remove(stato.ENTS);stato.ENTS.traverse(o
     if(BEH[f.k]==='d'){const gs=glowS(0xff3020,.5);gs.visible=false;m.add(gs);m.userData.tg=gs}m.userData.mats=mats;f.m=m;stato.ENTS.add(m)}
   for(const it of items)stato.mkItem3(it);
   const pl=[],multi=[];for(const o of obs){const f=PROPS[o.k];if(!f)continue;const m=f(o);m.position.set(o.x,o.z||0,o.y);m.updateMatrixWorld(true);m.traverse(q=>{if(q.isMesh){if(Array.isArray(q.material))multi.push(q);else pl.push([q,q.matrixWorld.clone()])}})}
-  for(const q of multi){const w=q.matrixWorld.clone();q.parent.remove(q);w.decompose(q.position,q.quaternion,q.scale);q.castShadow=true;stato.ENTS.add(q)}for(const m of mergeByMat(pl))stato.ENTS.add(m);
+  for(const q of multi){const w=q.matrixWorld.clone();q.parent.remove(q);w.decompose(q.position,q.quaternion,q.scale);q.castShadow=true;stato.ENTS.add(q)}for(const m of mergeByMat(pl)){m.userData.fermi=true;stato.ENTS.add(m)}
   if(!stato.TRAM3)stato.TRAM3=buildTram();stato.ENTS.userData.shots=[];stato.ENTS.userData.bolts=[];stato.RK=[];stato.MK=[]}
 
 function pool(arr,n,mk){while(arr.length<n){const m=mk();stato.ENTS.add(m);arr.push(m)}for(let i=0;i<arr.length;i++)arr[i].visible=i<n;return arr}
