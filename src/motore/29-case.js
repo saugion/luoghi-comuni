@@ -1,7 +1,7 @@
 import * as THREE from '../../three/three.module.min.js';
 import {stato} from '../stato.js';
 import {WORLD} from './06-render-base.js';
-import {isSolid, cell} from './04-stato-audio-input.js';
+import {isSolid, cell, obs} from './04-stato-audio-input.js';
 import {quota} from './28-rilievo.js';
 
 // ================= what stands on sloping streets =================
@@ -85,8 +85,15 @@ export function appoggia(obj,x,z){const p=stato.C.rilievo&&diChi(x,z);if(!p)retu
 // people, pickups and things thrown stand upright: each part keeps the height at its own centre. Vehicles and flat
 // shadows are left to lie on the road
 const inPiedi=new WeakSet();
+// the fixed props are merged across the whole city: each triangle stands on the spot of the prop it belongs to
+function arreda(m){const g=m.geometry,pos=g.attributes.position,idx=g.index,n=idx?idx.count:pos.count,a=new Float32Array(pos.count*3);
+  for(let t=0;t<n;t+=3){const v=[0,1,2].map(k=>idx?idx.getX(t+k):t+k);let x=0,z=0;for(const i of v){x+=pos.getX(i)/3;z+=pos.getZ(i)/3}
+    let p=null,vicino=1e9;for(const o of obs){const d=(o.x-x)**2+(o.y-z)**2;if(d<vicino){vicino=d;p=o}}
+    for(const i of v)a.set([p.x,p.y,1],i*3)}
+  g.setAttribute('aPiede',new THREE.BufferAttribute(a,3))}
 function raddrizza(){const mezzi=new Set(stato.CARS.map(c=>c.obj));
   for(const o of stato.ENTS?.children||[]){if(mezzi.has(o)||inPiedi.has(o))continue;
+    if(o.userData.fermi){arreda(o);inPiedi.add(o);continue}
     o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const g=m.geometry;if(g.attributes.aPiede)return;
       if(!g.boundingBox)g.computeBoundingBox();if(g.boundingBox.max.y-g.boundingBox.min.y<.01)return;
       const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a[i*3+2]=2;g.setAttribute('aPiede',new THREE.BufferAttribute(a,3))});
