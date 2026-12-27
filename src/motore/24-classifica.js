@@ -72,7 +72,7 @@ function tabella(c){
   const t=crea('table');
   const righe=c.primi.slice();if(c.io&&!righe.some(r=>r.posto===c.io.posto))righe.push(c.io);
   for(const r of righe){const tr=crea('tr',null,c.io&&r.posto===c.io.posto?'io':'');// a city shows the time, the arcade journey how far it got
-    tr.append(crea('td',`${r.posto}°`),crea('td',r.nickname),crea('td',r.tappe?`${r.tappe}/${PERCORSO.length} città`:orario(r.secondi)),crea('td',cifre(r.punti)));t.appendChild(tr)}
+    tr.append(crea('td',`${r.posto}°`),crea('td',r.nickname),crea('td',r.tappe?`${r.tappe}/${PERCORSO.length} città`:r.secondi==null?'—':orario(r.secondi)),crea('td',cifre(r.punti)));t.appendChild(tr)}
   return righe.length?t:crea('p','Ancora nessuno: il primo posto è tuo.','cl-nota')}
 
 export function mostraClassifica(citta=stato.sfida?'sfida':stato.C.id,livello=LV.n){

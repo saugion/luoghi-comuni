@@ -8,7 +8,7 @@ import {puntiCombo} from '../motore/25-combo.js';
 import {salvaArcade, classificaRaggiungibile, mostraClassifica} from '../motore/24-classifica.js';
 import {PERCORSO} from './percorso.js';
 import {mappa} from './mappa.js';
-import {leggi, scrivi, nuovo, prossima, totale} from './viaggio.js';
+import {leggi, scrivi, nuovo, liberate, prossima, totale} from './viaggio.js';
 
 // ================= arcade mode: all the cities in a row on the map of Italy, one difficulty from start to end =================
 // While an arcade city is being played stato.arcade holds the journey; in free play it is null.
@@ -37,7 +37,7 @@ function parti(){
 
 function disegna(){
   const fatte=viaggio?.tappe.length??0,citta=viaggio?prossima(viaggio):PERCORSO[0],cartina=crea('div',null,'ar-mappa');
-  cartina.innerHTML=mappa(fatte);
+  cartina.innerHTML=mappa(liberate(viaggio));
   const nodi=[crea('h2',citta?'Arcade':'Italia liberata!')];
   if(!viaggio)nodi.push(crea('p',`Da ${PERCORSO[0].nome} a ${PERCORSO.at(-1).nome}: ${PERCORSO.length} città di fila. Se ti abbattono rifai la città, i punti già fatti restano.`,'ar-testo'),sceltaLivello());
   else nodi.push(crea('p',`${LIV[viaggio.livello].n} · ${fatte}/${PERCORSO.length} città · ${cifre(punteggio())} punti`+(viaggio.morti?` · abbattuto ${viaggio.morti} ${viaggio.morti===1?'volta':'volte'}`:''),'ar-conto'));
@@ -74,7 +74,7 @@ function fine(vinta){
   const citta=prossima(viaggio);
   if(citta?.id!==stato.C.id)return;
   // kept inside what salva_arcade accepts, or one odd city would keep the whole journey off the leaderboard
-  if(vinta)viaggio.tappe.push({secondi:Math.max(30,secondi()),nemici:stato.kills,salute:Math.max(1,Math.round(P.hp)),combo:puntiCombo()});else viaggio.morti++;
+  if(vinta)viaggio.tappe.push({citta:citta.id,secondi:Math.max(30,secondi()),nemici:stato.kills,salute:Math.max(1,Math.round(P.hp)),combo:puntiCombo()});else viaggio.morti++;
   scrivi(viaggio);
   const dopo=prossima(viaggio),riga=$('ar-fine');
   riga.textContent=`Arcade: ${viaggio.tappe.length}/${PERCORSO.length} città, ${cifre(punteggio())} punti in tutto.`;riga.hidden=false;
