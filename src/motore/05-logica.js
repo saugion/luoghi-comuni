@@ -72,12 +72,12 @@ function update(dt){
     const fly=!ground(f.k),B=BEH[f.k];let mode='path';
     if(B==='d'){f.z=1.6+Math.sin(f.ph*.4)*.08;
       if(see){mode=d>5.5?'path':d<2.8?'away':'hold'}
-      if(f.wind>0){f.wind-=dt;if(pc){f.wind=0;f.cd=.6}else if(f.wind<=0){const bz=f.z,v=5.5;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.5-bz)/d*v,sx:f.x,sy:f.y});f.cd=(OPT.easy?3:2)+rnd()*1.2;snd(220,.25,'sawtooth',.06,-120)}}
+      if(f.wind>0){f.wind-=dt;if(pc){f.wind=0;f.cd=.6}else if(f.wind<=0){const bz=f.z,v=5.5;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.5-bz)/d*v,sx:f.x,sy:f.y,by:f.k});f.cd=(OPT.easy?3:2)+rnd()*1.2;snd(220,.25,'sawtooth',.06,-120)}}
       else if(!pc&&see&&f.cd<=0&&d<12){f.wind=.5;snd(500,.45,'square',.035,900)}}   // telegraph: eye glows and a rising beep before each shot
     else if(B==='c'){const dive=!pc&&d<2.6;if(dive&&!f.diving)snd(1700,.25,'sawtooth',.05,-1100);f.diving=dive;f.z+=((dive?.35:1.3)-f.z)*Math.min(1,dt*3);if(pc&&d<2.4)mode='hold';
       if(!pc&&d<.8&&f.z<.8&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.25);f.cd=OPT.easy?1.5:.9;snd(1500,.08,'square',.06,-900)}}
     else if(B==='i'){if(see){mode=d>6?'path':d<3?'away':'hold'}
-      if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=6,bz=.75;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.45-bz)/d*v,sx:f.x,sy:f.y,g:1});f.cd=(OPT.easy?3.2:2.2)+rnd()*1.2;snd(900,.12,'triangle',.06,-300);if(rnd()<.6){const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}}}
+      if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=6,bz=.75;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.45-bz)/d*v,sx:f.x,sy:f.y,g:1,by:f.k});f.cd=(OPT.easy?3.2:2.2)+rnd()*1.2;snd(900,.12,'triangle',.06,-300);if(rnd()<.6){const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}}}
       else if(see&&f.cd<=0&&d<10){f.wind=.45;snd(1400,.08,'sine',.05);snd(1700,.08,'sine',.05,0,.1)}}
     else if(B==='k'){if(f.hid){f.hid=false;burst(f.x,f.y,.5,30,[0xff2a2a2a,0xff3a6a4a,0xffd0d8e0,0xff2a5a8a],3,.7);noise(.3,.25,900,120);snd(160,.15,'square',.08,-60);stato.grunt(1.3);addTrauma(.12);if(stato.msgT<=0)stato.say('Un cinghiale esce dal cassonetto!',1.8)}
       mode=(f.stun>0||f.chg>0||f.wind>0||(see&&d<2.6))?'hold':'path';

@@ -38,8 +38,8 @@ const SAY={
   fz:['Zio, c’hai un euro?','Fermo lì, ti faccio il richiamo!','Due spicci per il treno, dai!','La Montagnola è chiusa, gira al largo!','Bello, c’hai una sigaretta?','Non è mia, me la tenevo per un amico!','Puntura! Non fa male, quasi.']};
 BO.vl=Object.assign(BO.vl||{},SAY);
 // the thrower shouts his own kind of line: behaviour 'i' reads C.brag right after it has thrown
-const kindAt=b=>{let k='su',bd=1e9;for(const f of foes){if(f.dead||BEH[f.k]!=='i')continue;const d=Math.hypot(f.x-b.sx,f.y-b.sy);if(d<bd){bd=d;k=f.k}}return k};
-Object.defineProperty(BO,'brag',{get:()=>SAY[stato.bolts.length?kindAt(stato.bolts[stato.bolts.length-1]):'su'],configurable:true});
+// (each bolt carries in `by` the kind of foe that fired it; drones keep the plain ragù parcel)
+Object.defineProperty(BO,'brag',{get:()=>SAY[stato.bolts.at(-1)?.by]||SAY.su,configurable:true});
 Object.assign(BO.kill,{su:['Studente rimandato alla prossima sessione','Regaz a nanna, la piazza ringrazia','Sbronza smaltita di colpo','Il fuori corso va fuori campo'],
   sl:['Laurea revocata per lancio di bottiglia','La corona d’alloro finisce nel ragù'],
   fz:['Fattone spedito a fare un sonnellino','La Montagnola torna ai bambini','Niente euro, niente siringa']});
@@ -124,7 +124,7 @@ BO.T=null;
   for(const f of foes){if(f.dead||!f.awake||(f.k!=='su'&&f.k!=='sl'))continue;const a=Math.atan2(P.y-f.y,P.x-f.x)+Math.PI/2,v=Math.sin(f.ph*.3)*.55*dt;const nx=f.x+Math.cos(a)*v,ny=f.y+Math.sin(a)*v;if(inZ(Z.verdi,nx,ny,2))stato.tryMove(f,Math.cos(a)*v,Math.sin(a)*v,.25,false)}
   P.high=Math.max(0,(P.high||0)-dt*.6)}}
 // a syringe that hits leaves your head swimming for a moment
-{const h0=stato.hurtP;stato.hurtP=function(n,sx,sy,tier){if(stato.C===BO&&stato.state==='play'&&n===8&&kindAt({sx,sy})==='fz'){P.high=1.2;if(stato.msgT<=0||Math.random()<.5)stato.say('Punto! Ti gira tutto...',1.4)}h0(n,sx,sy,tier)}}
+{const h0=stato.hurtP;stato.hurtP=function(n,sx,sy,tier){if(stato.C===BO&&stato.state==='play'&&n===8&&stato.bolts.some(b=>b.dead&&b.sx===sx&&b.sy===sy&&b.by==='fz')){P.high=1.2;if(stato.msgT<=0||Math.random()<.5)stato.say('Punto! Ti gira tutto...',1.4)}h0(n,sx,sy,tier)}}
 let EYE=null;const dizzy=a=>{if(!EYE){if(!a)return;EYE=document.createElement('div');EYE.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,#7aff4a22 0,#7a3aa888 65%,#3a1a60cc 100%);opacity:0';document.body.appendChild(EYE)}EYE.style.opacity=a};
 const OWN=[];
 BO.onNew=((o)=>function(){P.high=0;dizzy(0);if(o)o.apply(this,arguments)})(BO.onNew);
@@ -137,9 +137,9 @@ BO.onRender=((o)=>function(t){if(o)o.apply(this,arguments);
     if(u.arms&&u.arms[1]&&f.wind>0)u.arms[1].rotation.z=-1.1+(1-f.wind/.45)*2.2}
   // bottles and syringes in place of the plain bolt
   const B=stato.ENTS.userData.bolts;while(OWN.length<stato.bolts.length){const g=new THREE.Group(),b=bottleM(),s=syrM(1.35),gb=glowS(0x80ff70,.28),gs=glowS(0x9aff40,.28);const bw=new THREE.Group();bw.add(b,gb);const sw=new THREE.Group();sw.add(s,gs);g.add(bw,sw);g.userData={bw,sw,b};OWN.push(g)}
-  OWN.forEach((g,i)=>{const b=stato.bolts[i];if(!b){g.visible=false;return}if(g.parent!==stato.ENTS)stato.ENTS.add(g);const k=b.k||(b.k=kindAt(b));if(!HOME[k]){g.visible=false;return}if(B[i])B[i].visible=false;g.visible=true;g.position.set(b.x,b.z+b.gh,b.y);const u=g.userData,syr=k==='fz';u.bw.visible=!syr;u.sw.visible=syr;
+  OWN.forEach((g,i)=>{const b=stato.bolts[i];if(!b){g.visible=false;return}if(g.parent!==stato.ENTS)stato.ENTS.add(g);const k=b.by;if(!HOME[k]){g.visible=false;return}if(B[i])B[i].visible=false;g.visible=true;g.position.set(b.x,b.z+b.gh,b.y);const u=g.userData,syr=k==='fz';u.bw.visible=!syr;u.sw.visible=syr;
     if(syr)g.rotation.set(0,-Math.atan2(b.vy,b.vx)+.55,.18);else{g.rotation.set(0,t*3,0);u.b.rotation.z=t*13}})})(BO.onRender);
 // glass breaking where a bottle ends
-{const up=stato.update;stato.update=function(dt){const was=stato.C===BO?stato.bolts.slice():[];up(dt);for(const b of was)if(b.dead&&(b.k==='su'||b.k==='sl')){snd(2600,.07,'square',.05,-900);snd(3400,.09,'triangle',.06,-1500,.04);noise(.16,.12,6000,2500)}}}
+{const up=stato.update;stato.update=function(dt){const was=stato.C===BO?stato.bolts.slice():[];up(dt);for(const b of was)if(b.dead&&(b.by==='su'||b.by==='sl')){snd(2600,.07,'square',.05,-900);snd(3400,.09,'triangle',.06,-1500,.04);noise(.16,.12,6000,2500)}}}
 }}
 }
