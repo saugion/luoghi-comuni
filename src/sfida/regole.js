@@ -158,7 +158,9 @@ export const REGOLE={
   ge:{nome:'Braccino corto',testo:'Pochi colpi e ricariche misere: non sprecarne uno.',
     inizia(){P.ammo=30;updHud()},ricarica:8},
   // the herds themselves are in citta/campobasso/04-transumanza.js, which reads that a challenge is on
-  cb:{nome:'Transumanza straordinaria',testo:'Le mandrie passano una dietro l’altra: mai fermi in mezzo alla strada.'}};
+  cb:{nome:'Transumanza straordinaria',testo:'Le mandrie passano una dietro l’altra: mai fermi in mezzo alla strada.'},
+  // the ice is in citta/bolzano/05-ghiaccio.js and the skiers in 04-sciatori.js, which read that a challenge is on
+  bz:{nome:'La gelata',testo:'Tutta la città è una lastra di ghiaccio e gli sciatori arrivano a raffica.'}};
 
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz'];
