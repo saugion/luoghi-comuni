@@ -6,7 +6,7 @@ import {P} from './04-stato-audio-input.js';
 // The game still plays on a flat plan: only the picture is bent, in the vertex shader, so walls, foes, shots and
 // shadows need nothing of their own. Everything is drawn relative to the height under the player's feet.
 // A city asks for it with `rilievo:{verso:[x,y],da,a,alto}`: the ground rises by `alto` going from `da` to `a`,
-// both measured along the direction `verso` on the plan. A second edge `riva:{verso,da,a}` keeps the ground low
+// both measured along the direction `verso` on the plan. With `segui` the view tilts with the street. A second edge `riva:{verso,da,a}` keeps the ground low
 // along another side too (a coast that turns a corner).
 const U=new Float32Array(10);   // alto, da, a, verso x, verso y, height under the player, riva: da, a, verso x, verso y
 const SENZA_RIVA={verso:[0,0],da:-2,a:-1};
@@ -30,6 +30,14 @@ const PIEGA=`
       if(aPiede.z>.5){float casa=rilAlt(aPiede.xy);h=rp.y<.1?min(h,casa):casa;}
       mvPosition+=viewMatrix*vec4(0.,h-uRil[5],0.,0.);gl_Position=projectionMatrix*mvPosition;}}`;
 
+// the eyes follow the street: up before a climb, down before a descent. Only the camera tilts, so shots keep flying
+// along the ground (which is drawn bent) and a drag still looks up and down from there
+let prima=0;
+function inclina(now){const r=stato.C.rilievo,dt=Math.min(.1,Math.max(0,(now-prima)/1000));prima=now;
+  if(!r?.segui){stato.inclina=0;return}
+  const c=Math.cos(P.a),s=Math.sin(P.a),salto=quota(P.x+c*2,P.y+s*2)-quota(P.x-c*.5,P.y-s*.5);
+  stato.inclina+=(Math.atan2(salto,2.5)-stato.inclina)*(1-Math.exp(-dt*6))}
+
 // run once, in the order listed in main.js
 export function avvia(){
   const C=THREE.ShaderChunk,L=THREE.ShaderLib;
@@ -40,9 +48,10 @@ export function avvia(){
   // the depth materials are left out on purpose: shadows are worked out on the flat plan, where they are sampled
   for(const k of['basic','lambert','phong','standard','physical','points','sprite'])L[k].uniforms.uRil={value:U};
 
+  stato.inclina=0;
   const r3=stato.render3d;stato.render3d=function(now){const r=stato.C.rilievo;
     if(r){const v=r.riva||SENZA_RIVA;U.set([r.alto,r.da,r.a,...r.verso,quota(P.x,P.y),v.da,v.a,...v.verso])}else U[0]=0;
-    r3(now)};
+    inclina(now);r3(now)};
   // uphill is slower, downhill faster
   const tm=stato.tryMove;stato.tryMove=function(o,dx,dy,ra,fly){const l=o===P&&stato.C.rilievo?Math.hypot(dx,dy):0;
     if(l){const k=Math.max(.75,Math.min(1.2,1-(quota(o.x+dx,o.y+dy)-quota(o.x,o.y))/l*.8));dx*=k;dy*=k}

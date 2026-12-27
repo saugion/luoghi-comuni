@@ -18,10 +18,15 @@ const muro=(x,y)=>{const c=cell(x,y);return isSolid(c)&&c!=='W'&&c!=='#'};
 const casa=(x,y)=>muro(x,y)||cell(x,y)==='p';
 const piano=(x,z)=>piani().find(([x0,y0,x1,y1])=>x>x0-SPORTO&&x<x1+SPORTO&&z>y0-SPORTO&&z<y1+SPORTO);
 
-// the point of the plan on which the house of cell (x,y) stands; a portico stands with the house behind it
+// the uphill corner of a cell
+const cima=(x,y)=>[[x,y],[x+1,y],[x,y+1],[x+1,y+1]].reduce((a,b)=>quota(...b)>quota(...a)?b:a);
+
+// the point of the plan on which the house of cell (x,y) stands. A portico, and the shops behind it, stand on their
+// uphill corner: the street never climbs into the arches, and the ground floor stretches down to meet it
 function piede(x,y){const r=piano(x+.5,y+.5);if(r)return[(r[0]+r[2])/2,(r[1]+r[3])/2];
-  if(cell(x,y)==='p'){const d=LATI.find(([dx,dy])=>muro(x+dx,y+dy));if(d)return[x+d[0]+.5,y+d[1]+.5]}
-  return[x+.5,y+.5]}
+  if(cell(x,y)==='p')return cima(x,y);
+  const portici=LATI.filter(([dx,dy])=>cell(x+dx,y+dy)==='p').map(([dx,dy])=>cima(x+dx,y+dy));
+  return portici.length?portici.reduce((a,b)=>quota(...b)>quota(...a)?b:a):[x+.5,y+.5]}
 
 // the house a point belongs to: the cell it is in, or the wall it sticks out of; null in the open street
 function diChi(x,z){const i=Math.floor(x),j=Math.floor(z);if(casa(i,j))return piede(i,j);
@@ -47,13 +52,16 @@ export function appoggia(obj,x,z){const p=stato.C.rilievo?.case&&diChi(x,z);if(!
   obj.traverse(o=>{if(!o.isMesh)return;const n=o.geometry.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([p[0],p[1],1],i*3);
     o.geometry=o.geometry.clone();o.geometry.setAttribute('aPiede',new THREE.BufferAttribute(a,3))})}
 
-// two neighbouring houses at different heights leave a strip of side wall in sight above the lower roof
+// where two neighbours stand at different heights a strip is left open: the side wall above the lower roof, and
+// under the porticoes the step between a ceiling and the next one or the shop front
 function fianchi(){const {fianchi:tinte}=stato.C.rilievo.case,alt=c=>stato.C.ht?.[c]||stato.C.wh?.[c]||3,pos=[],col=[],nor=[],piedi=[],k=new THREE.Color();
-  for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(!muro(x,y))continue;const c=cell(x,y),p=piede(x,y),h=quota(...p);
-    for(const [dx,dy]of LATI){if(!muro(x+dx,y+dy))continue;const q=piede(x+dx,y+dy),salto=h-quota(...q);if(salto<.02)continue;
-      const top=alt(c),giu=Math.max(0,Math.min(top,alt(cell(x+dx,y+dy)))-salto),cx=x+.5+dx*.5,cz=y+.5+dy*.5,rx=dy*.5,rz=-dx*.5;
-      const l=[cx-rx,giu,cz-rz],r=[cx+rx,giu,cz+rz],R=[cx+rx,top,cz+rz],L=[cx-rx,top,cz-rz];k.set(tinte[c]??tinte.other);
-      for(const v of[l,r,R,l,R,L]){pos.push(...v);nor.push(dx,0,dy);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],1)}}}
+  const striscia=(x,y,dx,dy,giu,su,tinta)=>{const p=piede(x,y),cx=x+.5+dx*.5,cz=y+.5+dy*.5,rx=dy*.5,rz=-dx*.5;
+    const l=[cx-rx,giu,cz-rz],r=[cx+rx,giu,cz+rz],R=[cx+rx,su,cz+rz],L=[cx-rx,su,cz-rz];k.set(tinta);
+    for(const v of[l,r,R,l,R,L]){pos.push(...v);nor.push(dx,0,dy);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],1)}};
+  for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){const c=cell(x,y);if(!casa(x,y)||c==='Z')continue;const h=quota(...piede(x,y));
+    for(const [dx,dy]of LATI){const n=cell(x+dx,y+dy);if(!casa(x+dx,y+dy))continue;const salto=h-quota(...piede(x+dx,y+dy));if(salto<.02)continue;
+      if(c==='p')striscia(x,y,dx,dy,1-salto,1,n==='p'?tinte.volta:tinte[n]??tinte.other);
+      else if(n!=='p')striscia(x,y,dx,dy,Math.max(0,Math.min(alt(c),alt(n))-salto),alt(c),tinte[c]??tinte.other)}}
   const g=new THREE.BufferGeometry();for(const [n,a]of[['position',pos],['normal',nor],['color',col],['aPiede',piedi]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,3));
   return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))}
 

@@ -90,8 +90,8 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
   // the hill: flat along the harbour and Corso Italia, up through the caruggi to Castelletto. Only the streets slope:
   // each house stands upright (`case`), the big monuments each in one piece (`piani`), the sides that show between
   // two houses are painted like their walls (`fianchi`)
-  rilievo:{verso:[.94,-.34],da:21,a:52,alto:7,riva:{verso:[0,-1],da:-52,a:-36},
-    case:{piani:[[39,30,46,35],[45,37,49,40],[46,44,53,46],[53,35,55,37]],fianchi:{a:0xd8883a,b:0xc2523a,c:0xe8b84a,d:0xd88a72,other:0xb8b0a0}}},fog:[206,222,230],fogD:34,sunA:.9,
+  rilievo:{verso:[.94,-.34],da:21,a:52,alto:7,segui:true,riva:{verso:[0,-1],da:-52,a:-36},
+    case:{piani:[[39,30,46,35],[45,37,49,40],[46,44,53,46],[53,35,55,37]],fianchi:{a:0xd8883a,b:0xc2523a,c:0xe8b84a,d:0xd88a72,other:0xb8b0a0,volta:0x8a5a30}}},fog:[206,222,230],fogD:34,sunA:.9,
   fogC:0xd2e0e6,fogN:14,fogF:52,bgC:0x8ab8de,sunI:2.3,hemiI:1.45,expo:.9,wet:0,lay:'ge',det:geDet,covSun:()=>.3,facades:'abcd',hazard:'macaia',wz:.3,ammoN:25,drop:.45,w:68,h:64,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
     const poly=(pts,c)=>{for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){let n=0;const px=x+.5,py=y+.5;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [ax,ay]=pts[i],[bx,by]=pts[j];if((ay>py)!==(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax)n^=1}if(n)set(x,y,c)}};
