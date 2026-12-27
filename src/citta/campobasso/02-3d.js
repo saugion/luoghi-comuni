@@ -46,13 +46,23 @@ const piano=(testo,w,h,sfondo,colore,corpo)=>new THREE.Mesh(new THREE.PlaneGeome
 // ---- the landmarks
 let FX=null;
 
+// where the eight porters stand under a platform: you walk round them, or under it, across or along
+const PORTATORI=[-.74,-.52,.52,.74].flatMap(x=>[[x,-.44],[x,.44]]),SPALLE=.31;   // porter plus player
+let MISTERI=[];
+
+// a step that ends inside a porter is pushed out to their side, so one slides past them
+function scansaPortatori(o,dx,dy){let x=o.x+dx,y=o.y+dy;
+  for(const m of MISTERI){if(Math.hypot(x-m.x,y-m.z)>1.4)continue;
+    for(const [px,pz]of PORTATORI){const ex=x-m.x-px,ey=y-m.z-pz,d=Math.hypot(ex,ey);if(d<SPALLE&&d>1e-4){x+=ex*(SPALLE/d-1);y+=ey*(SPALLE/d-1)}}}
+  return[x-o.x,y-o.y]}
+
 // one "mistero" of the Corpus Domini: porters, the platform, the iron stem and the children flying on it
 function mistero(k){const g=new THREE.Group(),wood=std(0x7a4a22,.7),gold=std(0xe8b840,.3,.8,glow(0x3a2a04)),iron=std(0x2a2a30,.5,.6),skin=std(0xe8b090,.8),white=std(0xf4f0e8,.7),dark=std(0x1c222a,.9);
   const colori=[[0x2a6ad8,0xf0f0f0,0xd83a3a],[0xd83a3a,0xf0c040,0x2a8a4a],[0xf4f4f0,0x8a2ac8,0x2a6ad8]][k%3].map(c=>std(c,.7,0,glow(c,.12)));
   const figura=(x,y,z,m,ali)=>{const f=new THREE.Group();f.add(cyl(.04,.14,.34,m,0,.17,0,10),sph(.085,skin,0,.42,0),sph(.09,std(0x5a3018,.9),-.02,.45,0));for(const s of[-1,1]){const b=box(.04,.22,.04,m,0,.3,s*.14);b.rotation.x=-s*.9;f.add(b);
       if(ali){const a=box(.02,.3,.16,white,-.09,.34,s*.14);a.rotation.x=s*.6;f.add(a)}}f.position.set(x,y,z);return f};
-  g.add(box(.95,.1,.7,wood,0,.72,0),box(1,.05,.75,gold,0,.79,0),box(1.6,.05,.05,wood,0,.68,.28),box(1.6,.05,.05,wood,0,.68,-.28));
-  for(const x of[-.62,.62])for(const z of[-.28,.28]){for(const d of[-.05,.05])g.add(cyl(.035,.028,.34,dark,x,.17,z+d,8));
+  g.add(box(.95,.1,.98,wood,0,.72,0),box(1,.05,1.03,gold,0,.79,0),box(1.6,.05,.05,wood,0,.68,.44),box(1.6,.05,.05,wood,0,.68,-.44));
+  for(const [x,z]of PORTATORI){for(const d of[-.05,.05])g.add(cyl(.035,.028,.34,dark,x,.17,z+d,8));
     g.add(cyl(.075,.09,.3,white,x,.49,z,10),cyl(.092,.092,.05,std(0xc81a20,.7),x,.36,z,10),sph(.072,skin,x,.71,z),sph(.074,std(0x2a1a10,.9),x-.01,.735,z))}
   g.add(cyl(.025,.035,2,iron,0,1.8,0,8));const volo=new THREE.Group();
   for(const [x,y,z,i]of[[0,2.75,0,0],[.04,1.9,.5,1],[-.04,2.2,-.52,2]]){volo.add(figura(x,y,z,colori[i],i===0));if(z){const s=Math.hypot(z,.35),b=cyl(.016,.016,s,iron,0,y-.17,z/2,6);b.rotation.x=Math.atan2(z,.35);volo.add(b)}}
@@ -83,7 +93,7 @@ export function buildCampobasso3d(){const list=[],put=m=>{m.updateMatrix();list.
   for(const z of[59.3,59.7])put(box(7,.03,.05,iron,47.5,.02,z));
   for(const m of mergeByMat(list))WORLD.add(m);
   // ---- the three misteri going up and down the straight streets
-  const misteri=[[5,42.5,52,.55],[52,52.5,5,.5],[30,42.5,5,.45]].map(([x,z,fino,v],k)=>{const g=mistero(k);g.position.set(x,0,z);WORLD.add(g);return{g,x,z,da:x,a:fino,v,dir:Math.sign(fino-x),volo:g.userData.volo}});
+  const misteri=MISTERI=[[5,42.5,52,.55],[52,52.5,5,.5],[30,42.5,5,.45]].map(([x,z,fino,v],k)=>{const g=mistero(k);g.position.set(x,0,z);WORLD.add(g);return{g,x,z,da:x,a:fino,v,dir:Math.sign(fino-x),volo:g.userData.volo}});
   // ---- the open door of the castle: glow, arrow and sign
   const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(26.5,1,8.2);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cono=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cono.rotation.x=Math.PI;ar.add(cono,box(.15,.4,.15,gm,0,.4,0));ar.position.set(26.5,2,8.7);
   const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(26.5,3,8.7);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);
@@ -106,6 +116,7 @@ Object.assign(WAKE,{zm:()=>{snd(196,.6,'sawtooth',.06,6);snd(392,.6,'sawtooth',.
 {const sy=stato.say;stato.say=function(t,d){sy(t,d);if(stato.C&&stato.C.id==='cb'){const q=C.col.lines.find(l=>t.includes('«'+l+'»'));if(q)talk(q,'za')}}}
 {const mi=stato.mkItem3;stato.mkItem3=function(it){if(stato.C.id!=='cb'||it.k==='q')return mi(it);it.m=(CIBI[it.k]||caciocavallo)();it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k==='a'?0xffd060:0xff90a0,.6);gs.position.y=.15;it.m.add(gs);stato.ENTS.add(it.m)}}
 C.pickUp=function(it){if(it.k!=='r'||P.hp>=100)return false;P.hp=100;it.got=true;stato.say(C.txt.full,2);[660,880,1175].forEach((f,i)=>snd(f,.12,'triangle',.12,0,i*.07));updHud();return true};
+{const tm=stato.tryMove;stato.tryMove=function(o,dx,dy,r,fly){if(o===P&&stato.C.id==='cb')[dx,dy]=scansaPortatori(o,dx,dy);return tm(o,dx,dy,r,fly)}}
 C.onNew=function(){P.pieno=0;P.slow=1;avviaMandrie()};
 C.onUpdate=function(dt){
   muoviMandrie(dt);
@@ -113,8 +124,9 @@ C.onUpdate=function(dt){
   for(const f of foes){if(f.dead||f.stordito>0)continue;
     // a blow has just landed: the cooldown jumped up
     const colpito=f.cd>(f.prima??f.cd)+.3&&Math.hypot(f.x-P.x,f.y-P.y)<1;f.prima=f.cd;if(!colpito)continue;
-    if(f.k==='nn'){P.pieno=2.5;stato.say('La nonna ti ha ingozzato: sei pieno e cammini piano',2);snd(160,.3,'sine',.14,-60)}
-    else if(f.k==='sm'){P.a+=(Math.random()<.5?1:-1)*(1.2+Math.random());stato.say('Ti ha chiesto la strada e non sai più dove sei',2)}}
+    if(f.k==='nn'){P.pieno=2.5;stato.say('La nonna ti ha ingozzato: sei pieno e cammini piano',2);snd(160,.3,'sine',.14,-60)}}
+  // no jumping through the platform from underneath
+  if(MISTERI.some(m=>Math.abs(P.x-m.x)<.6&&Math.abs(P.y-m.z)<.6))P.jz=Math.min(P.jz||0,.08);
   for(const b of stato.bolts)if(!b.kind){b.kind=b.by==='im'?'t':'n';if(b.kind==='n')snd(330+Math.random()*200,.35,'sawtooth',.04,4)}};
 C.onRender=function(t){if(!FX)return;
   const dt=FX.t===null?0:Math.min(.05,t-FX.t);FX.t=t;
