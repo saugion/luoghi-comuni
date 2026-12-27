@@ -14,6 +14,11 @@ const SENZA_RIVA={verso:[0,0],da:-2,a:-1};
 const salita=(x,y,{verso,da,a})=>{const t=Math.max(0,Math.min(1,(x*verso[0]+y*verso[1]-da)/(a-da)));return t*t*(3-2*t)};
 export function quota(x,y){const r=stato.C?.rilievo;return r?r.alto*salita(x,y,r)*salita(x,y,r.riva||SENZA_RIVA):0}
 
+// Where buildings stand upright (see 29-case.js) a vertex carries `aPiede`, the point of the plan its house stands
+// on: the whole house rises by the height there, and only its foot follows the street down.
+const ALTEZZA=`attribute vec3 aPiede;
+  float rilAlt(vec2 p){return uRil[0]*smoothstep(uRil[1],uRil[2],dot(p,vec2(uRil[3],uRil[4])))*smoothstep(uRil[6],uRil[7],dot(p,vec2(uRil[8],uRil[9])));}
+`;
 // the sky (60 cells away) and the gun (its camera sits at the origin) are not part of the ground
 const PIEGA=`
   if(uRil[0]!=0.&&cameraPosition!=vec3(0.)){vec4 rp=vec4(PUNTO,1.);
@@ -21,12 +26,15 @@ const PIEGA=`
       rp=instanceMatrix*rp;
     #endif
     rp=modelMatrix*rp;
-    if(length(rp.xz-cameraPosition.xz)<55.){mvPosition+=viewMatrix*vec4(0.,uRil[0]*smoothstep(uRil[1],uRil[2],dot(rp.xz,vec2(uRil[3],uRil[4])))*smoothstep(uRil[6],uRil[7],dot(rp.xz,vec2(uRil[8],uRil[9])))-uRil[5],0.,0.);gl_Position=projectionMatrix*mvPosition;}}`;
+    if(length(rp.xz-cameraPosition.xz)<55.){float h=rilAlt(rp.xz);
+      if(aPiede.z>.5){float casa=rilAlt(aPiede.xy);h=rp.y<.1?min(h,casa):casa;}
+      mvPosition+=viewMatrix*vec4(0.,h-uRil[5],0.,0.);gl_Position=projectionMatrix*mvPosition;}}`;
 
 // run once, in the order listed in main.js
 export function avvia(){
   const C=THREE.ShaderChunk,L=THREE.ShaderLib;
   C.common='uniform float uRil[10];\n'+C.common;
+  C.clipping_planes_pars_vertex+='\n'+ALTEZZA;
   C.project_vertex+=PIEGA.replace('PUNTO','transformed');
   L.sprite.vertexShader=L.sprite.vertexShader.replace('mvPosition.xy += rotatedPosition;',PIEGA.replace('PUNTO','vec3(0.)').replace('gl_Position=projectionMatrix*mvPosition;','')+'\n\tmvPosition.xy += rotatedPosition;');
   // the depth materials are left out on purpose: shadows are worked out on the flat plan, where they are sampled

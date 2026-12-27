@@ -13,6 +13,7 @@ import {panni} from '../../motore/09-architetture.js';
 import {FREEC} from '../../motore/13-casualita.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {quota} from '../../motore/28-rilievo.js';
+import {appoggia} from '../../motore/29-case.js';
 import {GEWATER} from './01-dati.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -200,7 +201,7 @@ CITIES.ge.onRender=function(t){if(!GEFX)return;
   GEFX.wt.offset.set(t*.015,Math.sin(t*.4)*.02);const D=GEFX.door;D.visible=stato.doorOpen;if(stato.doorOpen){D.userData.ar.position.y=2+Math.sin(t*4)*.18;D.userData.ar.rotation.y=t*2;D.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
   for(const q of GEFX.gulls){const a=t*(.14+q.i*.012)+q.i*1.7,r=7+q.i*1.3;q.g.position.set(20+Math.cos(a)*r,4.5+q.i*.35+Math.sin(t*.7+q.i)*.3,28+Math.sin(a)*r*1.4);q.g.rotation.y=-a-Math.PI/2;for(const [w,s]of q.wings)w.rotation.x=s*Math.sin(t*5+q.i)*.55}
   const lv=GEST.fog&&(stato.state==='play'||stato.state==='pause')?GEST.fog.lv:0,b=BASE();SCN.fog.near=b.n+(1.2-b.n)*lv;SCN.fog.far=b.f+(10-b.f)*lv;SCN.fog.color.copy(b.c).lerp(MACAIA,lv);veil.style.opacity=(lv*.22).toFixed(2);
-  for(const f of foes){if(f.k!=='ve'||f.wx===undefined)continue;if(!f.win||f.win.parent!==stato.ENTS){f.win=geFinestra();f.win.position.set(f.x+f.wx*.16,0,f.y+f.wy*.16);f.win.rotation.y=Math.atan2(f.wy,-f.wx);stato.ENTS.add(f.win)}if(f.m&&!f.awake&&!f.dead)f.m.rotation.y=Math.atan2(f.wy,-f.wx)}
+  for(const f of foes){if(f.k!=='ve'||f.wx===undefined)continue;if(!f.win||f.win.parent!==stato.ENTS){f.win=geFinestra();f.win.position.set(f.x+f.wx*.16,0,f.y+f.wy*.16);f.win.rotation.y=Math.atan2(f.wy,-f.wx);appoggia(f.win,f.x+f.wx*.5,f.y+f.wy*.5);stato.ENTS.add(f.win)}if(f.m&&!f.awake&&!f.dead)f.m.rotation.y=Math.atan2(f.wy,-f.wx)}
   const S=stato.ENTS.userData.shots;stato.shots.forEach((s,i)=>{const u=S[i]&&S[i].userData;if(!u||!u.p)return;const o=s.kind==='o';u.p.visible=!o;u.t.visible=o});
   const K=stato.ENTS.userData.bolts;stato.bolts.forEach((s,i)=>{const u=K[i]&&K[i].userData;if(!u||!u.w)return;const k=s.kind||'c';u.w.visible=k==='w';u.c.visible=k==='c';u.s.visible=k==='s'});
   if(!GEST.mesh||GEST.mesh.parent!==stato.ENTS){GEST.mesh=gePestello();GEST.mesh.scale.setScalar(1.3);stato.ENTS.add(GEST.mesh)}const B=GEST.pest;GEST.mesh.visible=!!B;if(B){GEST.mesh.position.set(B.x,B.z,B.y);GEST.mesh.rotation.set(0,t*18,0)}};

@@ -23,6 +23,7 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 `src/motore/26-blocchi.js` disegna in un colpo solo muri e strade di ogni quadrato di città.
 Una città in salita chiede `rilievo` nei suoi dati (vedi `src/motore/28-rilievo.js`): il gioco resta in piano e
 si piega solo il disegno, nel vertex shader, quindi muri, nemici e colpi non hanno bisogno di altro.
+Con `rilievo.case` sale solo la strada e le case restano diritte (`src/motore/29-case.js`, per ora solo Genova).
 
 Per provare sul telefono aggiungi all'indirizzo `?fps` (contatore di fotogrammi) o `?blocchi=0` (senza blocchi).
 
