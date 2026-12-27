@@ -149,6 +149,7 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
     rect(40,30,45,34,'M');rect(38,30,39,34,'q');                                // the cathedral, its front to the west
     rect(50,32,58,41,'q');rect(53,35,54,36,'Z');                                // Piazza De Ferrari and its fountain
     rect(45,37,48,39,'Z');                                                      // Palazzo Ducale
+    rect(50,29,52,32,'Z');                                                      // Teatro Carlo Felice, front to the square
     rect(45,43,54,46,'q');rect(46,44,47,45,'Z');rect(51,44,52,45,'Z');           // Porta Soprana and its two towers
     rect(30,23,31,24,'Z');                                                      // Palazzo San Giorgio
     rect(13,19,19,20,'Z');rect(9,23,19,23,'q');                                  // the Aquarium beside its pier

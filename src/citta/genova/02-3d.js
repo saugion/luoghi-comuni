@@ -102,6 +102,16 @@ export function buildGenova3d(){const list=[],put=m=>{m.updateMatrix();list.push
     put(box(.02,.45,.45,white,29.96,3.05,24));put(box(.025,.45,.08,red,29.955,3.05,24));put(box(.03,.08,.45,red,29.95,3.05,24))}
   // ---- Piazza De Ferrari: the great bronze bowl and its jets
   {const X=54,Z=36;put(cyl(1.02,1.04,.3,st2,X,.15,Z,32));put(cyl(.92,.92,.02,water,X,.3,Z,32));put(cyl(.25,.32,.5,st,X,.55,Z,12));put(cyl(.72,.4,.2,bronze,X,.86,Z,28));put(cyl(.66,.66,.02,water,X,.965,Z,28));put(cyl(.1,.13,.4,bronze,X,1.15,Z,10));put(cyl(.3,.12,.1,bronze,X,1.38,Z,16))}
+  // ---- Teatro Carlo Felice, on the north side of the square: the Doric pronaos, the glass cone, the tall fly tower behind
+  {const X=51.5;put(box(3,3,3.3,st,X,1.5,30.65));put(box(3.1,.14,3.4,st2,X,3.05,30.65));
+    put(box(3,.12,.8,st2,X,.06,32.65));for(let i=0;i<6;i++){const x=50.25+i*.5;put(cyl(.1,.13,2.1,white,x,1.17,32.8,10));put(box(.3,.1,.3,st2,x,2.27,32.8))}
+    put(box(3.05,.36,.85,st,X,2.5,32.6));
+    const t=new THREE.Shape();t.moveTo(-1.55,0);t.lineTo(1.55,0);t.lineTo(0,.7);t.lineTo(-1.55,0);const f=new THREE.Mesh(new THREE.ExtrudeGeometry(t,{depth:.8,bevelEnabled:false}),st);f.position.set(X,2.68,32.2);put(f);
+    for(const x of[50.5,51.5,52.5]){put(box(.55,1.3,.03,dark,x,.65,32.31));put(box(.45,.3,.03,dark,x,1.75,32.31))}
+    const s=gePlane('gecfe','TEATRO CARLO FELICE',2.6,.26,'#eae4d4','#3a2a1a',10);s.position.set(X,2.5,33.035);WORLD.add(s);
+    put(cyl(.06,.5,1.5,std(0x9ac8d8,.2,.4,glow(0x1a3a4a,.4)),52.2,3.85,31.6,16));
+    put(box(2.6,4.2,1.9,st,X,5.1,30));for(const y of[4.1,5,5.9,6.7])for(let i=0;i<5;i++){const x=50.5+i*.5,a=y>6?.14:.22;put(box(a,a,.03,dark,x,y,30.96));for(const u of[-1,1])put(box(.03,a,a,dark,X+u*1.31,y,29.3+i*.35))}
+    put(box(3,.3,2.3,st2,X,7.35,30));put(box(2.7,.14,2,slate,X,7.57,30))}
   // ---- Porta Soprana: two tall towers with battlements and the pointed arch between them
   {for(const x of[47,52]){const Z=45;put(cyl(.98,1.02,6,st2,x,3,Z,16));put(cyl(1.1,1.0,.25,st,x,6.05,Z,16));for(let i=0;i<9;i++){const a=i/9*6.283,m=box(.3,.4,.22,st2,x+Math.cos(a)*.92,6.36,Z+Math.sin(a)*.92);m.rotation.y=-a+Math.PI/2;put(m)}
       for(const y of[3.4,4.9]){put(box(.14,.5,.04,dark,x,y,Z-1.0));put(box(.14,.5,.04,dark,x,y,Z+1.0))}}
