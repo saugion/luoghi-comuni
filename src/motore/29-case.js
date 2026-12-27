@@ -28,12 +28,22 @@ const muro=(x,y)=>{const c=cell(x,y);return isSolid(c)&&c!=='W'&&c!=='#'};
 const casa=(x,y)=>muro(x,y)||cell(x,y)==='p';
 const piano=(x,z)=>PIANI.find(([x0,y0,x1,y1])=>x>x0-SPORTO&&x<x1+SPORTO&&z>y0-SPORTO&&z<y1+SPORTO);
 
-// the point of the plan on which the house of cell (x,y) stands: its own middle, so the street meets it a little
-// higher on one side than on the other. The shops behind a portico stand level with it
-function piede(x,y){const r=piano(x+.5,y+.5);if(r)return[(r[0]+r[2])/2,(r[1]+r[3])/2];
-  const qui=[x+.5,y+.5];if(cell(x,y)==='p')return qui;
+// the highest point of the street along a building (a cell or a rectangle of them): standing there, no door, window
+// or sign ends up under the road, and the stone base shows where the street is lower
+function soglia([x0,y0,x1,y1]){let su=[(x0+x1)/2,(y0+y1)/2],h=-1;
+  const prova=(fx,fy,a,b)=>{if(casa(fx,fy))return;for(const q of[a,b])if(quota(...q)>h){h=quota(...q);su=q}};
+  for(let x=x0;x<x1;x++){prova(x,y0-1,[x,y0],[x+1,y0]);prova(x,y1,[x,y1],[x+1,y1])}
+  for(let y=y0;y<y1;y++){prova(x0-1,y,[x0,y],[x0,y+1]);prova(x1,y,[x1,y],[x1,y+1])}
+  return su}
+
+// the point of the plan whose height the house of cell (x,y) stands at. A portico stands on its own middle, and the
+// shops behind it stand level with it
+const PIEDI=new Map();
+function piede(x,y){const k=y*stato.MW+x;let p=PIEDI.get(k);if(!p)PIEDI.set(k,p=cercaPiede(x,y));return p}
+function cercaPiede(x,y){const r=piano(x+.5,y+.5);if(r)return soglia(r);
+  if(cell(x,y)==='p')return[x+.5,y+.5];
   const portici=LATI.filter(([dx,dy])=>cell(x+dx,y+dy)==='p').map(([dx,dy])=>[x+dx+.5,y+dy+.5]);
-  return portici.length?portici.reduce((a,b)=>quota(...b)>quota(...a)?b:a):qui}
+  return portici.length?portici.reduce((a,b)=>quota(...b)>quota(...a)?b:a):soglia([x,y,x+1,y+1])}
 
 // ---- the stone base: wherever a building reaches the ground, a plinth goes down from its level foot to the street
 const PILA=10/64;     // how much of each end of an arch picture is the pillar: the rest is the opening
@@ -115,7 +125,7 @@ function fianchi(){const tinte={other:0xb8b0a0,volta:0x8a5a30,...scelte().fianch
 // run once, in the order listed in main.js: after the blocks are merged
 export function avvia(){
   const costruisci=stato.buildWorld;
-  stato.buildWorld=function(){costruisci();if(!stato.C.rilievo)return;PIANI=trovaPiani();
+  stato.buildWorld=function(){costruisci();if(!stato.C.rilievo)return;PIANI=trovaPiani();PIEDI.clear();
     const zoccolo=basi();for(const o of[...WORLD.children])o.traverse(m=>{if(m.isMesh)segna(m,zoccolo)});
     WORLD.add(zoccolo.mesh(),fianchi())};
   const r3=stato.render3d;stato.render3d=function(now){if(stato.C.rilievo)raddrizza();r3(now)};
