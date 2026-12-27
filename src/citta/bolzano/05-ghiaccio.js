@@ -2,6 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {P, snd} from '../../motore/04-stato-audio-input.js';
 import {FREEC} from '../../motore/13-casualita.js';
+import {pendenza} from '../../motore/28-rilievo.js';
 import {velo} from '../../sfida/velo.js';
 
 // ================= ice: a few frozen patches in the normal game, the whole town during the gelata =================
@@ -41,5 +42,7 @@ export function scivola(dt){
   if(ghiaccio){
     if(!sopra&&!tutta){snd(1900,.18,'sine',.05,-700);if(stato.msgT<=0)stato.say('Ghiaccio! Si scivola',1.4)}
     const k=1-Math.exp(-dt*PRESA);let nx=vx+(voluta[0]-vx)*k,ny=vy+(voluta[1]-vy)*k;const v=Math.hypot(nx,ny);if(v>MASSIMA){nx*=MASSIMA/v;ny*=MASSIMA/v}
-    P.x=prima.x;P.y=prima.y;stato.tryMove(P,nx*dt,ny*dt,.22,false)}
+    // the speed already counts the slope (it was measured on the step just walked): taken off here, or tryMove would
+    // apply it again every frame and nobody would get up a hill
+    P.x=prima.x;P.y=prima.y;const k2=pendenza(P.x,P.y,nx*dt,ny*dt);stato.tryMove(P,nx*dt/k2,ny*dt/k2,.22,false)}
   sopra=ghiaccio;vx=(P.x-prima.x)/dt;vy=(P.y-prima.y)/dt;prima={x:P.x,y:P.y}}

@@ -14,6 +14,9 @@ const SENZA_FIANCO={verso:[0,0],da:1,a:2};
 const salita=(x,y,{verso,da,a})=>{const t=Math.max(0,Math.min(1,(x*verso[0]+y*verso[1]-da)/(a-da)));return t*t*(3-2*t)};
 export function quota(x,y){const r=stato.C?.rilievo;return r?r.alto*Math.max(salita(x,y,r),salita(x,y,r.fianco||SENZA_FIANCO)):0}
 
+// how much of a step the player really takes on it: less uphill, more downhill
+export function pendenza(x,y,dx,dy){const l=stato.C?.rilievo?Math.hypot(dx,dy):0;return l?Math.max(.75,Math.min(1.2,1-(quota(x+dx,y+dy)-quota(x,y))/l*.8)):1}
+
 // the sky (60 cells away) and the gun (its camera sits at the origin) are not part of the ground
 const PIEGA=`
   if(uRil[0]!=0.&&cameraPosition!=vec3(0.)){vec4 rp=vec4(PUNTO,1.);
@@ -36,6 +39,4 @@ export function avvia(){
     if(r){const v=r.fianco||SENZA_FIANCO;U.set([r.alto,r.da,r.a,...r.verso,quota(P.x,P.y),v.da,v.a,...v.verso])}else U[0]=0;
     r3(now)};
   // uphill is slower, downhill faster
-  const tm=stato.tryMove;stato.tryMove=function(o,dx,dy,ra,fly){const l=o===P&&stato.C.rilievo?Math.hypot(dx,dy):0;
-    if(l){const k=Math.max(.75,Math.min(1.2,1-(quota(o.x+dx,o.y+dy)-quota(o.x,o.y))/l*.8));dx*=k;dy*=k}
-    return tm(o,dx,dy,ra,fly)}}
+  const tm=stato.tryMove;stato.tryMove=function(o,dx,dy,ra,fly){if(o===P){const k=pendenza(o.x,o.y,dx,dy);dx*=k;dy*=k}return tm(o,dx,dy,ra,fly)}}
