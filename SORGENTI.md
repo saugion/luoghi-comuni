@@ -33,6 +33,12 @@ Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.j
 il posto del nome sulla cartina in `src/menu/cartina.js` e le coordinate in `src/arcade/percorso.js`.
 Per metterla nel viaggio Arcade aggiungila a `src/arcade/percorso.js` e aggiorna il massimo di tappe in `supabase/arcade.sql`.
 
+## App installabile
+
+`manifest.webmanifest`, `sw.js` e le icone di `icone/` (i PNG sono `icona.svg` esportata a 192 e 512 pixel)
+permettono di installare il gioco sul telefono. `sw.js` chiede sempre prima alla rete, quindi l'app
+installata si aggiorna come il sito; la copia salvata serve solo senza connessione.
+
 ## Modelli e voci
 
 Il gioco scarica i modelli compressi di `models/` e le voci della sola città (`models/voci-<città>.json`).

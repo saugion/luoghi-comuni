@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Luoghi Comuni",
+  "short_name": "Luoghi Comuni",
+  "description": "L'Italia è impazzita. Liberala, un cliché alla volta.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#170c12",
+  "theme_color": "#170c12",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

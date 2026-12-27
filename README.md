@@ -6,6 +6,8 @@
 
 **Si gioca qui:** https://luoghi-comuni.vercel.app
 
+Si può anche installare come app: apri il sito dal telefono e scegli «Installa app» (o «Aggiungi a schermata Home») dal menu del browser.
+
 ## Le città
 
 In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
