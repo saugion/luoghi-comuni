@@ -58,7 +58,7 @@ function tetto(m,w,h,d,x,y,z){const s=new THREE.Shape();s.moveTo(-d/2,0);s.lineT
   const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o}
 
 // snow where the ground climbs, one small sheet for each cell of street
-function neve(){const celle=[];for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if('.qp'.includes(stato.map[y][x])&&quota(x+.5,y+.5)>.5)celle.push([x,y]);
+function neve(){const celle=[];for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)if('.qp'.includes(stato.map[y][x])&&quota(x+.5,y+.5)>.3)celle.push([x,y]);
   const g=new THREE.PlaneGeometry(1,1,4,4);g.rotateX(-Math.PI/2);const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xf4f8ff,roughness:.85,transparent:true,opacity:.86,depthWrite:false}),celle.length),M=new THREE.Matrix4();
   celle.forEach(([x,y],i)=>m.setMatrixAt(i,M.makeTranslation(x+.5,.03,y+.5)));m.receiveShadow=true;WORLD.add(m)}
 

@@ -17,7 +17,7 @@ const U=new Float32Array(14);   // alto, da, a, verso x, verso y, height under t
 const SENZA_RIVA={verso:[0,0],da:-2,a:-1},SENZA_FIANCO={verso:[0,0],da:1,a:2};
 
 const salita=(x,y,{verso,da,a})=>{const t=Math.max(0,Math.min(1,(x*verso[0]+y*verso[1]-da)/(a-da)));return t*t*(3-2*t)};
-export function quota(x,y){const r=stato.C?.rilievo;return r?r.alto*Math.max(salita(x,y,r)*salita(x,y,r.riva||SENZA_RIVA),salita(x,y,r.fianco||SENZA_FIANCO)):0}
+export function quota(x,y){const r=stato.C?.rilievo;return r?r.alto*Math.max(salita(x,y,r),salita(x,y,r.fianco||SENZA_FIANCO))*salita(x,y,r.riva||SENZA_RIVA):0}
 
 // how much of a step the player really takes on it: less uphill, more downhill
 export function pendenza(x,y,dx,dy){const l=stato.C?.rilievo?Math.hypot(dx,dy):0;return l?Math.max(.75,Math.min(1.2,1-(quota(x+dx,y+dy)-quota(x,y))/l*.8)):1}
@@ -26,7 +26,7 @@ export function pendenza(x,y,dx,dy){const l=stato.C?.rilievo?Math.hypot(dx,dy):0
 // on: the whole house rises by the height there, rigid, so nothing on it leans or stretches.
 const ALTEZZA=`attribute vec3 aPiede;
   float rilSalita(vec2 p,float da,float a,float x,float y){return smoothstep(da,a,dot(p,vec2(x,y)));}
-  float rilAlt(vec2 p){return uRil[0]*max(rilSalita(p,uRil[1],uRil[2],uRil[3],uRil[4])*rilSalita(p,uRil[6],uRil[7],uRil[8],uRil[9]),rilSalita(p,uRil[10],uRil[11],uRil[12],uRil[13]));}
+  float rilAlt(vec2 p){return uRil[0]*max(rilSalita(p,uRil[1],uRil[2],uRil[3],uRil[4]),rilSalita(p,uRil[10],uRil[11],uRil[12],uRil[13]))*rilSalita(p,uRil[6],uRil[7],uRil[8],uRil[9]);}
 `;
 // the sky (60 cells away) and the gun (its camera sits at the origin) are not part of the ground
 const PIEGA=`
