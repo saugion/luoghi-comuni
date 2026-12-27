@@ -10,7 +10,6 @@ import {quota} from './28-rilievo.js';
 // A city asks for it with `rilievo.case:{piani,fianchi}`.
 
 const LATI=[[1,0],[-1,0],[0,1],[0,-1]];
-const GRANDE=30;     // wider than this is scenery (the sea), not a building
 const SPORTO=.35;    // how far balconies, cornices and shutters stick out of their wall
 
 const piani=()=>stato.C.rilievo.case.piani;
@@ -35,7 +34,8 @@ function diChi(x,z){const i=Math.floor(x),j=Math.floor(z);if(casa(i,j))return pi
 
 const A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),N=new THREE.Vector3(),M=new THREE.Matrix4();
 
-function segna(o){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;if(b.max.x-b.min.x>GRANDE)return;
+// a mesh can hold monuments from all over the city (they are merged by material), so it is looked at triangle by triangle
+function segna(o){const g=o.geometry;
   if(o.isInstancedMesh){const a=new Float32Array(o.count*3);for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);A.setFromMatrixPosition(M);const p=diChi(A.x,A.z);if(p)a.set([p[0],p[1],1],i*3)}
     o.geometry=g.clone();o.geometry.setAttribute('aPiede',new THREE.InstancedBufferAttribute(a,3));return}
   o.updateWorldMatrix(true,false);const pos=g.attributes.position,idx=g.index,n=idx?idx.count:pos.count,a=new Float32Array(pos.count*3);
