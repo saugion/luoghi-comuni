@@ -28,7 +28,8 @@ furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.5
     street([[8,23],[13,23]],1);street([[16,20],[17,26]],1);street([[20,31],[20,33]],1);street([[13,32],[29,33]],1);
     rect(22,22,33,26,'q');                                                                           // Piazza San Marco
     rect(31,27,33,32,'q');set(31,27,'K');set(31,28,'K');                                              // the Piazzetta and the Campanile
-    rect(34,21,37,27,'T');set(34,23,'X');set(34,24,'X');rect(34,20,39,20,'q');set(33,21,'O');set(33,20,'O');   // the Basilica, the Leoncini, the clock tower
+    rect(34,21,37,27,'T');set(34,23,'X');set(34,24,'X');rect(34,20,39,20,'q');set(33,20,'O');   // the Basilica, the Leoncini, the clock tower
+    rect(33,21,37,21,'q');                                                                           // Piazzetta dei Leoncini: the open side of the Basilica
     rect(34,28,39,31,'D');                                                                            // Palazzo Ducale
     rect(22,32,49,33,'.');street([[38,20],[40,19]],1);
     rect(40,19,40,31,W);set(40,32,'B');set(40,33,'B');                                                // Rio di Palazzo and the Ponte della Paglia
