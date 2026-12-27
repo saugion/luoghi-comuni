@@ -10,7 +10,7 @@ export function snapWalls(c){setDims(c);stato.C=c;const m=c.build(),ok=(x,y)=>(c
 export function avvia(){
 // ---------- Bologna: Rizzoli and the tram, the Two Towers with the five streets fanning out, Piazza Maggiore, the Quadrilatero ----------
 furnish(CITIES.bo,{seed:101,props:{views:[[16.5,21,1.57],[25,29,0],[14.5,39,1.57],[33,29,-.3],[43,21.5,-.75],[24,37,0]],w:52,h:58,tr:29,ht:{N:4.4,X:4.4},
-  towers:[[38,26],[36,26]],mpos:[14.5,44],wireX:44,expo:1.68,hemiI:2.4,fogF:40,ombra:.95,
+  towers:[[38,26],[36,26]],mpos:[14.5,44],wireX:44,expo:1.68,hemiI:2.4,fogF:40,
   zone:{verdi:[43,19,50,25],montagnola:[18,2,31,11]},
   build(){const {m,set,rect,street,portico}=pen();
     portico([[16,1],[16,27]],3);                                    // Via dell'Indipendenza, up to the Montagnola

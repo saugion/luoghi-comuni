@@ -86,8 +86,8 @@ let BLOB=null;
 
 export function blobs(){if(!BLOB||BLOB.parent!==SCN){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.58)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);
     const pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);BLOB=new THREE.InstancedMesh(pg,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),160);BLOB.frustumCulled=false;BLOB.renderOrder=1;SCN.add(BLOB)}
-  // a city can ask for deeper, wider shadows: on dark night paving the usual ones can hardly be seen
-  const forza=stato.C.ombra||.62,largo=stato.C.ombra?1.25:1;BLOB.material.opacity=forza;
+  // deeper, wider shadows at night: on dark paving a light one can hardly be seen
+  const giorno=stato.C.day,largo=giorno?1.15:1.25;BLOB.material.opacity=giorno?.8:.95;
   let n=0;const M=new THREE.Matrix4(),put=(x,y,s,z=0)=>{if(n>=160||Math.hypot(x-P.x,y-P.y)>16)return;const g=stato.C.id==='ve'?veBH(x,y):0;M.makeScale(s*largo,1,s*largo);M.setPosition(x,g+.014,y);BLOB.setMatrixAt(n++,M)};
   for(const f of foes)if(!f.dead&&!f.hid)put(f.x,f.y,(f.ws||.5)*Math.max(.55,1.25-f.z*.5));for(const v of stato.NPCS)put(v.x,v.y,.62);if(stato.C.id==='ve')for(const v of stato.VTOUR)put(v.x,v.y,.6);for(const i of items)if(!i.got)put(i.x,i.y,.5);for(const o of obs)if(PROPS[o.k]&&!o.z)put(o.x,o.y,Math.min(1.9,o.r*3.4));
   BLOB.count=n;BLOB.instanceMatrix.needsUpdate=true}

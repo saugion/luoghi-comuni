@@ -7,8 +7,7 @@ import {WORLD} from './06-render-base.js';
 // Here the pictures are stacked in layers of one texture, so all the walls of a square are a single draw.
 // Same picture on screen. Balconies and arches (see-through) and the monuments are left alone.
 
-// only the cities where it has been tried; ?blocchi=0 turns it off, to compare on a phone
-const CITTA=new Set(['bo']);
+// ?blocchi=0 turns it off, to compare on a phone
 const SPENTO=new URLSearchParams(location.search).get('blocchi')==='0';
 const LATO=13;               // side of a square in cells, as in buildWorld
 const MAPPE=['map','normalMap','emissiveMap'];
@@ -62,5 +61,5 @@ function unisci(){
 // run once, in the order listed in main.js
 export function avvia(){
   const costruisci=stato.buildWorld;
-  stato.buildWorld=function(){for(const t of PILE)t.dispose();PILE=[];costruisci();if(!SPENTO&&CITTA.has(stato.C.id))unisci()};
+  stato.buildWorld=function(){for(const t of PILE)t.dispose();PILE=[];costruisci();if(!SPENTO)unisci()};
 }
