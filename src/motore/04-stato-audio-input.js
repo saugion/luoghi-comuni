@@ -143,6 +143,8 @@ stato.hurtP=hurtP;
 export function avvia(){
 // ================= game state =================
 stato.coll=0;
+// on a narrow screen the compass sits under the objective, however many lines that takes
+new ResizeObserver(()=>$('compass').style.setProperty('--sotto-obiettivo',$('obj').offsetTop+$('obj').offsetHeight+6+'px')).observe($('obj'));
 stato.state='menu';
 t0=0;
 stato.doorOpen=false;

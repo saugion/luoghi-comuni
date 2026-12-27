@@ -9,7 +9,7 @@ const veFlood=(x,y)=>{const c=cell(x,y);return(c==='q'&&x>=21&&x<=37&&y>=21&&y<=
 
 // run once, in the order listed in main.js
 export function avvia(){
-furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.57],[38,33,.15],[28,11.5,3.14],[11.5,6,1.57]],w:52,h:46,bpos:[34,24],
+furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.57],[38,33,.15],[28,11.5,3.14],[11.5,6,1.57]],w:52,h:46,bpos:[34,24],backs:'TKO',
   build(){const {m,set,rect,street,portico}=pen(),W='W';
     const canal=[[17,-2],[25,8],[24.5,13],[18,16],[9,20],[4,24],[4,31],[7,36.5],[16,37],[27,37],[34,38]];
     street(canal,3,W);

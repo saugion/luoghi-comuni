@@ -5,7 +5,7 @@ import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
 // run once, in the order listed in main.js
 export function avvia(){
 // ---------- Napoli: Quartieri Spagnoli, Toledo, the Galleria, Plebiscito, the harbour and Castel dell'Ovo on its spit of land ----------
-furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.14],[23.5,40,1.57],[28,40,1.2],[20,31,3.14]],w:48,h:50,ht:{D:4,C:2.5,X:2.5,M:3.6},wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,M:3.6,W:.4},full:'DCXM',
+furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.14],[23.5,40,1.57],[28,40,1.2],[20,31,3.14]],w:48,h:50,ht:{D:4,C:2.5,X:2.5,M:3.6},wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,M:3.6,W:.4},full:'DCXM',backs:'D',
   mpos:{church:[7,31],castle:[24,48.5]},seaY:44,
   vaultH:(x,y)=>x>=19&&y>=15&&y<=21?2.6:1,covSun:(x,y)=>x>=19&&y<=21?.62:.22,
   build(){const {m,set,rect,street,portico}=pen();
