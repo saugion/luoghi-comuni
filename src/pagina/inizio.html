@@ -45,9 +45,6 @@ body.day #vig{background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba
 .card{max-width:680px;width:100%;text-align:center;margin:auto}
 h1{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(42px,10vw,80px);line-height:1.02;margin:0 0 6px;color:var(--ochre);text-shadow:0 5px 0 #5a1a1f,0 8px 18px #000}
 .sub{font-size:17px;max-width:54ch;margin:0 auto 18px;color:#f3dcc4}
-.arches{display:flex;justify-content:center;gap:5px;margin:0 auto 14px;height:58px}
-.arches i{width:42px;background:var(--ochre);position:relative;box-shadow:inset 0 -4px 0 #9c6a22}
-.arches i:after{content:"";position:absolute;left:7px;right:7px;bottom:0;top:12px;background:#2a1410;border-radius:16px 16px 0 0;box-shadow:inset 0 10px 0 -4px #ffcf6b77}
 button{font:inherit;font-family:Bungee,Impact,sans-serif;font-size:22px;background:var(--red);color:#fff;border:3px solid var(--ochre);border-radius:10px;padding:12px 30px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #5a1a1f}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #5a1a1f}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -84,13 +81,6 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
 .opts button[aria-pressed=true]{background:#2f7a4a}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
-.cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin:6px 0 4px}
-.city{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 14px 12px;text-align:center;min-height:0}
-.city .cn{font-size:30px;line-height:1}
-.city small{font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:14px;color:#ffe3b0}
-.city p{font-family:Rubik,system-ui,sans-serif;font-weight:400;font-size:13px;line-height:1.4;margin:0;color:#fbeedd;text-wrap:pretty}
-.city .legend{margin:4px 0 0;gap:4px 10px;font-family:Rubik,system-ui,sans-serif;font-weight:600;font-size:12px}
-.city .legend canvas{width:34px;height:34px}
 .city[data-city=na]{background:linear-gradient(#2a72b8,#164a80);box-shadow:0 5px 0 #0c2a4a}
 .city[data-city=bo]{background:linear-gradient(#c0421f,#8a2a16)}
 .city[data-city=ve]{background:linear-gradient(#2a8a86,#10282c);box-shadow:0 5px 0 #081416}.city[data-city=ve] small{color:#ffd08a}
@@ -101,9 +91,9 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
 .city[data-city=fi]{background:linear-gradient(#7a3fb0,#421c68);box-shadow:0 5px 0 #220c3a}.city[data-city=fi] small{color:#eed8ff}
 .city[data-city=to]{background:linear-gradient(#80502c,#40240f);box-shadow:0 5px 0 #221206}.city[data-city=to] small{color:#ffdcae}
 .city[data-city=ba]{background:linear-gradient(#54862c,#29470f);box-shadow:0 5px 0 #152606}.city[data-city=ba] small{color:#e8ffc0}
-.city[data-city=ge]{background:linear-gradient(#c81a20,#c81a20) right 27px top 12px/6px 28px no-repeat,linear-gradient(#c81a20,#c81a20) right 10px top 23px/40px 6px no-repeat,linear-gradient(#fff,#fff) right 10px top 12px/40px 28px no-repeat,linear-gradient(#24606a,#0f2c36);box-shadow:0 5px 0 #08181e}.city[data-city=ge] small{color:#d8f4e8}
-.city:hover{filter:brightness(1.1)}
-@media(max-width:560px){.city p{display:none}.city .cn{font-size:24px}.city .legend canvas{width:26px;height:26px}.arches{height:40px}.arches i{width:30px}#compass{font-size:12px;bottom:auto;top:var(--sotto-obiettivo,116px);left:max(10px,env(safe-area-inset-left));transform:none}#obj{max-width:55vw}#mm{width:96px;height:84px}.box{font-size:12px;padding:3px 6px;gap:5px}#hpbar{width:52px}.box canvas{width:18px;height:18px}#hud{gap:5px}}
+.city[data-city=ge]{background:linear-gradient(#c81a20,#c81a20) left 27px top 12px/6px 28px no-repeat,linear-gradient(#c81a20,#c81a20) left 10px top 23px/40px 6px no-repeat,linear-gradient(#fff,#fff) left 10px top 12px/40px 28px no-repeat,linear-gradient(#24606a,#0f2c36);box-shadow:0 5px 0 #08181e}.city[data-city=ge] small{color:#d8f4e8}
+.city[data-city=cb]{background:linear-gradient(#2f7a5a,#153c2c)}.city[data-city=bz]{background:linear-gradient(#b03a2e,#3a1a14)}
+@media(max-width:560px){#compass{font-size:12px;bottom:auto;top:var(--sotto-obiettivo,116px);left:max(10px,env(safe-area-inset-left));transform:none}#obj{max-width:55vw}#mm{width:96px;height:84px}.box{font-size:12px;padding:3px 6px;gap:5px}#hpbar{width:52px}.box canvas{width:18px;height:18px}#hud{gap:5px}}
 @media(max-height:500px){#compass{top:var(--sotto-obiettivo,98px);left:max(10px,env(safe-area-inset-left));transform:none}}
 @media(prefers-reduced-motion:reduce){#msg,#flash,#dmg{transition:none}.box.pop,#lowhp.on{animation:none}}
 </style>
@@ -136,15 +126,13 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
 <script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('hide')},30000)</script>
 <div class="screen" id="start">
   <div class="card">
-    <div class="arches"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1>Luoghi Comuni</h1>
-    <p class="sub">Dicembre 2026, l'Italia è impazzita. Liberala tutta di fila, o una città alla volta.</p>
-    <button type="button" id="arcadeBtn">Arcade<small>Da Palermo a Venezia sulla mappa</small></button>
-    <p class="sub" style="font-size:14px;margin:14px auto 0">Modalità libera: scegli la città.</p>
-    <div class="liv" data-liv="start"></div>
-    <div class="cities" id="cities"></div>
-    <p class="sub" style="font-size:14px;margin:8px auto 0"><a href="classic.html" style="color:#ffe3b0">Versione classica in pixel</a></p>
+    <p class="sub">L'Italia è impazzita: liberala.</p>
+    <div id="cartina"></div>
+    <div class="modi"><button type="button" id="arcadeBtn">Arcade</button></div>
+    <p class="sub nota">Arcade: tutte le città di fila. Sulla cartina: una città alla volta.</p>
     <div class="opts" id="opts1"></div>
+    <p class="sub nota"><a href="classic.html">Versione classica in pixel</a></p>
     <div class="keys">
       <div><b>Al coperto</b> (portici di Bologna, Galleria Umberto e colonnato del Plebiscito a Napoli, Galleria Vittorio Emanuele a Milano) droni, piccioni, gabbiani e lapilli non ti colpiscono. Monopattini, scooter, parcheggiatori e maranza ti vengono a prendere ovunque, e a Milano attento al traffico.</div>
       <div><b>Telefono</b>: joystick in basso a sinistra per camminare, scorri il dito in qualsiasi altro punto per guardarti intorno, anche in su e in giù, tasto rosso per sparare, SALTA per un saltello, SPECIALE quando la barra è piena. <b>Computer</b>: WASD o frecce, mouse o Q/E per girare, Spazio o clic per sparare, Maiusc per saltare, F per l’arma speciale.</div>
@@ -152,6 +140,12 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
     </div>
   </div>
 </div>
+
+<dialog id="scheda">
+  <button type="button" id="chiudiScheda" aria-label="Chiudi e torna alla cartina">&#10005;</button>
+  <div id="cities"></div>
+  <div class="sotto"><div class="liv" data-liv="scheda"></div><button type="button" id="gioca">Gioca</button></div>
+</dialog>
 
 <div class="screen hide" id="arcade">
   <div class="card"></div>

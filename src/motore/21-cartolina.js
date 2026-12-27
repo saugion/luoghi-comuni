@@ -4,6 +4,7 @@ import {P} from './04-stato-audio-input.js';
 import {RND, CAM, GUN, resize3d} from './06-render-base.js';
 import {LV} from './16-difficolta.js';
 import {puntiCombo, comboMigliore} from './25-combo.js';
+import {nomeCitta} from '../menu/schede.js';
 import {sito} from '../figurine/invio.js';
 
 // ================= the postcard at the end of a level: time, points and a dare for friends =================
@@ -89,7 +90,7 @@ function ingrandisci(){
   try{history.pushState({cartolina:true},'')}catch(_){}}
 
 async function cartolina(){
-  const mio=++turn,dati={citta:document.querySelector(`.city[data-city=${stato.C.id}] .cn`)?.textContent.replace(' 3D','')||'Italia',
+  const mio=++turn,dati={citta:nomeCitta(stato.C.id),
     secondi:secondi(),nemici:stato.kills,totale:stato.total(),salute:Math.max(0,Math.round(P.hp)),livello:LV.n,combo:puntiCombo(),catena:comboMigliore(),penalita:stato.sfida?.penalita??0,
     battuta:stato.sfida?`Sfida del ${stato.sfida.data}: ${stato.sfida.nome}`:BATTUTA[stato.C.id]||'',sfida:!!stato.sfida};
   dati.punti=punti(dati);dati.rango=RANGHI.find(r=>dati.punti>=r[0])[1];

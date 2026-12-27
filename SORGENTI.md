@@ -10,6 +10,8 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 
 - `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
 - `src/speciali/`: l'arma speciale di ogni città e gli oggetti che lancia. La combo è in `src/motore/25-combo.js`.
+- `src/menu/`: il menu della partita libera. `cartina.js` è la cartina dell'Italia con tutte le città, `schede.js`
+  i testi e le icone della scheda di ogni città.
 - `src/figurine/`: l'album. Elenco delle figurine, raccolta salvata nel browser, schermata e invio agli amici.
 - `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
 - `src/sfida/`: la Sfida del giorno. Le regole e il giro dei giorni sono in `regole.js`; `?prova=<sigla città>` prova
@@ -27,7 +29,8 @@ stanno in testa a `src/motore/28-rilievo.js` (strada, case, portici, monumenti, 
 Per provare sul telefono aggiungi all'indirizzo `?fps` (contatore di fotogrammi) o `?blocchi=0` (senza blocchi).
 
 Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`
-(prima di `motore/16-difficolta.js`, come le ultime aggiunte).
+(prima di `motore/16-difficolta.js`, come le ultime aggiunte). Per il menu: la sua scheda in `src/menu/schede.js`,
+il posto del nome sulla cartina in `src/menu/cartina.js` e le coordinate in `src/arcade/percorso.js`.
 Per metterla nel viaggio Arcade aggiungila a `src/arcade/percorso.js` e aggiorna il massimo di tappe in `supabase/arcade.sql`.
 
 ## Modelli e voci

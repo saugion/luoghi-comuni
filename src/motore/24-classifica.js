@@ -4,6 +4,7 @@ import {P, initAudio} from './04-stato-audio-input.js';
 import {LV} from './16-difficolta.js';
 import {secondi} from './21-cartolina.js';
 import {puntiCombo} from './25-combo.js';
+import {SCHEDE, nomeCitta} from '../menu/schede.js';
 import {PERCORSO} from '../arcade/percorso.js';
 
 // ================= nickname and leaderboard =================
@@ -33,7 +34,6 @@ const crea=(tag,testo,classe)=>{const e=document.createElement(tag);if(testo!=nu
 const tasto=(testo,fn,classe)=>{const b=crea('button',testo,classe);b.type='button';b.addEventListener('click',fn);return b};
 const cifre=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const orario=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
-const nomeCitta=id=>document.querySelector(`.city[data-city=${id}] .cn`)?.textContent.replace(' 3D','')||id;
 
 function campo(etichetta,attr){const l=crea('label',etichetta),i=document.createElement('input');Object.assign(i,{type:'text',autocomplete:'off',spellcheck:false},attr);
   // letters typed here are not game commands
@@ -77,7 +77,7 @@ function tabella(c){
 
 export function mostraClassifica(citta=stato.sfida?'sfida':stato.C.id,livello=LV.n){
   const scelta=(voci,val,label)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [v,n] of voci){const o=crea('option',n);o.value=v;s.appendChild(o)}s.value=val;return s};
-  const sc=scelta([['sfida','Sfida di oggi'],['arcade','Arcade'],...[...document.querySelectorAll('.city[data-city]')].map(b=>[b.dataset.city,nomeCitta(b.dataset.city)])],citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
+  const sc=scelta([['sfida','Sfida di oggi'],['arcade','Arcade'],...SCHEDE.map(c=>[c.id,c.nome])],citta,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
   const lista=crea('div');lista.setAttribute('role','status');
   const carica=async()=>{const mio=++turno;lista.replaceChildren(crea('p','Carico…','cl-nota'));
     const dati={p_livello:sl.value,p_codice:io?.codice??null};
@@ -131,7 +131,7 @@ button.cl-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0
 @media(orientation:landscape) and (max-height:620px){#end.vinto #cl-fine{grid-column:2}}`;
 document.head.appendChild(css);
 dlg=crea('div',null,'screen hide');dlg.id='cl';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');corpo=crea('div',null,'card');dlg.appendChild(corpo);document.body.appendChild(dlg);
-riga=crea('div',null,'cl-riga');riga.id='cl-io';riga.hidden=true;$('cities').before(riga);aggiornaRiga();
+riga=crea('div',null,'cl-riga');riga.id='cl-io';riga.hidden=true;$('opts1').before(riga);aggiornaRiga();
 fine=crea('div');fine.id='cl-fine';fine.hidden=true;fine.setAttribute('role','status');$('endS').parentNode.appendChild(fine);
 classificaRaggiungibile().then(si=>riga.hidden=!si);
 

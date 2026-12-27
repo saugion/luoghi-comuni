@@ -4,6 +4,7 @@ import {SCN} from '../motore/06-render-base.js';
 import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 import {REGOLE, GIRO} from './regole.js';
 import {oggi, seme} from './giorno.js';
+import {nomeCitta} from '../menu/schede.js';
 import {velo} from './velo.js';
 
 // ================= the daily challenge: one city a day with its trouble, the same streets for everybody, its own board =================
@@ -18,7 +19,6 @@ function diOggi(){
   const o=oggi(),citta=REGOLE[prova]?prova:GIRO[o.numero%GIRO.length];
   return{...o,citta,...REGOLE[citta],prova:citta===prova,livello:'medio',penalita:0}}
 
-const nomeCitta=id=>document.querySelector(`.city[data-city=${id}] .cn`).textContent.replace(' 3D','');
 
 function etichetta(){
   const s=diOggi(),sotto=document.createElement('small'),che=document.createElement('small');
@@ -44,7 +44,7 @@ tasto=document.createElement('button');tasto.type='button';tasto.id='sfidaBtn';$
 tasto.addEventListener('click',()=>{stato.arcade=null;stato.sfida=diOggi();stato.start(stato.sfida.citta)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)etichetta()});
 // any other way of playing leaves the challenge
-document.addEventListener('click',e=>{if(e.target.closest('.city, #arcadeBtn'))esci()},true);
+document.addEventListener('click',e=>{if(e.target.closest('#gioca, #arcadeBtn'))esci()},true);
 for(const id of['menu1','menu2'])$(id).addEventListener('click',()=>{if(stato.sfida)esci()});
 
 // the same streets for everybody: the draw of foes and pickups runs on the day's numbers

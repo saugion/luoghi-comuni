@@ -1,9 +1,6 @@
 import * as THREE from '../../three/three.module.min.js';
-import {stato} from '../stato.js';
-import {$} from './00-base.js';
 import {canvasOf} from './01-opzioni.js';
 import {SP} from './02-grafica-2d.js';
-import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 import {geo, MODELS} from './06-render-base.js';
 import {std, stdE, mesh, sphG, cylG, rbox2, bakeDeep} from './07-nemici-3d.js';
 import {gullWingT} from './11-grafica.js';
@@ -47,26 +44,4 @@ SP.ga={...SP.ga,can:[canvasOf(64,64,g=>{const P=(c,pts)=>{g.fillStyle=c;g.beginP
   g.fillStyle='#fbfbf6';g.beginPath();g.ellipse(32,40,9,13,0,0,7);g.fill();g.beginPath();g.arc(32,25,9,0,7);g.fill();
   P('#ffc400',[[27,27],[37,27],[34,39],[31,39]]);g.fillStyle='#e01810';g.fillRect(31,34,3,3);g.fillStyle='#101014';g.fillRect(27,22,3,3);g.fillRect(35,22,3,3);
   P('#f09a9a',[[27,52],[22,61],[31,59]]);P('#f09a9a',[[37,52],[42,61],[33,59]])})]};
-// ---- start page: goal, enemies and lives as separate blocks ----
-stato.buildCards=function(){
-  const st=document.createElement('style');st.textContent=`.city{justify-content:flex-start;align-items:stretch}
-.city .sec{display:block;background:#0000003d;border-radius:10px;padding:8px 10px;text-align:left;font-family:Rubik,system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1.35}
-.city .sec>b{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd23a;margin-bottom:4px}
-.city .it{display:flex;align-items:center;gap:8px;min-height:36px}
-.city .it canvas{width:34px;height:34px;flex:none}
-.city .note{display:block;font-weight:400;margin-top:4px}
-@media(max-width:560px){.city .it{min-height:30px}.city .it canvas{width:28px;height:28px}}`;document.head.appendChild(st);
-  const L=[
-    ['bo','Bologna','Trova le <em>7 bici rubate</em>, poi entra in San Petronio.',[['m','Monopattino ribelle'],['d','Drone Ragù Express'],['c','Piccione-drone'],['su','Studenti ubriachi (bottiglie)'],['fz','Fattoni della Montagnola (siringhe)']],'Il tram.',[['h','Mortadella']],['t','Tortellini']],
-    ['na','Napoli','Trova i <em>7 cornetti rossi</em>, poi entra a Castel dell\'Ovo.',[['s','Scooter, tre a bordo'],['w','Parcheggiatore abusivo'],['u','Gabbiano-drone'],['r','Drone dei botti']],'I lapilli del Vesuvio.',[['ba','Babà e sfogliatella']],['pz','Pizzette']],
-    ['mi','Milano','Ritrova le <em>7 borse rubate</em>, poi entra in Duomo.',[['z','Maranza col borsello'],['i','Imprenditore sborone'],['c','Piccione del Duomo']],'Il traffico. Le modelle non si toccano.',[['pt','Panettone'],['rs','Risotto']],['ct','Cotolette']],
-    ['rm','Roma','Trova i <em>7 biglietti dell\'autobus</em>, poi entra nel Colosseo.',[['cg','Cinghiale da cassonetto'],['ga','Gabbiano reale'],['ce','Centurione (foto 10 €)']],'Tassinari e buche.',[['kc','Carbonara'],['ka','Amatriciana'],['kp','Cacio e pepe']],['gu','Guanciale']],
-    ['pa','Palermo','Adotta i <em>7 cani randagi</em>, poi portali al Teatro Massimo.',[['mf','Mafioso con la lupara'],['pc','Picciotto del pizzo'],['mt','Motorino sul marciapiede']],'Il traffico caotico.',[['cno','Cannolo'],['gra','Granita']],['ar','Arancine']],
-    ['ve','Venezia','Trova i <em>7 stivali di gomma</em>, poi entra in San Marco.',[['mv','Venditore di "vetro di Murano"'],['am','Ambulante di gondole luminose'],['c','Piccione'],['u','Gabbiano']],'Acqua alta. Se i turisti ti chiudono, spara: scappano.',[['spz','Spritz']],['ci','Cicchetti']],
-    ['ca','Cagliari','Ritrova le <em>7 bottiglie di sabbia rubata</em>, poi entra nel Bastione.',[['pe','Pecora (carica a testa bassa)'],['pn','Pecora nera'],['ls','Turista ladro di sabbia']],'Il maestrale. Il pastore è innocuo, anche se urla.',[['fil','Filu ’e ferru']],['mur','La murra: gridi un numero']],
-    ['fi','Firenze','Stacca i <em>7 lucchetti dell\'amore</em>, poi entra in Duomo.',[['cal','Calciante del calcio storico'],['mac','Macellaio della fiorentina'],['pel','Pellettiere di San Lorenzo'],['ame','Studentessa in Erasmus']],'Le telecamere della ZTL.',[['lam','Lampredotto'],['bis','Fiorentina (tutta la vita)']],['cbx','Cantucci']]];
-  const it=([k,t])=>`<span class="it" data-k="${k}">${t}</span>`,sec=(h,x)=>`<span class="sec"><b>${h}</b>${x}</span>`;
-  $('cities').innerHTML=L.map(([id,n,goal,foes,haz,hp,am])=>`<button class="city" data-city="${id}"><span class="cn">${n} 3D</span><small>${CITIES[id].txt.tag}</small>${sec('Obiettivo',goal)}${sec('Nemici',foes.map(it).join('')+`<span class="note">Occhio anche a: ${haz}</span>`)}${sec('Vite (salute)',hp.concat(CITIES[id].fullDish?[CITIES[id].fullDish]:[]).map(it).join(''))}${sec('Colpi',it(am))}</button>`).join('');
-  document.querySelectorAll('.city .it').forEach(s=>{const sp=SP[s.dataset.k];if(sp)s.prepend(canvasOf(64,64,g=>g.drawImage(sp.can[0],0,0)))});
-  document.querySelectorAll('.city').forEach(b=>b.addEventListener('click',()=>stato.start(b.dataset.city)))};
 }

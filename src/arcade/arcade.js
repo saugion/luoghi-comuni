@@ -109,8 +109,8 @@ document.head.appendChild(css);
 schermo=$('arcade');corpo=schermo.firstElementChild;stato.arcade=null;
 const riga=crea('p');riga.id='ar-fine';riga.hidden=true;$('endS').after(riga);
 $('arcadeBtn').addEventListener('click',apri);
-// a city card is always free play
-document.addEventListener('click',e=>{if(e.target.closest('.city'))stato.arcade=null},true);
+// a city chosen on the map is always free play
+document.addEventListener('click',e=>{if(e.target.closest('#gioca'))stato.arcade=null},true);
 // these run after the game's own handlers, which have already gone back to the menu
 for(const id of['menu1','menu2'])$(id).addEventListener('click',()=>{if(!stato.arcade)return;stato.arcade=null;etichette();apri()});
 {const ng=stato.newGame;stato.newGame=function(){ng();etichette()}}

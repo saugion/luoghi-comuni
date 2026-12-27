@@ -29,7 +29,7 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 ## Due modi di giocare
 
 - **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Bolzano. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
-- **Modalità libera:** scegli la città che vuoi, con una classifica per ogni città.
+- **Modalità libera:** tocchi una città sulla cartina d'Italia, leggi la sua scheda e giochi, con una classifica per ogni città.
 
 ## Combo e arma speciale
 
