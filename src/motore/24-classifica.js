@@ -76,7 +76,7 @@ function mostraCodice(poi){
 
 // ---------- the board ----------
 // what goes under the name: cities summed, arcade journey or time, according to the board
-const sotto=r=>r.citta!=null?`${r.citta} città su ${SCHEDE.length}`:r.tappe?`${r.tappe}/${PERCORSO.length} città`:r.secondi==null?'':`in ${orario(r.secondi)}`;
+const sotto=r=>r.giorni!=null?`${r.giorni} ${r.giorni===1?'giorno':'giorni'}${r.oggi!=null?` · oggi +${cifre(r.oggi)}`:''}`:r.citta!=null?`${r.citta} città su ${SCHEDE.length}`:r.tappe?`${r.tappe}/${PERCORSO.length} città`:r.secondi==null?'':`in ${orario(r.secondi)}`;
 // who has points, in order; everybody still at 0 shares one box at the bottom
 function elenco(c){
   const righe=c.primi.slice();if(c.io&&!righe.some(r=>r.posto===c.io.posto))righe.push(c.io);
@@ -90,29 +90,35 @@ function elenco(c){
     box.append(crea('b',`Ancora a 0 punti (${zero.length})`),nomi);nodi.push(box)}
   return nodi}
 
-const SCHEDE_CL=[['generale','Generale'],['citta','Città'],['sfida','Oggi'],['arcade','Arcade']];
+const SCHEDE_CL=[['generale','Generale'],['citta','Città'],['sfida','Sfida'],['arcade','Arcade']];
 
-// `quale` is 'generale', 'sfida', 'arcade' or a city id
+// `quale` is 'generale', 'sfida', 'sfida-oggi' (today only), 'arcade' or a city id
 export function mostraClassifica(quale='generale',livello=LV.n){
   const scelta=(voci,val,label)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [v,n] of voci){const o=crea('option',n);o.value=v;s.appendChild(o)}s.value=val;return s};
+  const soloOggi=quale==='sfida-oggi';if(soloOggi)quale='sfida';
   const fissa=['generale','sfida','arcade'].includes(quale);
   const sc=scelta(SCHEDE.map(c=>[c.id,c.nome]),fissa?stato.C.id:quale,'Città'),sl=scelta(LIVELLI.map(l=>[l,l]),livello,'Livello');
-  let scheda=fissa?quale:'citta';
+  // the challenge opens on all its days summed, with today's ranking one tap away
+  let scheda=fissa?quale:'citta',giorni=soloOggi?'oggi':'tutti';
   const nota=crea('p','','cl-nota'),lista=crea('div',null,'cl-corpo');lista.setAttribute('role','status');
   const carica=async()=>{const mio=++turno,p_codice=io?.codice??null;
     for(const t of tasti)t.setAttribute('aria-pressed',t.dataset.scheda===scheda);
+    for(const t of quando)t.setAttribute('aria-pressed',t.dataset.giorni===giorni);
+    filtro.hidden=scheda!=='sfida';
     sc.hidden=scheda!=='citta';sl.hidden=scheda!=='citta'&&scheda!=='arcade';
     nota.textContent={generale:'Il miglior punteggio di ogni città, sommati.',citta:'Solo le partite normali in questa città.',
-      sfida:`La Sfida del giorno: oggi ${stato.cittaDiOggi()}, uguale per tutti.`,arcade:'Il viaggio per tutta l’Italia.'}[scheda];
+      sfida:giorni==='oggi'?`Solo oggi: ${stato.cittaDiOggi()}, uguale per tutti.`:'I punti di ogni Sfida del giorno, sommati.',arcade:'Il viaggio per tutta l’Italia.'}[scheda];
     lista.replaceChildren(crea('p','Carico…','cl-nota'));
-    try{const c=await(scheda==='generale'?chiama('classifica_generale',{p_codice}):scheda==='sfida'?chiama('classifica_sfida',{p_codice})
+    try{const c=await(scheda==='generale'?chiama('classifica_generale',{p_codice}):scheda==='sfida'?chiama(giorni==='oggi'?'classifica_sfida':'classifica_sfida_totale',{p_codice})
         :scheda==='arcade'?chiama('classifica_arcade',{p_livello:sl.value,p_codice}):chiama('classifica',{p_citta:sc.value,p_livello:sl.value,p_codice}));
       if(mio===turno)lista.replaceChildren(...elenco(c))}
     catch(e){if(mio===turno)lista.replaceChildren(crea('p',spiega(e),'cl-nota'))}};
   const tasti=SCHEDE_CL.map(([id,nome])=>{const t=tasto(nome,()=>{scheda=id;carica()},'cl-scheda');t.dataset.scheda=id;return t});
+  const quando=[['tutti','Totale'],['oggi','Oggi']].map(([id,nome])=>{const t=tasto(nome,()=>{giorni=id;carica()},'cl-scheda');t.dataset.giorni=id;return t});
+  const filtro=crea('div',null,'cl-schede cl-giorni');filtro.append(...quando);
   sc.addEventListener('change',carica);sl.addEventListener('change',carica);
   const schede=crea('div',null,'cl-schede'),sel=crea('div',null,'cl-riga');schede.append(...tasti);sel.append(sc,sl);
-  apri(crea('h2','Classifica'),schede,sel,nota,lista,tasto('Chiudi',chiudi));carica()}
+  apri(crea('h2','Classifica'),schede,filtro,sel,nota,lista,tasto('Chiudi',chiudi));carica()}
 
 function aggiornaRiga(){
   riga.replaceChildren();
@@ -132,7 +138,7 @@ async function salva(partita,mio){
     const c=r.classifica,dove=sfida?'nella Sfida di oggi':`a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()})`;
     fine.replaceChildren(crea('p',c.io?`Sei ${c.io.posto}° ${dove}!`:'Punteggio salvato.','cl-posto'),
       crea('p',r.record?'Nuovo record personale.':'Il tuo record resta migliore.','cl-nota'),
-      tasto('Vedi la classifica',()=>mostraClassifica(sfida?'sfida':partita.p_citta,partita.p_livello),'cl-link'))}
+      tasto('Vedi la classifica',()=>mostraClassifica(sfida?'sfida-oggi':partita.p_citta,partita.p_livello),'cl-link'))}
   catch(e){if(mio!==ritorno)return;const p=crea('p',spiega(e),'cl-nota');fine.replaceChildren(p);
     if(!ERRORI[e?.codice])fine.appendChild(tasto('Riprova',()=>salva(partita,mio),'cl-link'))}}
 
@@ -152,7 +158,8 @@ button.cl-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0
 .cl-schede{display:flex;gap:6px;width:100%}
 #cl button.cl-scheda{flex:1;min-width:0;min-height:44px;padding:8px 2px;font:800 14px Rubik,system-ui,sans-serif;border:2px solid #e8a83a;border-radius:10px;background:none;box-shadow:none;color:#ffe3b0}
 #cl button.cl-scheda[aria-pressed=true]{background:#e8a83a;color:#2a1020}
-#cl select[hidden]{display:none}
+#cl select[hidden],.cl-giorni[hidden]{display:none}
+.cl-giorni{max-width:220px}
 .cl-corpo{width:100%;display:flex;flex-direction:column;gap:12px}
 .cl-lista{list-style:none;margin:0;padding:0;font:600 15px Rubik,system-ui,sans-serif;color:#fbeedd;font-variant-numeric:tabular-nums}
 .cl-lista li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #e3a43c33}
