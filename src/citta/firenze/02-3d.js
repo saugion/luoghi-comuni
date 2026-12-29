@@ -8,7 +8,6 @@ import {P, foes, snd, noise, updHud} from '../../motore/04-stato-audio-input.js'
 import {WORLD, T3, glbStatic, LBL, geo, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
 import {std, mesh, sphG} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
-import {panni} from '../../motore/09-architetture.js';
 import {snapWalls} from '../bologna/01-pianta.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {FIWATER} from './01-dati.js';
@@ -110,8 +109,7 @@ export function buildFirenze3d(){const list=[],put=m=>{m.updateMatrix();list.pus
   const wt=T3(FIWATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(40,4);wt.needsUpdate=true;const sea=new THREE.Mesh(new THREE.PlaneGeometry(80,4.2),new THREE.MeshStandardMaterial({map:wt,roughness:.2,metalness:.15,emissive:0x16240e,emissiveIntensity:.5}));sea.rotation.x=-Math.PI/2;sea.position.set(30,-.1,51);sea.receiveShadow=true;WORLD.add(sea);FIFX.wt=wt;
   // the open door: glow, arrow and sign
   {const F=new THREE.Group(),halo=glowS(0xffa030,2.4);halo.position.set(29.8,1,17.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.35,.6,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.18,.5,.18,gm,0,.5,0));ar.position.set(29.3,2.3,17.5);
-    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(29.3,3.3,17.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);FIFX.door=F}
-  panni(.1,731)}
+    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.5,.5,1);sg.position.set(29.3,3.3,17.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);FIFX.door=F}}
 
 // ---- the life of the city
 let FITUR=0;

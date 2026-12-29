@@ -1,7 +1,7 @@
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {installa, FERRO, COTTO, LUCE} from '../../motore/30-strada.js';
-import {finestre, gerani, corpo, madonnella, cupola, difronte, stesi} from '../arredo.js';
+import {corpo, madonnella, cupola, difronte, stesi} from '../arredo.js';
 
 // Palermo's street: the arches of light of the feast, bougainvillea, shrines, pale limestone slabs and a
 // majolica dome at the end of the view.
@@ -21,7 +21,6 @@ function luminarie(box,largo){const n=largo*9;for(let i=0;i<=n;i++){const d=i*la
 function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f;
   corpo(box,f,INTONACI[n%INTONACI.length]);
   if(n%8===5){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.23)}
-  else finestre(alto,w=>{if((h>>>((w.piano*2+w.i)*3+w.j*2))%17===0)gerani(box,pittura,f,w,false)});
   if(h%6===0)box(.2,.5,alto+.16,alto+.34,-.4,-.15,COTTO);
   const largo=difronte(f);if(largo&&(f.dx?f.y:f.x)%4===1)luminarie(box,largo);
   else if(largo&&h%7===0)stesi(box,capo,f,largo,Math.min(alto-.2,2.1));

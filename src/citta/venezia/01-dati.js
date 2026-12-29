@@ -29,7 +29,7 @@ function veFacade_(base,lower){return texOf(64,128,g=>{g.fillStyle=base;g.fillRe
       if(rnd()<.45){g.fillStyle=pick2(['#2e4a34','#3a2a1e','#2a3e3a']);g.fillRect(x-7,y,5,20);g.fillRect(x+18,y,5,20);g.fillStyle='#0003';for(let i=y+1;i<y+20;i+=2){g.fillRect(x-7,i,5,1);g.fillRect(x+18,i,5,1)}}
       g.fillStyle='#f2eee4';g.fillRect(x-4,y+20,24,2.5);g.fillStyle='#0003';g.fillRect(x-4,y+22.5,24,1);
       if(rnd()<.4)for(let px=x-2;px<x+18;px+=5){g.fillStyle='#b8602a';g.fillRect(px,y+17,4,3);g.fillStyle=pick2(['#e8304a','#f0f0f0','#e86ab0','#f0a020']);g.fillRect(px,y+14,4,3)}   // geraniums
-      if(rnd()<.15){g.fillStyle='#e8e4dc';g.fillRect(x-2,y+23,20,1);for(let i=0;i<4;i++){g.fillStyle=pick2(['#f4f4f4','#d83a3a','#3a7ad8','#f0d040','#f0a0c0']);g.fillRect(x-1+i*5,y+24,4,6+rnd()*3)}}}}
+    }}
   if(rnd()<.35){g.fillStyle='#f2eee4';g.fillRect(28,44,8,8);g.fillStyle='#c8b070';g.beginPath();g.arc(32,48,2.6,0,7);g.fill()}   // a patera, the round stone relief
   if(rnd()<.2){g.fillStyle='#f4f0e6';g.fillRect(27,46,10,14);g.fillStyle='#3a5aa8';g.fillRect(28,47,8,8);g.fillStyle='#f0d8b0';g.beginPath();g.arc(32,50,2,0,7);g.fill();g.fillStyle='#e8a020';g.beginPath();g.arc(32,49,3.2,Math.PI,0);g.fill()}   // capitello: a little shrine
   // ground floor in Istrian stone with the green tide line of acqua alta

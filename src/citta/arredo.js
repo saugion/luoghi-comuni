@@ -11,7 +11,7 @@ export const LATI=[10/64,40/64],LARGA=14/64,DAVANZALI=[1.08,1.48];
 export function finestre(alto,fa){for(let piano=0;piano<alto-1;piano++)for(const [i,sill]of DAVANZALI.entries())for(const [j,u]of LATI.entries())fa({piano,i,j,u,b:u+LARGA,basso:sill+piano,cima:sill+piano+.31})}
 
 // a window box full of geraniums
-export function gerani(box,pittura,f,{u,b,basso},rosa){box(u,b,basso-.06,basso,.04,.17,COTTO);pittura(f,rosa?'rosa':'geranio',u-.065,b+.065,basso-.025,basso+.19,.178)}
+export function gerani(box,pittura,f,{u,b,basso},rosa){box(u,b,basso-.06,basso,0,.17,COTTO);pittura(f,rosa?'rosa':'geranio',u-.065,b+.065,basso-.025,basso+.19,.178)}
 
 // a row of roof tiles sticking out, at height v and depth d
 export function coppi(box,v,d){box(0,1,v,v+.045,-.5,d-.03,COTTO);for(let i=0;i<8;i++)box(i/8+.02,i/8+.1,v+.02,v+.075,-.2,d,COTTO)}
@@ -38,7 +38,7 @@ export function corpo(box,{alto,cella},muro){if(alto>2)box(0,1,2,alto-.01,-.8,-.
 
 // how many cells of street lie between this front and the one facing it (0 if there is no facing house within three);
 // only one of the two sides answers, so that whatever is strung across is strung once
-export function difronte({x,y,dx,dy}){if(dx+dy<0)return 0;for(let k=1;k<=4;k++){const c=cell(x+dx*k,y+dy*k);if(!'.q='.includes(c))return k>1&&c!=='W'?k-1:0}return 0}
+export function difronte({x,y,dx,dy}){if(dx+dy<0)return 0;for(let k=1;k<=4;k++){const c=cell(x+dx*k,y+dy*k);if(!'.q='.includes(c))return k>1&&/[a-oq-vx-z#]/.test(c)&&c!=='q'?k-1:0}return 0}
 
 // small square cubes set in arches: the sampietrini of Rome, the porphyry of Milan
 export function cubetti(giunto,pietra){const N=14,L=64/N;return texOf(64,64,g=>{g.fillStyle=giunto;g.fillRect(0,0,64,64);
@@ -73,7 +73,8 @@ export function torre(x,z,{pietra,ombra,buio=0x4a3c30}){const g=new THREE.Group(
   return g}
 
 // a stone arch thrown from this house to the one across the alley, `largo` cells away
-export function arco(box,largo,v,pietra){const n=16;for(let i=0;i<n;i++){const d=i*largo/n,t=(i+.5)/n*2-1,sotto=v+.38*(1-t*t);box(.2,.8,sotto,v+.56,d,d+largo/n+.002,pietra)}
+export function arco(box,largo,v,pietra){const n=16,sotto=i=>v+.38*(1-(i/n*2-1)**2);
+  for(let i=0;i<n;i++)box.cuneo(.2,.8,sotto(i),sotto(i+1),v+.56,i*largo/n,(i+1)*largo/n,pietra);
   box(.17,.83,v+.56,v+.62,0,largo,pietra.map(c=>c*1.15))}
 
 // washing on a line from this house to the one across, `largo` cells away, at height v

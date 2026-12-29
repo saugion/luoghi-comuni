@@ -1,7 +1,7 @@
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {installa, PIETRA, FERRO, VETRO} from '../../motore/30-strada.js';
-import {finestre, gerani, corpo, madonnella, difronte, stesi} from '../arredo.js';
+import {finestre, corpo, madonnella, difronte, stesi} from '../arredo.js';
 
 // Naples' street: washing strung from house to house, blue banners, water tanks on the roofs, shrines and lava paving.
 
@@ -28,8 +28,7 @@ function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f;
   if(fiorita){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.19)}
   else if(n%9===7&&cella===1)striscione(box);
   else finestre(alto,w=>{const z=(h>>>((w.piano*2+w.i)*3+w.j*2))%11;
-    if(z===0)gerani(box,pittura,f,w,!((h>>>w.j)%4));
-    else if(z===1)box(w.u-.02,w.b+.02,w.cima-.08,w.cima+.02,.03,.13,TENDE[n%TENDE.length])});
+    if(z===1)box(w.u-.02,w.b+.02,w.cima-.08,w.cima+.02,.03,.13,TENDE[n%TENDE.length])});
   const largo=difronte(f);if(largo&&h%3===0)stesi(box,capo,f,largo,Math.min(alto-.15,1.85+((h>>>4)%3)*.4));
   if(h%13===4)madonnella(box);
   if(cella===1&&n%3!==2){box(.49,.51,1.465,1.48,0,.45,FERRO);insegna(f,n%INSEGNE.length)}}
@@ -42,5 +41,5 @@ function basoli(){return texOf(64,64,g=>{for(let y=0;y<64;y++)for(let x=0;x<64;x
 
 // run once, in the order listed in main.js
 export function avvia(){
-  installa('na',{muri:'nrke',piani:[3,4,5,4,3,4],tinte:TINTE,pavimento:basoli,insegne:INSEGNE,fondi:FONDI,quota:1.22,arreda});
+  installa('na',{muri:'nrke',piani:[3,4,5,4,3,4],tinte:TINTE,pavimento:basoli,insegne:INSEGNE,fondi:FONDI,targa:['#f4c81a','#ffe86a','Rubik,Arial,sans-serif'],quota:1.22,arreda});
 }

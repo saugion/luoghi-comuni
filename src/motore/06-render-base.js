@@ -75,6 +75,11 @@ export function fBox(b,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col,cb){const cx=x+.5+dx*.5,c
   gq(b,[P(u0,v0,d1),P(u1,v0,d1),P(u1,v1,d1),P(u0,v1,d1)],N,col);gq(b,[P(u0,v1,d0),P(u1,v1,d0),P(u1,v1,d1),P(u0,v1,d1)],[0,1,0],sh(1.12));
   gq(b,[P(u0,v0,d0),P(u1,v0,d0),P(u1,v0,d1),P(u0,v0,d1)],[0,-1,0],sh(.55));gq(b,[P(u0,v0,d0),P(u0,v0,d1),P(u0,v1,d1),P(u0,v1,d0)],R.map(c=>-c),sh(.8));gq(b,[P(u1,v0,d0),P(u1,v0,d1),P(u1,v1,d1),P(u1,v1,d0)],R,sh(.8))}
 
+// like fBox, but its underside slopes from va (at d0) to vb (at d1): the stones of an arch
+export function fCuneo(b,x,y,dx,dy,u0,u1,va,vb,v1,d0,d1,col){const cx=x+.5+dx*.5,cz=y+.5+dy*.5,rx=dy,rz=-dx,P=(u,v,d)=>[cx+rx*(u-.5)+dx*d,v,cz+rz*(u-.5)+dy*d],sh=k=>col.map(c=>c*k);
+  for(const [u,n]of[[u0,[-rx,0,-rz]],[u1,[rx,0,rz]]])gq(b,[P(u,va,d0),P(u,vb,d1),P(u,v1,d1),P(u,v1,d0)],n,sh(.95));
+  gq(b,[P(u0,va,d0),P(u1,va,d0),P(u1,vb,d1),P(u0,vb,d1)],[0,-1,0],sh(.62));gq(b,[P(u0,v1,d0),P(u1,v1,d0),P(u1,v1,d1),P(u0,v1,d1)],[0,1,0],sh(1.12))}
+
 export function fQuad(b,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col,uvs){const cx=x+.5+dx*.5,cz=y+.5+dy*.5,rx=dy,rz=-dx,P=(u,v,d)=>[cx+rx*(u-.5)+dx*d,v,cz+rz*(u-.5)+dy*d];b.quad(P(u0,v0,d0),P(u1,v0,d0),P(u1,v1,d1),P(u0,v1,d1),uvs||[[0,0],[1,0],[1,1],[0,1]],[col,col,col,col])}
 
 export const mulC=(a,w)=>a.map((c,i)=>c*w[i]);

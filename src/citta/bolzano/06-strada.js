@@ -1,6 +1,6 @@
 import {installa, FERRO, LEGNO, VETRO} from '../../motore/30-strada.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
-import {gerani, lanterna, cubetti} from '../arredo.js';
+import {gerani, cubetti} from '../arredo.js';
 
 // Bolzano's street: pastel Tyrolean fronts with tall bay windows, red geraniums everywhere, wrought
 // iron signs and porphyry underfoot.
@@ -24,7 +24,6 @@ function arreda(box,palo,f,insegna,pittura){const {cella,n,h,alto,portico}=f,mur
   if(cella===1&&n%2===0&&alto>=3&&!portico)erker(box,alto,muro);
   for(let piano=1;piano<alto-.5;piano++)for(const [i,sill]of DAVANZALI.entries())for(const [j,u]of FINESTRE.entries()){
     if((hsh(h+piano*7+i*3+j,9)>>>6)%5===0&&!(cella===1&&n%2===0))gerani(box,pittura,f,{u,b:u+LARGA,basso:piano+sill},false)}
-  if(portico&&h%2)lanterna(box);
   if(cella!==1&&h%3===0){box(.488,.512,1.47,1.485,0,.45,FERRO);for(let k=0;k<5;k++)box(.49,.51,1.485+k*.03,1.515+k*.03,.36-k*.08,.4-k*.08,ORO);insegna(f,(h>>>5)%INSEGNE.length)}}
 
 // run once, in the order listed in main.js

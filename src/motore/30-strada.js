@@ -4,13 +4,13 @@ import {stato} from '../stato.js';
 import {texOf} from './01-opzioni.js';
 import {hsh} from './03b-carica-mappa.js';
 import {cell, N4, lmAt} from './04-stato-audio-input.js';
-import {WORLD, GB, fBox, warm} from './06-render-base.js';
+import {WORLD, GB, fBox, fCuneo, warm} from './06-render-base.js';
 import {hitScan} from './12-collisioni.js';
 import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 
 // A city's street: houses that differ from their neighbours, small cobbles, shop signs and whatever hangs on the walls.
 // Everything is plain coloured boxes welded into one mesh per square of the city, plus one for the solid things and one for the signs.
-// Each city describes its own street: {muri, piani, tinte, pavimento(), insegne, fondi, quota, arreda(box,palo,f,insegna,pittura,capo), sfondo()}
+// Each city describes its own street: {muri, piani, tinte, pavimento(), insegne, fondi, targa, quota, arreda(box,palo,f,insegna,pittura,capo), sfondo()}
 // piani lists the floors its buildings may have
 
 const LATO=13,CASA=3;                       // side of a square, and width of a house front, in cells
@@ -35,9 +35,9 @@ function tingi(tinte){for(const o of WORLD.children){const m=o.material;if(!o.is
     for(let k=0;k<4;k++)c.setXYZ(i+k,c.getX(i+k)*t[0],c.getY(i+k)*t[1],c.getZ(i+k)*t[2])}}}
 
 // all the signs of a city share one picture, one row each
-const ATLANTI=new Map();
-function atlante(stile){let a=ATLANTI.get(stile);if(a)return a;const {insegne,fondi}=stile,t=texOf(96,24*insegne.length,g=>insegne.forEach((s,i)=>{const y=i*24;g.fillStyle=fondi[i%fondi.length];g.fillRect(0,y,96,24);
-    g.strokeStyle='#e8c46a';g.lineWidth=1.5;g.strokeRect(2,y+2,92,20);g.fillStyle='#ffe4a0';g.font=`900 ${s.length>8?11:13}px Rubik,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,48,y+13,86)}));
+const ATLANTI=new Map(),TARGA=['#e8c46a','#ffe4a0','Rubik,Arial,sans-serif'];   // frame, lettering, typeface
+function atlante(stile){let a=ATLANTI.get(stile);if(a)return a;const {insegne,fondi,targa=TARGA}=stile,[cornice,testo,carattere]=targa,t=texOf(96,24*insegne.length,g=>insegne.forEach((s,i)=>{const y=i*24;g.fillStyle=fondi[i%fondi.length];g.fillRect(0,y,96,24);
+    g.strokeStyle=cornice;g.lineWidth=1.5;g.strokeRect(2,y+2,92,20);g.fillStyle=testo;g.font=`900 ${s.length>8?11:13}px ${carattere}`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,48,y+13,86)}));
   a=new THREE.CanvasTexture(t.c);a.colorSpace=THREE.SRGBColorSpace;a.anisotropy=8;ATLANTI.set(stile,a);return a}
 
 // plants are drawings, not boxes: leaves and flowers read from far away. They all share one picture
@@ -91,7 +91,7 @@ function vesti(stile){
       Q=(s,h)=>traverso?P(p,h,s):P(s,h,p);
     bucato.quad(Q(a,v0),Q(b,v0),Q(b,v1),Q(a,v1),[[s0,t0],[s1,t0],[s1,t1],[s0,t1]],[c,c,c,c])};
   for(const f of fronti(stile.muri)){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());
-    const su=g=>(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);stile.arreda(su(b),su(pali),f,insegna,pittura,capo);
+    const su=g=>{const box=(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);box.cuneo=(...a)=>fCuneo(g,f.x,f.y,f.dx,f.dy,...a);return box};stile.arreda(su(b),su(pali),f,insegna,pittura,capo);
     if(stato.C.rilievo)appendi([b,pali,segni,fiori,bucato],f)}
   const tinta=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
   // whatever is already bright (lit panes, lanterns) shines by itself

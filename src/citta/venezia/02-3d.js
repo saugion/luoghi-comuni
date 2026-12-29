@@ -121,11 +121,6 @@ function buildVenezia3d(){
   {const list=[],br=std(0xa8583a,.9),wh=std(0xe8e2d6,.8);stato.seed=515;for(let y=1;y<stato.MH-1;y++)for(let x=0;x<stato.MW;x++){if(!'abcd'.includes(stato.map[y][x])||rnd()>.13)continue;const px=x+.25+rnd()*.5,pz=y+.25+rnd()*.5;
       for(const m of[mesh(geo('chs',()=>new THREE.CylinderGeometry(.07,.08,.7,8)),br,px,3.35,pz),mesh(geo('chf',()=>new THREE.CylinderGeometry(.2,.07,.35,10)),br,px,3.85,pz),mesh(geo('chc',()=>new THREE.CylinderGeometry(.21,.21,.05,10)),wh,px,4.04,pz)]){m.updateMatrix();list.push([m,m.matrix.clone()])}}
     for(const m of mergeByMat(list))WORLD.add(m)}
-  // laundry hung across the narrow calli
-  {const list=[],line=std(0xdddddd,.6);stato.seed=616;for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(stato.map[y][x]!=='.'||rnd()>.18)continue;const ew='abcd'.includes(stato.map[y][x-1])&&'abcd'.includes(stato.map[y][x+1]),ns='abcd'.includes(stato.map[y-1][x])&&'abcd'.includes(stato.map[y+1][x]);if(!ew&&!ns)continue;
-      const h=2.1+rnd()*.5,w=new THREE.Group();w.add(box(1,.01,.01,line,0,h,0));for(let i=0;i<4;i++)w.add(box(.14,.2+rnd()*.12,.01,std(pick([0xf4f4f4,0xd83a3a,0x3a7ad8,0xf0d040,0xf0a0c0,0x3aa05a]),.9,0,{side:THREE.DoubleSide}),-.36+i*.24,h-.12,0));
-      w.position.set(x+.5,0,y+.5);w.rotation.y=ew?0:Math.PI/2;w.updateMatrixWorld(true);w.traverse(o=>{if(o.isMesh)list.push([o,o.matrixWorld.clone()])})}
-    for(const m of mergeByMat(list)){m.castShadow=false;WORLD.add(m)}}
   // mooring poles along the Canal Grande and in the Bacino
   for(const [x,z]of stato.C.poles)WORLD.add(vePali(x,z,2+(x|0)%2));
   // far away: the canal goes on beyond the map, and the lagoon opens to the south with San Giorgio

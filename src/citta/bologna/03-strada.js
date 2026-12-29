@@ -1,6 +1,6 @@
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
-import {stesiAllaFinestra, casatorre} from '../arredo.js';
+import {casatorre} from '../arredo.js';
 import {installa, PIETRA, FERRO, LEGNO, COTTO, VETRO, LUCE} from '../../motore/30-strada.js';
 
 // Bologna's street: ochre and red plasters, porticoes with curtains and lanterns, small cobbles, street lamps.
@@ -17,7 +17,7 @@ function lampione(box,u){const b=(a,z,v0,v1,d0,d1,col)=>box(u+a,u+z,v0,v1,d0,d1,
   b(-.05,.05,1.2,1.34,.092,.192,LUCE);b(-.07,.07,1.34,1.37,.08,.205,FERRO);b(-.03,.03,1.37,1.41,.12,.165,FERRO)}
 
 // one front: what stands above it, at its windows, and at its foot
-function arreda(box,palo,f,insegna,pittura,capo){const {portico,cella,n,h}=f;
+function arreda(box,palo,f,insegna){const {portico,cella,n,h}=f;
   // rooflines: some houses have one more low floor, under its own eave
   const sopra=[0,.55,.95,0,.35][n%5],torre=n%11===4,muro=INTONACI[n%INTONACI.length];
   if(torre){if(cella===1)casatorre(box,3+sopra,MATTONE)}
@@ -26,11 +26,10 @@ function arreda(box,palo,f,insegna,pittura,capo){const {portico,cella,n,h}=f;
     box(0,1,3+sopra,3+sopra+.05,-.5,.16,LEGNO);box(0,1,3+sopra+.05,3+sopra+.11,-.5,.1,COTTO)}
   if(cella===0){box(0,.035,0,3+sopra,0,.05,muro)}                 // the joint between two houses
   if(h%11===0)box(.42,.54,3+sopra,3.34+sopra,-.4,-.28,COTTO);                  // chimney
-  // windows: flowers, sun curtains, washing
+  // windows: sun curtains
   for(let piano=1;piano<3;piano++)for(const [j,a]of[[0,8/64],[1,38/64]].entries()){const w=a[1],z=(h>>>(piano*3+j*5))%9,b=w+18/64,basso=piano+.29,alto=piano+.69;
-    if(z<2){box(w,b,basso-.07,basso,.03,.11,COTTO);pittura(f,n%4?'geranio':'rosa',w-.06,b+.06,basso-.035,basso+.215,.115)}
-    else if(z===2){const t=TENDE[n%TENDE.length];box(w-.01,b+.01,alto-.13,alto+.02,.04,.09,t);box(w-.01,b+.01,basso+.1,alto-.13,.085,.1,t.map(q=>q*.8))}
-    else if(z===3&&piano===1)stesiAllaFinestra(box,capo,f,{u:w,basso},.14)}
+    if(z===2){const t=TENDE[n%TENDE.length];box(w-.01,b+.01,alto-.13,alto+.02,.04,.09,t);box(w-.01,b+.01,basso+.1,alto-.13,.085,.1,t.map(q=>q*.8))}
+}
   if(portico){
     // the curtains hung in the arches, and a lantern under some of them
     if(n%3===0){const t=TENDE[(n>>>2)%2];box(.1,.9,1.1,1.36,-.03,-.01,t);for(let i=0;i<5;i++)box(.12+i*.16,.2+i*.16,1.04,1.1,-.03,-.01,t)}
@@ -48,5 +47,5 @@ function ciottoli(){return texOf(64,64,g=>{g.fillStyle='#4a403d';g.fillRect(0,0,
 
 // run once, in the order listed in main.js
 export function avvia(){
-  installa('bo',{muri:'#oy',tinte:TINTE,pavimento:ciottoli,insegne:INSEGNE,fondi:['#5a1410','#12382a','#1c2448','#3a2412'],quota:1,arreda});
+  installa('bo',{muri:'#oy',tinte:TINTE,pavimento:ciottoli,insegne:INSEGNE,fondi:['#5a1410','#12382a','#1c2448','#3a2412'],targa:['#d8a860','#fff0d0','Georgia,serif'],quota:1,arreda});
 }

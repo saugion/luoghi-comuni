@@ -11,7 +11,7 @@ const INTONACI=[[.58,.24,.07],[.68,.43,.13],[.74,.6,.36],[.46,.11,.06],[.62,.32,
 const TENDE=[[.55,.05,.04],[.06,.2,.12],[.66,.5,.26]];
 const EDERA=[[.05,.17,.04],[.09,.25,.05],[.03,.11,.03]];
 const INSEGNE=['TRATTORIA','TABACCHI','FORNO','GELATERIA','ENOTECA','ALIMENTARI','PIZZA AL TAGLIO','BARBIERE'];
-const FONDI=['#5a1410','#14285c','#4a2c12','#6a2440','#34141c','#12382a','#7a2a08','#1c2448'];
+const FONDI=['#d9ccaa','#cfc09c','#e2d8bc'];
 
 // what stands above the parapet: a house keeps the same kind of roof along its whole front
 function tetto(box,f,muro,pittura){
@@ -53,6 +53,6 @@ function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f,muro=I
 
 // run once, in the order listed in main.js
 export function avvia(){
-  installa('rm',{muri:'abcd',piani:[2,3,4,3,5,4],tinte:TINTE,pavimento:()=>cubetti('#3b342e','#66605c'),insegne:INSEGNE,fondi:FONDI,quota:1.22,arreda,
+  installa('rm',{muri:'abcd',piani:[2,3,4,3,5,4],tinte:TINTE,pavimento:()=>cubetti('#3b342e','#66605c'),insegne:INSEGNE,fondi:FONDI,targa:['#8a7a58','#2e2012','Georgia,serif'],quota:1.22,arreda,
     sfondo:()=>cupola(3.5,-7,1.45,{pietra:0xe6c9a4,ombra:0x9c8270,calotta:0x8fa3b4,costoloni:0xe6c9a4})});
 }

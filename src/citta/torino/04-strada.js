@@ -2,7 +2,7 @@ import * as THREE from '../../../three/three.module.min.js';
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {installa, PIETRA, FERRO, LEGNO, COTTO, VETRO, LUCE} from '../../motore/30-strada.js';
-import {finestre, gerani, corpo, lanterna, difronte, LARGA, LATI} from '../arredo.js';
+import {finestre, corpo, LARGA, LATI} from '../arredo.js';
 
 // Turin's street, quarter by quarter: baroque stone and gold café signs, awnings at Porta Palazzo, Liberty flowers,
 // Fiat brick to the south-west. The black magic lives round Piazza Statuto and nowhere else.
@@ -39,19 +39,14 @@ function occulto(box,{h}){tenda(box,VIOLA);
   if(h%3===0){box(.4,.6,1.62,1.95,0,.02,VIOLA);for(const [u,v,l,a]of[[.43,1.83,.14,.015],[.45,1.7,.015,.2],[.535,1.7,.015,.2],[.45,1.75,.1,.015],[.49,1.74,.02,.19]])box(u,u+l,v,v+a,.02,.03,ORO)}
   else{box(.3,.7,1.55,1.575,0,.09,FERRO);for(const [i,u]of[.34,.44,.54,.63].entries()){box(u,u+.025,1.575,1.66+(i%2)*.04,.04,.065,VIOLA);box(u+.006,u+.019,1.66+(i%2)*.04,1.69+(i%2)*.04,.045,.06,LUCE)}}}
 
-function arreda(box,palo,f,insegna,pittura){const {x,y,cella,n,h,alto,portico}=f,q=quartiere(x,y);
+function arreda(box,palo,f,insegna){const {x,y,cella,n,h,alto,portico}=f,q=quartiere(x,y);
   corpo(box,f,q==='fiat'?MATTONE:STUCCHI[n%STUCCHI.length]);
   if(q==='fiat')officina(box,f);
   else{box(0,1,alto-.1,alto-.04,0,.06,BIANCO);box(0,1,alto-.04,alto+.03,-.3,.13,PIETRA);box(0,1,.99,1.04,0,.03,BIANCO);
-    if(q==='liberty'&&cella===1)liberty(box,alto);else cornici(box,alto);
-    finestre(alto,w=>{if((h>>>((w.piano*2+w.i)*3+w.j*2))%13===0)gerani(box,pittura,f,w,!((h>>>w.j)%3))})}
+    if(q==='liberty'&&cella===1)liberty(box,alto);else cornici(box,alto);}
   if(q==='statuto')occulto(box,f);
   else if(q==='mercato'){tenda(box,MERCATO[x%3]);if(h%2)for(const [i,u]of[.2,.42,.64].entries()){box(u,u+.16,.6,.66,0,.12,LEGNO);box(u+.02,u+.14,.66,.71,.02,.1,MERCATO[(i+h)%3])}}
   else if(q!=='fiat'&&!portico&&h%3===0)tenda(box,TENDE[n%TENDE.length]);
-  if(portico&&h%2)lanterna(box);
-  const largo=difronte(f);
-  // at Porta Palazzo, strings of market flags from stall to stall
-  if(q==='mercato'&&largo&&x%3===0){box(.497,.505,1.82,1.832,0,largo,FERRO);for(let d=.15,i=0;d<largo-.15;d+=.2,i++)box(.49,.51,1.7,1.82,d,d+.12,MERCATO[i%3])}
   if(cella===1&&(portico||n%3===0||q==='statuto')){box(.49,.51,1.465,1.48,0,.45,FERRO);
     insegna(f,q==='statuto'?10+n%2:q==='mercato'?9:q==='fiat'?8:n%8)}}
 

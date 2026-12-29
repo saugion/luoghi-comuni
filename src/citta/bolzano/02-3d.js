@@ -7,7 +7,6 @@ import {P, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
 import {WORLD, LBL, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
 import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
-import {panni} from '../../motore/09-architetture.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {quota} from '../../motore/28-rilievo.js';
 import {avviaSciatori, muoviSciatori, disegnaSciatori} from './04-sciatori.js';
@@ -91,8 +90,7 @@ export function buildBolzano3d(){const list=[],put=m=>{m.updateMatrix();list.pus
   // ---- the open door of the castle: glow, arrow and sign
   const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(29.5,1,7.2);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cono=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cono.rotation.x=Math.PI;ar.add(cono,box(.15,.4,.15,gm,0,.4,0));ar.position.set(29.5,2,7.7);
   const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(29.5,3,7.7);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);
-  FX={door:F,cabine};
-  panni(.15,411)}
+  FX={door:F,cabine};}
 
 // run once, in the order listed in main.js
 export function avvia(){

@@ -1,7 +1,7 @@
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {installa, PIETRA, LEGNO, VETRO} from '../../motore/30-strada.js';
-import {finestre, gerani, coppi, lanterna, corpo, cupola} from '../arredo.js';
+import {casatorre, coppi, corpo, cupola} from '../arredo.js';
 
 // Florence's street: deep wooden eaves, stone tower houses, coats of arms, big uneven flagstones and the red dome.
 
@@ -9,7 +9,7 @@ const TINTE=[[1,1,1],[1.1,.98,.78],[.88,.83,.78],[1.14,1.1,.98],[1.02,.88,.68],[
 const INTONACI=[[.52,.36,.14],[.38,.28,.19],[.62,.46,.23],[.3,.24,.18],[.56,.3,.12]];
 const TORRE=[.36,.28,.17],ROSSO=[.55,.04,.03],BIANCO=[.75,.72,.62];
 const INSEGNE=['PELLETTERIA','LAMPREDOTTO','VINAINO','SCHIACCIATA','GELATERIA','TRATTORIA','ANTIQUARIO','CARTOLAIO'];
-const FONDI=['#3a2412','#5a1410','#4a1830','#5a3a10','#14385c','#2c1a10','#12382a','#4a2c12'];
+const FONDI=['#2c1a10','#3a2412','#24180e'];
 
 // the wide wooden eave on its rafters that shades every Florentine street
 function gronda(box,alto){for(let i=0;i<5;i++)box(i*.2+.07,i*.2+.12,alto-.1,alto+.02,0,.3,LEGNO);box(0,1,alto+.02,alto+.07,-.4,.33,LEGNO);coppi(box,alto+.07,.38)}
@@ -18,11 +18,10 @@ function gronda(box,alto){for(let i=0;i<5;i++)box(i*.2+.07,i*.2+.12,alto-.1,alto
 function stemma(box){box(.38,.62,1.62,1.96,0,.04,PIETRA);box(.43,.57,1.62,1.68,0,.05,PIETRA);box(.41,.59,1.69,1.91,.04,.055,BIANCO);
   box(.488,.512,1.72,1.89,.055,.065,ROSSO);box(.445,.555,1.76,1.8,.055,.065,ROSSO);box(.455,.475,1.8,1.86,.055,.065,ROSSO);box(.525,.545,1.8,1.86,.055,.065,ROSSO)}
 
-function arreda(box,palo,f,insegna,pittura){const {cella,n,h,alto}=f;
+function arreda(box,palo,f,insegna){const {cella,n,h,alto}=f;
   corpo(box,f,INTONACI[n%INTONACI.length]);
   if(n%9===2){if(cella===1)casatorre(box,alto,TORRE)}else gronda(box,alto);
-  finestre(alto,w=>{if((h>>>((w.piano*2+w.i)*3+w.j*2))%19===0)gerani(box,pittura,f,w,false)});
-  if(h%7===2)stemma(box);else if(h%8===3)lanterna(box);
+  if(h%7===2)stemma(box);
   if(cella===1&&n%3!==2){box(.49,.51,1.465,1.48,0,.45,LEGNO);insegna(f,n%INSEGNE.length)}}
 
 // big flagstones of pietraforte, no two alike: each pixel belongs to the nearest of a jittered grid of stones
@@ -34,6 +33,6 @@ function lastrico(){const N=4,L=64/N,seme=[...Array(N*N)].map((_,i)=>[(i%N+.2+(h
 
 // run once, in the order listed in main.js
 export function avvia(){
-  installa('fi',{muri:'abcd',piani:[3,3,4,3,2,4],tinte:TINTE,pavimento:lastrico,insegne:INSEGNE,fondi:FONDI,quota:1.22,arreda,
+  installa('fi',{muri:'abcd',piani:[3,3,4,3,2,4],tinte:TINTE,pavimento:lastrico,insegne:INSEGNE,fondi:FONDI,targa:['#8a6a34','#f0e0b8','Georgia,serif'],quota:1.22,arreda,
     sfondo:()=>cupola(2.5,-8,1.45,{pietra:0xe8ddc8,ombra:0x8c9c80,calotta:0xb0482a,costoloni:0xf4ecdc})});
 }
