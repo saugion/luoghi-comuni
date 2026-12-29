@@ -42,7 +42,8 @@ function skyTex(t){let x=SKYC.get(t.c);if(!x){x=T3(t).clone();x.wrapS=THREE.Repe
 // panorama aligned with game angles, so the sun and Vesuvius sit where the game expects them
 export function init3d(){
   RND=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-  RND.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.3:1.75));
+  // sharp on every screen; a phone that cannot keep up is brought down by the adaptive resolution in render3d
+  RND.setPixelRatio(Math.min(devicePixelRatio,1.75));
   RND.shadowMap.enabled=true;RND.shadowMap.type=THREE.PCFSoftShadowMap;RND.toneMapping=THREE.ACESFilmicToneMapping;RND.toneMappingExposure=1.25;RND.autoClear=false;
   SCN=new THREE.Scene();SCN.background=new THREE.Color(0x0b0a24);SCN.fog=new THREE.Fog(0x2c1832,5,27);
   CAM=new THREE.PerspectiveCamera(72,1,.03,90);CAM.rotation.order='YXZ';
