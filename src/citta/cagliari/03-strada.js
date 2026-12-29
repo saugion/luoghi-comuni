@@ -21,7 +21,7 @@ function fenicottero(box,d,v){box(.36,.66,v,v+.11,d,d+.14,ROSA);box(.66,.7,v+.05
 function arreda(box,palo,f,insegna,pittura){const {cella,n,h,alto}=f;
   corpo(box,f,INTONACI[n%INTONACI.length]);
   coppi(box,alto+.22,.14);box(0,1,alto-.02,alto+.03,0,.09,PIETRA);
-  if(n%8===3){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.19)}
+  if(n%8===3&&f.intera){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.19)}
   else if(n%8===6&&cella===1)quattroMori(box);
   const largo=difronte(f);if(largo&&h%23===0)for(let k=0;k<3;k++)fenicottero(box,.1+k*(largo-.4)/3,3.1+((h>>>k)%3)*.35+k*.12);
   if(h%11===2)box(.3,.6,alto+.3,alto+.5,-.45,-.2,COTTO);

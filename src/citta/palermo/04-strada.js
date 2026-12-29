@@ -20,7 +20,7 @@ function luminarie(box,largo){const n=largo*9;for(let i=0;i<=n;i++){const d=i*la
 
 function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f;
   corpo(box,f,INTONACI[n%INTONACI.length]);
-  if(n%8===5){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.23)}
+  if(n%8===5&&f.intera){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.23)}
   if(h%6===0)box(.2,.5,alto+.16,alto+.34,-.4,-.15,COTTO);
   const largo=difronte(f);if(largo&&(f.dx?f.y:f.x)%4===1)luminarie(box,largo);
   else if(largo&&h%7===0)stesi(box,capo,f,largo,Math.min(alto-.2,2.1));

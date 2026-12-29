@@ -37,7 +37,7 @@ function tetto(box,f,muro,pittura){
 
 // one front: its roof, its windows and what hangs on the wall
 function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f,muro=INTONACI[n%INTONACI.length],
-    rampicante=[null,'edera',null,null,'buganvillea',null,null][n%7];
+    rampicante=f.intera?[null,'edera',null,null,'buganvillea',null,null][n%7]:null;
   tetto(box,f,muro,pittura);
   corpo(box,f,muro);
   // a climber takes over the whole front; otherwise flowers, sun curtains and washing at the windows

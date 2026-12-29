@@ -24,7 +24,7 @@ function tetto(box,{cella,n,h,alto}){const t=alto+.24;
 function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f;
   corpo(box,f,INTONACI[n%INTONACI.length]);
   tetto(box,f);
-  const fiorita=n%9===4;
+  const fiorita=n%9===4&&f.intera;
   if(fiorita){if(cella===1)pittura(f,'buganvillea',-.6,1.6,Math.max(1.3,alto-2.4),alto+.3,.19)}
   else if(n%9===7&&cella===1)striscione(box);
   else finestre(alto,w=>{const z=(h>>>((w.piano*2+w.i)*3+w.j*2))%11;

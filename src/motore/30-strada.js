@@ -24,6 +24,10 @@ const casa=(x,y,dx,dy)=>hsh(((dx?y:x)/CASA|0)+(dx?x:y)*31,dx*3+dy*7+11)>>>3;
 function fronti(muri){const out=[];for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const c=cell(x,y),portico=c==='p';
   if(!portico&&!muri.includes(c))continue;
   for(const [dx,dy]of N4)if(STRADA(cell(x+dx,y+dy)))out.push({x,y,dx,dy,portico,cella:(dx?y:x)%CASA,alto:stato.C.piani?.(x,y)??3,n:casa(x,y,dx,dy),h:hsh(x*5+dx,y*9+dy)>>>2})}
+  // a house is whole when all its cells are there at the same height: only then may something hang across the whole front
+  const chiave=({x,y,dx,dy},k)=>[dx?x:x+k,dx?y+k:y,dx,dy].join(),alti=new Map(out.map(f=>[chiave(f,0),f.alto]));
+  for(const f of out){f.intera=[0,1,2].every(i=>alti.get(chiave(f,i-f.cella))===f.alto);
+    f.sottile=STRADA(cell(f.x-f.dx,f.y-f.dy))}           // a block one cell thick, with a street behind it too
   return out}
 
 // ---- each house gets its own shade: the colours of the picture are multiplied, at no cost

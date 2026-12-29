@@ -35,7 +35,8 @@ export function lanterna(box){
   box(.45,.55,1.59,1.62,.13,.23,FERRO);box(.46,.54,1.46,1.59,.14,.22,LUCE);box(.475,.525,1.43,1.46,.155,.205,FERRO)}
 
 // the side of a house that shows above a lower neighbour, and the joint between two buildings
-export function corpo(box,{alto,cella},muro){if(alto>2)box(0,1,2,alto-.01,-.8,-.004,muro);if(cella===0)box(0,.035,0,alto+.2,0,.05,muro)}
+// (inside its cell by more than it sits behind the front, so round a corner its side never lies in the same plane as the front there; in a thin block it stops half way, where the house behind begins)
+export function corpo(box,{alto,cella,sottile},muro){if(alto>2)box(.03,.97,2,alto-.01,sottile?-.5:-.8,-.015,muro);if(cella===0)box(0,.035,0,alto+.2,0,.05,muro)}
 
 // how many cells of street lie between this front and the one facing it (0 if there is no facing house within three);
 // only one of the two sides answers, so that whatever is strung across is strung once
