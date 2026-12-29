@@ -1,7 +1,9 @@
-// Installing the game. The first visit on a phone asks once; who says no still finds the button on the home screen.
+// Installing the game. A phone is asked once: Android at the end of the first game, when Chrome is ready to install,
+// iPhone at the first visit. Who says no still finds the button on the home screen.
 // Chrome hands out its install window (`beforeinstallprompt`) only after a tap and some seconds on the page,
 // and iPhones never do: until then, or there, the same dialog says where to tap in the browser.
 import {$} from '../motore/00-base.js';
+import {stato} from '../stato.js';
 import {crea, tasto, scrivi as etichetta, riquadro} from './riquadro.js';
 
 const CASSA='lc-installa';   // 'no': do not ask again; 'si': installed
@@ -28,6 +30,12 @@ function chiedi(){
   testo.textContent='Si apre dalla schermata Home, a tutto schermo, come un’app. Non occupa quasi niente.';
   si.hidden=false;dlg.showModal()}
 
+// long enough to read the result; who has already moved on is asked after the next game
+function dopoLaPartita(){
+  const finita=stato.onFinish;
+  stato.onFinish=vinta=>{finita(vinta);
+    setTimeout(()=>{if(!leggi()&&!dlg.open&&!$('end').classList.contains('hide'))chiedi()},2500)}}
+
 // after the loading screen, so the question is not covered by it
 function dopoIlCaricamento(fn){
   const boot=$('boot');
@@ -50,5 +58,6 @@ export function avvia(){
     // the window is here: a dialog already showing the steps goes back to the one-tap button
     if(dlg.open&&si.hidden){dlg.close();chiedi()}});
   addEventListener('appinstalled',installata);
+  if(!iphone)return dopoLaPartita();
   // a gift or challenge link has its own screen to show first
   if(!leggi()&&!location.search)dopoIlCaricamento(chiedi)}
