@@ -4,10 +4,11 @@ import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {cell, N4} from '../../motore/04-stato-audio-input.js';
 import {WORLD, GB, fBox} from '../../motore/06-render-base.js';
+import {hitScan} from '../../motore/12-collisioni.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
 
-// Bologna's street: houses that differ from their neighbours, small cobbles, and things at a person's height.
-// Everything is plain coloured boxes welded into one mesh per square of the city, plus one mesh for all the signs.
+// Bologna's street: houses that differ from their neighbours, small cobbles, shop signs and street lamps.
+// Everything is plain coloured boxes welded into one mesh per square of the city, plus one for the lamps and one for the signs.
 
 const LATO=13,CASA=3;                       // side of a square, and width of a house front, in cells
 const TINTE=[[1,1,1],[1.14,1.04,.8],[.86,.8,.82],[1.1,.92,.86],[1.2,1.14,.96],[.95,.86,.72]];
@@ -34,29 +35,13 @@ function tingi(){for(const o of WORLD.children){const m=o.material;if(!o.isMesh|
     let x=Math.floor(cx-nx*.2),y=Math.floor(cz-nz*.2);const t=TINTE[casa(x,y,nx,nz)%TINTE.length];
     for(let k=0;k<4;k++)c.setXYZ(i+k,c.getX(i+k)*t[0],c.getY(i+k)*t[1],c.getZ(i+k)*t[2])}}}
 
-// street furniture, hugging the wall or the columns so it never gets in the way
-function arredi(box,quale,h){
-  if(quale===0){                                                              // a café table with two chairs
-    box(.48,.52,0,.22,.1,.14,FERRO);box(.36,.64,.22,.24,.02,.24,PIETRA);box(.45,.5,.24,.3,.1,.15,[.5,.03,.03]);box(.53,.57,.24,.28,.08,.12,[.7,.5,.1]);
-    for(const [u,schienale]of[[.14,.14],[.72,.82]]){box(u,u+.13,.12,.14,.05,.19,LEGNO);box(schienale,schienale+.02,.14,.34,.05,.19,LEGNO);
-      for(const a of[u+.005,u+.11])for(const d of[.06,.17])box(a,a+.015,0,.12,d,d+.015,FERRO)}}
-  else if(quale===1){                                                         // a bicycle left against the wall
-    const tubo=[[.05,.32,.2],[.55,.06,.06],[.06,.14,.34]][h%3];
-    for(const c of[.22,.74]){for(let i=0;i<12;i++){const a=i*Math.PI/6,u=c+Math.cos(a)*.14,v=.145+Math.sin(a)*.14;box(u-.022,u+.022,v-.022,v+.022,.09,.11,FERRO)}box(c-.012,c+.012,.135,.155,.085,.115,PIETRA)}
-    box(.22,.62,.135,.155,.09,.11,tubo);box(.36,.62,.29,.31,.09,.11,tubo);box(.34,.37,.14,.36,.09,.11,tubo);box(.61,.64,.145,.39,.09,.11,tubo);
-    box(.3,.42,.355,.375,.075,.125,LEGNO);box(.58,.68,.385,.4,.06,.14,FERRO);box(.63,.76,.3,.38,.07,.13,[.35,.2,.08])}
-  else if(quale===2){box(.36,.64,0,.16,.02,.2,COTTO);box(.34,.66,.16,.18,.01,.21,COTTO);                  // a bush in its pot
-    box(.38,.62,.18,.34,.04,.18,FOGLIE);box(.43,.57,.34,.45,.06,.16,FOGLIE);for(const [u,v]of[[.4,.28],[.55,.36],[.49,.24]])box(u,u+.04,v,v+.04,.18,.2,[.65,.05,.08])}
-  else if(quale===3){for(const [u,v,k]of[[.18,0,[.6,.06,.04]],[.45,0,[.75,.35,.03]],[.31,.13,[.12,.3,.06]]]){box(u,u+.24,v,v+.09,.02,.2,LEGNO);  // the greengrocer's crates
-      for(let i=0;i<3;i++)box(u+.02+i*.072,u+.08+i*.072,v+.09,v+.13,.05+(i&1)*.05,.13+(i&1)*.05,k)}}
-  else if(quale===4){box(.4,.6,.03,.37,.13,.15,LEGNO);box(.42,.58,.07,.33,.15,.156,[.02,.03,.03]);      // today's menu on a board
-    for(let i=0;i<4;i++)box(.44,.53+(i&1)*.03,.28-i*.055,.292-i*.055,.156,.16,[.85,.85,.8]);box(.41,.43,0,.04,.1,.17,LEGNO);box(.57,.59,0,.04,.1,.17,LEGNO)}
-  else if(quale===5&&h%3===0){box(.42,.58,0,.3,.03,.19,[.04,.13,.09]);box(.41,.59,.3,.33,.02,.2,FERRO);box(.46,.54,.22,.25,.19,.196,FERRO)}   // a bin
-  else if(quale===6){box(.488,.512,0,1.2,.1,.124,FERRO);box(.46,.54,0,.08,.08,.145,FERRO);                 // a street lamp
-    box(.45,.55,1.2,1.34,.062,.162,LUCE);box(.43,.57,1.34,1.37,.05,.175,FERRO);box(.47,.53,1.37,1.41,.09,.135,FERRO)}}
+// a street lamp in front of the wall; it is solid, so it goes in its own mesh and into the grid of obstacles
+function lampione(box,u){const b=(a,z,v0,v1,d0,d1,col)=>box(u+a,u+z,v0,v1,d0,d1,col);
+  b(-.012,.012,0,1.2,.13,.154,FERRO);b(-.04,.04,0,.08,.11,.175,FERRO);
+  b(-.05,.05,1.2,1.34,.092,.192,LUCE);b(-.07,.07,1.34,1.37,.08,.205,FERRO);b(-.03,.03,1.37,1.41,.12,.165,FERRO)}
 
 // one front: what stands above it, at its windows, and at its foot
-function arreda(B,f,insegna){const {x,y,dx,dy,portico,n,h}=f,cella=(dx?y:x)%CASA,
+function arreda(B,pali,f,insegna){const {x,y,dx,dy,portico,n,h}=f,cella=(dx?y:x)%CASA,
     box=(u0,u1,v0,v1,d0,d1,col)=>fBox(B,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col);
   // rooflines: some houses have one more low floor, under its own eave
   const sopra=[0,.55,.95,0,.35][n%5],muro=INTONACI[n%INTONACI.length];
@@ -75,7 +60,8 @@ function arreda(B,f,insegna){const {x,y,dx,dy,portico,n,h}=f,cella=(dx?y:x)%CASA
     if(n%3===0){const t=TENDE[(n>>>2)%2];box(.1,.9,1.1,1.36,-.03,-.01,t);for(let i=0;i<5;i++)box(.12+i*.16,.2+i*.16,1.04,1.1,-.03,-.01,t)}
     else if(h%3===0){box(.496,.504,1.16,1.34,-.05,-.04,FERRO);box(.45,.55,1.04,1.16,-.09,0,LUCE);box(.44,.56,1.16,1.185,-.1,.01,FERRO)}
   }
-  arredi(box,portico?h%7:h%11,h);
+  // on the portico side the lamp stands by the column, so the arch stays free
+  if(h%(portico?7:11)===6)lampione((...a)=>fBox(pali,x,y,dx,dy,...a),portico?.07:.5);
   // shop signs that stick out from the wall
   if(cella===1&&n%3!==2){box(.49,.51,1.245,1.26,0,.53,FERRO);insegna(f,n%INSEGNE.length)}}
 
@@ -92,16 +78,17 @@ function ciottoli(){return texOf(64,64,g=>{g.fillStyle='#4a403d';g.fillRect(0,0,
 
 function vesti(){
   tingi();
-  const quadrati=new Map(),segni=new GB(),R=8/INSEGNE.length/8;
+  const quadrati=new Map(),pali=new GB(),segni=new GB(),R=8/INSEGNE.length/8;
   const insegna=({x,y,dx,dy},i)=>{const cx=x+.5+dx*.5,cz=y+.5+dy*.5,P=(d,v)=>[cx+dx*d,v,cz+dy*d],v0=1-(i+1)*R,v1=1-i*R,uno=[1,1,1];
     for(const [a,b]of[[.04,.52],[.52,.04]])segni.quad(P(a,1.0),P(b,1.0),P(b,1.245),P(a,1.245),[[0,v0],[1,v0],[1,v1],[0,v1]],[uno,uno,uno,uno])};
   // the two faces of a sign are drawn from opposite ends, so neither reads backwards
-  for(const f of fronti()){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());arreda(b,f,insegna)}
+  for(const f of fronti()){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());arreda(b,pali,f,insegna)}
   const tinta=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
   // whatever is already bright (lit panes, lanterns) shines by itself
   tinta.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*step(.95,vColor.r)*step(vColor.b,.4)*1.1;')};
   tinta.customProgramCacheKey=()=>'strada';
   for(const b of quadrati.values()){const m=b.mesh(tinta);m.receiveShadow=true;m.castShadow=!matchMedia('(pointer:coarse)').matches;WORLD.add(m)}
+  const lampioni=pali.mesh(tinta);lampioni.receiveShadow=true;WORLD.add(lampioni);hitScan(lampioni);
   const a=atlante(),m=segni.mesh(new THREE.MeshStandardMaterial({map:a,emissive:0xffffff,emissiveMap:a,emissiveIntensity:.45,roughness:.7}));m.castShadow=false;WORLD.add(m)}
 
 // run once, in the order listed in main.js
