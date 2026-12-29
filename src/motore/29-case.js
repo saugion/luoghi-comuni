@@ -40,7 +40,7 @@ function soglia([x0,y0,x1,y1]){let su=[(x0+x1)/2,(y0+y1)/2],h=-1;
 // the point of the plan whose height the house of cell (x,y) stands at. A portico stands on its own middle, and the
 // shops behind it stand level with it
 const PIEDI=new Map();
-function piede(x,y){const k=y*stato.MW+x;let p=PIEDI.get(k);if(!p)PIEDI.set(k,p=cercaPiede(x,y));return p}
+export function piede(x,y){const k=y*stato.MW+x;let p=PIEDI.get(k);if(!p)PIEDI.set(k,p=cercaPiede(x,y));return p}
 function cercaPiede(x,y){const r=piano(x+.5,y+.5);if(r)return scelte().inMezzo?[(r[0]+r[2])/2,(r[1]+r[3])/2]:soglia(r);
   if(cell(x,y)==='p')return[x+.5,y+.5];
   const portici=LATI.filter(([dx,dy])=>cell(x+dx,y+dy)==='p').map(([dx,dy])=>[x+dx+.5,y+dy+.5]);
@@ -72,6 +72,7 @@ const AL_SUOLO=.002;
 
 // a mesh can hold monuments from all over the city (they are merged by material), so it is looked at triangle by triangle
 function segna(o,zoccolo){const g=o.geometry;
+  if(g.attributes.aPiede)return;   // whoever built it has already stood it with its house
   if(o.isInstancedMesh){if(!g.boundingBox)g.computeBoundingBox();const a=new Float32Array(o.count*3),box=new THREE.Box3();
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);A.setFromMatrixPosition(M);const p=diChi(A.x,A.z);if(!p)continue;a.set([p[0],p[1],1],i*3);
       const {min,max}=box.copy(g.boundingBox).applyMatrix4(M);if(min.y>AL_SUOLO)continue;   // the pillars of the porticoes

@@ -81,7 +81,7 @@ Object.assign(ST,{tl:{hp:4,sp:1.8,dmg:8,z:0,hs:1.05,ws:.68},di:{hp:3,sp:2.2,dmg:
 Object.assign(COLS,{tl:[0xff16345c,0xfff0f4f8,0xff306a1e,0xff18a0e8],di:[0xff2014a8,0xffd88a5a,0xff38b4ec,0xfff8f4f0],co:[0xff1c28b8,0xff802c14,0xff0c10c8,0xff80ccf0],
   cnd:[0xff7ab8d8,0xffb0dcf0,0xff183a8a,0xff2a7a2a],mel:[0xff1018d0,0xff3050ff,0xff20a060,0xffffffff]});
 CITIES.bz={id:'bz',name:'Bolzano',ht:{w:2.6,M:4.4,X:3.6},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:2.6,M:4.4,X:3.6},full:'wMX',noShop:'wMX',colCol:0xece4d4,day:true,fog:[210,224,238],fogD:34,sunA:.9,
-  fogC:0xd4e0ec,fogN:14,fogF:52,bgC:0x8ab8e4,sunI:2.2,hemiI:1.55,expo:.88,wet:0,lay:'bz',det:bzDet,covSun:()=>.3,facades:'abcd',hazard:'sciatori',ammoN:25,drop:.45,w:56,h:60,tr:14,
+  fogC:0xd4e0ec,fogN:14,fogF:52,bgC:0x8ab8e4,sunI:2.3,sunE:.7,hemiI:1.55,expo:.88,wet:0,lay:'bz',det:bzDet,covSun:()=>.3,facades:'abcd',hazard:'sciatori',ammoN:25,drop:.45,w:56,h:60,tr:14,
   // flat in the centre, at the station and along the rivers; the snowy slopes climb to the north and to the east. Kept
   // gentle, so that the houses do not need tall bases
   rilievo:{verso:[0,-1],da:-19,a:-7,fianco:{verso:[1,0],da:43,a:54},riva:{verso:[0,-1],da:-46,a:-31},alto:3,

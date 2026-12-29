@@ -79,7 +79,7 @@ Object.assign(ST,{zm:{hp:3,sp:1.7,dmg:8,z:0,hs:1.05,ws:.7},nn:{hp:4,sp:1.9,dmg:8
 Object.assign(COLS,{zm:[0xffd0e4ec,0xff20406a,0xff30a0d0,0xff202020],nn:[0xff181414,0xffe8e8f0,0xff2a6ad8,0xff70d0f8],sm:[0xffb88c1a,0xff80ccf0,0xffffffff,0xff2a50d8],im:[0xff48665c,0xfff8f4f4,0xff1a1ac8,0xffffffff],
   cvt:[0xff78d4f4,0xffa8e8ff,0xff2a8ad8,0xffffffff],nta:[0xffffe0a0,0xffffffff,0xff30d0ff,0xff202020]});
 CITIES.cb={id:'cb',name:'Campobasso',ht:{w:2.6,M:4.4,X:3.4},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:2.6,M:4.4,X:3.4},full:'wMX',noShop:'wMX',colCol:0xc4b8a0,day:true,fog:[206,218,228],fogD:34,sunA:.9,
-  fogC:0xd0dce4,fogN:14,fogF:52,bgC:0x86b2dc,sunI:2.4,hemiI:1.45,expo:.9,wet:0,lay:'cb',det:cbDet,covSun:()=>.3,facades:'abcd',hazard:'transumanza',ammoN:25,drop:.45,w:56,h:62,tr:14,
+  fogC:0xd0dce4,fogN:14,fogF:52,bgC:0x86b2dc,sunI:2.4,sunE:.45,sunC:0xffe2b4,hemiI:1.45,expo:.9,wet:0,lay:'cb',det:cbDet,covSun:()=>.3,facades:'abcd',hazard:'transumanza',ammoN:25,drop:.45,w:56,h:62,tr:14,
   // the hill: flat in the lower town, up through the borgo antico, flat again around the castle
   rilievo:{verso:[0,-1],da:-44,a:-12,alto:7,
     case:{fianchi:{a:0xd8c098,b:0xc8947a,c:0xe0cc9c,d:0xc4b8a0,other:0xb0a48c,volta:0x8a6a44}}},

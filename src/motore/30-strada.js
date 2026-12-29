@@ -1,3 +1,4 @@
+import {piede} from './29-case.js';
 import * as THREE from '../../three/three.module.min.js';
 import {stato} from '../stato.js';
 import {texOf} from './01-opzioni.js';
@@ -90,19 +91,25 @@ function vesti(stile){
       Q=(s,h)=>traverso?P(p,h,s):P(s,h,p);
     bucato.quad(Q(a,v0),Q(b,v0),Q(b,v1),Q(a,v1),[[s0,t0],[s1,t0],[s1,t1],[s0,t1]],[c,c,c,c])};
   for(const f of fronti(stile.muri)){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());
-    const su=g=>(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);stile.arreda(su(b),su(pali),f,insegna,pittura,capo)}
+    const su=g=>(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);stile.arreda(su(b),su(pali),f,insegna,pittura,capo);
+    if(stato.C.rilievo)appendi([b,pali,segni,fiori,bucato],f)}
   const tinta=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
   // whatever is already bright (lit panes, lanterns) shines by itself
   tinta.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*step(.95,vColor.r)*step(vColor.b,.4)*1.1;')};
   tinta.customProgramCacheKey=()=>'strada';
-  for(const b of quadrati.values()){const m=b.mesh(tinta);m.receiveShadow=true;m.castShadow=!matchMedia('(pointer:coarse)').matches;WORLD.add(m)}
-  if(pali.p.length){const solidi=pali.mesh(tinta);solidi.receiveShadow=true;WORLD.add(solidi);hitScan(solidi)}
-  const a=atlante(stile),m=segni.mesh(new THREE.MeshStandardMaterial({map:a,emissive:0xffffff,emissiveMap:a,emissiveIntensity:.45,roughness:.7}));m.castShadow=false;WORLD.add(m);
-  const g=quadro(),piante=fiori.mesh(new THREE.MeshStandardMaterial({map:g,vertexColors:true,alphaTest:.5,emissive:0xffffff,emissiveMap:g,emissiveIntensity:.16,roughness:.8}));
+  const mesh=(gb,mat)=>{const m=gb.mesh(mat);if(gb.piedi)m.geometry.setAttribute('aPiede',new THREE.Float32BufferAttribute(gb.piedi,3));return m};
+  for(const b of quadrati.values()){const m=mesh(b,tinta);m.receiveShadow=true;m.castShadow=!matchMedia('(pointer:coarse)').matches;WORLD.add(m)}
+  if(pali.p.length){const solidi=mesh(pali,tinta);solidi.receiveShadow=true;WORLD.add(solidi);hitScan(solidi)}
+  const a=atlante(stile),m=mesh(segni,new THREE.MeshStandardMaterial({map:a,emissive:0xffffff,emissiveMap:a,emissiveIntensity:.45,roughness:.7}));m.castShadow=false;WORLD.add(m);
+  const g=quadro(),piante=mesh(fiori,new THREE.MeshStandardMaterial({map:g,vertexColors:true,alphaTest:.5,emissive:0xffffff,emissiveMap:g,emissiveIntensity:.16,roughness:.8}));
   piante.name='piante';piante.castShadow=false;WORLD.add(piante);
-  const stoffa=bucato.mesh(new THREE.MeshStandardMaterial({map:g,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide,emissive:0x333333,emissiveMap:g,roughness:.95}));
+  const stoffa=mesh(bucato,new THREE.MeshStandardMaterial({map:g,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide,emissive:0x333333,emissiveMap:g,roughness:.95}));
   stoffa.castShadow=false;WORLD.add(stoffa);
   if(stile.sfondo)WORLD.add(stile.sfondo())}
+
+// in a hilly city everything hung on a front stands level with its house: the vertices just added are told where
+// that is, instead of being guessed one triangle at a time (which would tear cornices and roofs apart)
+function appendi(gbs,f){const [x,z]=piede(f.x,f.y);for(const gb of gbs){const piedi=gb.piedi||=[];while(piedi.length<gb.p.length)piedi.push(x,z,1)}}
 
 // dresses the street of one city every time its world is built
 export function installa(id,stile){
