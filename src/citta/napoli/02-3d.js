@@ -1,3 +1,4 @@
+import {flotta} from '../../motore/31-mare.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {TS, texOf} from '../../motore/01-opzioni.js';
@@ -15,6 +16,7 @@ function buildNapoli3d(){
   const wt=T3(WATER).clone();wt.repeat.set(120,60);wt.needsUpdate=true;
   stato.WATER3=new THREE.Mesh(new THREE.PlaneGeometry(240,120),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:0xfff4d8,shininess:90,emissive:0x0a2a4a,emissiveIntensity:.35}));
   stato.WATER3.rotation.x=-Math.PI/2;stato.WATER3.position.set(stato.MW/2,-.14,stato.C.seaY+60);stato.WATER3.receiveShadow=true;SCN.add(stato.WATER3);
+  flotta(-.14,[['vela',8,46.6,.4],['gozzo',13.5,45.2,2.6,0x1a5a9a],['vela',17,48.8,-.5,0xf0d890],['gozzo',23,45.6,.2,0xc83a2a],['vela',32,49,2.9],['gozzo',5,45.5,-.8,0x2a7a4a],['vela',41,46,1.9,0xc8602a],['nave',26,58,Math.PI]]);
   // rocks under the castle and the causeway
   for(const [x,z,s]of[[19.6,47.2,.5],[29.3,48,.6],[20,49.6,.55],[28.8,46.8,.4],[21.4,46.7,.3],[26.6,46.7,.32]]){const r=new THREE.Mesh(geo('rock',()=>new THREE.DodecahedronGeometry(1,0)),lam(0x6a6258));r.scale.set(s,s*.45,s);r.position.set(x,-.1,z);r.castShadow=true;WORLD.add(r)}
   stato.NCAS=null;const ch=glbStatic('church');if(ch){ch.g.position.set(stato.C.mpos.church[0],0,stato.C.mpos.church[1]);WORLD.add(ch.g)}

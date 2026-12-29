@@ -4,9 +4,10 @@ import {rnd, TS, speck} from './01-opzioni.js';
 import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 import {pick} from '../citta/milano/01-dati.js';
 import {hsh} from './03b-carica-mappa.js';
-import {WORLD, warm, fBox, fQuad, mulC, geo, box, cyl, sph, mergeByMat, PROPS} from './06-render-base.js';
+import {WORLD, warm, fBox, fQuad, balcone, mulC, geo, box, cyl, sph, mergeByMat, PROPS} from './06-render-base.js';
 import {std, mesh} from './07-nemici-3d.js';
 import {roofQuad} from './11-grafica.js';
+import {FORME} from './30-strada.js';
 
 // ================= v21: one architecture per city (upper floors drawn over the ground floors we already had) =================
 function upper(t,base,fn){const g=t.c.getContext('2d');g.save();g.setTransform(TS,0,0,TS,0,0);g.clearRect(0,0,64,64);g.fillStyle=base;g.fillRect(0,0,64,64);speck(g,0,0,64,64,420,['#0002','#fff2']);fn(g);g.restore();return t}
@@ -24,9 +25,15 @@ const eaveBrackets=(D,x,y,dx,dy,h,col)=>{for(let i=0;i<6;i++){const u=(i+.5)/6;f
 const tiles=(D,RF,x,y,dx,dy,h,w,h2)=>{roofQuad(RF,x,y,dx,dy,h,mulC([1,1,1],w),[[0,0],[2,0],[2,1.4],[0,1.4]]);if(h2%5===0){const u=.3+(h2>>4)%4*.12;fBox(D,x,y,dx,dy,u-.06,u+.06,h+.1,h+.72,-.42,-.3,mulC([.62,.3,.2],w))}};
 
 // ---- washing strung across the narrow alleys
+const PEZZI=new Map(),TELE=new Map();
+// one piece of washing, one unit wide and high, with its hem on the line
+function capo(i,colore){let g=PEZZI.get(i),m=TELE.get(colore);
+  if(!g){g=new THREE.ShapeGeometry(new THREE.Shape(FORME[i][1].map(([x,y])=>new THREE.Vector2(x/64,(64-y)/60))));PEZZI.set(i,g)}
+  if(!m)TELE.set(colore,m=new THREE.MeshStandardMaterial({color:colore,side:THREE.DoubleSide,roughness:.95}));
+  return new THREE.Mesh(g,m)}
 export function panni(dens,sd){const list=[],line=std(0xdddddd,.6),lay=new Set(stato.C.facades);stato.seed=sd;for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(stato.map[y][x]!=='.'||rnd()>dens)continue;
     const ew=lay.has(stato.map[y][x-1])&&lay.has(stato.map[y][x+1]),ns=lay.has(stato.map[y-1][x])&&lay.has(stato.map[y+1][x]);if(!ew&&!ns)continue;
-    const h=1.9+rnd()*.7,w=new THREE.Group();w.add(box(1,.008,.008,line,0,h,0));for(let i=0;i<4;i++){const ph=.18+rnd()*.14;w.add(box(.15,ph,.01,std(pick([0xf4f4f4,0xd83a3a,0x3a7ad8,0xf0d040,0xf0a0c0,0x3aa05a,0xf4f4f4]),.9),-.36+i*.24,h-ph/2,0))}
+    const h=1.9+rnd()*.7,w=new THREE.Group();w.add(box(1,.008,.008,line,0,h,0));for(let i=0;i<4;i++){const ph=.18+rnd()*.14,m=capo((rnd()*FORME.length)|0,pick([0xf4f4f4,0xd83a3a,0x3a7ad8,0xf0d040,0xf0a0c0,0x3aa05a,0xf4f4f4]));m.scale.set(.19,ph,1);m.position.set(-.45+i*.24,h-ph,0);w.add(m)}
     w.position.set(x+.5,0,y+.5);w.rotation.y=ew?0:Math.PI/2;w.updateMatrixWorld(true);w.traverse(o=>{if(o.isMesh)list.push([o,o.matrixWorld.clone()])})}
   for(const m of mergeByMat(list)){m.castShadow=false;WORLD.add(m)}}
 
@@ -62,8 +69,8 @@ export function avvia(){
     if(rnd()<.35)for(let k=0;k<4;k++){g.fillStyle=['#e84a4a','#4a8ae8','#f4f4f4','#f0d040'][rnd()*4|0];g.fillRect(x-2+k*5,y+14,3.6,5+rnd()*4)}}})}
 CITIES.ve.lay=CITIES.mi.lay=CITIES.rm.lay=CITIES.pa.lay='na';
 CITIES.ve.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.97,.95,.9],w),h2=hsh(x*3+dx,y*5+dy);
-  floors(h,yt=>{fBox(D,x,y,dx,dy,0,1,yt-.04,yt,0,.035,st);fBox(D,x,y,dx,dy,.12,.88,yt-.52,yt-.47,0,.13,st);
-    for(let u=.15;u<.86;u+=.1)fBox(D,x,y,dx,dy,u,u+.03,yt-.47,yt-.37,.09,.12,st);fBox(D,x,y,dx,dy,.12,.88,yt-.37,yt-.345,.08,.13,st);
+  floors(h,yt=>{fBox(D,x,y,dx,dy,0,1,yt-.04,yt,0,.035,st);if(balcone(x,y,dx,dy,yt,true)){fBox(D,x,y,dx,dy,.12,.88,yt-.52,yt-.47,0,.13,st);
+    for(let u=.15;u<.86;u+=.1)fBox(D,x,y,dx,dy,u,u+.03,yt-.47,yt-.37,.09,.12,st);fBox(D,x,y,dx,dy,.12,.88,yt-.37,yt-.345,.08,.13,st);}
     for(const a of[9/64,43/64])fBox(D,x,y,dx,dy,a-.05,a+.22,yt-.945,yt-.915,0,.07,st)});
   if(eave){eaveBrackets(D,x,y,dx,dy,h,st);tiles(D,RF,x,y,dx,dy,h,w,h2)}};
 CITIES.mi.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.92,.9,.86],w),ir=mulC([.14,.14,.15],w);
@@ -75,7 +82,7 @@ CITIES.rm.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.95,.9,.78
       if((h2>>(r+wx))&1){fBox(D,x,y,dx,dy,a-.11,a-.02,bot,top-.03,0,.035,gr);fBox(D,x,y,dx,dy,b+.02,b+.11,bot,top-.03,0,.035,gr)}}});
   if(eave){fBox(D,x,y,dx,dy,0,1,h-.14,h-.02,0,.14,st);eaveBrackets(D,x,y,dx,dy,h-.04,st);tiles(D,RF,x,y,dx,dy,h,w,h2)}};
 CITIES.pa.det=(D,RL,RF,x,y,dx,dy,h,l,eave)=>{const w=warm(l),st=mulC([.9,.82,.64],w),ir=mulC([.13,.12,.12],w),h2=hsh(x*3+dx,y*5+dy);
-  floors(h,yt=>{for(const r of[6,37])for(const wx of[10,40]){const a=wx/64-.08,b=(wx+14)/64+.08,by=yt-(r+27)/64,m=(a+b)/2;if(((h2>>(r+wx))&7)===0)continue;
+  floors(h,yt=>{for(const r of[6,37])for(const wx of[10,40]){const a=wx/64-.08,b=(wx+14)/64+.08,by=yt-(r+27)/64,m=(a+b)/2;if(!balcone(x,y,dx,dy,r+wx*3+yt*7,((h2>>(r+wx))&7)!==0))continue;
       fBox(D,x,y,dx,dy,a,b,by-.03,by,0,.17,st);for(const s of[-.55,.55])fBox(D,x,y,dx,dy,m+s*(b-a)/2-.03,m+s*(b-a)/2+.03,by-.08,by-.03,0,.1,st);
       // the railing swells out at knee height
       const c=[1,1,1],rows=[[by,.15],[by+.05,.215],[by+.11,.2],[by+.19,.16]];for(let i=0;i<3;i++)fQuad(RL,x,y,dx,dy,a+.005,b-.005,rows[i][0],rows[i+1][0],rows[i][1],rows[i+1][1],c,[[0,i/3],[3,i/3],[3,(i+1)/3],[0,(i+1)/3]]);

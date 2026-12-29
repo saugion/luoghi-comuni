@@ -79,6 +79,9 @@ export function fQuad(b,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col,uvs){const cx=x+.5+dx*.5
 
 export const mulC=(a,w)=>a.map((c,i)=>c*w[i]);
 
+// does this window have a balcony? A city may say how many out of eight do; otherwise the front's own habit holds
+export const balcone=(x,y,dx,dy,q,solito)=>stato.C.balconi==null?solito:(Math.imul(hsh(x*7+dx+q,y*13+dy+q*5),0x9e3779b1)>>>29)<stato.C.balconi;
+
 function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){if(stato.C.det&&lay===stato.C.lay){stato.C.det(D,RL,RF,x,y,dx,dy,h,l,eave);return}const w=warm(l),st=mulC([.93,.88,.78],w),dk=mulC([.62,.56,.5],w),gr=mulC([.2,.42,.27],w),h2=hsh(x*3+dx,y*5+dy);
   for(let k=1;k<Math.floor(h);k++){const yt=k+1;
     if(lay==='bo'){for(const wx of[8,38]){const a=wx/64,b=(wx+18)/64;
@@ -87,7 +90,7 @@ function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){if(stato.C.det&&lay===stat
         if(sa){fBox(D,x,y,dx,dy,a+.05,a+.065,yt-.68,yt-.31,0,.012,dk);fBox(D,x,y,dx,dy,b-.065,b-.05,yt-.68,yt-.31,0,.012,dk)}}}
     else{for(const r of[12,38])for(const wx of[10,40]){const a=wx/64,b=(wx+14)/64,top=yt-(r-3)/64,bot=yt-(r+21)/64;
         fBox(D,x,y,dx,dy,a-.05,b+.05,top-.035,top,0,.045,st);fBox(D,x,y,dx,dy,a-.05,a-.02,bot,top-.035,0,.025,st);fBox(D,x,y,dx,dy,b+.02,b+.05,bot,top-.035,0,.025,st);
-        if(stato.C.balconi==null?((h2>>(r+wx+k))&3)!==0:(Math.imul(hsh(x*7+dx+r,y*13+dy+wx+k),0x9e3779b1)>>>29)<stato.C.balconi){const by=yt-(r+21)/64;fBox(D,x,y,dx,dy,a-.08,b+.08,by-.035,by,0,.16,st,dk);
+        if(balcone(x,y,dx,dy,r+wx*3+k*7,((h2>>(r+wx+k))&3)!==0)){const by=yt-(r+21)/64;fBox(D,x,y,dx,dy,a-.08,b+.08,by-.035,by,0,.16,st,dk);
           fQuad(RL,x,y,dx,dy,a-.075,b+.075,by,by+.13,.155,.155,[1,1,1],[[0,0],[3,0],[3,1],[0,1]]);
           fBox(D,x,y,dx,dy,a-.08,b+.08,by+.125,by+.14,.0,.165,mulC([.15,.15,.15],w))}
         else fBox(D,x,y,dx,dy,a-.05,b+.05,bot-.03,bot,0,.06,st)}}}

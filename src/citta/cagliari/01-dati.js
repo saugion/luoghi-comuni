@@ -8,7 +8,7 @@ import {pick2} from '../palermo/01-dati.js';
 import {WAKE, hsh} from '../../motore/03b-carica-mappa.js';
 import {AC, SFX, snd} from '../../motore/04-stato-audio-input.js';
 import {COLS} from '../../motore/05-logica.js';
-import {pen, skin, furnish} from '../piante/01-comune.js';
+import {pen, skin, isolati, furnish} from '../piante/01-comune.js';
 
 export let CAWATER;
 let CASKY;
@@ -89,7 +89,7 @@ Object.assign(ST,{pe:{hp:3,sp:1.7,dmg:9,z:0,hs:.6,ws:.8},pn:{hp:4,sp:2.2,dmg:11,
 Object.assign(COLS,{pe:[0xfff4f8fc,0xffdce8f0,0xffc8d8e0,0xff18202a],pn:[0xff201c22,0xff3a343c,0xff2030d0,0xff101014],ls:[0xff80c8f0,0xff1a7af0,0xfff4f4f4,0xff58a8e0],mur:[0xff30d8ff,0xff20a0ff,0xffffffff,0xff2040e0],sa:[0xff78c4ec,0xff60a8d8,0xffa0d8f8]});
 Object.assign(WAKE,{pe:()=>baa(1),pn:()=>{baa(1.2);snd(1500,.12,'triangle',.07);snd(1500,.12,'triangle',.06,0,.2)},ls:()=>{const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}});
 {const g0=stato.grunt;stato.grunt=function(v){if(stato.C.id==='ca')baa(v);else g0(v)}}
-CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,w:3.6,M:5,X:5,T:4.8,W:.4},full:'wMXT',noShop:'wMXT',colCol:0xe8ddc4,day:true,fog:[216,234,238],fogD:34,sunA:.9,
+CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,w:3.6,M:5,X:5,T:4.8,W:.4},full:'wMXT',noShop:'wMXT',colCol:0xe8ddc4,day:true,fog:[216,234,238],fogD:34,sunA:.9,sunE:.62,sunC:0xfff0d0,luce:{ombra:[.68,.68,.84],sole:[1.18,1.08,.9]},balconi:1,
   fogC:0xdcecf0,fogN:14,fogF:52,bgC:0x86c4ee,sunI:2.5,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'maestrale',wz:.3,ammoN:30,drop:.4,w:50,h:48,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
     // ---- Castello, the walled town on the hill
@@ -112,7 +112,7 @@ CITIES.ca={id:'ca',name:'Cagliari',ht:{w:3.6,M:5,X:5,T:4.8},wh:{a:3,b:3,c:3,d:3,
     street([[2,16],[2,13],[12,13]],1);rect(3,5,11,12,'Z');                           // the Roman amphitheatre, north-west of Castello
     rect(3,36,7,37,'Z');                                                              // Palazzo Civico, via Roma at the Largo
     rect(43,34,46,36,'q');rect(43,31,46,33,'Z');                                      // the sanctuary of Bonaria
-    return skin(m,2606,'a','b','c','d')},
+    return isolati(skin(m,2606,'a','b','c','d'),'abcd')},
   signs:[[8,37,['VIA','ROMA']],[11,30,['LARGO','CARLO FELICE']],[7,22,['PIAZZA','YENNE']],[15,25,['VIA','MANNO']],[18,22,['PIAZZA','COSTITUZIONE']],[17,9,['CASTELLO','']],[26,8,['PIAZZA','PALAZZO']],[20,29,['LA MARINA','']],[4,28,['STAMPACE','']],[40,24,['VILLANOVA','']],[21,18,['BASTIONE','SAINT REMY']]],
   graf:[[30,38,['AJÒ','MOVIDÌ!']],[13,30,['LA SABBIA','RESTA QUI']],[36,12,['FORZA','CASTEDDU']],[3,12,['SU PASTORI','HAT ARRAXONI']],[23,11,['CAGLIARI','O MURRA']],[44,20,['MAESTRALE','BASTARDO']],[6,33,['EJA','']],[31,30,['PECORE','IN CENTRO?']]],
   tex(){stato.seed=44;const F=b=>[caFacade(b,'bar'),caFacade(b,'pane'),caFacade(b,'portone'),caFacade(b,'sughero'),caFacade(b,'gelati'),caFacade(b,'shut')];

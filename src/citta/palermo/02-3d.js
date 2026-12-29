@@ -1,3 +1,4 @@
+import {flotta} from '../../motore/31-mare.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {WATER, CITIES} from '../bologna-napoli/01-dati.js';
@@ -48,7 +49,6 @@ let TEATRO=null;
 
 let PRET=null;
 
-export let PSEA=null;
 
 function buildPalermo3d(){
   TEATRO=glbStatic('teatro',/^(door_|glow_in)/);if(TEATRO){TEATRO.g.position.set(stato.C.teatro[0],0,stato.C.teatro[1]);TEATRO.g.scale.setScalar(.95);   // the model is 13 wide and 6.1 deep: at .95 it stands inside its cells, with streets all round
@@ -64,13 +64,12 @@ function buildPalermo3d(){
     if(PRET.nodes.water)PRET.nodes.water.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshStandardMaterial({map:wt,color:0x9ae4f0,roughness:.06,metalness:.15,transparent:true,opacity:.88,emissive:0x0a3a48,emissiveIntensity:.45});o.castShadow=false}})}
   const PN=glbStatic('pnuova');if(PN){PN.g.position.set(1,0,stato.C.laneMid);WORLD.add(PN.g)}
   const PF=glbStatic('pfelice');if(PF){PF.g.position.set(stato.MW-1,0,stato.C.laneMid);WORLD.add(PF.g)}
-  // behind Porta Felice: the Foro Italico and the sea, with Monte Pellegrino on the left
-  {const t=ctex('paSea',256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7ab4e4');gr.addColorStop(.55,'#cfe4f2');gr.addColorStop(.56,'#2a74b0');gr.addColorStop(1,'#1a5a90');g.fillStyle=gr;g.fillRect(0,0,w,h);
-      g.fillStyle='#a8927a';g.beginPath();g.moveTo(0,72);g.lineTo(30,40);g.lineTo(70,30);g.lineTo(110,46);g.lineTo(130,72);g.fill();for(let i=0;i<60;i++){g.fillStyle='#ffffff55';g.fillRect(Math.random()*w,74+Math.random()*50,4+Math.random()*8,1)}
-      g.fillStyle='#f4f4f4';g.beginPath();g.moveTo(180,70);g.lineTo(200,70);g.lineTo(196,76);g.lineTo(182,76);g.fill();g.fillRect(189,58,1,12);g.beginPath();g.moveTo(190,58);g.lineTo(198,68);g.lineTo(190,68);g.fill();
-      g.fillStyle='#d8c8a0';g.fillRect(0,110,w,18);for(let x=6;x<w;x+=26){g.fillStyle='#4a6a2a';g.fillRect(x,96,3,14);g.beginPath();g.ellipse(x+1,95,9,3,0,0,7);g.fill()}});
-    PSEA=new THREE.Mesh(new THREE.PlaneGeometry(7,3.6),new THREE.MeshBasicMaterial({map:t,fog:false}));PSEA.position.set(stato.MW+2.5,1.8,stato.C.laneMid);PSEA.rotation.y=-Math.PI/2;WORLD.add(PSEA);
-    WORLD.add(box(4,.02,4,std(0x8a8478,.9),stato.MW+1,0,stato.C.laneMid))}
+  // behind Porta Felice: the Foro Italico and the open sea, with Monte Pellegrino on the left
+  {const z=stato.C.laneMid,monte=new THREE.Mesh(new THREE.ConeGeometry(9,4.5,7),std(0xa8927a,.95));monte.scale.z=1.6;monte.position.set(stato.MW+30,2.2,z-17);
+    WORLD.add(monte,box(1.6,.02,4,std(0x8a8478,.9),stato.MW+.2,0,z));
+    flotta(-.16,[['vela',stato.MW+5,z-.9,1.9],['gozzo',stato.MW+9,z+1.4,-1.3,0x1a5aaa],['vela',stato.MW+16,z+.6,1.2,0xc8602a],['nave',stato.MW+27,z+4,1.57],
+      // and the boats in the Cala
+      ['gozzo',47,5,.3,0x2a5aa8],['gozzo',48.5,8,2.8,0xc8302a],['vela',47.5,11,-.4],['gozzo',49,14,3.4,0x2a8a5a],['vela',48,17.5,.8,0xf0d890]])}
   // the Corso: dashed centre line, edge lines and zebra crossings nobody respects
   const wh=lam(0xf0f0ee);for(let x=1.3;x<stato.MW-1.2;x+=.9)WORLD.add(box(.45,.01,.05,wh,x,.006,stato.C.laneMid));for(const z of[stato.C.laneMid-.97,stato.C.laneMid+.97])WORLD.add(box(stato.MW-2.2,.01,.04,wh,stato.MW/2-.1,.006,z));
   for(const x0 of[10,24,40])for(let k=0;k<6;k++)WORLD.add(box(.6,.012,.14,wh,x0,.007,stato.C.laneMid-.85+k*.32));

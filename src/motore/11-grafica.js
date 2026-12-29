@@ -8,6 +8,7 @@ import {P, foes, items, obs, isSolid, cell, N4} from './04-stato-audio-input.js'
 import {RND, SCN, CAM, GSCN, GCAM, WORLD, warm, gq, fBox, mulC, geo, mergeByMat, PROPS} from './06-render-base.js';
 import {std} from './07-nemici-3d.js';
 import {VFLOOD, VWATER, GLOWT} from '../citta/venezia/02-3d.js';
+import {mare} from './31-mare.js';
 
 let LOWGPU, FX, FXSZ;
 // ---- tileable noise: R broad stains, G fine grain, B vertical drips
@@ -52,7 +53,7 @@ function waveT(){if(WVT)return WVT;const N=256,H=new Float32Array(N*N);let s=417
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const h=(i,j)=>H[((j+N)%N)*N+(i+N)%N],nx=(h(x-1,y)-h(x+1,y))*2.6,ny=(h(x,y-1)-h(x,y+1))*2.6,l=Math.hypot(nx,ny,1),i=(y*N+x)*4;im.data[i]=(nx/l*.5+.5)*255;im.data[i+1]=(ny/l*.5+.5)*255;im.data[i+2]=(1/l*.5+.5)*255;im.data[i+3]=255}
   g.putImageData(im,0,0);WVT=new THREE.CanvasTexture(c);WVT.wrapS=WVT.wrapT=THREE.RepeatWrapping;WVT.anisotropy=8;return WVT}
 
-function waterMat(col,deep,o={}){const m=new THREE.MeshStandardMaterial({color:col,roughness:.13,metalness:0,envMapIntensity:1.25,...o});m.customProgramCacheKey=()=>'water';m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uWv:{value:waveT()},uT:WTIME,uDeep:{value:new THREE.Color(deep)}});
+export function waterMat(col,deep,o={}){const m=new THREE.MeshStandardMaterial({color:col,roughness:.13,metalness:0,envMapIntensity:1.25,...o});m.customProgramCacheKey=()=>'water';m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uWv:{value:waveT()},uT:WTIME,uDeep:{value:new THREE.Color(deep)}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform sampler2D uWv;uniform float uT;uniform vec3 uDeep;vec3 gW;')
    .replace('#include <color_fragment>',`#include <color_fragment>
@@ -171,9 +172,9 @@ OPT.fx=OPT.fx!==false;
 OPTL.push(['fx','Effetti luce']);
 LOWGPU=matchMedia('(pointer:coarse)').matches;
 for(let i=0;i<8;i++)AOD.push([Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
-{const o=stato.buildVenezia3d;stato.buildVenezia3d=()=>{o();VWATER.material=waterMat(0x4a7f79,0x235553,{envMapIntensity:.95});if(VFLOOD)VFLOOD.material=waterMat(0x6fb0a4,0x3d7a74,{transparent:true,opacity:.74,depthWrite:false})}}
-{const o=stato.buildNapoli3d;stato.buildNapoli3d=()=>{o();stato.WATER3.material=waterMat(0x2f86c4,0x0c3f78)}}
-{const o=stato.buildPalermo3d;stato.buildPalermo3d=()=>{o();const w=new THREE.Mesh(new THREE.PlaneGeometry(stato.MW+80,stato.MH+60),waterMat(0x2f8cc0,0x0d4a80));w.rotation.x=-Math.PI/2;w.position.set(stato.MW/2,-.16,stato.MH/2);WORLD.add(w);
+{const o=stato.buildVenezia3d;stato.buildVenezia3d=()=>{o();VWATER.material=mare(0x4a7f79,0x235553,[.15,1],{envMapIntensity:.95});if(VFLOOD)VFLOOD.material=waterMat(0x6fb0a4,0x3d7a74,{transparent:true,opacity:.74,depthWrite:false})}}
+{const o=stato.buildNapoli3d;stato.buildNapoli3d=()=>{o();stato.WATER3.material=mare(0x2f86c4,0x0c3f78,[-.1,1])}}
+{const o=stato.buildPalermo3d;stato.buildPalermo3d=()=>{o();const w=new THREE.Mesh(new THREE.PlaneGeometry(stato.MW+80,stato.MH+60),mare(0x2f8cc0,0x0d4a80,[1,-.1]));w.rotation.x=-Math.PI/2;w.position.set(stato.MW/2,-.16,stato.MH/2);WORLD.add(w);
   // the quay of the Cala
   const q=std(0xcdbb96,.85),list=[];for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){if(stato.map[y][x]!=='W')continue;for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(isSolid(n))continue;const m=new THREE.Mesh(geo('quay',()=>new THREE.BoxGeometry(1.0,.3,.14)),q);m.position.set(x+.5+dx*.46,-.1,y+.5+dy*.46);if(dx)m.rotation.y=Math.PI/2;m.updateMatrix();list.push([m,m.matrix.clone()])}}
   for(const m of mergeByMat(list))WORLD.add(m)}}

@@ -9,7 +9,7 @@ import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 
 // A city's street: houses that differ from their neighbours, small cobbles, shop signs and whatever hangs on the walls.
 // Everything is plain coloured boxes welded into one mesh per square of the city, plus one for the solid things and one for the signs.
-// Each city describes its own street: {muri, piani, tinte, pavimento(), insegne, fondi, quota, arreda(box,palo,f,insegna,pittura), sfondo()}
+// Each city describes its own street: {muri, piani, tinte, pavimento(), insegne, fondi, quota, arreda(box,palo,f,insegna,pittura,capo), sfondo()}
 // piani lists the floors its buildings may have
 
 const LATO=13,CASA=3;                       // side of a square, and width of a house front, in cells
@@ -41,9 +41,14 @@ function atlante(stile){let a=ATLANTI.get(stile);if(a)return a;const {insegne,fo
 
 // plants are drawings, not boxes: leaves and flowers read from far away. They all share one picture
 const VERDI=['#2f7a2c','#3c9434','#4fa83c'],FOGLIAME=['#1f5220','#2f6e28','#478a30','#245c24'];
-export const PIANTE={geranio:[0,0,128,80],rosa:[128,0,128,80],edera:[0,80,128,176],buganvillea:[128,80,128,176]};   // x, y, width, height in the picture
+export const PIANTE={geranio:[0,0,128,80],rosa:[128,0,128,80],edera:[0,80,128,176],buganvillea:[128,80,128,176],
+  lenzuolo:[0,256,64,64],maglietta:[64,256,64,64],pantaloni:[128,256,64,64],asciugamano:[192,256,64,64]};   // x, y, width, height in the picture
+// the cut of each piece of washing in a square of 64, with where its two pegs go
+export const FORME=[['lenzuolo',[[3,5],[61,5],[60,58],[47,61],[32,57],[18,62],[4,59]],[10,54]],
+  ['maglietta',[[18,5],[25,5],[32,10],[39,5],[46,5],[62,17],[55,27],[48,22],[49,60],[15,60],[16,22],[9,27],[2,17]],[20,44]],
+  ['pantaloni',[[17,5],[47,5],[50,62],[37,62],[32,26],[27,62],[14,62]],[21,43]],['asciugamano',[[14,5],[50,5],[50,56],[14,56]],[19,45]]];
 let QUADRO;
-function quadro(){if(QUADRO)return QUADRO;const t=texOf(256,256,g=>{
+function quadro(){if(QUADRO)return QUADRO;const t=texOf(256,320,g=>{
   const tondo=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},caso=(i,k)=>(hsh(i,k)>>>4)%1000/1000;
   // geraniums: round leaves with their dark ring, and balls of five-petal flowers on long stalks
   for(const [nome,ombra,petalo,luce]of[['geranio','#8c0014','#e8102a','#ff6a5a'],['rosa','#9c1450','#ff4a8c','#ffa8c8']]){const [x0]=PIANTE[nome];
@@ -59,21 +64,33 @@ function quadro(){if(QUADRO)return QUADRO;const t=texOf(256,256,g=>{
   for(const [nome,colori,n]of[['edera',FOGLIAME,900],['buganvillea',['#b0106a','#e0208a','#f4489c','#8c0c58','#2f6e28'],820]]){const [x0,y0,w,h]=PIANTE[nome];
     for(let i=0;i<n;i++){const col=i%12,fondo=.35+caso(col,n)*.62,v=caso(i,1)*fondo,largo=w/12*(1.5-v),
         x=x0+6+col*(w-12)/11+(caso(i,2)-.5)*largo+Math.sin(v*9+col)*4,y=y0+5+v*(h-10),r=2.4+caso(i,3)*3.2*(1.1-v*.5);
-      tondo(x,y,r,colori[(caso(i,4)*colori.length)|0]);if(i%5===0)tondo(x-1,y-1,r*.35,'#ffffff30')}}});
+      tondo(x,y,r,colori[(caso(i,4)*colori.length)|0]);if(i%5===0)tondo(x-1,y-1,r*.35,'#ffffff30')}}
+  // washing, drawn in white so that each piece takes its own colour: soft folds, a hem and two pegs
+  for(const [nome,forma,mollette]of FORME){
+    const [x0,y0]=PIANTE[nome];g.save();g.translate(x0,y0);g.beginPath();for(const [x,y]of forma)g.lineTo(x,y);g.closePath();g.fillStyle='#fff';g.fill();g.clip();
+    for(let x=6;x<64;x+=13){g.fillStyle='#0000001c';g.beginPath();g.moveTo(x,5);g.quadraticCurveTo(x+6,32,x+1,64);g.lineTo(x+5,64);g.quadraticCurveTo(x+9,32,x+2,5);g.fill()}
+    g.fillStyle='#00000024';g.fillRect(0,9,64,1.5);if(nome==='asciugamano'){g.fillRect(0,44,64,3);g.fillRect(0,49,64,1.5)}g.restore();
+    g.fillStyle='#6a4a2a';for(const x of mollette)g.fillRect(x0+x,y0+1,3,9)}});
   const a=new THREE.CanvasTexture(t.c);a.colorSpace=THREE.SRGBColorSpace;a.anisotropy=8;return QUADRO=a}
 
 function vesti(stile){
   tingi(stile.tinte);
-  const quadrati=new Map(),pali=new GB(),segni=new GB(),fiori=new GB(),N=stile.insegne.length,q0=stile.quota,q1=q0+.245;
+  const quadrati=new Map(),pali=new GB(),segni=new GB(),fiori=new GB(),bucato=new GB(),N=stile.insegne.length,q0=stile.quota,q1=q0+.245;
   // a sign that sticks out from the wall; its two faces are drawn from opposite ends, so neither reads backwards
   const insegna=({x,y,dx,dy},i)=>{const cx=x+.5+dx*.5,cz=y+.5+dy*.5,P=(d,v)=>[cx+dx*d,v,cz+dy*d],v0=1-(i+1)/N,v1=1-i/N,uno=[1,1,1];
     for(const [a,b]of[[.04,.44],[.44,.04]])segni.quad(P(a,q0),P(b,q0),P(b,q1),P(a,q1),[[0,v0],[1,v0],[1,v1],[0,v1]],[uno,uno,uno,uno])};
   // a plant drawn on the wall, from u0 to u1 and from v0 to v1, at depth d in front of it
   const pittura=({x,y,dx,dy},nome,u0,u1,v0,v1,d)=>{const cx=x+.5+dx*.5,cz=y+.5+dy*.5,P=(u,h)=>[cx+dy*(u-.5)+dx*d,h,cz-dx*(u-.5)+dy*d],[px,py,w,h]=PIANTE[nome],
-      s0=px/256,s1=(px+w)/256,t0=1-(py+h)/256,t1=1-py/256,c=warm(lmAt(cx+dx*.12,cz+dy*.12));
+      s0=px/256,s1=(px+w)/256,t0=1-(py+h)/320,t1=1-py/320,c=warm(lmAt(cx+dx*.12,cz+dy*.12));
     fiori.quad(P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1),[[s0,t0],[s1,t0],[s1,t1],[s0,t1]],[c,c,c,c])};
+  // a piece of washing, thin as cloth: across the street (facing whoever walks) at u=p from depth a to b,
+  // or flat along the wall at depth p from u=a to b
+  const capo=({x,y,dx,dy},nome,a,b,v0,v1,p,colore,traverso)=>{const cx=x+.5+dx*.5,cz=y+.5+dy*.5,P=(u,h,d)=>[cx+dy*(u-.5)+dx*d,h,cz-dx*(u-.5)+dy*d],[px,py,w,h]=PIANTE[nome],
+      s0=px/256,s1=(px+w)/256,t0=1-(py+h)/320,t1=1-py/320,l=warm(lmAt(cx+dx*.3,cz+dy*.3)),c=colore.map((q,i)=>q*l[i]),
+      Q=(s,h)=>traverso?P(p,h,s):P(s,h,p);
+    bucato.quad(Q(a,v0),Q(b,v0),Q(b,v1),Q(a,v1),[[s0,t0],[s1,t0],[s1,t1],[s0,t1]],[c,c,c,c])};
   for(const f of fronti(stile.muri)){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());
-    const su=g=>(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);stile.arreda(su(b),su(pali),f,insegna,pittura)}
+    const su=g=>(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);stile.arreda(su(b),su(pali),f,insegna,pittura,capo)}
   const tinta=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
   // whatever is already bright (lit panes, lanterns) shines by itself
   tinta.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*step(.95,vColor.r)*step(vColor.b,.4)*1.1;')};
@@ -83,6 +100,8 @@ function vesti(stile){
   const a=atlante(stile),m=segni.mesh(new THREE.MeshStandardMaterial({map:a,emissive:0xffffff,emissiveMap:a,emissiveIntensity:.45,roughness:.7}));m.castShadow=false;WORLD.add(m);
   const g=quadro(),piante=fiori.mesh(new THREE.MeshStandardMaterial({map:g,vertexColors:true,alphaTest:.5,emissive:0xffffff,emissiveMap:g,emissiveIntensity:.16,roughness:.8}));
   piante.name='piante';piante.castShadow=false;WORLD.add(piante);
+  const stoffa=bucato.mesh(new THREE.MeshStandardMaterial({map:g,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide,emissive:0x333333,emissiveMap:g,roughness:.95}));
+  stoffa.castShadow=false;WORLD.add(stoffa);
   if(stile.sfondo)WORLD.add(stile.sfondo())}
 
 // dresses the street of one city every time its world is built

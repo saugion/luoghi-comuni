@@ -1,3 +1,4 @@
+import {mare, flotta} from '../../motore/31-mare.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {OPT} from '../../motore/01-opzioni.js';
@@ -10,7 +11,7 @@ import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {panni} from '../../motore/09-architetture.js';
 import {blobMesh} from '../../motore/11-grafica.js';
 import {CGLB} from '../../motore/14-caricamento.js';
-import {CAWATER, baa} from './01-dati.js';
+import {baa} from './01-dati.js';
 
 let CANUM, numTex;
 // ---- health: filu 'e ferru, the grappa that was hidden underground with a wire to find it again; breath: Cannonau
@@ -78,8 +79,8 @@ let CAFLAM=null;
 
 export function buildCagliari3d(){const st=std(0xf2e8ca,.82),st2=std(0xdccda2,.9),list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()])};
   // the sea beyond the quay, with a few boats and the masts of the port
-  const wt=T3(CAWATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(50,30);wt.needsUpdate=true;const sea=new THREE.Mesh(new THREE.PlaneGeometry(140,60),new THREE.MeshStandardMaterial({map:wt,roughness:.2,metalness:.1,emissive:0x063a48,emissiveIntensity:.5}));sea.rotation.x=-Math.PI/2;sea.position.set(25,-.08,75);sea.receiveShadow=true;WORLD.add(sea);CAFX={wt};
-  const hull=std(0xf4f4f2,.4),blue=std(0x1a4a8a,.5);for(const [x,z,s]of[[6,46.4,1],[13,47.3,.7],[22,46.2,.85],[33,47.6,1.2],[41,46.3,.8],[48,47,1]]){put(box(1.6*s,.22*s,.55*s,hull,x,.04,z));put(box(1.5*s,.07,.58*s,blue,x,-.02,z));put(box(.6*s,.2*s,.36*s,hull,x-.2*s,.24*s,z));put(cyl(.015,.02,1.8*s,st2,x+.25*s,.9*s,z,6))}
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(140,60),mare(0x2f9ac0,0x0e5070,[-.1,1]));sea.rotation.x=-Math.PI/2;sea.position.set(25,-.08,75);sea.receiveShadow=true;WORLD.add(sea);CAFX={};
+  flotta(-.08,[['gozzo',6,46.4,.2,0x1a5aaa],['vela',13,47.3,2.8],['gozzo',22,46.2,-.4,0xc83a2a],['vela',27,49,.7,0xf0d890],['gozzo',33,47.6,3.3,0x2a7a4a],['vela',41,46.3,.3],['gozzo',48,47,2.4,0x1a5aaa],['vela',19,53,-2.2,0xc8602a],['nave',36,60,.15]]);
   // Bastione di Saint Remy: the great arch with its twin columns, the two flights of steps and the terrace above
   const col=(x,z,h)=>{put(box(.3,.16,.24,st,x,.08,z));put(cyl(.085,.105,h,st,x,.16+h/2,z,14));put(box(.28,.2,.24,st,x,h+.26,z))};
   for(const x of[23.55,23.85,25.15,25.45])col(x,22.1,3.2);
@@ -166,7 +167,7 @@ CITIES.ca.onUpdate=function(dt){
   P.blind=Math.max(0,(P.blind||0)-dt*1.1)};
 CITIES.ca.onRender=function(t){
   caEyes(stato.state==='play'?Math.min(.85,P.blind||0):0);
-  if(CAFX){CAFX.wt.offset.set(t*.02,Math.sin(t*.4)*.02);const F=CAFX.door;if(F){F.visible=stato.doorOpen;if(stato.doorOpen){F.userData.ar.position.y=2.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}}}
+  if(CAFX){const F=CAFX.door;if(F){F.visible=stato.doorOpen;if(stato.doorOpen){F.userData.ar.position.y=2.3+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}}}
   if(CAFLAM){const a=t*.11;CAFLAM.g.position.set(24+Math.cos(a)*13,5.6+Math.sin(t*.5)*.3,26+Math.sin(a)*11);CAFLAM.g.rotation.y=-a-Math.PI/2;for(const [w,s,i]of CAFLAM.wings)w.rotation.x=s*Math.sin(t*6+i*.5)*.6}
   for(const f of foes){const q=f.m&&f.m.userData.quad;if(!q||!q.length||f.dead)continue;const sw=f.awake?Math.sin(t*(f.chg>0?20:11)+f.ph)*(f.wind>0?.15:.6):0;q.forEach((l,i)=>l.rotation.z=i<2?sw:-sw)}
   const S=stato.ENTS.userData.shots;stato.shots.forEach((s,i)=>{if(!S[i])return;const sp=S[i].children[0],m=numTex(s.num||5);if(sp.material.map!==m){sp.material.map=m;sp.material.needsUpdate=true}S[i].rotation.set(0,0,0)})};

@@ -117,7 +117,7 @@ Object.assign(DRAW,{
 Object.assign(SP,{mf:mk('mf',2),pc:mk('pc',2),mt:mk('mt',2),tf:mk('tf'),ar:mk('ar',3),art:mk('art'),cno:mk('cno'),gra:mk('gra'),dg:mk('dg',2),pl:mk('pl')});
 Object.assign(BEH,{mf:'i',pc:'w',mt:'v'});
 Object.assign(ST,{mf:{hp:4,sp:1.6,dmg:8,z:0,hs:1,ws:.62},pc:{hp:2,sp:2.4,dmg:4,z:0,hs:.95,ws:.6},mt:{hp:2,sp:3.4,dmg:14,z:0,hs:.85,ws:.95}});
-CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:{T:'teatro',X:'teatro',F:'pretoria',n:'pnuova',f:'pfelice'},colCol:0xe2cfa6,day:true,fog:[240,222,192],fogD:30,sunA:2.4,fogC:0xf0dcbc,fogN:12,fogF:52,bgC:0x9cc8ec,sunI:3.3,hemiI:1.55,
+CITIES.pa={id:'pa',name:'Palermo',ht:{T:4.2,X:4.2,F:1,n:4,f:4},full:'TXFnf',mdl:{T:'teatro',X:'teatro',F:'pretoria',n:'pnuova',f:'pfelice'},colCol:0xe2cfa6,day:true,fog:[240,222,192],fogD:30,sunA:2.4,sunE:.72,sunC:0xffe4b0,luce:{ombra:[.64,.6,.72],sole:[1.2,1.06,.84]},balconi:3,fogC:0xf0dcbc,fogN:12,fogF:52,bgC:0x9cc8ec,sunI:3.3,hemiI:1.55,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,T:4.2,X:4.2,F:1,n:4,f:4},facades:'abcd',hazard:'traffico',noBalu:true,
   lanes:[{y:13.5,dir:1},{y:14.5,dir:-1}],carTypes:['ape','panda','suv','ape','taxi','panda','ape'],laneMid:14,laneSafe:[12.45,15.55],rageAll:true,trafficKill:'Il traffico di Palermo ha fatto giustizia',ammoN:30,drop:.4,
   build(){const m=blank(),rect=rectOn(m);

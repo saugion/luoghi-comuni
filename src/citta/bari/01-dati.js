@@ -5,7 +5,7 @@ import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {COLS} from '../../motore/05-logica.js';
-import {OPEN, pen, skin, furnish} from '../piante/01-comune.js';
+import {OPEN, pen, skin, isolati, furnish} from '../piante/01-comune.js';
 
 export let BAWATER;
 let BASKY;
@@ -69,7 +69,7 @@ Object.assign(SP,{si:mk('si',2),pp:mk('pp',2),pa:mk('pa',2),bur:mk('bur'),bol:mk
 Object.assign(BEH,{si:'i',pp:'m',pa:'m'});
 Object.assign(ST,{si:{hp:3,sp:1.5,dmg:8,z:0,hs:1,ws:.6},pp:{hp:4,sp:1.9,dmg:10,z:0,hs:1.05,ws:.65},pa:{hp:4,sp:2.05,dmg:5,z:0,hs:1.05,ws:.75}});
 Object.assign(COLS,{si:[0xffe8f0f8,0xff70c8e8,0xff48a0d8,0xff3a1c14],pp:[0xff663399,0xff9966cc,0xfff0e8c0,0xff20c0e8],pa:[0xff1a6ad8,0xff1030c0,0xff60d8ff,0xfff0f4f8],bur:[0xffffffff,0xfff0fafc,0xffe0f4f8,0xffc8e8f0],mtr:[0xff4890c8,0xff3070a0,0xff78b8e0]});
-CITIES.ba={id:'ba',name:'Bari',ht:{w:2.6,M:5.4,X:5.4},wh:{a:3,b:3,c:3,d:3,w:2.6,M:5.4,X:5.4,W:.4},full:'wMX',noShop:'wMX',colCol:0xf0e8d4,day:true,fog:[214,232,242],fogD:34,sunA:.55,
+CITIES.ba={id:'ba',name:'Bari',ht:{w:2.6,M:5.4,X:5.4},wh:{a:3,b:3,c:3,d:3,w:2.6,M:5.4,X:5.4,W:.4},full:'wMX',noShop:'wMX',colCol:0xf0e8d4,day:true,fog:[214,232,242],fogD:34,sunA:.55,sunE:.95,sunC:0xfffaf0,luce:{ombra:[.7,.76,.98],sole:[1.16,1.14,1.04]},balconi:1,
   fogC:0xdcecf4,fogN:14,fogF:52,bgC:0x78bcee,sunI:2.5,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'orecchiette',wz:.3,ammoN:25,drop:.45,w:56,h:66,tr:14,
   build(){const {m,set,rect,street}=pen();
     // ---- the sea on three sides: the new port to the north-west, the Adriatic to the east
@@ -105,7 +105,7 @@ CITIES.ba={id:'ba',name:'Bari',ht:{w:2.6,M:5.4,X:5.4},wh:{a:3,b:3,c:3,d:3,w:2.6,
     rect(41,56,46,62,'Z');rect(39,56,40,62,'q');street([[47,55],[47,63]],1);                         // Teatro Petruzzelli
     // ---- the old town walls above the sea road
     for(let y=1;y<44;y++)for(let x=2;x<54;x++)if(m[y][x]==='#'&&OPEN(m[y][x+1])&&OPEN(m[y][x+2])&&x>32)set(x,y,'w');
-    return skin(m,3112,'a','b','c','d')},
+    return isolati(skin(m,3112,'a','b','c','d'),'abcd')},
   signs:[[23,18,['PIAZZA','SAN NICOLA']],[17,29,['CATTEDRALE','SAN SABINO']],[15,30,['ARCO','BASSO']],[36,33,['PIAZZA','MERCANTILE']],[37,38,['PIAZZA DEL','FERRARESE']],[14,26,['PIAZZA','FEDERICO II']],[24,46,['VIA','SPARANO']],[36,52,['CORSO','CAVOUR']],[30,45,['CORSO','VITTORIO EMANUELE']],[38,21,['LUNGOMARE','']],[40,48,['N’DERR’A','LA LANZA']],[23,30,['BARI','VECCHIA']]],
   graf:[[19,36,['PORCA','PUTTENA!']],[28,26,['TI SPEZZO','I MENISCHI']],[32,36,['DA GRANDE FARÒ','IL POSTOFISSO']],[23,39,['QUESTA È','L’OBERTÀ!']],[18,23,['SEI ANNI D’AMORE','COL FOTOCHOC']],[30,8,['FORZA','BARI']],[13,58,['SE PARIGI','AVESSE IL MARE...']],[33,21,['NON SCANCELLATE','I MURI']],[21,53,['U PESCE CRUDO','È SALUTE']],[9,49,['POSTO FISSO','O MORTE']],[29,30,['MANGIA','CHE SEI SCIUPATO']],[17,16,['QUESTO È','IL SUD!']]],
   tex(){stato.seed=52;const F=b=>[baFacade(b,'foca'),baFacade(b,'birra'),baFacade(b,'portone'),baFacade(b,'pesce'),baFacade(b,'bombo'),baFacade(b,'tenda')];

@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
 import {paFont} from './01-dati.js';
 import {obs} from '../../motore/04-stato-audio-input.js';
-import {pen, skin, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
+import {pen, skin, isolati, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
 import {snapWalls} from '../bologna/01-pianta.js';
 
 // run once, in the order listed in main.js
@@ -37,7 +37,7 @@ furnish(CITIES.pa,{seed:505,props:{views:[[24,31,-1.57],[19,13,-1.57],[14,39,-1.
     rect(26,6,35,8,'q');rect(27,1,33,5,'Z');                                          // Piazza Castelnuovo and the Politeama
     rect(27,35,35,38,'q');rect(28,36,30,37,'Z');rect(32,36,34,37,'Z');               // Piazza Bellini: San Cataldo and the Martorana
     rect(43,26,48,31,'q');set(45,28,'Z');set(45,29,'Z');                               // Piazza Marina and the great ficus
-    return skin(m,4242,'a','b','c','d')},
+    return isolati(skin(m,4242,'a','b','c','d'),'abcd')},
   start:{x:14.5,y:39.5,a:-Math.PI/2},menu:{x:24,y:29,a:-Math.PI/2},exit:{x:19,y:8.2,label:'Teatro Massimo'},
   signs:[[22,16,['VIA','MAQUEDA']],[15,21,['CORSO','V. EMANUELE']],[26,20,['QUATTRO','CANTI']],[36,30,['PIAZZA','PRETORIA']],[15,35,['MERCATO','BALLARÒ']],[30,12,['VUCCIRIA','']],[6,9,['IL CAPO','']],[45,32,['LA KALSA','']],[42,10,['LA CALA','']],[37,27,['VIA','ROMA']]],
   graf:[[10,16,['ADDIOPIZZO','']],[28,21,['ARANCINA','È FEMMINA']],[3,33,['PIZZO?','NO GRAZIE']],[21,29,['ROSANERO','PER SEMPRE']],[47,30,['SANTA ROSALIA','PENSACI TU']],[34,44,['TALÌA','CHI SUCCIRI']],[6,44,['CAMURRIA','']]],

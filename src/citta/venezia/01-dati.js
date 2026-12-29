@@ -124,7 +124,7 @@ Object.assign(BEH,{mv:'i',am:'w'});
 Object.assign(ST,{mv:{hp:3,sp:1.7,dmg:7,z:0,hs:1,ws:.62},am:{hp:2,sp:2.5,dmg:4,z:0,hs:.95,ws:.6}});
 // small bridges cross the rii from west to east: their climbing axis is x
 for(const b of VBR)if(b.rot){const cx=b.cx,cy=b.cy;b.ax='x';b.x0=cx-1.1;b.x1=cx+1.1;b.y0=cy-.5;b.y1=cy+.5}
-CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',mdl:{T:'basilica',X:'basilica',K:'campanile',D:'ducale',O:'orologio'},colCol:0xece6da,day:true,fog:[232,226,214],fogD:30,sunA:2.3,fogC:0xe8e2d4,fogN:12,fogF:50,bgC:0xa8cdec,sunI:3.1,hemiI:1.6,
+CITIES.ve={id:'ve',name:'Venezia',ht:{T:3.3,X:3.3,K:9,D:3.3,O:4.2},full:'TXKDO',mdl:{T:'basilica',X:'basilica',K:'campanile',D:'ducale',O:'orologio'},colCol:0xece6da,day:true,fog:[232,226,214],fogD:30,sunA:2.3,sunE:.5,balconi:1,sunC:0xffece0,luce:{ombra:[.7,.72,.86],sole:[1.14,1.04,.98]},fogC:0xe8e2d4,fogN:12,fogF:50,bgC:0xa8cdec,sunI:3.1,hemiI:1.6,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,T:3.3,X:3.3,K:9,D:3.3,O:4.2,W:.1},facades:'abcd',hazard:'acquaalta',noBalu:true,wz:.3,ammoN:30,drop:.4,
   build(){const m=blank(),rect=rectOn(m);
     rect(0,11,31,13,'W');                                   // Canal Grande

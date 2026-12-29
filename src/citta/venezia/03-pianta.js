@@ -2,7 +2,7 @@ import {stato} from '../../stato.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
 import {VBR} from './01-dati.js';
 import {obs, cell} from '../../motore/04-stato-audio-input.js';
-import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
+import {pen, skin, isolati, furnish, miniDoor} from '../piante/01-comune.js';
 
 // ---------- Venezia: the reverse S of the Canal Grande, Rialto and Accademia, the rii, Piazza San Marco and the Bacino ----------
 const veFlood=(x,y)=>{const c=cell(x,y);return(c==='q'&&x>=21&&x<=37&&y>=21&&y<=32)||(c==='.'&&y>=32&&y<=33&&x>=21)};
@@ -43,7 +43,7 @@ furnish(CITIES.ve,{seed:606,props:{views:[[24,24,0],[18.8,17.5,-1.0],[9.5,30,1.5
     rect(9,34,9,40,'B');set(9,33,'.');
     // Dorsoduro: the Accademia, the Zattere and the Salute
     street([[9,40],[9,43],[27,43]],2);street([[3,40],[3,45]],1);street([[3,41],[9,41]],1);rect(22,40,26,42,'q');street([[16,40],[16,45]],1);street([[3,45],[30,45]],1);rect(23,41,25,43,'Z');rect(22,40,26,40,'q');rect(22,41,22,44);rect(26,41,26,44);   // the Salute
-    return skin(m,7171,'a','b','c','d')},
+    return isolati(skin(m,7171,'a','b','c','d'),'abcd')},
   start:{x:2.5,y:3,a:Math.PI/2},menu:{x:23.5,y:24.5,a:0},exit:{x:34,y:24,label:'Basilica di San Marco'},
   signs:[[6,7,['CAMPO','SAN POLO']],[17,8,['ERBARIA','']],[20,13,['RIALTO','']],[31,13,['MARZARIA','S. ZULIAN']],[25,21,['PROCURATIE','VECIE']],[41,13,['CAMPO S. MARIA','FORMOSA']],[20,25,['CAMPO','S. STEFANO']],[10,26,['CAMPO','S. SAMUELE']],[19,21,['CALLE LARGA','XXII MARZO']],[45,31,['RIVA DEI','SCHIAVONI']],[24,39,['CAMPO DE','LA SALUTE']],[13,44,['DORSODURO','']]],
   graf:[[20,12,['NO GRANDI NAVI','']],[8,6,['VENEXIA NO XE','DISNEYLAND']],[44,6,['TOURIST','GO HOME']],[18,24,['SPRITZ','O MORTE']],[47,12,['OSTREGA','']],[29,2,['W SAN MARCO','']],[12,42,['ACQUA ALTA?','BOH']]],

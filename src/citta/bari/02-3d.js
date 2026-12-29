@@ -1,3 +1,4 @@
+import {mare, flotta} from '../../motore/31-mare.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
 import {ST, CITIES} from '../bologna-napoli/01-dati.js';
@@ -10,7 +11,6 @@ import {std, mesh, sphG} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {panni} from '../../motore/09-architetture.js';
 import {CGLB} from '../../motore/14-caricamento.js';
-import {BAWATER} from './01-dati.js';
 
 // ---- food: focaccia, panzerotto, sgagliozze, riso patate e cozze; taralli (burrate), orecchiette and ricci (ten seconds of glory)
 const baGlow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -143,14 +143,13 @@ export function buildBari3d(){const list=[],put=m=>{m.updateMatrix();list.push([
   // ---- the orecchiette boards
   for(const b of BAST.boards){const m=baBoard();m.position.set(b.x,0,b.y);WORLD.add(m)}
   // ---- the sea, and the blue and white boats of N'derr'a la lanza
-  const wt=T3(BAWATER).clone();wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(60,60);wt.needsUpdate=true;
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(130,150),new THREE.MeshStandardMaterial({map:wt,roughness:.2,metalness:.1,emissive:0x063a58,emissiveIntensity:.5}));sea.rotation.x=-Math.PI/2;sea.position.set(95,-.09,20);sea.receiveShadow=true;WORLD.add(sea);
-  const hull=std(0xf4f4f2,.4),blue=std(0x1a5aaa,.5),redh=std(0xc83a2a,.5);let n=0;
-  for(const [x,z]of[[46.2,45.5],[46.8,49.6],[48.3,48.4],[45.6,43.3],[50.5,46],[52.5,44],[47,39],[49.5,37],[14,4],[9,9],[52,15],[47,10]]){if(x<stato.MW&&z<stato.MH&&cell(x,z)!=='W')continue;const c=n++%3===2?redh:blue;put(box(1.1,.2,.42,hull,x,.02,z));put(box(1.14,.07,.46,c,x,.11,z));put(box(.3,.12,.3,c,x-.25,.2,z));put(cyl(.012,.012,.9,wood,x+.2,.55,z,6))}
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(130,150),mare(0x2f96c8,0x0d4a78,[1,.15]));sea.rotation.x=-Math.PI/2;sea.position.set(95,-.09,20);sea.receiveShadow=true;WORLD.add(sea);
+  flotta(-.09,[[46.2,45.5],[46.8,49.6],[48.3,48.4],[45.6,43.3],[50.5,46],[52.5,44],[47,39],[49.5,37],[14,4],[9,9],[52,15],[47,10],[44,36],[57,40],[58,33]].filter(([x,z])=>x>=stato.MW||z>=stato.MH||cell(x,z)==='W')
+    .map(([x,z],i)=>[i%4===2?'vela':'gozzo',x,z,i*2.4,i%4===2?0xf6f4ee:i%3?0xc83a2a:0x1a5aaa]));
   for(const m of mergeByMat(list))WORLD.add(m);
   // the open door: glow, arrow and sign
   {const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(25.5,1.0,15.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cone=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cone.rotation.x=Math.PI;ar.add(cone,box(.15,.4,.15,gm,0,.4,0));ar.position.set(24.9,2,15.5);
-    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(24.9,3,15.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);BAFX={wt,door:F,gulls:[]}}
+    const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(24.9,3,15.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);BAFX={door:F,gulls:[]}}
   panni(.22,523);
   // gulls over the old port
   {const white=new THREE.MeshLambertMaterial({color:0xf8f8f8,emissive:0x303038,side:THREE.DoubleSide}),grey=new THREE.MeshLambertMaterial({color:0x8a929c,side:THREE.DoubleSide});
@@ -197,7 +196,7 @@ Object.assign(PROPS,{
     for(let i=0;i<9;i++){const b=sph(.045,i%2?oct:fish,-.08+(i%3)*.2,.46,-.14+(i/3|0)*.14);b.scale.set(1.6,.6,.8);b.rotation.y=i;g.add(b)}
     const s=baPlane('baap','CRUDO DI MARE',.66,.16,'#f4ecd8','#1a3a8a',14);s.position.set(.18,.3,.276);g.add(s);return g},
   baprem(){const g=new THREE.Group(),post=std(0x3a3a40,.6,.4);for(const x of[-.9,.9])g.add(cyl(.025,.03,1.9,post,x,.95,0,8));const s=baPlane('baprm','N’DERR’A LA LANZA',1.9,.3,'#1a4a8a','#ffffff',13);s.position.set(0,1.85,0);const b=s.clone();b.rotation.y=Math.PI;g.add(s,b);return g}});
-CITIES.ba.onRender=function(t){if(!BAFX)return;BAFX.wt.offset.set(t*.018,Math.sin(t*.4)*.02);const F=BAFX.door;F.visible=stato.doorOpen;if(stato.doorOpen){F.userData.ar.position.y=2+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
+CITIES.ba.onRender=function(t){if(!BAFX)return;const F=BAFX.door;F.visible=stato.doorOpen;if(stato.doorOpen){F.userData.ar.position.y=2+Math.sin(t*4)*.18;F.userData.ar.rotation.y=t*2;F.userData.halo.material.opacity=.75+.25*Math.sin(t*6)}
   for(const q of BAFX.gulls){const a=t*(.14+q.i*.012)+q.i*1.7,r=7+q.i*1.3;q.g.position.set(40+Math.cos(a)*r,4.5+q.i*.35+Math.sin(t*.7+q.i)*.3,34+Math.sin(a)*r*1.4);q.g.rotation.y=-a-Math.PI/2;for(const [w,s]of q.wings)w.rotation.x=s*Math.sin(t*5+q.i)*.55}
   const S=stato.ENTS.userData.shots;stato.shots.forEach((s,i)=>{const u=S[i]&&S[i].userData;if(!u||!u.b)return;const k=s.kind||'b';u.b.visible=k==='b';u.o.visible=k==='o';u.x.visible=k==='x';if(k==='b')S[i].rotation.set(Math.sin(t*14)*.2,t*3,Math.cos(t*14)*.2)})};
 }

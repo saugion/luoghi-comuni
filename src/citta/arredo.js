@@ -55,3 +55,30 @@ export function cupola(x,z,scala,{pietra,ombra,calotta,costoloni,oro=0xffc860}){
   cil(.95,.3,P,17.6);cil(.65,1.6,P,18.5,0,0,12);metti(new THREE.ConeGeometry(.8,1.3,12),C,19.9);
   metti(new THREE.SphereGeometry(.34,12,8),D,20.8);metti(new THREE.BoxGeometry(.1,.9,.1),D,21.5);metti(new THREE.BoxGeometry(.5,.1,.1),D,21.6);
   return g}
+
+// a stone tower beyond the roofs, on the map's edge at (x,z): a shaft, its windows and a gallery on brackets
+export function torre(x,z,{pietra,ombra,buio=0x4a3c30}){const g=new THREE.Group();g.position.set(x,0,z);
+  const tinta=c=>new THREE.MeshLambertMaterial({color:c,fog:false}),P=tinta(pietra),O=tinta(ombra),B=tinta(buio);
+  const scatola=(w,h,d,m,px,py,pz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(px,py,pz);g.add(o)};
+  scatola(6,16,6,P,0,8,0);for(const y of[6,11])scatola(6.3,.35,6.3,O,0,y,0);
+  for(const y of[8.5,13.5])for(const px of[-1.4,1.4])scatola(1,2,.1,B,px,y,3);
+  for(let px=-3;px<=3;px+=1.2)scatola(.5,1,.7,O,px,16,3.2);scatola(7.4,.5,7.4,O,0,16.7,0);
+  scatola(5,3.4,5,P,0,18.6,0);scatola(1.6,2.2,.1,B,0,18.4,2.5);for(let px=-2.2;px<=2.2;px+=1.1)for(const pz of[-2.4,2.4])scatola(.6,.8,.5,P,px,20.7,pz);
+  return g}
+
+// a stone arch thrown from this house to the one across the alley, `largo` cells away
+export function arco(box,largo,v,pietra){const n=16;for(let i=0;i<n;i++){const d=i*largo/n,t=(i+.5)/n*2-1,sotto=v+.38*(1-t*t);box(.2,.8,sotto,v+.56,d,d+largo/n+.002,pietra)}
+  box(.17,.83,v+.56,v+.62,0,largo,pietra.map(c=>c*1.15))}
+
+// washing on a line from this house to the one across, `largo` cells away, at height v
+const CAPI=[['lenzuolo',.34,.34],['maglietta',.23,.21],['pantaloni',.19,.3],['asciugamano',.15,.24]];
+export const TINTE_PANNI=[[.9,.9,.92],[.12,.34,.85],[.85,.12,.1],[.95,.7,.12],[.9,.9,.92],[.1,.55,.45],[.92,.42,.55]];
+export function stesi(box,capo,f,largo,v,tinte=TINTE_PANNI){
+  box(.499,.503,v,v+.005,0,largo,FERRO);
+  for(let d=.1,i=0;;i++){const q=hsh(f.h+i,7)>>>5,[nome,l,a]=CAPI[q%CAPI.length];if(d+l>largo-.08)break;
+    capo(f,nome,d,d+l,v-a+.01,v+.012,.501,tinte[(q>>>3)%tinte.length],true);d+=l+.05}}
+
+// two or three small things hung out under a window
+export function stesiAllaFinestra(box,capo,f,{u,basso},fuori,tinte=TINTE_PANNI){
+  box(u-.05,u+LARGA+.05,basso-.03,basso-.025,fuori-.005,fuori,FERRO);
+  for(let k=0;k<3;k++){const q=hsh(f.h+k,11)>>>5,[nome,l,a]=CAPI[1+q%3],s=u-.04+k*.105;capo(f,nome,s,s+l*.5,basso-.025-a*.62,basso-.015,fuori,tinte[(q>>>3)%tinte.length])}}

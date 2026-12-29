@@ -1,6 +1,6 @@
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {installa, PIETRA, FERRO, LEGNO, COTTO, VETRO, LUCE} from '../../motore/30-strada.js';
-import {finestre, gerani, coppi, lanterna, corpo, cubetti, cupola, madonnella} from '../arredo.js';
+import {finestre, gerani, coppi, lanterna, corpo, cubetti, cupola, madonnella, stesiAllaFinestra} from '../arredo.js';
 
 // Roma's street: sampietrini laid in arches, buildings of different heights with attics, loggias and terraces,
 // ivy and bougainvillea down the walls, shrines, wall lanterns and the dome of San Pietro at the end of the view.
@@ -9,7 +9,6 @@ import {finestre, gerani, coppi, lanterna, corpo, cubetti, cupola, madonnella} f
 const TINTE=[[1,1,1],[1.12,.98,.76],[.9,.74,.68],[1.18,1.12,.94],[1.02,.82,.6],[.86,.88,.92]];
 const INTONACI=[[.58,.24,.07],[.68,.43,.13],[.74,.6,.36],[.46,.11,.06],[.62,.32,.13]];
 const TENDE=[[.55,.05,.04],[.06,.2,.12],[.66,.5,.26]];
-const PANNI=[[.8,.8,.82],[.1,.22,.5],[.6,.06,.08],[.7,.5,.08]];
 const EDERA=[[.05,.17,.04],[.09,.25,.05],[.03,.11,.03]];
 const INSEGNE=['TRATTORIA','TABACCHI','FORNO','GELATERIA','ENOTECA','ALIMENTARI','PIZZA AL TAGLIO','BARBIERE'];
 const FONDI=['#5a1410','#14285c','#4a2c12','#6a2440','#34141c','#12382a','#7a2a08','#1c2448'];
@@ -37,7 +36,7 @@ function tetto(box,f,muro,pittura){
   if(h%9===0)box(.42,.54,TETTO,TETTO+(tipo===1||tipo===4?1.1:.34),-.5,-.38,COTTO)}   // chimney
 
 // one front: its roof, its windows and what hangs on the wall
-function arreda(box,palo,f,insegna,pittura){const {cella,n,h,alto}=f,muro=INTONACI[n%INTONACI.length],
+function arreda(box,palo,f,insegna,pittura,capo){const {cella,n,h,alto}=f,muro=INTONACI[n%INTONACI.length],
     rampicante=[null,'edera',null,null,'buganvillea',null,null][n%7];
   tetto(box,f,muro,pittura);
   corpo(box,f,muro);
@@ -46,7 +45,7 @@ function arreda(box,palo,f,insegna,pittura){const {cella,n,h,alto}=f,muro=INTONA
   else finestre(alto,w=>{const {piano,i,j,u,b,basso,cima}=w,z=(h>>>((piano*2+i)*3+j*2))%11;
     if(z===0)gerani(box,pittura,f,w,!((h>>>j)%5));
     else if(z===1)box(u-.02,b+.02,cima-.08,cima+.02,.03,.12,TENDE[n%TENDE.length]);
-    else if(z===2&&piano===0&&i===0){box(u-.05,b+.05,basso-.03,basso-.022,.17,.18,FERRO);for(let k=0;k<3;k++){const s=u-.03+k*.1;box(s,s+.08,basso-.2-(k&1)*.06,basso-.03,.17,.182,PANNI[(k+h)%PANNI.length])}}});
+    else if(z===2&&piano===0&&i===0)stesiAllaFinestra(box,capo,f,w,.18)});
   if(h%13===4)madonnella(box);
   else if(h%6===2)lanterna(box);
   // shop signs that stick out from the wall

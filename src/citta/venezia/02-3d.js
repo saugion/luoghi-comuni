@@ -1,3 +1,4 @@
+import {flotta} from '../../motore/31-mare.js';
 import {spacchetta} from '../../motore/03c-modelli.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
@@ -14,7 +15,7 @@ import {mkPizzaShot, mkBotto} from '../napoli/02-3d.js';
 import {std, mesh, sphG, ctex, faceT, GLB} from '../../motore/07-nemici-3d.js';
 import {DUOMO, carModel, mkCotoShot, mkBanco} from '../milano/02-3d.js';
 import {mkGuaShot} from '../roma/02-3d.js';
-import {mkArShot, mkPallini, PSEA} from '../palermo/02-3d.js';
+import {mkArShot, mkPallini} from '../palermo/02-3d.js';
 import {WTIME, blobs, present} from '../../motore/11-grafica.js';
 import {mkMurShot, mkSandBall} from '../cagliari/02-3d.js';
 import {GH} from '../bologna/02-studenti-montagnola.js';
@@ -104,6 +105,7 @@ function buildVenezia3d(){
   // the water: one big sheet under the city, lower than the fondamenta
   const wt=veWaterT();VWATER=new THREE.Mesh(new THREE.PlaneGeometry(120,90),new THREE.MeshStandardMaterial({map:wt,color:0x4a9a8c,roughness:.22,metalness:.08,emissive:0x0a3a34,emissiveIntensity:.45}));
   VWATER.rotation.x=-Math.PI/2;VWATER.position.set(stato.MW/2,-.3,stato.MH/2);VWATER.receiveShadow=true;WORLD.add(VWATER);
+  flotta(-.3,[['nave',39,42,Math.PI,0],['vela',27,40,.5,0xf6f4ee],['vela',46,37.5,-2.4,0xc8602a],['gozzo',33,38,2.7,0x1a5a9a],['vela',20,44,.2,0xf0d890],['gozzo',50,43,-.6,0x2a7a4a]]);
   // canal walls: brick, white Istrian coping, green algae down to the water; and the white curb along every fondamenta
   const wet=(x,y)=>{const c=cell(x,y);return c==='W'||c==='B'},inside=(x,y)=>x>=0&&y>=0&&x<stato.MW&&y<stato.MH,CW=new GB(),cur=[];const wc=[1,1,1];
   for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){if(!wet(x,y))continue;for(const [dx,dy]of N4){const nx=x+dx,ny=y+dy;if(!inside(nx,ny)||wet(nx,ny))continue;
@@ -306,7 +308,7 @@ function render3d(now){if(!RND)return;const t=now/1000;
   // first-person launcher, drawn in its own pass so it never sinks into walls
   const kq=P.kick||0,kk=(kq*kq*(2.7*kq-1.7))*.06+kq*.02,gu=GUN.userData;GUN.position.set(gu.bx+Math.cos(P.bob)*.006,-.1-bob*.5+Math.abs(Math.sin(P.bob))*.005,-.44+kk);GUN.rotation.set(.03+kq*.08,-.1,0);
   gu.band.forEach((b,i)=>b.material.color.set(stato.C.band[i]));gu.ld.visible=P.ammo>0&&P.cd<.1;gu.fl.visible=P.flash>0&&!OPT.noflash;gu.fl.material.rotation=Math.random()*6;
-  WTIME.value=t;if(PSEA)PSEA.visible=Math.abs(P.y-stato.C.laneMid)<4;blobs();present()}
+  WTIME.value=t;blobs();present()}
 
 // functions that other modules replace later: published before anything runs
 export function prepara(){

@@ -217,7 +217,6 @@ function palermoExtra(){const st=M(0xd8b878),li=M(0xe8d0a0),red=std(0xb8382c,.6)
   {const {g,W,D}=place(32,36,34,37,'n');block(g,W-.1,D-.1,2.3,li,st);for(let i=0;i<4;i++)arch(g,-1+i*.66,0,D/2-.02,.36,.75,st);dome(g,.6,2.34,0,.5,red,st);
    for(let i=0;i<4;i++){block(g,.8-i*.05,.8-i*.05,1,st,li,-.95,0,i);arch(g,-.95,i+.25,.42-i*.025,.24,.4,li)}g.add(mesh(sphG(.34,12,8),red,-.95,4.15,0))}
   for(const z of[28.5,29.5]){const g=prop(45.5,z);g.add(cyl(.22,.34,1.5,br,0,.75,0,9));for(let i=0;i<9;i++){const a=i*.7;g.add(cyl(.025,.04,1.7,br,Math.cos(a)*.65,.85,Math.sin(a)*.4,5),mesh(sphG(.75,9,7),lf,Math.cos(a)*1.1,2.1+(i%3)*.25,Math.sin(a)*.8))}}
-  for(const [x,z,c]of[[47,5,0x2a5aa8],[48.5,8,0xc8302a],[47.5,11,0xf0f0f0],[49,14,0x2a8a5a]]){const g=prop(x,z);g.add(box(1.3,.2,.46,M(c),0,.1,0),box(.04,1.5,.04,br,.1,.9,0),box(.6,.05,.32,M(0xf4f0e0),-.1,.3,0))}
 }
 // Cagliari: the cathedral and the sanctuary of Bonaria (the two Pisan towers are props of partB)
 function cagliariExtra(){const wh=M(0xeae4d4,.75),st=M(0xd8c493),dk=M(0x6a5030);
