@@ -18,7 +18,7 @@ const R0=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
 const MIC={'#e2b866':'#c9b48a','#c8c2b6':'#b9b8b4','#dca690':'#bfae9c','#e8dcc4':'#d6cfc0'};
 
 // ---- the matching relief
-const floors=(h,fn)=>{for(let k=1;k<Math.floor(h);k++)fn(k+1,k)};
+const floors=(h,fn)=>{for(let k=stato.primoPiano||1;k<Math.floor(h);k++)fn(k+1,k)};
 
 const eaveBrackets=(D,x,y,dx,dy,h,col)=>{for(let i=0;i<6;i++){const u=(i+.5)/6;fBox(D,x,y,dx,dy,u-.022,u+.022,h-.2,h-.1,0,.12,col)}};
 

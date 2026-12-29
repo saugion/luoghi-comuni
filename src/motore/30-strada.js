@@ -117,7 +117,7 @@ function appendi(gbs,f){const [x,z]=piede(f.x,f.y);for(const gb of gbs){const pi
 
 // dresses the street of one city every time its world is built
 export function installa(id,stile){
-  const P=stile.piani;if(P)CITIES[id].piani=(x,y)=>P[(hsh(x/3|0,y/3|0)>>>9)%P.length];
+  const P=stile.piani;if(P){CITIES[id].alti=stile.muri;CITIES[id].piani=(x,y)=>P[(hsh(x/3|0,y/3|0)>>>9)%P.length]}
   const costruisci=stato.buildWorld;let fatto=false;
   stato.buildWorld=function(){
     const qui=stato.C.id===id;

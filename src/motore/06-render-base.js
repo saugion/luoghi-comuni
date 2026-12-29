@@ -92,7 +92,7 @@ export const mulC=(a,w)=>a.map((c,i)=>c*w[i]);
 export const balcone=(x,y,dx,dy,q,solito)=>stato.C.balconi==null?solito:(Math.imul(hsh(x*7+dx+q,y*13+dy+q*5),0x9e3779b1)>>>29)<stato.C.balconi;
 
 function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){if(stato.C.det&&lay===stato.C.lay){stato.C.det(D,RL,RF,x,y,dx,dy,h,l,eave);return}const w=warm(l),st=mulC([.93,.88,.78],w),dk=mulC([.62,.56,.5],w),gr=mulC([.2,.42,.27],w),h2=hsh(x*3+dx,y*5+dy);
-  for(let k=1;k<Math.floor(h);k++){const yt=k+1;
+  for(let k=stato.primoPiano||1;k<Math.floor(h);k++){const yt=k+1;
     if(lay==='bo'){for(const wx of[8,38]){const a=wx/64,b=(wx+18)/64;
         fBox(D,x,y,dx,dy,a-.04,b+.04,yt-.71,yt-.68,0,.07,st);fBox(D,x,y,dx,dy,a-.03,b+.03,yt-.31,yt-.27,0,.05,st);
         const sa=(h2>>(k+wx))&1;fBox(D,x,y,dx,dy,a-.018,a+.05,yt-.68,yt-.31,0,.03,gr);fBox(D,x,y,dx,dy,b-.05,b+.018,yt-.68,yt-.31,0,.03,gr);
@@ -103,7 +103,7 @@ function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){if(stato.C.det&&lay===stat
           fQuad(RL,x,y,dx,dy,a-.075,b+.075,by,by+.13,.155,.155,[1,1,1],[[0,0],[3,0],[3,1],[0,1]]);
           fBox(D,x,y,dx,dy,a-.08,b+.08,by+.125,by+.14,.0,.165,mulC([.15,.15,.15],w))}
         else fBox(D,x,y,dx,dy,a-.05,b+.05,bot-.03,bot,0,.06,st)}}}
-  if(lay==='bo'&&h>1.5)fBox(D,x,y,dx,dy,0,1,.98,1.04,0,.045,st);
+  if(lay==='bo'&&h>1.5&&!stato.primoPiano)fBox(D,x,y,dx,dy,0,1,.98,1.04,0,.045,st);
   if(!eave)return;
   for(let i=0;i<6;i++){const u=(i+.5)/6;fBox(D,x,y,dx,dy,u-.022,u+.022,h-.2,h-.1,0,.12,lay==='na'?st:mulC([.5,.34,.26],w))}
   if(lay==='na'){fBox(D,x,y,dx,dy,0,1,h,h+.2,-.1,.02,st);fBox(D,x,y,dx,dy,0,1,h+.2,h+.24,-.12,.05,mulC([.98,.95,.88],w));if(h2%7===0)fBox(D,x,y,dx,dy,.35,.65,h+.24,h+.6,-.6,-.4,mulC([.9,.88,.84],w));return}
@@ -136,9 +136,13 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
         if(ch==='Z')continue;if(n==='p'&&!(stato.C.noShop||'').includes(ch)){const t=stato.SHOPS[hsh(x,y)%stato.SHOPS.length];face(grp(t),x,y,dx,dy,0,1,1,warm(l*1.2+.25),warm(l*1.2+.25));const vh=vH(x+dx,y+dy);if(vh>1){let tu=stato.CELLTEX.get(y*stato.MW+x)||stato.WT[ch][hsh(x,y)%stato.WT[ch].length];face(grp(tall(tu)),x,y,dx,dy,1,vh,3,warm(.5),warm(.6))}continue}
         let t=stato.CELLTEX.get(y*stato.MW+x);if(!t){const arr=stato.WT[ch];t=ch==='X'?arr[0]:arr[hsh(x,y)%arr.length]}
         const h=(stato.C.ht&&stato.C.ht[ch])||3;if(stato.C.mdl&&stato.C.mdl[ch]&&GLB[stato.C.mdl[ch]])continue;if(stato.C.full.includes(ch)){const cf=stato.DAY?[1.3,1.28,1.25]:c0;face(grp(ch==='X'?'X':t,{x:ch==='X'}),x,y,dx,dy,0,h,h,cf,stato.DAY?cf:c1);continue}
-        const lay=t.lay,low=t.low;if(low)groundDetail(DET,x,y,dx,dy,low,h,l);t=tall(t);const alto=lay&&stato.C.piani?stato.C.piani(x,y):h;face(grp(t),x,y,dx,dy,0,Math.min(alto,h),3,c0,c1);
-        for(let k=h;k<alto;k++)face(grp(t),x,y,dx,dy,k,k+1,3,c1,c1,0,0,1,k-2);   // one more floor: the same row of windows again
-        if(lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,alto,lay,l,true);
+        const lay=t.lay,low=t.low;if(low)groundDetail(DET,x,y,dx,dy,low,h,l);t=tall(t);
+        // a picture that is not a house front (a street plaque) on a tall house: the floors above it get the windows of one that is
+        let su=lay?t:null,alto=lay&&stato.C.piani?stato.C.piani(x,y):h;
+        if(!su&&stato.C.alti?.includes(ch)&&stato.C.piani(x,y)>h){const case_=stato.WT[ch].filter(c=>c.lay);if(case_.length){su=case_[hsh(x,y)%case_.length];alto=stato.C.piani(x,y)}}
+        face(grp(t),x,y,dx,dy,0,Math.min(alto,h),3,c0,c1);
+        if(su)for(let k=h;k<alto;k++)face(grp(tall(su)),x,y,dx,dy,k,k+1,3,c1,c1,0,0,1,k-2);   // one more floor: the same row of windows again
+        if(su){stato.primoPiano=lay?0:h;facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,alto,su.lay,l,true);stato.primoPiano=0}
         // cornice
         const cx=x+.5+dx*.5,cz=y+.5+dy*.5,ox=dx*.14,oz=dy*.14,rx=dy*.5,rz=-dx*.5,ec=[.5,.36,.3];
         eave.quad([cx-rx+ox,alto-.1,cz-rz+oz],[cx+rx+ox,alto-.1,cz+rz+oz],[cx+rx+ox,alto+.02,cz+rz+oz],[cx-rx+ox,alto+.02,cz-rz+oz],[[0,0],[1,0],[1,1],[0,1]],[ec,ec,ec,ec]);
