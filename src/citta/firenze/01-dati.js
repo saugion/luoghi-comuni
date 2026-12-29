@@ -6,7 +6,7 @@ import {talk, frase} from '../../motore/03-voci.js';
 import {pick2} from '../palermo/01-dati.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {COLS} from '../../motore/05-logica.js';
-import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
+import {pen, skin, isolati, furnish, miniDoor} from '../piante/01-comune.js';
 
 export let FIWATER;
 let FISKY;
@@ -89,7 +89,7 @@ Object.assign(SP,{cal:mk('cal',2),mac:mk('mac',2),pel:mk('pel',2),ame:mk('ame',2
 Object.assign(BEH,{cal:'k',mac:'i',pel:'w',ame:'i'});
 Object.assign(ST,{cal:{hp:4,sp:1.8,dmg:11,z:0,hs:1.02,ws:.7},mac:{hp:4,sp:1.2,dmg:9,z:0,hs:1,ws:.7},pel:{hp:3,sp:1.7,dmg:5,z:0,hs:1,ws:.6},ame:{hp:2,sp:1.5,dmg:6,z:0,hs:.97,ws:.55}});
 Object.assign(COLS,{cal:[0xff2028d0,0xff30c8f0,0xff7094d8,0xff101018],mac:[0xff2020c0,0xfff0f4f4,0xff30209a,0xffd8d0c8],pel:[0xff1a3a7a,0xff2a5aa0,0xff1a1a1a,0xff3090c8],ame:[0xff1a7af0,0xfff4f4f4,0xff60d0f0,0xffd87a3a],cnt:[0xff60b8e8,0xff2878b8,0xffa0e0f8],mn:[0xff1a7af0,0xffd8e0e8,0xff30a0ff,0xffffffff]});
-CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6},wh:{a:3,b:3,c:3,d:3,w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6,W:.4},full:'wMXNKVUT',noShop:'wMXNKVUT',colCol:0xd8d0c0,day:true,fog:[240,226,204],fogD:34,sunA:.9,
+CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6},wh:{a:3,b:3,c:3,d:3,w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:3.6,W:.4},full:'wMXNKVUT',noShop:'wMXNKVUT',colCol:0xd8d0c0,day:true,fog:[240,226,204],fogD:34,sunA:.9,balconi:0,sunE:.6,sunC:0xfff4e2,luce:{ombra:[.66,.68,.8],sole:[1.14,1.07,.92]},
   fogC:0xecdcc4,fogN:14,fogF:52,bgC:0xa8c8e4,sunI:2.4,hemiI:1.45,expo:.9,wet:0,lay:'na',covSun:()=>.3,facades:'abcd',hazard:'ztl',wz:.3,ammoN:30,drop:.4,w:60,h:58,tr:14,
   build(){const {m,set,rect,street,portico}=pen();
     // ---- Santa Maria Novella, facade south on its square
@@ -116,7 +116,7 @@ CITIES.fi={id:'fi',name:'Firenze',ht:{w:3.4,M:4.6,X:4.6,N:4.2,K:4.2,V:5,U:3.8,T:
     rect(20,49,23,52,'.');rect(6,49,7,52,'.');rect(46,49,47,52,'.');
     // ---- Oltrarno: Via Guicciardini, Palazzo Pitti, Santo Spirito
     street([[21,53],[21,56]],2);rect(11,54,18,55,'q');rect(11,56,18,56,'T');street([[2,55],[57,55]],1);street([[7,53],[7,55]],2);street([[46,53],[46,55]],2);street([[33,53],[33,55]],1);
-    return skin(m,3120,'a','b','c','d')},
+    return isolati(skin(m,3120,'a','b','c','d'),'abcd')},
   signs:[[10,11,['SANTA MARIA','NOVELLA']],[22,10,['PIAZZA','SAN LORENZO']],[20,3,['MERCATO','CENTRALE']],[25,12,['PIAZZA DEL','DUOMO']],[29,27,['VIA DEI','CALZAIUOLI']],[18,26,['PIAZZA DELLA','REPUBBLICA']],[26,34,['PIAZZA DELLA','SIGNORIA']],[48,30,['PIAZZA','SANTA CROCE']],[14,47,['LUNGARNO','']],[24,48,['PONTE','VECCHIO']],[13,54,['PIAZZA','PITTI']],[30,47,['GALLERIA','DEGLI UFFIZI']]],
   graf:[[29,31,['O BISCHERO','']],[16,24,['LA BISTECCA','AL SANGUE!']],[41,30,['FIRENZE AI','FIORENTINI']],[10,35,['BOIA DÉH','']],[45,40,['CALCIO','STORICO']],[36,28,['VERA PELLE?','MAH']],[4,30,['TURISTA','TORNA A CASA']],[33,54,['DIACCIO','MARMATO']]],
   tex(){stato.seed=51;const F=b=>[fiFacade(b,'lampredotto'),fiFacade(b,'bistecche'),fiFacade(b,'portone'),fiFacade(b,'pelle'),fiFacade(b,'gelati'),fiFacade(b,'shut'),fiFacade(b,'portone')];

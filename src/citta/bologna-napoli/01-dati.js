@@ -137,7 +137,7 @@ CITIES={
     lose:(tm,k,t)=>`Ti hanno fermato dopo ${tm}, con ${k} nemici eliminati su ${t}. Ricorda: sotto i portici droni e piccioni non ti colpiscono.`}},
  na:{id:'na',name:'Napoli',furti:["Dottò, so' 2 euro!","Dottò, 'a machina 'a guardo io!","Nu cafè nun me l'offrite?",'Senza pagà? E che maniere!'],
   steal(n){const q=frase(this.furti);talk(q,'w');return n?`«${q}» Ti ha fregato ${n} ${this.txt.ammo.toLowerCase()}`:`«${q}»`},
-  ht:{D:4,C:2.5,X:2.5},full:'DCX',mdl:{D:'church',C:'castle',X:'castle'},vaultH:(x,y)=>x>=19?2.6:1,colCol:0xece4d2,day:true,fog:[196,214,236],fogD:30,sunA:2.35,covSun:(x,y)=>x>=19?.62:.22,wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,W:.4},facades:'nrke',hazard:'vesuvio',
+  ht:{D:4,C:2.5,X:2.5},full:'DCX',mdl:{D:'church',C:'castle',X:'castle'},vaultH:(x,y)=>x>=19?2.6:1,colCol:0xece4d2,day:true,fog:[196,214,236],fogD:30,sunA:2.35,sunE:.92,sunC:0xfff6e4,luce:{ombra:[.62,.68,.9],sole:[1.2,1.1,.92]},covSun:(x,y)=>x>=19?.62:.22,wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,W:.4},facades:'nrke',hazard:'vesuvio',
   build(){const m=blank(),rect=rectOn(m);
     for(const x of[3,6,9,12])rect(x,1,x,11,'.');for(const y of[2,5,8,11])rect(3,y,15,y,'.');   // Quartieri Spagnoli: one-cell alleys
     rect(16,1,18,21,'.');                                                     // Via Toledo

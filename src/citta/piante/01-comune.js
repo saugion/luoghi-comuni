@@ -1,3 +1,4 @@
+import {hsh} from '../../motore/03b-carica-mappa.js';
 import {stato} from '../../stato.js';
 import {rnd} from '../../motore/01-opzioni.js';
 import {blank} from '../bologna-napoli/01-dati.js';
@@ -5,6 +6,9 @@ import {blank} from '../bologna-napoli/01-dati.js';
 // ================= v21: town plans after the real street maps, bigger cities =================
 // All plans are north-up (Roma and Palermo are turned so that the Fori and the Cassaro run west-east).
 export const OPEN=c=>c==='.'||c==='p'||c==='q'||c==='='||c==='B';
+
+// one colour for each building, three cells wide, so that neighbours read as different houses
+export function isolati(m,muri){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(muri.includes(m[y][x]))m[y][x]=muri[(hsh(x/3|0,y/3|0)>>>5)%muri.length];return m}
 
 export function pen(){const m=blank(),set=(x,y,c)=>{if(x>=0&&y>=0&&x<stato.MW&&y<stato.MH)m[y][x]=c},rect=(x0,y0,x1,y1,c='.')=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,c)};
   const along=(pts,r,fn)=>{for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++)for(let i=0;i+1<pts.length;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1],vx=bx-ax,vy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1)));

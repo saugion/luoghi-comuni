@@ -1,11 +1,7 @@
 import {stato} from '../../stato.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
-import {hsh} from '../../motore/03b-carica-mappa.js';
 import {rmTunnel, rmColo} from './01-dati.js';
-import {pen, skin, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
-
-// one colour for each building, three cells wide, so that neighbours read as different houses
-const isolati=m=>{for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if('abcd'.includes(m[y][x]))m[y][x]='abcd'[(hsh(x/3|0,y/3|0)>>>5)%4];return m};
+import {pen, skin, isolati, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
 
 // run once, in the order listed in main.js
 export function avvia(){
@@ -47,7 +43,7 @@ furnish(CITIES.rm,{seed:404,props:{views:[[37.5,8,1.57],[29.3,14.4,.9],[21.5,27,
     rect(50,39,65,52,'q');street([[47,47],[50,47]],2);
     for(let y=39;y<=52;y++)for(let x=50;x<stato.MW;x++)if(rmColo(x,y))m[y][x]='K';set(53,46,'X');   // the Colosseum, its door facing the Fori
     street([[24,52],[65,52]],1);street([[24,45],[24,52]],1);
-    return isolati(skin(m,1212,'a','b','c','d'))},
+    return isolati(skin(m,1212,'a','b','c','d'),'abcd')},
   start:{x:37.5,y:5.5,a:Math.PI/2},menu:{x:29.3,y:14.4,a:.9},exit:{x:53,y:46.5,label:'Colosseo'},
   signs:[[36,7,['VIA','DEL CORSO']],[44,14,['FONTANA','DI TREVI']],[44,7,['PIAZZA','DI SPAGNA']],[19,15,['PIAZZA','NAVONA']],[27,13,['PIAZZA DELLA','ROTONDA']],[34,28,['PIAZZA','VENEZIA']],[18,33,['CORSO VITTORIO','EMANUELE II']],[18,42,['CAMPO','DE’ FIORI']],[14,11,['LUNGOTEVERE','']],[34,5,['PIAZZA','DEL POPOLO']],[46,37,['VIA DEI FORI','IMPERIALI']],[55,26,['VIA','NAZIONALE']]],
   graf:[[28,33,['BUCHE: 3','ROMA: 0']],[24,30,['DAJE','ROMA']],[26,16,['LA CARBONARA','CO LA PANNA?']],[54,7,['ATAC:','FORSE PASSA']],[30,26,['IL 64','NUN PASSA']],[44,23,['AHÓ','GUARDA LÀ']]],

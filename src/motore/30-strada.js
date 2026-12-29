@@ -9,7 +9,8 @@ import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 
 // A city's street: houses that differ from their neighbours, small cobbles, shop signs and whatever hangs on the walls.
 // Everything is plain coloured boxes welded into one mesh per square of the city, plus one for the solid things and one for the signs.
-// Each city describes its own street: {muri, tinte, pavimento(), insegne, fondi, quota, arreda(box,palo,f,insegna,pittura), sfondo()}
+// Each city describes its own street: {muri, piani, tinte, pavimento(), insegne, fondi, quota, arreda(box,palo,f,insegna,pittura), sfondo()}
+// piani lists the floors its buildings may have
 
 const LATO=13,CASA=3;                       // side of a square, and width of a house front, in cells
 export const PIETRA=[.45,.4,.33],FERRO=[.05,.05,.06],LEGNO=[.16,.07,.03],FOGLIE=[.06,.2,.05],COTTO=[.42,.13,.06],VETRO=[.04,.03,.06],LUCE=[1,.62,.22];
@@ -86,6 +87,7 @@ function vesti(stile){
 
 // dresses the street of one city every time its world is built
 export function installa(id,stile){
+  const P=stile.piani;if(P)CITIES[id].piani=(x,y)=>P[(hsh(x/3|0,y/3|0)>>>9)%P.length];
   const costruisci=stato.buildWorld;let fatto=false;
   stato.buildWorld=function(){
     const qui=stato.C.id===id;

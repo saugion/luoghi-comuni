@@ -87,7 +87,7 @@ function facadeDetail(D,RL,RF,x,y,dx,dy,h,lay,l,eave){if(stato.C.det&&lay===stat
         if(sa){fBox(D,x,y,dx,dy,a+.05,a+.065,yt-.68,yt-.31,0,.012,dk);fBox(D,x,y,dx,dy,b-.065,b-.05,yt-.68,yt-.31,0,.012,dk)}}}
     else{for(const r of[12,38])for(const wx of[10,40]){const a=wx/64,b=(wx+14)/64,top=yt-(r-3)/64,bot=yt-(r+21)/64;
         fBox(D,x,y,dx,dy,a-.05,b+.05,top-.035,top,0,.045,st);fBox(D,x,y,dx,dy,a-.05,a-.02,bot,top-.035,0,.025,st);fBox(D,x,y,dx,dy,b+.02,b+.05,bot,top-.035,0,.025,st);
-        if(((h2>>(r+wx+k))&3)!==0){const by=yt-(r+21)/64;fBox(D,x,y,dx,dy,a-.08,b+.08,by-.035,by,0,.16,st,dk);
+        if(stato.C.balconi==null?((h2>>(r+wx+k))&3)!==0:(Math.imul(hsh(x*7+dx+r,y*13+dy+wx+k),0x9e3779b1)>>>29)<stato.C.balconi){const by=yt-(r+21)/64;fBox(D,x,y,dx,dy,a-.08,b+.08,by-.035,by,0,.16,st,dk);
           fQuad(RL,x,y,dx,dy,a-.075,b+.075,by,by+.13,.155,.155,[1,1,1],[[0,0],[3,0],[3,1],[0,1]]);
           fBox(D,x,y,dx,dy,a-.08,b+.08,by+.125,by+.14,.0,.165,mulC([.15,.15,.15],w))}
         else fBox(D,x,y,dx,dy,a-.05,b+.05,bot-.03,bot,0,.06,st)}}}

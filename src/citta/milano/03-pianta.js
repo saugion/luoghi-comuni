@@ -1,6 +1,6 @@
 import {stato} from '../../stato.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
-import {pen, skin, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
+import {pen, skin, isolati, furnish, miniDoor, miniCars} from '../piante/01-comune.js';
 import {snapWalls} from '../bologna/01-pianta.js';
 
 // run once, in the order listed in main.js
@@ -39,7 +39,7 @@ furnish(CITIES.mi,{seed:303,props:{views:[[37,43,0],[36,39,-1.57],[19,31,-1.57],
     set(21,57,'Z');set(21,60,'Z');rect(22,62,31,65,'q');for(const x of[23,25,27,29])set(x,63,'Z');
     street([[5,53],[5,55]],1);street([[20,53],[20,55]],1);street([[30,58],[30,62]],2);street([[21,59],[27,58]],2);
     rect(1,49,64,49);rect(1,50,64,52,'=');rect(1,53,64,53);          // the tram street: two lanes of traffic
-    return skin(m,909,'f','j','v','b')},
+    return isolati(skin(m,909,'f','j','v','b'),'fjvb')},
   start:{x:13.5,y:16.5,a:-2.2},menu:{x:37,y:43.5,a:0},exit:{x:45,y:43.5,label:'Duomo'},
   signs:[[53,20,['VIA','MONTENAPOLEONE']],[32,24,['PIAZZA','DELLA SCALA']],[38,39,['GALLERIA','V. EMANUELE II']],[31,42,['PIAZZA','DEL DUOMO']],[50,34,['CORSO','V. EMANUELE']],[46,16,['VIA','MANZONI']],[20,33,['VIA','DANTE']],[28,39,['PIAZZA','CORDUSIO']],[30,50,['VIA','TORINO']],[64,35,['PIAZZA','SAN BABILA']],[22,12,['PARCO','SEMPIONE']],[1,56,['NAVIGLIO','GRANDE']],[22,61,['COLONNE DI','S. LORENZO']],[10,41,['PIAZZA','S. AMBROGIO']],[52,58,['PORTA','ROMANA']],[47,55,['CORSO DI','PORTA ROMANA']]],
   graf:[[28,54,['MILANO','DA BERE']],[44,54,['FRA, CHE','GUARDI?']],[38,13,['APERITIVO','ALLE 18']],[25,22,['NEBBIA IN','VAL PADANA']],[60,21,['MILANO NON','SI FERMA']],[52,48,['SCIURA','ATTENTA']]],

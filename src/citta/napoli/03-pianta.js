@@ -1,6 +1,6 @@
 import {stato} from '../../stato.js';
 import {CITIES} from '../bologna-napoli/01-dati.js';
-import {pen, skin, furnish, miniDoor} from '../piante/01-comune.js';
+import {pen, skin, isolati, furnish, miniDoor} from '../piante/01-comune.js';
 
 // run once, in the order listed in main.js
 export function avvia(){
@@ -8,6 +8,7 @@ export function avvia(){
 furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.14],[23.5,40,1.57],[28,40,1.2],[20,31,3.14]],w:48,h:50,ht:{D:4,C:2.5,X:2.5,M:3.6},wh:{n:2,r:2,k:2,e:2,D:4,C:2.5,X:2.5,M:3.6,W:.4},full:'DCXM',backs:'D',
   mpos:{church:[7,31],castle:[24,48.5]},seaY:44,
   vaultH:(x,y)=>x>=19&&y>=15&&y<=21?2.6:1,covSun:(x,y)=>x>=19&&y<=21?.62:.22,
+  balconi:4,
   build(){const {m,set,rect,street,portico}=pen();
     for(const x of[3,6,9,12])street([[x,1],[x,19]]);for(const y of[2,5,8,11,14,17])street([[2,y],[15,y]]);   // the grid of the Quartieri Spagnoli
     rect(15,1,17,23);                                               // Via Toledo
@@ -36,7 +37,7 @@ furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.1
     for(let y=18;y<=43;y++)for(let x=34;x<=47;x++)if(x>=34+(y<26?26-y:0))set(x,y,'W');                              // the harbour, Molo Beverello
     rect(30,30,42,31,'.');                                                                                          // the Molo San Vincenzo
     rect(20,47,28,49,'C');rect(23,44,25,46,'.');set(23,47,'X');                                                     // Castel dell'Ovo at the end of the causeway
-    return skin(m,777,'n','r','k','e')},
+    return isolati(skin(m,777,'n','r','k','e'),'nrke')},
   start:{x:6.5,y:2.5,a:Math.PI/2},menu:{x:18.5,y:31.5,a:Math.PI},exit:{x:23.5,y:47,label:"Castel dell'Ovo"},
   signs:[[18,6,['VIA','TOLEDO']],[4,0,['QUARTIERI','SPAGNOLI']],[21,2,['SPACCA','NAPOLI']],[14,27,['PIAZZA DEL','PLEBISCITO']],[20,16,['GALLERIA','UMBERTO I']],[30,13,['PIAZZA','MUNICIPIO']],[4,22,['VIA','CHIAIA']],[18,3,['PIAZZA','DEL GESÙ']],[39,3,['IL DUOMO','SAN GENNARO']],[26,37,['SANTA','LUCIA']],[16,41,['VIA','PARTENOPE']]],
   graf:[[18,11,['FORZA','NAPOLI']],[7,6,['D10S','10']],[18,27,['IL CASCO?','NUN SERVE']],[20,40,['VEDI NAPOLI','E POI FUJE']],[30,20,['PARCHEGGIO','IN 3ª FILA']],[10,13,['O VESUVIO','RUTTA']]],

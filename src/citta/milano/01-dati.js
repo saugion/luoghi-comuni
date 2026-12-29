@@ -86,7 +86,7 @@ Object.assign(DRAW,{
 Object.assign(SP,{z:mk('z',2),i:mk('i',2),mo:mk('mo'),ct:mk('ct',3),pt:mk('pt'),rs:mk('rs'),cb:mk('cb'),bn:mk('bn',2),cr:mk('cr')});
 Object.assign(BEH,{z:'w',i:'i'});
 Object.assign(ST,{z:{hp:3,sp:2.6,dmg:6,z:0,hs:.95,ws:.6},i:{hp:3,sp:1.7,dmg:8,z:0,hs:1,ws:.6}});
-CITIES.mi={id:'mi',name:'Milano',ht:{M:5,X:5},full:'MX',mdl:{M:'duomo',X:'duomo'},vaultH:(x,y)=>((x>=10&&x<=12&&y<=12)||(y>=7&&y<=8&&x<=16))?2.8:1,colCol:0xe4dccc,day:true,fog:[200,206,212],fogD:26,sunA:2.6,fogC:0xc6ccd4,fogN:7,fogF:40,bgC:0xb4c0cc,sunI:2.3,hemiI:1.75,
+CITIES.mi={id:'mi',name:'Milano',ht:{M:5,X:5},full:'MX',mdl:{M:'duomo',X:'duomo'},vaultH:(x,y)=>((x>=10&&x<=12&&y<=12)||(y>=7&&y<=8&&x<=16))?2.8:1,colCol:0xe4dccc,day:true,fog:[200,206,212],fogD:26,sunA:2.6,sunE:.42,sunC:0xe8eef6,luce:{ombra:[.74,.78,.86],sole:[.96,.98,1.02]},fogC:0xc6ccd4,fogN:6,fogF:38,bgC:0xb4c0cc,sunI:1.5,hemiI:2,
   covSun:(x,y)=>((x>=10&&x<=12&&y<=12)||(y>=7&&y<=8&&x<=16))?.66:.25,wh:{f:3,j:3,v:3,b:3,M:5,X:5},facades:'fjvb',hazard:'traffico',tramRow:25,tramSoft:true,
   lanes:[{y:23.5,dir:1},{y:24.5,dir:-1}],ammoN:30,drop:.45,
   build(){const m=blank(),rect=rectOn(m);
