@@ -51,6 +51,10 @@ Gli originali stanno in `modelli-originali/`, che non va sul sito.
 Dopo aver aggiunto o rigenerato un modello, mettilo in chiaro in `models/` (le voci: aggiungile a
 `modelli-originali/voci.json`) e lancia `sh strumenti/comprimi.sh`. La decodifica è in `src/motore/03c-modelli.js`.
 
+Il numero di città non si scrive a mano: i meta tag di `src/pagina/inizio.html` usano `{{CITTA}}`, riempito
+dalla build con l'elenco di `src/arcade/percorso.js`. L'immagine di anteprima del link (`anteprima-<numero>.jpg`,
+sfondo in `sculta/anteprima/`) si rifà con `sh strumenti/anteprima.sh`; la build si ferma se manca.
+
 Le immagini delle figurine (`figurine/`) sono foto dei modelli: dopo averne aggiunta una a
 `src/figurine/elenco.js`, lancia `sh strumenti/figurine.sh` (con `--tutte` le rifà tutte).
 
