@@ -28,7 +28,7 @@ export function avvia(){
 const css=document.createElement('style');css.textContent=`#start .card{display:flex;flex-direction:column;align-items:center;gap:8px}
 #start h1{font-size:clamp(30px,9vw,56px);margin:0}
 #start .sub{margin:0;font-size:15px}#start .nota{font-size:13px;margin-top:6px}#start .nota a{color:#ffe3b0}
-#cartina{position:relative;flex:none;aspect-ratio:${QUADRO.w}/${QUADRO.h};width:min(100%,max(300px,(100dvh - 190px)*${(QUADRO.w/QUADRO.h).toFixed(3)}))}
+#cartina{position:relative;flex:none;aspect-ratio:${QUADRO.w}/${QUADRO.h};width:min(100%,max(300px,(100dvh - 240px)*${(QUADRO.w/QUADRO.h).toFixed(3)}))}
 #cartina svg{display:block;width:100%;height:100%}
 #cartina .terra{fill:#7a4a34;stroke:#e3a43c;stroke-width:1.5;stroke-linejoin:round}
 #cartina .filo{stroke:#fbeedd;stroke-width:1.5;opacity:.7}

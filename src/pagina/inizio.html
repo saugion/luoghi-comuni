@@ -132,11 +132,12 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
   <div class="card">
     <h1>Luoghi Comuni</h1>
     <p class="sub">L'Italia è impazzita: liberala.</p>
+    <p class="sub ironia">Un gioco goliardico e ironico. Prende in giro i luoghi comuni di tutte le città d'Italia, nessuna esclusa, e non va preso sul serio.</p>
     <div id="cartina"></div>
     <div class="modi"><button type="button" id="arcadeBtn">Arcade</button></div>
     <p class="sub nota">Arcade: tutte le città di fila. Sulla cartina: una città alla volta.</p>
     <div class="opts" id="opts1"></div>
-    <p class="sub nota"><a href="classic.html">Versione classica in pixel</a></p>
+    <p class="sub nota"><a href="classic.html">Versione classica in pixel</a> · <button type="button" class="apriPrivacy">Privacy</button></p>
     <div class="keys">
       <div><b>Al coperto</b> (portici di Bologna, Galleria Umberto e colonnato del Plebiscito a Napoli, Galleria Vittorio Emanuele a Milano) droni, piccioni, gabbiani e lapilli non ti colpiscono. Monopattini, scooter, parcheggiatori e maranza ti vengono a prendere ovunque, e a Milano attento al traffico.</div>
       <div><b>Telefono</b>: joystick in basso a sinistra per camminare, scorri il dito in qualsiasi altro punto per guardarti intorno, anche in su e in giù, tasto rosso per sparare, SALTA per un saltello, SPECIALE quando la barra è piena. <b>Computer</b>: WASD o frecce, mouse o Q/E per girare, Spazio o clic per sparare, Maiusc per saltare, F per l’arma speciale.</div>
@@ -149,6 +150,25 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
   <button type="button" id="chiudiScheda" aria-label="Chiudi e torna alla cartina">&#10005;</button>
   <div id="cities"></div>
   <div class="sotto"><div class="liv" data-liv="scheda"></div><button type="button" id="gioca">Gioca</button></div>
+</dialog>
+
+<dialog id="privacy" aria-labelledby="privacyT">
+  <div class="testo">
+    <h2 id="privacyT">Privacy</h2>
+    <p>Il gioco non ha pubblicità né strumenti per seguirti, e non ti chiede email o telefono.</p>
+    <h3>Se giochi senza nickname</h3>
+    <p>Impostazioni, figurine e viaggio Arcade restano nel tuo telefono o computer. In classifica non finisce niente di tuo.</p>
+    <h3>Se scegli un nickname</h3>
+    <p>Nel database della classifica (Supabase, a Francoforte) salviamo il nickname, la data di iscrizione e i tuoi record: punti, città, livello, tempo, nemici stesi, salute rimasta, tappe dell'Arcade, giorno della sfida e data.</p>
+    <p>Del codice di recupero salviamo solo un'impronta, da cui non si legge il codice. Nickname e codice restano anche nel tuo telefono.</p>
+    <p><b>Nickname, posizione, punti e tempi sono pubblici</b>: li vede chiunque apra la classifica. Meglio non usare nome e cognome.</p>
+    <h3>Servizi esterni</h3>
+    <p>Il sito sta su Vercel, i caratteri arrivano da Google Fonts e la classifica da Supabase, che viene contattata all'apertura del gioco anche senza nickname. Come ogni sito, ricevono il tuo indirizzo IP e il tipo di browser e possono tenerli nei loro registri.</p>
+    <p>Cartoline e figurine partono solo se le mandi tu, con l'app che scegli.</p>
+    <h3>Cancellare i dati</h3>
+    <p>I record restano finché non chiedi di toglierli: scrivi a <b id="contatto">[contatto da aggiungere]</b> indicando il tuo nickname. I dati nel telefono si cancellano dalle impostazioni del browser.</p>
+  </div>
+  <button type="button" id="chiudiPrivacy">Chiudi</button>
 </dialog>
 
 <div class="screen hide" id="arcade">

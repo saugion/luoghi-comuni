@@ -6,6 +6,7 @@ import {secondi} from './21-cartolina.js';
 import {puntiCombo} from './25-combo.js';
 import {SCHEDE, nomeCitta} from '../menu/schede.js';
 import {PERCORSO} from '../arcade/percorso.js';
+import {apriPrivacy} from '../menu/privacy.js';
 
 // ================= nickname and leaderboard =================
 // The player is a secret code made by the server and kept in this browser; the same code brings the name back on another phone.
@@ -58,7 +59,7 @@ function chiediNome(poi){
     catch(e){nota.textContent=spiega(e);ok.disabled=false}});
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!ok.disabled)ok.click()});
   const altro=crea('div',null,'cl-riga');altro.append(tasto('Ho già un codice',()=>chiediCodice(poi),'cl-link'),tasto(poi?'Gioca senza classifica':'Chiudi',()=>{if(poi)saltato=true;chiudi();poi?.()},'cl-link'));
-  apri(crea('h2','Chi sei?'),l,ok,nota,altro)}
+  apri(crea('h2','Chi sei?'),l,ok,nota,altro,tasto('Cosa salviamo di te: privacy',apriPrivacy,'cl-link'))}
 
 function chiediCodice(poi){
   const nota=crea('p','','cl-nota');nota.setAttribute('role','status');
