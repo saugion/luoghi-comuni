@@ -24,6 +24,10 @@ export function contorno(world,terra){const c=stato.C.contorno;if(!c)return;
   const passo=(a,n)=>a<-VICINO||a>=n+VICINO?FUORI-VICINO:4;
   for(let z=-FUORI;z<H+VICINO;z+=z<-VICINO?FUORI-VICINO:4)for(let x=-FUORI;x<W+VICINO;x+=x<-VICINO?FUORI-VICINO:4){
     const x1=x+passo(x,W),z1=z+passo(z,H);if(x>=-VICINO&&x<W+VICINO&&z>=-VICINO&&z<H+VICINO)continue;lastra(x,z,x1,z1)}
-  if(acqua.p.length)world.add(acqua.mesh(c.acqua()));
-  if(prato.p.length)world.add(prato.mesh(c.sponde.prato()));
+  // on a slope the ground follows the street, but a river with its far bank lies level
+  const posa=(gb,mat)=>{if(!gb.p.length)return;const m=gb.mesh(mat);
+    if(c.sponde&&stato.C.rilievo){const f=c.sponde.fermo();m.geometry.setAttribute('aPiede',new THREE.Float32BufferAttribute(Array.from({length:gb.p.length/3},()=>[...f,1]).flat(),3));m.frustumCulled=false}
+    world.add(m)};
+  if(acqua.p.length)posa(acqua,c.acqua());
+  if(prato.p.length)posa(prato,c.sponde.prato());
   c.sponde?.arreda(world)}

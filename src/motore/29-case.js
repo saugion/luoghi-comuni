@@ -88,7 +88,9 @@ function segna(o,zoccolo){const g=o.geometry;
     P.forEach((q,k)=>q.fromBufferAttribute(pos,v[k]).applyMatrix4(o.matrixWorld));
     if(Math.max(A.y,B.y,C.y)<.05)continue;                      // paving follows the slope
     N.subVectors(C,B).cross(D.subVectors(A,B)).normalize();
-    const x=(A.x+B.x+C.x)/3,z=(A.z+B.z+C.z)/3,p=diChi(x-N.x*.15,z-N.z*.15)||diChi(x,z);
+    const x=(A.x+B.x+C.x)/3,z=(A.z+B.z+C.z)/3;
+    if(cell(Math.floor(x-N.x*.15),Math.floor(z-N.z*.15))==='W')continue;   // a river parapet follows the street, even next to a house
+    const p=diChi(x-N.x*.15,z-N.z*.15)||diChi(x,z);
     if(!p)continue;for(const i of v)a.set([p[0],p[1],1],i*3);
     const giu=P.filter(q=>q.y<AL_SUOLO);if(giu.length===2&&Math.abs(N.y)<.3)zoccolo.muro(giu[0],giu[1],N,p,o.material.alphaTest>0)}
   o.geometry=g.clone();o.geometry.setAttribute('aPiede',new THREE.BufferAttribute(a,3))}
