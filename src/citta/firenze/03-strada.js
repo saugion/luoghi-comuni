@@ -14,19 +14,13 @@ const FONDI=['#3a2412','#5a1410','#4a1830','#5a3a10','#14385c','#2c1a10','#12382
 // the wide wooden eave on its rafters that shades every Florentine street
 function gronda(box,alto){for(let i=0;i<5;i++)box(i*.2+.07,i*.2+.12,alto-.1,alto+.02,0,.3,LEGNO);box(0,1,alto+.02,alto+.07,-.4,.33,LEGNO);coppi(box,alto+.07,.38)}
 
-// a medieval tower house rising above its neighbours
-function torre(box,alto){const cima=alto+2.6;
-  box(-.15,1.15,alto,cima,-.95,-.03,TORRE);
-  for(const v of[alto+.55,alto+1.55])for(const u of[.12,.66]){box(u-.02,u+.22,v,v+.5,-.03,-.005,PIETRA);box(u,u+.2,v,v+.46,-.02,.005,VETRO);box(u+.04,u+.16,v+.46,v+.53,-.02,.005,VETRO)}
-  box(-.22,1.22,cima,cima+.1,-1.02,.08,PIETRA);coppi(box,cima+.1,.14)}
-
 // a coat of arms in stone, with the red lily on its shield
 function stemma(box){box(.38,.62,1.62,1.96,0,.04,PIETRA);box(.43,.57,1.62,1.68,0,.05,PIETRA);box(.41,.59,1.69,1.91,.04,.055,BIANCO);
   box(.488,.512,1.72,1.89,.055,.065,ROSSO);box(.445,.555,1.76,1.8,.055,.065,ROSSO);box(.455,.475,1.8,1.86,.055,.065,ROSSO);box(.525,.545,1.8,1.86,.055,.065,ROSSO)}
 
 function arreda(box,palo,f,insegna,pittura){const {cella,n,h,alto}=f;
   corpo(box,f,INTONACI[n%INTONACI.length]);
-  if(n%9===2){if(cella===1)torre(box,alto)}else gronda(box,alto);
+  if(n%9===2){if(cella===1)casatorre(box,alto,TORRE)}else gronda(box,alto);
   finestre(alto,w=>{if((h>>>((w.piano*2+w.i)*3+w.j*2))%19===0)gerani(box,pittura,f,w,false)});
   if(h%7===2)stemma(box);else if(h%8===3)lanterna(box);
   if(cella===1&&n%3!==2){box(.49,.51,1.465,1.48,0,.45,LEGNO);insegna(f,n%INSEGNE.length)}}

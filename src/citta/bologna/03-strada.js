@@ -1,12 +1,13 @@
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
-import {stesiAllaFinestra} from '../arredo.js';
+import {stesiAllaFinestra, casatorre} from '../arredo.js';
 import {installa, PIETRA, FERRO, LEGNO, COTTO, VETRO, LUCE} from '../../motore/30-strada.js';
 
 // Bologna's street: ochre and red plasters, porticoes with curtains and lanterns, small cobbles, street lamps.
 
 const TINTE=[[1,1,1],[1.14,1.04,.8],[.86,.8,.82],[1.1,.92,.86],[1.2,1.14,.96],[.95,.86,.72]];
 const INTONACI=[[.42,.13,.08],[.56,.33,.09],[.5,.2,.14],[.66,.47,.22],[.38,.1,.07],[.6,.27,.1]];
+const MATTONE=[.34,.1,.06];
 const TENDE=[[.55,.05,.04],[.72,.3,.04],[.1,.26,.14],[.62,.52,.34]];
 const INSEGNE=['OSTERIA','FORNO','SFOGLIA','BAR SPORT','DROGHERIA','CARTOLERIA','SALUMI','GELATI'];
 
@@ -18,7 +19,8 @@ function lampione(box,u){const b=(a,z,v0,v1,d0,d1,col)=>box(u+a,u+z,v0,v1,d0,d1,
 // one front: what stands above it, at its windows, and at its foot
 function arreda(box,palo,f,insegna,pittura,capo){const {portico,cella,n,h}=f;
   // rooflines: some houses have one more low floor, under its own eave
-  const sopra=[0,.55,.95,0,.35][n%5],muro=INTONACI[n%INTONACI.length];
+  const sopra=[0,.55,.95,0,.35][n%5],torre=n%11===4,muro=INTONACI[n%INTONACI.length];
+  if(torre){if(cella===1)casatorre(box,3+sopra,MATTONE)}
   if(sopra){box(0,1,3,3+sopra,-.45,.03,muro);box(0,1,3,3.045,0,.08,PIETRA);
     if(sopra>.5)for(const u of[.24,.68]){box(u-.02,u+.14,3.14,3.14+sopra*.5,.02,.045,PIETRA);box(u,u+.12,3.16,3.12+sopra*.5,.03,.05,h&1?VETRO:LUCE)}
     box(0,1,3+sopra,3+sopra+.05,-.5,.16,LEGNO);box(0,1,3+sopra+.05,3+sopra+.11,-.5,.1,COTTO)}

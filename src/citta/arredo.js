@@ -2,7 +2,7 @@ import * as THREE from '../../three/three.module.min.js';
 import {texOf, hex, speck} from '../motore/01-opzioni.js';
 import {hsh} from '../motore/03b-carica-mappa.js';
 import {cell} from '../motore/04-stato-audio-input.js';
-import {FERRO, COTTO, LUCE, PIETRA} from '../motore/30-strada.js';
+import {FERRO, COTTO, LUCE, PIETRA, VETRO} from '../motore/30-strada.js';
 
 // Pieces of street dressing that more than one city uses.
 
@@ -15,6 +15,12 @@ export function gerani(box,pittura,f,{u,b,basso},rosa){box(u,b,basso-.06,basso,.
 
 // a row of roof tiles sticking out, at height v and depth d
 export function coppi(box,v,d){box(0,1,v,v+.045,-.5,d-.03,COTTO);for(let i=0;i<8;i++)box(i/8+.02,i/8+.1,v+.02,v+.075,-.2,d,COTTO)}
+
+// a medieval tower house rising above its neighbours
+export function casatorre(box,alto,muro){const cima=alto+2.6;
+  box(-.15,1.15,alto,cima,-.95,-.03,muro);
+  for(const v of[alto+.55,alto+1.55])for(const u of[.12,.66]){box(u-.02,u+.22,v,v+.5,-.03,-.005,PIETRA);box(u,u+.2,v,v+.46,-.02,.005,VETRO);box(u+.04,u+.16,v+.46,v+.53,-.02,.005,VETRO)}
+  box(-.22,1.22,cima,cima+.1,-1.02,.08,PIETRA);coppi(box,cima+.1,.14)}
 
 // a street shrine: the Madonnella, with its little lamp, between the two windows
 export function madonnella(box){const CIELO=[.04,.09,.3];
