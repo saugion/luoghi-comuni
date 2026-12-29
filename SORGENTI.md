@@ -14,6 +14,7 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
   i testi e le icone della scheda di ogni città.
 - `src/figurine/`: l'album. Elenco delle figurine, raccolta salvata nel browser, schermata e invio agli amici.
 - `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
+- `src/menu/`: la schermata iniziale (`inizio.js`), la cartina, le schede delle città, la condivisione del gioco e la privacy.
 - `src/sfida/`: la Sfida del giorno. Le regole e il giro dei giorni sono in `regole.js`; `?prova=<sigla città>` prova
   una regola fuori dal suo giorno (non sul sito pubblico, e il punteggio non si salva).
 - `supabase/`: le tabelle e le funzioni delle classifiche.

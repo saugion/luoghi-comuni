@@ -130,21 +130,49 @@ body.noflash #lowhp.on{animation:none;opacity:.7}
 <script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('hide')},30000)</script>
 <div class="screen" id="start">
   <div class="card">
+    <div class="testa"><button type="button" data-pannello="come">? Come si gioca</button><button type="button" data-pannello="impostazioni">⚙ Impostazioni</button></div>
     <h1>Luoghi Comuni</h1>
-    <p class="sub">L'Italia è impazzita: liberala.</p>
-    <p class="sub ironia">Un gioco goliardico e ironico. Prende in giro i luoghi comuni di tutte le città d'Italia, nessuna esclusa, e non va preso sul serio.</p>
-    <div id="cartina"></div>
-    <div class="modi"><button type="button" id="arcadeBtn">Arcade</button></div>
-    <p class="sub nota">Arcade: tutte le città di fila. Sulla cartina: una città alla volta.</p>
-    <div class="opts" id="opts1"></div>
-    <p class="sub nota"><a href="classic.html">Versione classica in pixel</a> · <button type="button" class="apriPrivacy">Privacy</button></p>
+    <p class="sub">L'Italia è impazzita: spara ai luoghi comuni e liberala.</p>
+    <p class="invito">▼ Tocca una città e gioca ▼</p>
+    <div class="mappa"><div id="cartina"></div></div>
+    <div id="sfidaPosto"></div>
+    <div class="modi"><button type="button" id="arcadeBtn">Arcade<small>tutte di fila</small></button><button type="button" id="classificaBtn" hidden>Classifica<small>chi è il migliore</small></button></div>
+    <button type="button" id="condividiBtn">↗ Manda il gioco a un amico</button>
+    <p class="ironia">Un gioco goliardico e ironico. Prende in giro i luoghi comuni di tutte le città d'Italia, nessuna esclusa, e non va preso sul serio. <button type="button" class="apriPrivacy">Privacy</button></p>
+  </div>
+</div>
+
+<dialog id="come" class="pannello" aria-labelledby="comeT">
+  <div class="testo">
+    <h2 id="comeT">Come si gioca</h2>
+    <p>Sulla cartina giochi una città alla volta. In Arcade le attraversi tutte di fila.</p>
     <div class="keys">
       <div><b>Al coperto</b> (portici di Bologna, Galleria Umberto e colonnato del Plebiscito a Napoli, Galleria Vittorio Emanuele a Milano) droni, piccioni, gabbiani e lapilli non ti colpiscono. Monopattini, scooter, parcheggiatori e maranza ti vengono a prendere ovunque, e a Milano attento al traffico.</div>
       <div><b>Telefono</b>: joystick in basso a sinistra per camminare, scorri il dito in qualsiasi altro punto per guardarti intorno, anche in su e in giù, tasto rosso per sparare, SALTA per un saltello, SPECIALE quando la barra è piena. <b>Computer</b>: WASD o frecce, mouse o Q/E per girare, Spazio o clic per sparare, Maiusc per saltare, F per l’arma speciale.</div>
       <div><b>Combo e specialità</b>: più nemici stendi di fila, più punti fai e più in fretta si riempie la barra. Piena, scatena l’arma della città: vale un colpo, poi si ricarica.</div>
     </div>
   </div>
-</div>
+  <form method="dialog"><button>Chiudi</button></form>
+</dialog>
+
+<dialog id="impostazioni" class="pannello" aria-labelledby="impostazioniT">
+  <div class="testo">
+    <h2 id="impostazioniT">Impostazioni</h2>
+    <div class="opts" id="opts1"></div>
+    <p><a href="classic.html">Versione classica in pixel</a></p>
+  </div>
+  <form method="dialog"><button>Chiudi</button></form>
+</dialog>
+
+<dialog id="condividi" class="pannello" aria-labelledby="condividiT">
+  <div class="testo">
+    <h2 id="condividiT">Manda il gioco</h2>
+    <p id="condividiNota" role="status"></p>
+    <p id="condividiTesto" class="messaggio"></p>
+    <p><a id="condividiWa" class="wa" target="_blank" rel="noopener">Mandalo su WhatsApp</a></p>
+  </div>
+  <form method="dialog"><button>Chiudi</button></form>
+</dialog>
 
 <dialog id="scheda">
   <button type="button" id="chiudiScheda" aria-label="Chiudi e torna alla cartina">&#10005;</button>

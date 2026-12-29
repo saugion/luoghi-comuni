@@ -119,13 +119,13 @@ export function mostraClassifica(quale='generale',livello=LV.n){
   const filtro=crea('div',null,'cl-schede cl-giorni');filtro.append(...quando);
   sc.addEventListener('change',carica);sl.addEventListener('change',carica);
   const schede=crea('div',null,'cl-schede'),sel=crea('div',null,'cl-riga');schede.append(...tasti);sel.append(sc,sl);
-  apri(crea('h2','Classifica'),schede,filtro,sel,nota,lista,tasto('Chiudi',chiudi));carica()}
+  apri(crea('h2','Classifica'),schede,filtro,sel,nota,lista,riga,tasto('Chiudi',chiudi));carica()}
 
 function aggiornaRiga(){
   riga.replaceChildren();
   if(io)riga.append(crea('span',`Giochi come ${io.nickname}`),tasto('Il mio codice',()=>mostraCodice(),'cl-link'),tasto('Cambia giocatore',()=>chiediNome(),'cl-link'));
   else riga.append(tasto('Scegli il nickname',()=>chiediNome(),'cl-link'));
-  riga.append(tasto('Classifica',()=>mostraClassifica()))}
+}
 
 // ---------- the arcade journey ----------
 // null without a nickname
@@ -155,7 +155,7 @@ const css=document.createElement('style');css.textContent=`#cl{z-index:40;backgr
 .cl-codice{font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#ffd23a;user-select:all;-webkit-user-select:all}
 .cl-riga{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;align-items:center}
 button.cl-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0;box-shadow:none;color:#ffe3b0;text-decoration:underline;padding:6px 4px;min-height:44px}
-#cl-io{margin:0 auto 12px;font-size:14px;color:#f3dcc4}#cl-io>button:not(.cl-link){font-size:16px;padding:8px 18px;min-height:44px}
+#cl-io{font-size:14px;color:#f3dcc4}
 .cl-schede{display:flex;gap:6px;width:100%}
 #cl button.cl-scheda{flex:1;min-width:0;min-height:44px;padding:8px 2px;font:800 14px Rubik,system-ui,sans-serif;border:2px solid #e8a83a;border-radius:10px;background:none;box-shadow:none;color:#ffe3b0}
 #cl button.cl-scheda[aria-pressed=true]{background:#e8a83a;color:#2a1020}
@@ -172,16 +172,19 @@ button.cl-link{font:600 14px Rubik,system-ui,sans-serif;background:none;border:0
 @media(orientation:landscape) and (max-height:620px){#end.vinto #cl-fine{grid-column:2}}`;
 document.head.appendChild(css);
 dlg=crea('div',null,'screen hide');dlg.id='cl';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');corpo=crea('div',null,'card');dlg.appendChild(corpo);document.body.appendChild(dlg);
-riga=crea('div',null,'cl-riga');riga.id='cl-io';riga.hidden=true;$('opts1').before(riga);aggiornaRiga();
+riga=crea('div',null,'cl-riga');riga.id='cl-io';aggiornaRiga();
+// the board and the nickname show up only where the leaderboard can be reached
+const mostraTasto=si=>$('classificaBtn').hidden=!si;
+$('classificaBtn').addEventListener('click',()=>mostraClassifica());
 fine=crea('div');fine.id='cl-fine';fine.hidden=true;fine.setAttribute('role','status');$('endS').parentNode.appendChild(fine);
-classificaRaggiungibile().then(si=>riga.hidden=!si);
+classificaRaggiungibile().then(mostraTasto);
 
 // the first game starts after the nickname; with no leaderboard reachable it just starts
 {const start0=stato.start;let attesa=false;stato.start=async id=>{
   if(io||saltato)return start0(id);
   if(attesa)return;initAudio();attesa=true;const si=await classificaRaggiungibile();attesa=false;
   if(!si)return start0(id);
-  riga.hidden=false;chiediNome(()=>start0(id))}}
+  mostraTasto(true);chiediNome(()=>start0(id))}}
 {const f=stato.onFinish;stato.onFinish=win=>{f(win);ritorno=++turno;fine.hidden=true;fine.replaceChildren();
   if(!win||!io||stato.sfida?.prova)return;
   const partita={p_codice:io.codice,p_secondi:secondi(),p_nemici:stato.kills,p_salute:Math.max(0,Math.round(P.hp)),p_combo:puntiCombo()};

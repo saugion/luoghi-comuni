@@ -25,10 +25,7 @@ function cartina(){
 
 // run once, in the order listed in main.js
 export function avvia(){
-const css=document.createElement('style');css.textContent=`#start .card{display:flex;flex-direction:column;align-items:center;gap:8px}
-#start h1{font-size:clamp(30px,9vw,56px);margin:0}
-#start .sub{margin:0;font-size:15px}#start .nota{font-size:13px;margin-top:6px}#start .nota a{color:#ffe3b0}
-#cartina{position:relative;flex:none;aspect-ratio:${QUADRO.w}/${QUADRO.h};width:min(100%,max(300px,(100dvh - 240px)*${(QUADRO.w/QUADRO.h).toFixed(3)}))}
+const css=document.createElement('style');css.textContent=`#cartina{position:relative;flex:none;aspect-ratio:${QUADRO.w}/${QUADRO.h};width:max(270px,min(100cqw,100cqh*${(QUADRO.w/QUADRO.h).toFixed(3)}))}
 #cartina svg{display:block;width:100%;height:100%}
 #cartina .terra{fill:#7a4a34;stroke:#e3a43c;stroke-width:1.5;stroke-linejoin:round}
 #cartina .filo{stroke:#fbeedd;stroke-width:1.5;opacity:.7}
@@ -38,11 +35,6 @@ const css=document.createElement('style');css.textContent=`#start .card{display:
 @media(max-width:380px){#cartina button{font-size:12px;padding:3px 7px;min-height:30px}}
 @media(max-width:340px){#cartina button{font-size:11px;padding:2px 5px;min-height:28px}}
 #cartina button:active{transform:translate(-50%,calc(-50% + 2px));box-shadow:0 1px 0 #0008}
-.modi{display:flex;gap:8px;width:100%;max-width:520px}
-.modi>button{flex:1;margin:0;padding:6px 4px;font-size:15px;line-height:1.15;min-height:56px}
-.modi #arcadeBtn{order:1}.modi #sfidaBtn{order:2;flex:1.5}.modi #albumBtn{order:3}
-@media(orientation:landscape) and (max-height:620px){#start .card{max-width:860px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-content:start}
-#start h1{font-size:36px}#start .card>*{grid-column:2;justify-self:center}#start #cartina{grid-column:1;grid-row:1/span 12;align-self:start;width:calc((100dvh - 40px)*${(QUADRO.w/QUADRO.h).toFixed(3)});min-width:300px}}
 #scheda{width:min(100%,560px);height:100%;max-width:100%;max-height:100%;margin:auto;padding:0 12px;border:0;background:#170c12;color:var(--ink)}
 #scheda[open]{display:flex;flex-direction:column}
 #scheda::backdrop{background:#170c12ee}

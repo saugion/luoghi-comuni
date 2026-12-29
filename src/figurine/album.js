@@ -63,7 +63,7 @@ function annuncia(f){
 function conta(){
   for(const n of foes)if(n.dead&&!contati.has(n)){contati.add(n);const f=abbattuto(stato.C.id,n.k);if(f)annuncia(f)}}
 
-function aggiornaMenu(){tastoMenu.textContent=`Album ${quante()}/${FIGURE.length}`}
+function aggiornaMenu(){tastoMenu.replaceChildren('Album',crea('small',null,`${quante()}/${FIGURE.length} figurine`))}
 
 function fineCitta(haVinto){
   conta();

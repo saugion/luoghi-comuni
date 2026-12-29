@@ -1,5 +1,5 @@
 // Sending a sticker to a friend: a picture of it, plus the gift link for the rare ones.
-const SITO='https://luoghi-comuni.vercel.app/';
+export const SITO='https://luoghi-comuni.vercel.app/';
 const COLORI={rara:'#4aa8e8',leggendaria:'#e8b020'};
 
 // inside the Claude app the page has no address of its own
