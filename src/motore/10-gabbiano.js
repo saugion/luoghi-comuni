@@ -13,11 +13,11 @@ function gabbiano(drone){const g=new THREE.Group(),DS={side:THREE.DoubleSide};
     yellow=flatC(0xf2a900),red=flatC(0xd01008),pink=flatC(0xd97a7a),eye=flatC(0xf4d830),brow=flatC(0x1c222c);
   const ball=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=mesh(sphG(r,22,16),m,x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o};
   ball(.15,white,-.02,0,0,1.75,.9,.85);ball(.13,white,.1,-.01,0,1.05,1.05,.95);          // body and full chest
-  ball(.08,white,.19,.09,0,.95,1.35,.9);ball(.092,white,.24,.19,0,1.12,.95,.95);          // neck and big flat head
-  const bk=mesh(geo('gbk',()=>new THREE.CylinderGeometry(.022,.052,.19,10)),yellow,.385,.155,0);bk.rotation.z=-Math.PI/2-.3;g.add(bk);
-  ball(.027,yellow,.475,.117,0,1,1.4,.95);ball(.027,red,.43,.108,0,1.4,.9,1.25);           // hooked tip and red spot
-  for(const s of[-1,1]){ball(.026,eye,.305,.215,s*.064);ball(.014,black,.325,.216,s*.074);
-    const br=mesh(geo('gbr',()=>new THREE.BoxGeometry(.085,.022,.028)),brow,.315,.252,s*.058);br.rotation.z=-.3;br.rotation.y=s*.35;g.add(br)}
+  ball(.08,white,.19,.09,0,.95,1.35,.9);ball(.125,white,.25,.22,0,1.08,1,1);              // neck and a caricature of a head
+  const bk=mesh(geo('gbk',()=>new THREE.CylinderGeometry(.036,.084,.24,12)),yellow,.45,.162,0);bk.rotation.z=-Math.PI/2-.28;g.add(bk);
+  ball(.046,yellow,.565,.108,0,1,1.45,.95);ball(.042,red,.49,.102,0,1.4,.85,1.15);         // hooked tip and red spot
+  for(const s of[-1,1]){ball(.058,wht,.335,.265,s*.066,.8,1.05,1);ball(.034,eye,.374,.262,s*.072,.7,1,1);ball(.019,black,.394,.26,s*.075);
+    const br=mesh(geo('gbr',()=>new THREE.BoxGeometry(.15,.038,.042)),brow,.375,.325,s*.064);br.rotation.z=-.22;br.rotation.x=s*-.42;br.rotation.y=s*.4;g.add(br)}
   const flat=(key,pts,m,s,y=0)=>{const gm=geo(key+s,()=>{const sh=new THREE.Shape();pts.forEach(([x,z],i)=>sh[i?'lineTo':'moveTo'](key[0]==='g'&&key[1]==='w'?x*1.25:x,z*s));const e=new THREE.ShapeGeometry(sh);e.rotateX(Math.PI/2);return e});return mesh(gm,m,0,y,0)};
   const wings=[];for(const s of[-1,1]){const w=new THREE.Group();w.position.set(0,.06,s*.1);
     const tilt=new THREE.Group();tilt.rotation.z=.85;w.add(tilt);                            // leading edge up, so the wing shows from the front

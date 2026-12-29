@@ -54,19 +54,24 @@ def centurione():
 
 # ---------------- cinghiale: bristly boar that charges out of the bins. Faces +x.
 def cinghiale():
-  F=M('fur',(0.34,0.27,0.2),0.95); DK=M('furdk',(0.12,0.09,0.07),0.95); SN=M('snout',(0.62,0.42,0.38),0.6); TU=M('tusk',(0.96,0.93,0.84),0.35)
+  F=M('fur',(0.36,0.25,0.16),0.95); DK=M('furdk',(0.13,0.08,0.06),0.95); SN=M('snout',(0.86,0.46,0.42),0.5); TU=M('tusk',(0.99,0.96,0.85),0.3)
   P=[COMMON]
   P.append(f'_torso = loft([ell(-0.42,0.12,0.13), ell(-0.34,0.2,0.2), ell(-0.1,0.24,0.25), ell(0.15,0.25,0.28), ell(0.32,0.2,0.24), ell(0.42,0.12,0.15)], segs=28) | rot(0,90,0) | move(0,0,0.5) | {F}')
-  P.append(f'_mane = [cone(0.035,0.0,0.12, segs=8) | rot(0,-25+i*3,0) | move(-0.3+i*0.05,0,0.73+0.06*sin(pi*i/13)) for i in range(14)] | {DK}')
-  P.append(f'_head = loft([ell(0.0,0.15,0.17), ell(0.12,0.12,0.13), ell(0.24,0.07,0.09), ell(0.3,0.055,0.065)], segs=24) | rot(0,105,0) | move(0.4,0,0.53) | {F}')
-  P.append(f'_disc = cyl(0.062,0.03, axis=x, segs=24, at=(0.69,0,0.452)) | {SN}')
-  P.append(f'_nost = [cyl(0.012,0.01, axis=x, segs=10, at=(0.705,s*0.022,0.455)) for s in [-1,1]] | {M("nostril",(0.15,0.05,0.05),0.6)}')
-  P.append(f'_tusks = [tube([(0.6,s*0.055,0.43),(0.66,s*0.085,0.46),(0.67,s*0.08,0.53)], r=0.013) for s in [-1,1]] | {TU}')
-  P.append(f'_eyes = [sphere(0.022, segs=12, at=(0.52,s*0.085,0.6)) for s in [-1,1]] | {M("eye",(1,0.15,0.05),0.2)}')
-  P.append(f'_brows = [box(0.05,0.05,0.015) | rot(s*25,0,0) | move(0.53,s*0.085,0.635) for s in [-1,1]] | {DK}')
-  P.append(f'_ears = [cone(0.05,0.0,0.12, segs=8) | rot(s*-30,-30,0) | move(0.42,s*0.11,0.7) for s in [-1,1]] | {DK}')
+  P.append(f'_mane = [cone(0.055,0.0,0.19, segs=8) | rot(0,-35+i*4,0) | move(-0.3+i*0.055,0,0.72+0.08*sin(pi*i/11)) for i in range(12)] | {DK}')
+  # a caricature head: big, with a huge snout, curled tusks and furious eyes
+  P.append(f'_head = sphere(0.23, segs=26) | scale(1.0,1.02,0.98) | move(0.47,0,0.59) | {F}')
+  P.append(f'_muzzle = loft([ell(0.0,0.12,0.135), ell(0.12,0.09,0.1), ell(0.19,0.085,0.095)], segs=22) | rot(0,100,0) | move(0.62,0,0.52) | {F}')
+  P.append(f'_disc = cyl(0.105,0.05, axis=x, segs=24, at=(0.815,0,0.486)) | {SN}')
+  P.append(f'_nost = [sphere(0.027, segs=10) | scale(0.4,0.8,1.3) | move(0.842,s*0.04,0.49) for s in [-1,1]] | {M("nostril",(0.18,0.05,0.05),0.6)}')
+  P.append(f'_tusks = [tube([(0.69,s*0.09,0.43),(0.8,s*0.155,0.45),(0.82,s*0.165,0.54),(0.77,s*0.155,0.61)], r=0.027) for s in [-1,1]] | {TU}')
+  P.append(f'_eyew = [sphere(0.066, segs=16) | scale(0.7,1,1.05) | move(0.66,s*0.092,0.67) for s in [-1,1]] | {M("eyew",(0.97,0.95,0.9),0.35)}')
+  P.append(f'_eyes = [sphere(0.03, segs=12) | scale(0.6,1,1) | move(0.708,s*0.082,0.662) for s in [-1,1]] | {M("eye",(1,0.08,0.02),0.2,0.0)}')
+  P.append(f'_pupils = [sphere(0.013, segs=8, at=(0.73,s*0.078,0.66)) for s in [-1,1]] | {M("pupil",(0.05,0.02,0.02),0.3)}')
+  P.append(f'_brows = [tube([(0.71,s*0.015,0.71),(0.705,s*0.09,0.755),(0.65,s*0.17,0.775)], r=0.027) for s in [-1,1]] | {DK}')
+  P.append(f'_ears = [cone(0.085,0.0,0.2, segs=10) | rot(s*-38,-15,0) | move(0.4,s*0.17,0.75) for s in [-1,1]] | {DK}')
+  P.append(f'_inner = [cone(0.045,0.0,0.13, segs=8) | rot(s*-38,-15,0) | move(0.44,s*0.175,0.76) for s in [-1,1]] | {SN}')
   P.append(f'_belly = sphere(0.2, segs=24) | scale(1.6,1.0,0.6) | move(0,0,0.36) | {M("belly",(0.5,0.42,0.34),0.95)}')
-  P.append('body = _torso | add(_belly) | add(_mane) | add(_head) | add(_disc) | add(_nost) | add(_tusks) | add(_eyes) | add(_brows) | add(_ears)')
+  P.append('body = _torso | add(_belly) | add(_mane) | add(_head) | add(_disc) | add(_nost) | add(_tusks) | add(_eyes) | add(_brows) | add(_ears) | add(_inner) | add(_muzzle) | add(_eyew) | add(_pupils)')
   P.append(f'tail = tube([(-0.42,0,0.55),(-0.5,0,0.5),(-0.52,0,0.4)], r=0.015) | {DK} | add(sphere(0.03, segs=10, at=(-0.52,0,0.38)) | {DK}) | pivot((-0.42,0,0.55))')
   for n,x,s in [('leg_fl',0.25,1),('leg_fr',0.25,-1),('leg_bl',-0.25,1),('leg_br',-0.25,-1)]:
     P.append(f'''{n} = cone(0.04,0.075,0.36, z0=0.05) | move({x},{s}*0.13,0) | {F} | add(cone(0.045,0.04,0.07) | move({x+0.01},{s}*0.13,0) | {M("hoof",(0.06,0.05,0.05),0.4)}) | pivot(({x},{s}*0.13,0.42))''')

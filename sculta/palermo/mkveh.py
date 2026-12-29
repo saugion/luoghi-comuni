@@ -1,26 +1,24 @@
 # Palermo vehicles and animals for Portici 2026 (Sculta): motorino (sidewalk invader), cane (stray dog), ape (Piaggio Ape), uno (old Fiat Uno)
-import os
+import os,sys
 D=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,D+'/..')
+from personaggi import seated_head, ball_cap, cap_hair, quiff, shades, ball, HZ
+from personaggi import M as body_M
 def M(n,c,r=0.5,m=0.0): return f'mat("{n}", color=({c[0]},{c[1]},{c[2]}), roughness={r}, metallic={m})'
 COMMON='''def ell(z, a, b, dx=0) = (z, [(a*cos(2*pi*i/28)+dx, b*sin(2*pi*i/28)) for i in range(28)])
 '''
 TY=M('tyre',(0.05,0.05,0.05),0.8); RIM=M('rim',(0.75,0.76,0.78),0.25,0.9); CH=M('chrome',(0.8,0.8,0.82),0.2,0.9); BK=M('trim',(0.06,0.06,0.07),0.6)
 HL=M('headl',(1,0.97,0.85),0.1); TL=M('taill',(0.8,0.05,0.05),0.2); GL=M('glass',(0.08,0.1,0.13),0.05,0.3)
 
-def rider(x,y,z,skin,top,pants,hair,lean=8,name='r',legs_fwd=True,cap=None):
+def rider(x,y,z,skin,top,pants,hair,lean=8,name='r',legs_fwd=True):
   S=M('skin'+name,skin,0.6); T=M('top'+name,top,0.6); Pn=M('pants'+name,pants,0.8); H=M('hair'+name,hair,0.9)
   p=[]
   p.append(f'loft([ell(0.0,0.11,0.15), ell(0.25,0.11,0.16), ell(0.42,0.1,0.17), ell(0.5,0.07,0.13)], segs=24) | rot(0,{lean},0) | move({x},{y},{z}) | {T}')
-  p.append(f'sphere(0.1, segs=24) | scale(1,0.9,1.1) | move({x+0.07},{y},{z+0.66}) | {S}')
-  p.append(f'sphere(0.104, segs=24) | scale(1,0.92,0.75) | move({x+0.055},{y},{z+0.7}) | {H}')
-  p.append(f'sphere(0.024, segs=10) | scale(1.4,0.9,1) | move({x+0.17},{y},{z+0.65}) | {S}')
-  p.append(f'cyl(0.04,0.08, at=({x+0.05},{y},{z+0.53})) | {S}')
-  if cap: p.append(f'sphere(0.106, segs=20) | scale(1,0.92,0.55) | move({x+0.06},{y},{z+0.74}) | {M("cap"+name,cap,0.7)} | add(box(0.12,0.14,0.012, at=({x+0.17},{y},{z+0.74})) | {M("cap"+name,cap,0.7)})')
   for s in [-1,1]:
-    p.append(f'tube([({x},{y+s*0.08},{z+0.02}),({x+0.28},{y+s*0.1},{z+0.02}),({x+0.33},{y+s*0.1},{z-0.32})], r=0.055) | {Pn}')
+    p.append(f'tube([({x},{y+s*0.08},{z+0.02}),({x+0.28},{y+s*0.1},{z+0.02}),({x+0.33},{y+s*0.1},{z-0.32})], r=0.068) | {Pn}')
     p.append(f'box(0.2,0.09,0.07, at=({x+0.38},{y+s*0.1},{z-0.36})) | bevel(all,0.025,segs=1) | {M("snk"+name,(0.95,0.95,0.95),0.5)}')
-    p.append(f'tube([({x+0.02},{y+s*0.15},{z+0.42}),({x+0.18},{y+s*0.2},{z+0.2}),({x+0.42},{y+s*0.2},{z+0.32})], r=0.04) | {T}')
-    p.append(f'sphere(0.04, segs=12, at=({x+0.45},{y+s*0.2},{z+0.33})) | {S}')
+    p.append(f'tube([({x+0.02},{y+s*0.15},{z+0.42}),({x+0.18},{y+s*0.2},{z+0.2}),({x+0.42},{y+s*0.2},{z+0.32})], r=0.05) | {T}')
+    p.append(f'sphere(0.056, segs=12, at=({x+0.45},{y+s*0.2},{z+0.33})) | {S}')
   return p
 
 # ---------------- motorino: a big-wheel scooter, three kids on board, zero helmets. Faces +x. Wheels: wheel_f, wheel_b
@@ -47,14 +45,19 @@ def motorino():
   L.append(f'body = {parts}')
   # three riders: driver in a tracksuit, mate behind, the little brother standing on the floor in front
   r1=rider(-0.2,0,0.64,(0.82,0.62,0.48),(0.1,0.1,0.12),(0.1,0.1,0.12),(0.06,0.05,0.04),name='a')
-  r2=rider(-0.48,0,0.66,(0.86,0.66,0.52),(0.85,0.15,0.2),(0.2,0.25,0.4),(0.25,0.15,0.08),lean=-5,name='b',cap=(0.95,0.95,0.95))
+  r2=rider(-0.48,0,0.66,(0.86,0.66,0.52),(0.85,0.15,0.2),(0.2,0.25,0.4),(0.25,0.15,0.08),lean=-5,name='b')
   L.append('rider_a = '+' | add('.join(r1)+')'*(len(r1)-1))
   L.append('rider_b = '+' | add('.join(r2)+')'*(len(r2)-1))
   kid=[f'loft([ell(0.0,0.08,0.11), ell(0.3,0.08,0.12), ell(0.4,0.06,0.1)], segs=20) | move(0.2,0,0.6) | {M("topk",(0.95,0.75,0.1),0.6)}',
-       f'sphere(0.085, segs=20) | move(0.23,0,1.08) | {M("skink",(0.86,0.66,0.52),0.6)}',f'sphere(0.088, segs=20) | scale(1,0.95,0.7) | move(0.22,0,1.12) | {M("hairk",(0.1,0.07,0.05),0.9)}',
        f'cyl(0.045,0.33, at=(0.2,-0.05,0.29)) | {M("pantsk",(0.3,0.3,0.32),0.8)}',f'cyl(0.045,0.33, at=(0.2,0.05,0.29)) | {M("pantsk",(0.3,0.3,0.32),0.8)}',
        f'tube([(0.22,-0.1,0.95),(0.42,-0.15,1.0),(0.47,-0.25,1.03)], r=0.03) | {M("topk",(0.95,0.75,0.1),0.6)}',f'tube([(0.22,0.1,0.95),(0.42,0.15,1.0),(0.47,0.25,1.03)], r=0.03) | {M("topk",(0.95,0.75,0.1),0.6)}']
   L.append('rider_c = '+' | add('.join(kid)+')'*(len(kid)-1))
+  def driver(h): cap_hair(h,(0.06,0.05,0.04),0.4,(0.95,1.02,0.74)); quiff(h,(0.06,0.05,0.04),0.4); shades(h)
+  def mate(h): ball_cap(h,(0.95,0.95,0.95))
+  def kid_head(h): cap_hair(h,(0.1,0.07,0.05),0.5,(0.95,1.05,0.8))
+  L+=seated_head('head_a',(0.82,0.62,0.48),(0.06,0.05,0.04),'smug',(-0.11,0,1.35),0.78,driver)
+  L+=seated_head('head_b',(0.86,0.66,0.52),(0.25,0.15,0.08),'angry',(-0.43,0,1.37),0.78,mate)
+  L+=seated_head('head_c',(0.86,0.66,0.52),(0.1,0.07,0.05),'happy',(0.24,0,1.13),0.68,kid_head)
   for n,x in [('wheel_f',0.56),('wheel_b',-0.4)]:
     L.append(f'{n} = cyl(0.2,0.09, axis=y, segs=28, at=({x},0,0.2)) | {TY} | add(cyl(0.13,0.095, axis=y, segs=20, at=({x},0,0.2)) | {RIM}) | add([box(0.03,0.1,0.24) | rot(0,a,0) | move({x},0,0.2) for a in [0,60,120]] | {RIM}) | pivot(({x},0,0.2))')
   return '\n'.join(L)+'\n'

@@ -192,3 +192,14 @@ def brim_hat(p,col,ribbon,brim=0.33,crown=0.175,height=0.11,z=0.17):
   p.add(f'cyl({brim},0.022, segs=24, at=({x},0,{HZ+z:.3f}))',H)
   p.add(f'cyl({crown},{height}, segs=24, at=({x},0,{HZ+z+height/2:.3f}))',H)
   p.add(f'cyl({crown+0.004},0.034, segs=24, at=({x},0,{HZ+z+0.028:.3f}))',M("ribbon",ribbon,0.6))
+
+# ---------------- heads for people sitting on something (vehicles) ----------------
+def seated_head(name,skin,hair,mood,at,k,wear=None):
+  """Sculta lines for a head of size k with its centre at `at`; wear(part) adds hair, cap, glasses."""
+  p=Part(); head(p,skin,hair,mood)
+  if wear: wear(p)
+  return p.code(f'_{name}0')+[f'{name} = _{name}0 | move(0,0,{-HZ}) | scale{V((k,k,k))} | move{V(at)}']
+
+def ball_cap(p,col):
+  p.add(f'sphere(0.232, segs=24, rings=14) | scale(1,1,0.95) | move(-0.015,0,{HZ+0.06}) | cut(box(0.6,0.6,0.3, at=(0,0,{HZ-0.01})))',M("cap",col,0.7))
+  peak(p,col,0.34,0.14,-9)
