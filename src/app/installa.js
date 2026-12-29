@@ -1,7 +1,6 @@
-// Installing the game. A phone is asked once: Android at the end of the first game, when Chrome is ready to install,
-// iPhone at the first visit. Who says no still finds the button on the home screen.
-// Chrome hands out its install window (`beforeinstallprompt`) only after a tap and some seconds on the page,
-// and iPhones never do: until then, or there, the same dialog says where to tap in the browser.
+// Installing the game. A phone is asked once, at the end of the first game; who says no still finds the button on the
+// home screen. Chrome hands out its install window (`beforeinstallprompt`) only after a tap and some seconds on the
+// page, and iPhones never do: until then, or there, the same dialog says where to tap in the browser.
 import {$} from '../motore/00-base.js';
 import {stato} from '../stato.js';
 import {crea, tasto, scrivi as etichetta, riquadro} from './riquadro.js';
@@ -36,12 +35,6 @@ function dopoLaPartita(){
   stato.onFinish=vinta=>{finita(vinta);
     setTimeout(()=>{if(!leggi()&&!dlg.open&&!$('end').classList.contains('hide'))chiedi()},2500)}}
 
-// after the loading screen, so the question is not covered by it
-function dopoIlCaricamento(fn){
-  const boot=$('boot');
-  if(!boot||boot.classList.contains('hide'))return fn();
-  new MutationObserver((_,o)=>{if(boot.classList.contains('hide')){o.disconnect();fn()}}).observe(boot,{attributes:true})}
-
 export function avvia(){
   if(!location.protocol.startsWith('http'))return;
   if(aperta()){scrivi('si');return}
@@ -58,6 +51,4 @@ export function avvia(){
     // the window is here: a dialog already showing the steps goes back to the one-tap button
     if(dlg.open&&si.hidden){dlg.close();chiedi()}});
   addEventListener('appinstalled',installata);
-  if(!iphone)return dopoLaPartita();
-  // a gift or challenge link has its own screen to show first
-  if(!leggi()&&!location.search)dopoIlCaricamento(chiedi)}
+  dopoLaPartita()}
