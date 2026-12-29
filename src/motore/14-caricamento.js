@@ -7,7 +7,7 @@ import {preloadGLB} from '../citta/venezia/02-3d.js';
 
 // ================= loading: the menu comes first, each city brings only its own models =================
 export const CGLB={bo:['petronio','neptune','pigeon','scooter','drone','bici'],
-  na:['church','castle','vespa','rdrone','drone','parking','cornetto'],
+  na:['church','castle','vespa','rdrone','drone','parking','cornetto','tifoso','tifosa'],
   mi:['duomo','suv','taxi','lambo','panda','maranza','impr','modella','pigeon','borsa'],
   rm:['trevi','colosseo','arco','taxirm','panda','suv','centurione','cinghiale','biglietto'],
   pa:['teatro','pnuova','pfelice','pretoria','qcanti','ape','taxi','panda','suv','mafioso','picciotto','motorino','cane'],

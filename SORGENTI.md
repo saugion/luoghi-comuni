@@ -50,4 +50,5 @@ Le immagini delle figurine (`figurine/`) sono foto dei modelli: dopo averne aggi
 `src/figurine/elenco.js`, lancia `sh strumenti/figurine.sh` (con `--tutte` le rifà tutte).
 
 `sculta/` contiene i modelli 3D e le voci, con i loro generatori.
+`src/motore/32-contorno.js` stende suolo (o fiume) oltre il bordo della mappa per le città che hanno `contorno`.
 La vecchia catena di modifiche è nella storia di questo ramo (commit 76fd568).

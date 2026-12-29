@@ -117,7 +117,7 @@ CITIES.cb={id:'cb',name:'Campobasso',ht:{w:2.6,M:4.4,X:3.4},wh:{a:3.2,b:3.2,c:3.
       water:[cbFacade('#c8947a','portone')],
       plaque:l=>texOf(64,128,g=>{const t=cbFacade('#e0cc9c','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f8f4ea';g.fillRect(6,41,52,l[1]?19:12);g.strokeStyle='#5a3a1a';g.strokeRect(7.5,42.5,49,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?47+i*7.5:47,s.length>9?4.6:5.6,'#2a1a14','900'))}),
       graffiti:l=>texOf(64,128,g=>{const t=cbFacade('#d8c098','portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#ece4d0';g.fillRect(0,67,64,57);speck(g,0,67,64,57,400,['#0002','#fff3']);g.save();g.translate(32,94);g.rotate(-.07);l.forEach((s,i)=>{if(!s)return;const z=s.length>12?5:s.length>9?6:s.length>6?8:11,y=(i-(l.length-1)/2)*13;txt(g,s,0,y,z,'#111','900');txt(g,s,-.8,y-1,z,i?'#c81a20':'#1a5a2a','900')});g.restore()})}},
-  arch:()=>stato.ARCH[0],floors:[cbFloor('#b0a490','#776c58',5),cbFloor('#c4baa4','#88806e',3),cbFloor('#b8a888','#80705a',4),cbFloor('#b0a490','#776c58',4)],outFloor:0,vault:VAULT,sky:CBSKY,
+  arch:()=>stato.ARCH[0],floors:[cbFloor('#b0a490','#776c58',5),cbFloor('#c4baa4','#88806e',3),cbFloor('#b8a888','#80705a',4),cbFloor('#b0a490','#776c58',4)],outFloor:0,vault:VAULT,sky:CBSKY,contorno:{},
   start:{x:28.5,y:58.5,a:-Math.PI/2},menu:{x:28.5,y:47.5,a:-Math.PI/2},exit:{x:26.5,y:7.5,label:'Castello'},
   npcs:[],lights:[],shot:'cvt',bolt:'nta',hpS:'ccv',amS:'sck',icon:'im',band:['#1a5a2a','#f4ecd8','#1a5a2a'],noCorpse:'',
   mus:{bpm:112,bass:[38,45,38,45,43,38,45,38],arp:[[62,66,69,74],[62,66,69,74],[67,71,74,79],[69,73,76,81],[62,69,74,78],[67,71,74,79],[69,73,76,81],[62,66,69,74]]},

@@ -47,13 +47,17 @@ function cercaPiede(x,y){const r=piano(x+.5,y+.5);if(r)return scelte().inMezzo?[
   return portici.length?portici.reduce((a,b)=>quota(...b)>quota(...a)?b:a):soglia([x,y,x+1,y+1])}
 
 // ---- the stone base: wherever a building reaches the ground, a plinth goes down from its level foot to the street
+const SOTTO=.15;
 const PILA=10/64;     // how much of each end of an arch picture is the pillar: the rest is the opening
 function basi(){const tinta={muro:0x9a989c,pilastro:stato.C.colCol||0xd8d4cc,filo:0x6a6870,...scelte().zoccolo},pos=[],nor=[],col=[],piedi=[],k=new THREE.Color();
   // the top stays with the house, the bottom follows the street; a darker ledge marks the level line
   const quadro=(a,b,n,p,y,sotto,su,sporge,c)=>{if((b.x-a.x)*n.z<(b.z-a.z)*n.x)[a,b]=[b,a];
     const u=[a.x+n.x*sporge,a.z+n.z*sporge],v=[b.x+n.x*sporge,b.z+n.z*sporge];k.set(c);
     for(const [[x,z],alto]of[[u,0],[v,0],[v,1],[u,0],[v,1],[u,1]]){pos.push(x,alto?y[1]:y[0],z);nor.push(n.x,0,n.z);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],alto?su:sotto)}};
-  const lato=(a,b,n,p,pietra)=>{quadro(a,b,n,p,[0,0],0,1,.008,pietra);quadro(a,b,n,p,[-.035,.012],1,1,.018,tinta.filo)};
+  // the top of the ledge: without it, looking down you see into the house between the ledge and the wall
+  const tappo=(a,b,n,p,y,sporge,c)=>{k.set(c);for(const [q,d]of[[a,0],[b,0],[b,1],[a,0],[b,1],[a,1]]){pos.push(q.x+n.x*sporge*d,y,q.z+n.z*sporge*d);nor.push(0,1,0);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],1)}};
+  // the stone goes a little under the road, which curves where the stone's own bottom edge runs straight
+  const lato=(a,b,n,p,pietra)=>{quadro(a,b,n,p,[-SOTTO,0],0,1,.008,pietra);quadro(a,b,n,p,[-.035,.012],1,1,.018,tinta.filo);tappo(a,b,n,p,.012,.018,tinta.filo)};
   return{ // the bottom edge a-b of a wall of the house at p, facing n
     muro(a,b,n,p,arco){if(!arco)return lato(a,b,n,p,tinta.muro);const t=new THREE.Vector3(),q=new THREE.Vector3();
       for(const [da,al]of[[0,PILA],[1-PILA,1]])lato(t.lerpVectors(a,b,da),q.lerpVectors(a,b,al),n,p,tinta.pilastro)},

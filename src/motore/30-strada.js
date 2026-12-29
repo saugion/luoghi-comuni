@@ -4,7 +4,7 @@ import {stato} from '../stato.js';
 import {texOf} from './01-opzioni.js';
 import {hsh} from './03b-carica-mappa.js';
 import {cell, N4, lmAt} from './04-stato-audio-input.js';
-import {WORLD, GB, fBox, fCuneo, warm} from './06-render-base.js';
+import {WORLD, GB, fBox, fCuneo, fRetro, warm} from './06-render-base.js';
 import {hitScan} from './12-collisioni.js';
 import {CITIES} from '../citta/bologna-napoli/01-dati.js';
 
@@ -91,7 +91,7 @@ function vesti(stile){
       Q=(s,h)=>traverso?P(p,h,s):P(s,h,p);
     bucato.quad(Q(a,v0),Q(b,v0),Q(b,v1),Q(a,v1),[[s0,t0],[s1,t0],[s1,t1],[s0,t1]],[c,c,c,c])};
   for(const f of fronti(stile.muri)){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());
-    const su=g=>{const box=(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);box.cuneo=(...a)=>fCuneo(g,f.x,f.y,f.dx,f.dy,...a);return box};stile.arreda(su(b),su(pali),f,insegna,pittura,capo);
+    const su=g=>{const box=(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);box.cuneo=(...a)=>fCuneo(g,f.x,f.y,f.dx,f.dy,...a);box.retro=(...a)=>fRetro(g,f.x,f.y,f.dx,f.dy,...a);return box};stile.arreda(su(b),su(pali),f,insegna,pittura,capo);
     if(stato.C.rilievo)appendi([b,pali,segni,fiori,bucato],f)}
   const tinta=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
   // whatever is already bright (lit panes, lanterns) shines by itself
