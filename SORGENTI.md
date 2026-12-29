@@ -1,63 +1,38 @@
-# Sorgenti di Luoghi Comuni
+# Luoghi Comuni sources
 
-Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versione di lavoro.
+The `main` branch is the public site. The `sorgenti` branch holds the sources of the working version.
 
-`index.html` è generato da `src/`: non modificarlo a mano.
+`index.html` is generated from `src/`: do not edit it by hand.
 
     sh strumenti/costruisci.sh
 
-## Com'è fatto
+**Adding a street or a city?** Read [CITY-GUIDE.md](CITY-GUIDE.md).
 
-- `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
-- `src/speciali/`: l'arma speciale di ogni città e gli oggetti che lancia. La combo è in `src/motore/25-combo.js`.
-- `src/menu/`: il menu della partita libera. `cartina.js` è la cartina dell'Italia con tutte le città, `schede.js`
-  i testi e le icone della scheda di ogni città.
-- `src/figurine/`: l'album. Elenco delle figurine, raccolta salvata nel browser, schermata e invio agli amici.
-- `src/arcade/`: la modalità Arcade (mappa, percorso, viaggio salvato nel browser).
-- `src/menu/`: la schermata iniziale (`inizio.js`), la cartina, le schede delle città, la condivisione del gioco e la privacy.
-- `src/sfida/`: la Sfida del giorno. Le regole e il giro dei giorni sono in `regole.js`; `?prova=<sigla città>` prova
-  una regola fuori dal suo giorno (non sul sito pubblico, e il punteggio non si salva).
-- `supabase/`: le tabelle e le funzioni delle classifiche.
-- `src/citta/<nome>/`: dati, grafica 3D e pianta di ogni città.
-- `src/main.js`: l'elenco dei moduli. L'ordine conta: ogni parte si appoggia a quelle sopra.
-- `src/stato.js`: le cose che più moduli cambiano durante il gioco (`stato.qualcosa`).
-- Ogni modulo fa il suo lavoro iniziale in `avvia()`. `prepara()` pubblica le funzioni che altri moduli sostituiscono.
+## Layout
 
-`src/motore/26-blocchi.js` disegna in un colpo solo muri e strade di ogni quadrato di città.
-Una città in salita dà solo le sue altezze, `rilievo` nei suoi dati: le regole delle salite sono uguali per tutte e
-stanno in testa a `src/motore/28-rilievo.js` (strada, case, portici, monumenti, personaggi, visuale).
+- `src/motore/`: the game engine, numbered in start-up order.
+- `src/speciali/`: the special weapon of each city and what it throws. The combo is in `src/motore/25-combo.js`.
+- `src/figurine/`: the sticker album. List of stickers, the collection saved in the browser, screen and sharing.
+- `src/arcade/`: Arcade mode (map, route, the journey saved in the browser).
+- `src/menu/`: start screen, city cards, the map of Italy, privacy note, sharing.
+- `src/sfida/`: the daily challenge.
+- `src/app/`: installing the game and playing offline (with `sw.js`).
+- `supabase/`: tables and functions of the leaderboards.
+- `src/citta/<name>/`: data, 3D graphics and plan of each city.
+- `src/main.js`: the list of modules. Order matters: each part builds on the ones above it.
+- `src/stato.js`: what several modules change during the game (`stato.something`).
+- Each module does its start-up work in `avvia()`. `prepara()` publishes the functions that other modules replace.
 
-Per provare sul telefono aggiungi all'indirizzo `?fps` (contatore di fotogrammi) o `?blocchi=0` (senza blocchi).
+## Models and voices
 
-Una città nuova: una cartella in `src/citta/`, poi i suoi moduli in `src/main.js`
-(prima di `motore/16-difficolta.js`, come le ultime aggiunte). Per il menu: la sua scheda in `src/menu/schede.js`,
-il posto del nome sulla cartina in `src/menu/cartina.js` e le coordinate in `src/arcade/percorso.js`.
-Per metterla nel viaggio Arcade aggiungila a `src/arcade/percorso.js` e aggiorna il massimo di tappe in `supabase/arcade.sql`.
+The game downloads the compressed models in `models/` and only the voices of the city (`models/voci-<city>.json`).
+The originals are in `modelli-originali/`, which does not go to the site.
+After adding or regenerating a model, put it uncompressed in `models/` (voices: add them to
+`modelli-originali/voci.json`) and run `sh strumenti/comprimi.sh`. Decoding is in `src/motore/03c-modelli.js`.
 
-## App installabile
+The sticker pictures (`figurine/`) are photos of the models: after adding one to `src/figurine/elenco.js`,
+run `sh strumenti/figurine.sh` (`--tutte` remakes them all).
 
-`manifest.webmanifest`, `sw.js` e le icone di `icone/` (i PNG sono `icona.svg` esportata a 192 e 512 pixel)
-permettono di installare il gioco sul telefono. `sw.js` chiede sempre prima alla rete, quindi l'app
-installata si aggiorna come il sito; la copia salvata serve solo senza connessione.
-
-I moduli stanno in `src/app/`: la registrazione di `sw.js`, la domanda e il tasto per installare, il tasto «Scarica
-le città». L'elenco dei file da scaricare è `offline.json`, riscritto a ogni build da `strumenti/offline.mjs`.
-I punteggi fatti senza rete restano nel browser (`src/motore/24-classifica.js`) e partono appena torna.
-
-## Modelli e voci
-
-Il gioco scarica i modelli compressi di `models/` e le voci della sola città (`models/voci-<città>.json`).
-Gli originali stanno in `modelli-originali/`, che non va sul sito.
-Dopo aver aggiunto o rigenerato un modello, mettilo in chiaro in `models/` (le voci: aggiungile a
-`modelli-originali/voci.json`) e lancia `sh strumenti/comprimi.sh`. La decodifica è in `src/motore/03c-modelli.js`.
-
-Il numero di città non si scrive a mano: i meta tag di `src/pagina/inizio.html` usano `{{CITTA}}`, riempito
-dalla build con l'elenco di `src/arcade/percorso.js`. L'immagine di anteprima del link (`anteprima-<numero>.jpg`,
-sfondo in `sculta/anteprima/`) si rifà con `sh strumenti/anteprima.sh`; la build si ferma se manca.
-
-Le immagini delle figurine (`figurine/`) sono foto dei modelli: dopo averne aggiunta una a
-`src/figurine/elenco.js`, lancia `sh strumenti/figurine.sh` (con `--tutte` le rifà tutte).
-
-`sculta/` contiene i modelli 3D e le voci, con i loro generatori.
-`src/motore/32-contorno.js` stende suolo (o fiume) oltre il bordo della mappa per le città che hanno `contorno`.
-La vecchia catena di modifiche è nella storia di questo ramo (commit 76fd568).
+`sculta/` holds the 3D models and the voices, with their generators.
+`src/motore/32-contorno.js` lays ground (or a river) beyond the edge of the map for the cities that have `contorno`.
+The old chain of patches is in the history of this branch (commit 76fd568).
