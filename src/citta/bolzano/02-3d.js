@@ -97,7 +97,7 @@ export function buildBolzano3d(){const list=[],put=m=>{m.updateMatrix();list.pus
 // run once, in the order listed in main.js
 export function avvia(){
 CGLB.bz=['tirolese','dirndl','contadino','sciatore','tubista','speck'];
-{const W=MODELS.w,uomo=(n,h)=>()=>fromGLB(n,W,h,true);Object.assign(MODELS,{tl:uomo('tirolese',1.1),di:uomo('dirndl',1),co:uomo('contadino',1.08)})}
+{const W=MODELS.w,uomo=(n,h)=>()=>fromGLB(n,W,h,true);Object.assign(MODELS,{tl:uomo('tirolese',1.1),di:uomo('dirndl',1.26),co:uomo('contadino',1.22)})}
 const C=CITIES.bz;C.vl=GRIDA;C.mkShot=mkShot;C.mkBolt=mkBolt;
 // ---- props: firs under the snow, the Neptune of Piazza Erbe, Walther on his pedestal, the market stalls
 Object.assign(PROPS,{

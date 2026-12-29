@@ -161,7 +161,7 @@ export function avvia(){
 // ---------- Bari: models, pickups, burrata, rolling pins, the orecchiette boards and the city in 3D ----------
 CGLB.ba=['signora','pescatore','parente','postofisso'];
 {const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
-  Object.assign(MODELS,{si:man('signora',.98),pp:man('pescatore',1.04),pa:man('parente',1.05)})}
+  Object.assign(MODELS,{si:man('signora',1.22),pp:man('pescatore',1.04),pa:man('parente',1.05)})}
 CITIES.ba.vl=BASAY;
 Object.assign(WAKE,{si:()=>{snd(320,.09,'square',.07);snd(280,.1,'square',.06,0,.12);const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)},pp:()=>{noise(.18,.12,900,100);baCry('pp')},pa:()=>{[523,659,784].forEach((f,i)=>snd(f,.12,'triangle',.08,0,i*.1));baCry('pa')}});
 // Checco's lines are spoken too, whenever a permanent job is picked up

@@ -125,7 +125,7 @@ export function avvia(){
 // ---------- Firenze: models, pickups, cantucci, cleavers, the ZTL cameras and the city in 3D ----------
 CGLB.fi=['calciante','macellaio','pellettiere','studentessa','lucchetto','neptune','turista','turista2'];
 {const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
-  Object.assign(MODELS,{cal:man('calciante',1.05),mac:man('macellaio',1.02),pel:man('pellettiere',1),ame:man('studentessa',.99)})}
+  Object.assign(MODELS,{cal:man('calciante',1.05),mac:man('macellaio',1.2),pel:man('pellettiere',1),ame:man('studentessa',.99)})}
 snapWalls(CITIES.fi);
 CITIES.fi.vl=FISAY;
 Object.defineProperty(CITIES.fi,'brag',{get:()=>FISAY[stato.bolts.length?fiThrower(stato.bolts[stato.bolts.length-1]):'ame'],configurable:true});

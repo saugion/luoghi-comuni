@@ -130,7 +130,7 @@ function toWeld(tops){const list=[];for(const t of tops){t.updateMatrixWorld(tru
 export function avvia(){
 // ---------- Torino: models, pickups, gianduiotti, monuments, props and the rules of the city ----------
 CGLB.to=['madama','satanista','umarell','ultra','scarabeo','toret'];
-{const man=(n,h)=>()=>fromGLB(n,MODELS.w,h,true);Object.assign(MODELS,{tma:man('madama',.98),tst:man('satanista',1.04),tum:man('umarell',.96),tut:man('ultra',1)})}
+{const man=(n,h)=>()=>fromGLB(n,MODELS.w,h,true);Object.assign(MODELS,{tma:man('madama',1.17),tst:man('satanista',1.2),tum:man('umarell',1.17),tut:man('ultra',1.13)})}
 FXG.to={b:.34,th:1.05,lift:[.012,.006,.024],gain:[1.04,1,1.04],sat:1.06,vig:.36};
 Object.assign(PROPS,{
   // Emanuele Filiberto sheathing his sword on his horse: the Caval ëd Brons

@@ -103,7 +103,7 @@ export function buildCampobasso3d(){const list=[],put=m=>{m.updateMatrix();list.
 // run once, in the order listed in main.js
 export function avvia(){
 CGLB.cb=['zampognaro','nonna','smarrito','impiegato','mucca','prova'];
-{const W=MODELS.w,uomo=(n,h)=>()=>fromGLB(n,W,h,true);Object.assign(MODELS,{zm:uomo('zampognaro',1.14),nn:uomo('nonna',.96),sm:uomo('smarrito',1.06),im:uomo('impiegato',1.04)})}
+{const W=MODELS.w,uomo=(n,h)=>()=>fromGLB(n,W,h,true);Object.assign(MODELS,{zm:uomo('zampognaro',1.14),nn:uomo('nonna',1.18),sm:uomo('smarrito',1.06),im:uomo('impiegato',1.23)})}
 const C=CITIES.cb;C.vl=GRIDA;C.mkShot=mkShot;C.mkBolt=mkBolt;
 // ---- props: the trees of Villa de Capoa, the fountain, a market stall
 Object.assign(PROPS,{

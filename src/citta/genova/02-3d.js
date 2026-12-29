@@ -157,7 +157,7 @@ export function avvia(){
 // ---------- Genova: models, pickups, pesto and pestle, windows, buckets, macaia and the city in 3D ----------
 CGLB.ge=['vecchietta','camallo','focacciaio','braccino','cinghiale','mazzo'];
 {const W=MODELS.w,man=(n,h)=>()=>fromGLB(n,W,h,true);
-  Object.assign(MODELS,{ve:man('vecchietta',.66),cm:man('camallo',1.06),fo:man('focacciaio',1.12),br:man('braccino',.98)})}
+  Object.assign(MODELS,{ve:man('vecchietta',.84),cm:man('camallo',1.2),fo:man('focacciaio',1.12),br:man('braccino',.98)})}
 CITIES.ge.vl=GESAY;
 CITIES.ge.mkShot=mkPestoShot;CITIES.ge.mkBolt=mkGeBolt;
 Object.assign(WAKE,{ve:()=>{snd(520,.12,'square',.05,-200);geCry('ve',.6)},cm:()=>{noise(.2,.14,500,80);const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',1.8)},fo:()=>{snd(200,.2,'sawtooth',.07,-60);geCry('fo')},br:()=>{snd(1500,.1,'sine',.07);geCry('br')}});
