@@ -14,6 +14,7 @@ button.apriPrivacy{font:inherit;background:none;border:0;box-shadow:none;color:#
 #privacy h2{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:28px;margin:0 0 8px;color:var(--ochre)}
 #privacy h3{font-size:16px;margin:16px 0 4px;color:var(--ochre)}
 #privacy p{margin:0 0 8px}
+#privacy a{color:#ffe3b0;overflow-wrap:anywhere}
 #chiudiPrivacy{flex:none;margin:8px 0 max(14px,env(safe-area-inset-bottom))}`;
 document.head.appendChild(css);
 for(const b of document.getElementsByClassName('apriPrivacy'))b.addEventListener('click',apriPrivacy);
