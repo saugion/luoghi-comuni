@@ -1,7 +1,7 @@
 import {stato} from '../stato.js';
 import {cv, $} from './00-base.js';
 import {OPT, rnd} from './01-opzioni.js';
-import {ST, CITIES} from '../citta/bologna-napoli/01-dati.js';
+import {ST, CITIES, ground} from '../citta/bologna-napoli/01-dati.js';
 import {pick} from '../citta/milano/01-dati.js';
 import {RND, WORLDC} from './06-render-base.js';
 import {LV} from './16-difficolta.js';
@@ -16,10 +16,18 @@ export const covered=(x,y)=>cell(x,y)==='p';
 
 export const opaque=c=>isSolid(c)&&c!=='W';
 
+// the middle of the nearest cell with nothing overhead, going round the walls
+function openSky(x,y){const W=stato.MW,q=[y*W+x],seen=new Set(q);
+  for(const c of q){const t=stato.FT[c],cx=c%W,cy=c/W|0;if(t===0||t===2)return[cx+.5,cy+.5];
+    for(const [dx,dy]of N4){const n=c+dy*W+dx;if(cx+dx>=0&&cy+dy>=0&&cx+dx<W&&cy+dy<stato.MH&&!seen.has(n)&&stato.FT[n]!==9){seen.add(n);q.push(n)}}}
+  return[x+.5,y+.5]}
+
 function newGame(){
   stato.map=stato.C.build();stato.FT=new Uint8Array(stato.MW*stato.MH);for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const c=stato.map[y][x];stato.FT[y*stato.MW+x]=c==='.'?0:c==='p'?1:c==='q'?2:c==='='?3:c==='W'?4:c==='B'?0:9}
   P={x:stato.C.start.x,y:stato.C.start.y,a:stato.C.start.a,hp:100,ammo:OPT.easy?90:60,cd:0,flash:0,bob:0,tramCd:0};
   stato.seed=12345;foes=stato.C.foes.map(([k,x,y])=>({k,x:x+.5,y:y+.5,...ST[k],cd:1+rnd()*2,hurt:0,awake:false,dead:false,ph:rnd()*6,vz:0,see:false,seeT:rnd()*.1,wind:0,diving:false,flee:0}));
+  // a bird or a drone under a roof could never fly out, nor be shot: it starts under the nearest open sky instead
+  for(const f of foes)if(!ground(f.k)&&covered(f.x,f.y))[f.x,f.y]=openSky(f.x|0,f.y|0);
   items=stato.C.pick.map(([k,x,y])=>({k,x:x+.5,y:y+.5}));for(const [x,y] of stato.C.col.pts)items.push({k:'q',x:x+.5,y:y+.5});
   stato.NPCS=(stato.C.npcs||[]).map(([x0,y0,x1,y1],i)=>({x0,y0,x1,y1,u:(i*.37)%1,dir:1,pause:0,x:x0,y:y0}));stato.CARS=[];if(stato.C.lanes)stato.C.lanes.forEach((L,li)=>{for(let k=0;k<4;k++)stato.CARS.push({lane:li,y:L.y,dir:L.dir,x:L.dir>0?2+k*(stato.MW-3)/4:stato.MW-3-k*(stato.MW-3)/4,v:3,vmax:2.6+Math.random()*3.2,type:pick(stato.C.carTypes||['taxi','suv','panda','lambo','taxi','panda']),on:true,honk:0})});
   obs=[];const ob=(k,x,y,r,hs,ws,z=0)=>obs.push({k,x,y,r,hs,ws,z});stato.C.obs(ob);
@@ -144,7 +152,7 @@ export function avvia(){
 // ================= game state =================
 stato.coll=0;
 // on a narrow screen the compass sits under the objective, however many lines that takes
-new ResizeObserver(()=>$('compass').style.setProperty('--sotto-obiettivo',$('obj').offsetTop+$('obj').offsetHeight+6+'px')).observe($('obj'));
+new ResizeObserver(()=>document.documentElement.style.setProperty('--sotto-obiettivo',$('obj').offsetTop+$('obj').offsetHeight+6+'px')).observe($('obj'));
 stato.state='menu';
 t0=0;
 stato.doorOpen=false;

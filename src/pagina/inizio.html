@@ -36,7 +36,7 @@ body.day #vig{background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba
 #hpfill{height:100%;background:linear-gradient(90deg,#e8251a,#f5b041);width:100%}
 #cover{background:linear-gradient(#2f7a4a,#1d4a2e);display:none}
 #cover.on{display:flex}
-@media(max-width:700px){#hud #cover.on{position:fixed;left:max(10px,env(safe-area-inset-left));top:146px;min-height:0;padding:4px 10px;max-width:60vw}#cover.on small{display:none}}
+@media(max-width:700px){#hud #cover.on{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(var(--sotto-obiettivo,116px) + 28px);min-height:0;padding:4px 10px;max-width:60vw}#cover.on small{display:none}}
 #mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:70px;width:128px;height:112px;border:2px solid var(--ochre);border-radius:6px;image-rendering:pixelated;background:#170c12aa;pointer-events:none}
 #obj{position:fixed;left:max(10px,env(safe-area-inset-left));top:70px;font-size:13px;font-weight:600;max-width:46vw;color:#fbeedd;text-shadow:0 1px 0 #000,0 0 6px #000;pointer-events:none}
 #msg{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-family:Bungee,Impact,sans-serif;font-size:clamp(18px,4vw,30px);color:var(--ochre);text-shadow:0 3px 0 #000,0 0 12px #000;pointer-events:none;text-align:center;opacity:0;transition:opacity .3s;padding:0 12px;width:min(92vw,720px)}

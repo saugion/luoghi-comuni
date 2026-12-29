@@ -25,7 +25,7 @@ furnish(CITIES.na,{seed:202,props:{views:[[6.5,3,1.57],[16.5,12,1.57],[17,31,3.1
     rect(23,26,29,36,'Z');                                                  // Palazzo Reale
     rect(23,24,28,25,'Z');                                                  // Teatro San Carlo, beside the palace
     // ---- Piazza del Gesu Nuovo and the Duomo
-    rect(19,4,23,4,'q');set(21,4,'Z');rect(19,5,23,7,'Z');
+    rect(19,4,23,4,'q');set(19,4,'Z');rect(19,5,23,7,'Z');                     // the spire stands to one side, clear of the church door
     street([[38,3],[38,10]],1);street([[46,3],[46,10],[41,14]],1);rect(39,4,45,5,'q');rect(40,6,45,9,'Z');
     street([[36,17],[32,26],[31,37],[33,40]],2);                                                                    // Via Acton
     street([[15,24],[10,22],[4,24],[2,30],[2,40]],1);street([[2,23],[2,33]],1);street([[3,38],[3,42]],1);street([[2,37],[7,37]],1);    // Via Chiaia and Pizzofalcone

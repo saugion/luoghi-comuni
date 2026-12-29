@@ -204,7 +204,7 @@ function plebiscito(){const wh=M(0xe8e2d4,.75),st=M(0xc8c0ae),lead=std(0x9aa4ac,
   {const {g,W,D}=place(19,5,23,7,'n');block(g,W,D-.1,3.1,pip,st);const dia=geo('dia',()=>new THREE.ConeGeometry(.17,.14,4));
    for(let r=0;r<8;r++)for(let i=0;i<13;i++){const x=-W/2+.25+i*(W-.5)/12+(r%2)*.1,y=.55+r*.34;if(Math.abs(x)<.55&&y<1.6)continue;const m=mesh(dia,M(0x8a847a),x,y,D/2+.02);m.rotation.set(Math.PI/2,Math.PI/4,0,'YXZ');g.add(m)}
    arch(g,0,0,D/2+.02,.7,1,wh);pediment(g,0,3.18,D/2-.1,2.4,.6,pip)}
-  {const g=prop(21.5,4.5);g.add(box(.7,.5,.7,wh,0,.25,0),cyl(.2,.34,1.2,wh,0,1.1,0,8),cyl(.1,.2,1,st,0,2.2,0,8),box(.5,.1,.5,wh,0,1.72,0));statue(g,0,2.7,0,1.3,gold)}
+  {const g=prop(19.5,4.5);g.add(box(.7,.5,.7,wh,0,.25,0),cyl(.2,.34,1.2,wh,0,1.1,0,8),cyl(.1,.2,1,st,0,2.2,0,8),box(.5,.1,.5,wh,0,1.72,0));statue(g,0,2.7,0,1.3,gold)}
   // the Duomo: the white neo-gothic front with three portals and its pinnacles
   {const {g,W,D}=place(40,6,45,9,'n');block(g,W-.2,D-.2,2.9,wh,st);const f=D/2-.1;for(const [x,w,h]of[[-1.8,.7,1],[0,.95,1.3],[1.8,.7,1]]){arch(g,x,0,f+.02,w,h,st);pediment(g,x,h+w/2+.1,f+.05,w+.45,.75,wh)}
    pediment(g,0,2.98,f-.08,3,1.2,wh);for(const x of[-2.8,-1.1,1.1,2.8]){g.add(box(.3,4,.3,wh,x,2,f),cyl(0,.2,.8,st,x,4.4,f,6))}const c=cyl(.34,.34,.05,dark,0,2.5,f+.03,20);c.rotation.x=Math.PI/2;g.add(c)}
