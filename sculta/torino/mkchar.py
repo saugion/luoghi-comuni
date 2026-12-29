@@ -1,80 +1,89 @@
 # Torino models (Sculta). Units: metres, x forward, y left, z up.
-# madama (handbag), satanista (hood and candle), umarell (flat cap, wrench), ultra (striped shirt), scarabeo, toret
-import os,math
+# madama (handbag), satanista (hood and candle), umarell (flat cap, spanner), ultra (striped shirt), scarabeo, toret
+import os,math,sys
 D=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,D+'/..')
+import personaggi as P
 src=open(D+'/../venezia/mkchar.py').read()
 exec(src[src.index('def M('):src.index('# ---------------- the Murano vendor')])
-SKIN_T=(0.93,0.66,0.52)
-def arms(sleeve,skin,left='',right=''):
-  S=M("skin",skin,0.6); SL=M("sleeve",sleeve,0.8)
-  return [f'arm_l = tube([(0,0.215,1.42),(0.04,0.29,1.19),(0.2,0.3,1.1)], r=0.052) | {SL} | add(sphere(0.052, segs=14, at=(0.23,0.3,1.09)) | {S}){left} | pivot((0,0.215,1.42))',
-          f'arm_r = tube([(0,-0.215,1.42),(0.06,-0.34,1.36),(0.16,-0.33,1.62)], r=0.052) | {SL} | add(sphere(0.055, segs=14, at=(0.17,-0.33,1.66)) | {S}){right} | pivot((0,-0.215,1.42))']
-def shoulders(c): return f'_sh = [sphere(0.075, segs=18, at=(0,s*0.2,1.4)) for s in [-1,1]] | {M("sh",c,0.8)}'
-def head(extra,k=1.28,f=None): return f'_head = {f or FACEE}{extra} | scale({k},{k},{k}) | move(0,0,1.45)'
+# ---------------- the four of them, on the shared caricature body (../personaggi.py): the thing they wave is in arm_r
 def madama():
-  skin=(0.93,0.68,0.56); coat=(0.36,0.08,0.3); hair=(0.82,0.8,0.86)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.122, segs=26) | scale(1.0,1.02,0.82) | move(-0.018,0,0.205) | {M("hair",hair,0.9)}')
-  L.append(f'_bun = sphere(0.06, segs=16, at=(-0.11,0,0.18)) | {M("hair",hair,0.9)}')
-  L.append(f'_hat = cyl(0.17,0.018, segs=32, at=(-0.005,0,0.268)) | add(cyl(0.085,0.075, segs=28, at=(-0.01,0,0.305))) | {M("hat",(0.24,0.04,0.2),0.7)}')
-  L.append(f'_band = cyl(0.089,0.022, segs=28, at=(-0.01,0,0.285)) | add(sphere(0.026, segs=12, at=(0.08,0.04,0.29))) | {M("flower",(0.95,0.75,0.2),0.5)}')
-  L.append(head(' | add(_hair) | add(_bun) | add(_hat) | add(_band)'))
-  L.append(f'_body = loft([ell(0.5,0.21,0.25), ell(0.9,0.15,0.19), ell(1.15,0.14,0.185), ell(1.3,0.135,0.2), ell(1.42,0.1,0.17)], segs=28) | {M("coat",coat,0.8)}')
-  L.append(f'_pearls = [sphere(0.022, segs=10, at=(0.115+0.03*cos(a),0.13*sin(a),1.39-0.06*cos(a))) for a in [-1.3,-0.9,-0.5,-0.1,0.3,0.7,1.1]] | {M("pearl",(0.97,0.95,0.9),0.2,0.3)}')
-  L.append(f'_btn = [sphere(0.018, segs=8, at=(0.15,0,z)) for z in [0.85,0.98,1.11]] | {GOLD}')
-  L.append(shoulders(coat)); L.append('body = _body | add(_pearls) | add(_btn) | add(_sh) | add(_head)')
-  bag=M("bag",(0.75,0.05,0.1),0.35)
-  b=(f' | add(box(0.12,0.3,0.22, at=(0.19,-0.34,1.82)) | bevel(all,0.03,segs=2) | {bag}) | add(torus(0.075,0.012, segs=24) | rot(0,90,0) | move(0.19,-0.34,1.72) | {bag}) | add(sphere(0.022, segs=10, at=(0.26,-0.34,1.86)) | {GOLD})')
-  L+=arms(coat,skin,'',b)
-  L+=legs((0.3,0.18,0.14),(0.12,0.05,0.05))
-  return '\n'.join(L)+'\n'
+  skin=(0.95,0.68,0.55); coat=(0.42,0.07,0.34); hair=(0.8,0.78,0.86); stockings=(0.34,0.19,0.13)
+  body=P.Part(); P.torso(body,coat,stockings,0.95,buckle=False)
+  body.add(f'loft([{P.oval(0.45,0.23,0.27)}, {P.oval(0.72,0.175,0.22)}, {P.oval(0.9,0.15,0.194)}], segs=24)',P.M("shirt",coat,0.85))
+  P.head(body,skin,hair,'smug'); P.cap_hair(body,hair,0.6,(1,1.08,0.85))
+  body.add(P.ball(0.1,(-0.21,0,P.HZ+0.05),segs=14),P.M("hair",hair,0.6))
+  body.add(f'cyl(0.215,0.028, segs=26, at=(-0.03,0,{P.HZ+0.215}))',P.M("hat",(0.28,0.03,0.22),0.7))
+  body.add(f'cyl(0.125,0.13, segs=22, at=(-0.04,0,{P.HZ+0.28}))',P.M("hat",(0.28,0.03,0.22),0.7))
+  body.add(f'cyl(0.13,0.035, segs=22, at=(-0.04,0,{P.HZ+0.245}))',P.M("band",(0.98,0.7,0.12),0.5))
+  body.add(P.ball(0.045,(0.08,0.07,P.HZ+0.26),segs=10),P.M("band",(0.98,0.7,0.12),0.5))
+  for i in range(9):
+    a=-1.4+i*0.35
+    body.add(P.ball(0.027,(0.075+0.09*math.cos(a),0.14*math.sin(a),1.215-0.07*math.cos(a)),segs=8),P.M("pearl",(0.98,0.96,0.9),0.2,0.2))
+  for z in (0.86,0.97): body.add(P.ball(0.02,(0.16,0,z),segs=8),P.M("btn",(1,0.76,0.22),0.22,1.0))
+  a=P.Part(); P.arm(a,1,'down',coat,skin)
+  # the red handbag, swung over her head
+  b=P.Part(); x,y,z=P.arm(b,-1,'high',coat,skin); bag=P.M("bag",(0.82,0.04,0.09),0.35)
+  b.add(f'torus(0.08,0.015, segs=22, rings=8) | rot(0,90,0) | move{P.V((x,y,z+0.08))}',bag)
+  b.add(f'box(0.14,0.32,0.23, at={P.V((x,y,z+0.24))}) | bevel(all,0.04,segs=2)',bag)
+  b.add(P.ball(0.028,(x+0.075,y,z+0.3),segs=8),P.M("btn",(1,0.76,0.22),0.22,1.0))
+  return body,{1:a,-1:b},P.legs_pair(stockings,(0.16,0.05,0.05))
 def satanista():
-  robe=(0.07,0.03,0.11); R=M("robe",robe,0.95); skin=(0.75,0.68,0.62)
-  L=[COMMON]+face(skin,eyes=False)
-  L.append(f'_eyes = [sphere(0.018, segs=10, at=(0.1,s*0.038,0.158)) for s in [-1,1]] | {M("redeye",(1,0.1,0.05),0.3,0,(1,0.12,0.04),2.0)}')
-  L.append(f'_goat = cone(0.035,0.004,0.09, z0=0.0) | rot(180,0,0) | move(0.085,0,0.07) | {M("beard",(0.05,0.03,0.03),0.9)}')
-  L.append(f'_hood = sphere(0.16, segs=28) | scale(1.0,0.98,1.12) | move(-0.02,0,0.17) | cut(box(0.2,0.21,0.25, at=(0.14,0,0.13))) | add(cone(0.09,0.002,0.2, z0=0.0) | rot(0,-35,0) | move(-0.08,0,0.29)) | {R}')
-  L.append(head(' | add(_eyes) | add(_goat) | add(_hood)',1.22,FACE+' | add(_eyes)'))
-  L.append(f'_body = loft([ell(0.14,0.24,0.3), ell(0.6,0.19,0.25), ell(1.05,0.15,0.2), ell(1.3,0.14,0.215), ell(1.44,0.1,0.17)], segs=28) | {R}')
-  L.append(f'_cord = loft([ell(0.98,0.172,0.228), ell(1.02,0.168,0.222)], segs=28) | {M("cord",(0.55,0.05,0.08),0.7)}')
-  L.append(f'_amul = torus(0.055,0.01, segs=28) | rot(0,90,0) | move(0.165,0,1.2) | add([box(0.008,0.1,0.012) | rot(a,0,0) | move(0.168,0,1.2) for a in [0,60,120]]) | {GOLD}')
-  L.append(shoulders(robe)); L.append('body = _body | add(_cord) | add(_amul) | add(_sh) | add(_head)')
-  c=(f' | add(cyl(0.032,0.2, segs=14, at=(0.2,-0.335,1.77)) | {M("wax",(0.93,0.9,0.8),0.6)}) | add(sphere(0.035, segs=12) | scale(0.8,0.8,1.7) | move(0.2,-0.335,1.92) | {M("flame",(1,0.6,0.15),0.4,0,(1,0.45,0.05),2.5)})')
-  L+=arms(robe,skin,'',c)
-  L+=legs((0.07,0.03,0.11),(0.04,0.02,0.02))
-  return '\n'.join(L)+'\n'
+  skin=(0.76,0.68,0.66); robe=(0.1,0.035,0.17); hair=(0.04,0.02,0.03); R=P.M("shirt",robe,0.9)
+  body=P.Part(); P.torso(body,robe,robe,0.95,buckle=False)
+  body.add(f'loft([{P.oval(0.13,0.25,0.3)}, {P.oval(0.55,0.19,0.245)}, {P.oval(0.9,0.15,0.194)}], segs=24)',R)
+  body.add(f'loft([{P.oval(0.82,0.162,0.208)}, {P.oval(0.89,0.158,0.203)}], segs=20)',P.M("cord",(0.7,0.04,0.08),0.6))
+  P.head(body,skin,hair,'angry')
+  for s in (-1,1): body.add(P.ball(0.021,(0.222,s*0.07,P.HZ+0.035),(0.6,1,1),10),P.M("redeye",(1,0.1,0.05),0.3,0,(1,0.12,0.04)))
+  body.add(f'cone(0.055,0.004,0.16, segs=10, z0=0) | rot(180,0,0) | move(0.19,0,{P.HZ-0.17})',P.M("beard",hair,0.9))
+  # the hood, with its point
+  body.add(f'sphere(0.265, segs=24, rings=14) | scale(1,1,1.08) | move(-0.035,0,{P.HZ+0.035}) | cut(box(0.3,0.35,0.4, at=(0.23,0,{P.HZ-0.01})))',P.M("hood",robe,0.9))
+  body.add(f'torus(0.19,0.028, segs=28, rings=8) | rot(0,90,0) | scale(1,0.98,1.12) | move(0.08,0,{P.HZ+0.005})',P.M("hood",robe,0.9))
+  body.add(f'cone(0.14,0.004,0.32, segs=14, z0=0) | rot(0,-35,0) | move(-0.1,0,{P.HZ+0.22})',P.M("hood",robe,0.9))
+  gold=P.M("gold",(1,0.76,0.22),0.22,1.0)
+  body.add('torus(0.072,0.013, segs=26, rings=8) | rot(0,90,0) | move(0.16,0,1.06)',gold)
+  for t in (0,60,120): body.add(f'box(0.012,0.135,0.015) | rot({t},0,0) | move(0.162,0,1.06)',gold)
+  a=P.Part(); P.arm(a,1,'down',robe,skin)
+  # the candle
+  b=P.Part(); x,y,z=P.arm(b,-1,'high',robe,skin)
+  b.add(f'cyl(0.04,0.25, segs=14, at={P.V((x,y,z+0.14))})',P.M("wax",(0.95,0.92,0.82),0.6))
+  b.add(P.ball(0.045,(x,y,z+0.33),(0.8,0.8,1.7),12),P.M("flame",(1,0.6,0.12),0.4,0,(1,0.45,0.04)))
+  return body,{1:a,-1:b},P.legs_pair(robe,(0.05,0.025,0.03))
 def umarell():
-  skin=(0.92,0.62,0.48); jk=(0.1,0.25,0.45); vest=(0.55,0.45,0.28)
-  L=[COMMON]+face(skin)
-  L.append(f'_stache = box(0.025,0.085,0.022, at=(0.11,0,0.103)) | bevel(all,0.01,segs=1) | {M("grey",(0.8,0.8,0.82),0.9)}')
-  L.append(f'_side = [sphere(0.05, segs=14) | scale(1,0.5,0.9) | move(-0.03,s*0.085,0.19) for s in [-1,1]] | {M("grey",(0.8,0.8,0.82),0.9)}')
-  L.append(f'_cap = sphere(0.125, segs=28) | scale(1.15,1.02,0.42) | move(0.0,0,0.262) | add(box(0.09,0.14,0.014, at=(0.12,0,0.252)) | bevel(all,0.006,segs=1)) | {M("cap",(0.3,0.3,0.22),0.95)}')
-  L.append(f'_glass = [torus(0.024,0.005, segs=18) | rot(0,90,0) | move(0.115,s*0.038,0.16) for s in [-1,1]] | {M("frame",(0.1,0.08,0.06),0.3,0.6)}')
-  L.append(head(' | add(_stache) | add(_side) | add(_cap) | add(_glass)'))
-  L+=torso('_shirt',jk,belly=1.14)
-  L.append(f'_vest = loft([ell(0.98,0.175,0.2,0), ell(1.15,0.182,0.21,0), ell(1.32,0.152,0.222,0)], segs=28) | cut(box(0.2,0.09,0.5, at=(0.18,0,1.22))) | {M("vest",vest,0.95)}')
-  L.append(f'_badge = text3d("FIAT 1971", height=0.035, depth=0.01) | rot(90,0,90) | move(0.184,0.11,1.24) | {M("ink",(0.95,0.93,0.85),0.6)}')
-  L.append(shoulders(jk)); L.append('body = _shirt | add(_vest) | add(_badge) | add(_sh) | add(_head)')
-  St=M("steel",(0.72,0.75,0.8),0.28,1.0)
-  w=(f' | add(box(0.03,0.04,0.3, at=(0.2,-0.335,1.76)) | {St}) | add(torus(0.05,0.022, segs=24) | rot(0,90,0) | move(0.2,-0.335,1.94) | cut(box(0.1,0.055,0.09, at=(0.2,-0.335,1.99))) | {St})')
-  L+=arms(jk,skin,'',w)
-  L+=legs((0.22,0.22,0.26),(0.22,0.12,0.06))
-  return '\n'.join(L)+'\n'
+  skin=(0.93,0.62,0.48); grey=(0.72,0.72,0.75); jacket=(0.08,0.22,0.46); vest=(0.56,0.42,0.22); pants=(0.2,0.2,0.24)
+  body=P.Part(); P.torso(body,jacket,pants,1.2)
+  rows=[P.oval(0.9,0.19,0.205),P.oval(1.05,0.183,0.22),P.oval(1.17,0.14,0.232),P.oval(1.27,0.09,0.16)]
+  body.add(f'loft([{", ".join(rows)}], segs=20) | cut(box(0.24,0.1,0.6, at=(0.21,0,1.15)))',P.M("vest",vest,0.95))
+  body.add('text3d("FIAT 1971", height=0.038, depth=0.012) | rot(90,0,90) | move(0.183,0.1,1.08)',P.M("ink",(0.97,0.95,0.85),0.6))
+  P.head(body,skin,grey,'smug'); P.moustache(body,grey,0.95); P.coppola(body,(0.32,0.32,0.2))
+  for s in (-1,1):
+    body.add(P.ball(0.085,(-0.08,s*0.18,P.HZ+0.04),(1,0.6,1),12),P.M("hair",grey,0.9))
+    body.add(f'torus(0.063,0.011, segs=22, rings=8) | rot(0,90,0) | move(0.228,{s*0.082},{P.HZ+0.035})',P.M("frame",(0.07,0.05,0.04),0.3,0.6))
+  body.add(P.pipe([(0.232,-0.022,P.HZ+0.045),(0.232,0.022,P.HZ+0.045)],0.009),P.M("frame",(0.07,0.05,0.04),0.3,0.6))
+  a=P.Part(); P.arm(a,1,'down',jacket,skin)
+  # the spanner
+  b=P.Part(); x,y,z=P.arm(b,-1,'high',jacket,skin); steel=P.M("steel",(0.72,0.76,0.82),0.3,0.8)
+  b.add(f'box(0.04,0.055,0.34, at={P.V((x,y,z+0.12))}) | bevel(all,0.012,segs=1)',steel)
+  b.add(f'torus(0.065,0.028, segs=22, rings=8) | rot(0,90,0) | move{P.V((x,y,z+0.34))} | cut(box(0.1,0.07,0.11, at={P.V((x,y,z+0.42))}))',steel)
+  return body,{1:a,-1:b},P.legs_pair(pants,(0.26,0.13,0.05))
 def ultra():
-  skin=SKIN_T; white=(0.96,0.96,0.96); black=(0.03,0.03,0.04)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.114, segs=24) | scale(1,0.95,0.7) | move(-0.012,0,0.222) | add([sphere(0.035, segs=10, at=(0.04*i-0.02,0,0.29)) for i in range(3)]) | {M("hair",(0.12,0.07,0.04),0.9)}')
-  L.append(f'_paint = [box(0.008,0.035,0.016, at=(0.098,s*0.055,0.115+0.0*s)) for s in [-1,1]] | {M("paint",black,0.6)}')
-  L.append(head(' | add(_hair) | add(_paint)'))
-  L+=torso('_shirt',white,belly=1.0)
-  st=['tube(['+','.join(f'({sx*(a+0.002)*math.sqrt(1-(y/b)**2):.3f},{y},{z})' for z,a,b in [(0.88,0.14,0.185),(1.0,0.145,0.19),(1.15,0.15,0.2),(1.3,0.135,0.215),(1.39,0.112,0.19)])+'], r=0.019)' for sx in [-1,1] for y in [-0.1,-0.035,0.035,0.1]]
-  L.append(f'_str = ['+', '.join(st)+f'] | {M("stripe",black,0.75)}')
-  L.append(f'_scarf = torus(0.088,0.03, segs=28) | scale(1,1.3,1) | move(0.0,0,1.43) | add(box(0.03,0.07,0.34, at=(0.168,0.06,1.24))) | {M("scarf",(0.95,0.75,0.1),0.9)}')
-  L.append(shoulders(white)); L.append('body = _shirt | add(_str) | add(_scarf) | add(_sh) | add(_head)')
-  card=f' | add(box(0.012,0.13,0.18, at=(0.21,-0.335,1.79)) | {M("card",(1,0.82,0.05),0.4)})'
-  L+=arms(white,skin,'',card)
-  L+=legs(black,(0.95,0.3,0.1),sock=white,shorts=True)
-  return '\n'.join(L)+'\n'
+  skin=(0.93,0.62,0.48); hair=(0.13,0.07,0.035); white=(0.97,0.97,0.97); black=(0.03,0.03,0.04); yellow=(0.98,0.75,0.05)
+  body=P.Part(); P.torso(body,white,black,1.1,buckle=False)
+  rows=[(0.82,0.147,0.187),(0.9,0.165,0.19),(1.04,0.15,0.205),(1.17,0.125,0.215),(1.23,0.098,0.17)]
+  for y in (-0.11,-0.037,0.037,0.11):
+    body.add(P.pipe([((a+0.004)*math.sqrt(max(0,1-(y/b)**2)),y,z) for z,a,b in rows],0.021),P.M("stripe",black,0.75))
+  P.head(body,skin,hair,'angry'); P.cap_hair(body,hair,0.4,(0.95,1.0,0.72))
+  body.add(P.ball(0.075,(-0.02,0,P.HZ+0.27),(1.4,0.8,0.8),12),P.M("hair",hair,0.4))
+  for s in (-1,1): body.add(f'box(0.012,0.06,0.022, at=(0.198,{s*0.125},{P.HZ-0.025}))',P.M("paint",black,0.6))
+  body.add('torus(0.105,0.04, segs=24, rings=10) | scale(1,1.12,1) | rot(0,-10,0) | move(0.015,0,1.22)',P.M("scarf",yellow,0.9))
+  body.add(P.pipe([(0.11,0.07,1.2),(0.185,0.09,1.06),(0.19,0.095,0.88)],0.035),P.M("scarf",yellow,0.9))
+  a=P.Part(); P.arm(a,1,'down',white,skin)
+  # the yellow card
+  b=P.Part(); x,y,z=P.arm(b,-1,'high',white,skin)
+  b.add(f'box(0.02,0.16,0.23, at={P.V((x+0.02,y,z+0.14))}) | bevel(all,0.006,segs=1)',P.M("card",(1,0.82,0.03),0.4,0,(0.2,0.15,0.0)))
+  legs={}
+  for s in (1,-1): legs[s]=P.Part(); P.bare_leg(legs[s],s,skin,black,(0.96,0.3,0.05))
+  return body,{1:a,-1:b},legs
 def scarabeo():
   G=M("lapis",(0.05,0.2,0.75),0.2,0.7,(0.02,0.08,0.35),1.0)
   L=['smooth(45)']
@@ -94,6 +103,8 @@ def toret():
   L.append(f'_eye = [sphere(0.009, segs=8, at=(0.17,s*0.022,0.56)) for s in [-1,1]] | {GOLD}')
   L.append('body = _base | add(_col) | add(_bull) | add(_eye)')
   return '\n'.join(L)+'\n'
-for n,f in [('madama',madama),('satanista',satanista),('umarell',umarell),('ultra',ultra),('scarabeo',scarabeo),('toret',toret)]:
+for n,f in [('madama',madama),('satanista',satanista),('umarell',umarell),('ultra',ultra)]:
+  P.build(D,n,*f())
+for n,f in [('scarabeo',scarabeo),('toret',toret)]:
   open(f'{D}/{n}.sculta','w').write(f())
 print('ok')
