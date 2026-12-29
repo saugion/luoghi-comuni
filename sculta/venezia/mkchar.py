@@ -1,11 +1,13 @@
 # Venezia characters for Portici 2026 (Sculta). Units: metres, x forward, y left, z up (feet at z=0).
 # murano   - enemy: pushy vendor of fake Murano glass (striped shirt, fake gondolier hat, tray of glass)
 # ambulante- enemy: pushy vendor of light-up gondolas and plastic masks "made in China"
-# turista / turista2 / guida - harmless tourists (pests, not targets); "shirt"/"pants"/"hat" materials get tinted in game
+# turista / turista2 / guida - harmless tourists (pests, not targets); the "shirt" material gets tinted in game
 # maschera / dama - harmless carnival masks
 # gondoliere - rows a gondola (arm_row = both arms + oar, animated)
-import os,math
+import os,math,sys
 D=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,D+'/..')
+import personaggi as P
 def M(n,c,r=0.7,m=0.0,e=None,es=1.0):
   s=f'mat("{n}", color=({c[0]},{c[1]},{c[2]}), roughness={r}, metallic={m}'
   if e: s+=f', emissive=({e[0]},{e[1]},{e[2]})'
@@ -61,125 +63,128 @@ def legs(pants,shoe,sock=None,shorts=False,sandal=False):
   return L
 SKIN_T=(0.95,0.62,0.5)   # tourists: sunburnt
 
-# ---------------- the Murano vendor: "Murano, Murano, amico!"
+# ---------------- the Murano vendor and the other people, on the shared caricature body (../personaggi.py)
+# The other cities still load the helpers above this line, up to here, from this file.
+# The foes (vetraio, ambulante) walk with arm_l swung forward by the game: what they must show upright is in arm_r.
+STRAWC=(0.86,0.66,0.28)
+
 def murano():
-  skin=(0.72,0.52,0.38);hair=(0.06,0.05,0.05)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_tache = loft([ell(0.0,0.018,0.06), ell(0.025,0.022,0.065)], segs=20) | rot(0,90,0) | move(0.1,0,0.112) | {M("hair",hair,0.9)}')
-  L.append(f'_hair = sphere(0.114, segs=24) | scale(1.0,0.94,0.8) | move(-0.02,0,0.17) | {M("hair",hair,0.9)}')
-  L.append(f'_sg = box(0.025,0.17,0.03) | bevel(all,0.01,segs=1) | move(0.06,0,0.255) | {SHADES}')
-  # fake gondolier boater: straw, red ribbon, a little too big
-  L.append(f'_hat = cyl(0.21,0.012, segs=36, at=(0,0,0.24)) | {STRAW} | add(cyl(0.115,0.085, segs=32, at=(0,0,0.29)) | {STRAW}) | add(cyl(0.118,0.03, segs=32, at=(0,0,0.265)) | {M("ribbon",(0.85,0.06,0.08),0.6)}) | add(box(0.02,0.03,0.12, at=(-0.115,0.04,0.22)) | {M("ribbon",(0.85,0.06,0.08),0.6)}) | add(box(0.02,0.03,0.12, at=(-0.115,-0.03,0.21)) | rot(0,0,0) | {M("ribbon",(0.85,0.06,0.08),0.6)})')
-  L.append(f'_head = {FACEE} | add(_tache) | add(_hair) | add(_sg) | add(_hat) | scale(1.3,1.3,1.3) | move(0,0,1.45)')
-  L+=torso('_shirt',(0.96,0.96,0.95),stripes=(0.1,0.16,0.5),belly=1.25)
-  L.append(f'_scarf = torus(0.09,0.025, segs=24) | scale(1,1.15,1) | move(0.02,0,1.44) | {M("scarf",(0.85,0.06,0.08),0.7)} | add(box(0.02,0.05,0.12, at=(0.13,0.03,1.36)) | rot(0,0,15) | {M("scarf",(0.85,0.06,0.08),0.7)})')
-  L.append(f'_chain = torus(0.085, 0.006, segs=32) | scale(1,1.2,1) | rot(0,-30,0) | move(0.04,0,1.4) | {GOLD}')
-  L.append(f'_belt = loft([ell(0.86,0.15,0.19), ell(0.9,0.15,0.19)], segs=28) | {M("belt",(0.08,0.06,0.05),0.4)} | add(box(0.02,0.07,0.045, at=(0.16,0,0.88)) | {GOLD})')
-  L.append(f'_pouch = box(0.1,0.2,0.1, at=(0.16,0,0.86)) | bevel(all,0.03,segs=2) | {M("pouch",(0.15,0.12,0.1),0.5)}')
-  L.append(f'_sh = [sphere(0.07, segs=20, at=(0,s*0.2,1.4)) for s in [-1,1]] | {M("shirt",(0.96,0.96,0.95),0.75)}')
-  L.append('body = _shirt | add(_shirts) | add(_scarf) | add(_chain) | add(_belt) | add(_pouch) | add(_sh) | add(_head)')
-  # left: a tray of "Murano" glass (clowns, fish, vases), right: one vase held up to throw
-  glass=[((0.95,0.15,0.3),(0.5,0.02,0.1)),((0.1,0.5,0.95),(0.02,0.15,0.5)),((0.1,0.85,0.35),(0.02,0.4,0.1)),((1,0.7,0.1),(0.5,0.3,0)),((0.7,0.2,0.9),(0.3,0.05,0.45))]
-  tray=[f'box(0.34,0.24,0.02, at=(0.2,0.33,0.9)) | {M("tray",(0.2,0.14,0.1),0.5)}',
-        f'box(0.34,0.012,0.05, at=(0.2,0.45,0.92)) | {M("tray",(0.2,0.14,0.1),0.5)}',f'box(0.34,0.012,0.05, at=(0.2,0.21,0.92)) | {M("tray",(0.2,0.14,0.1),0.5)}',
-        f'box(0.01,0.2,0.06, at=(0.375,0.33,0.88)) | {M("label",(0.98,0.95,0.85),0.6)}']
-  k=0
-  for ix in range(3):
-    for iy in range(2):
-      c,e=glass[k%5];k+=1;x=0.1+ix*0.1;y=0.27+iy*0.12
-      if k%3==0: tray.append(f'revolve([(0.0,0),(0.03,0),(0.035,0.03),(0.02,0.07),(0.028,0.1),(0.0,0.1)], segs=16) | move({x},{y},0.91) | {M(f"glass{k%5}",c,0.05,0.1,e)}')
-      elif k%3==1: tray.append(f'sphere(0.035, segs=14) | scale(1.6,0.8,1) | move({x},{y},0.945) | {M(f"glass{k%5}",c,0.05,0.1,e)} | add(cone(0.025,0.0,0.04, segs=8) | rot(0,-90,0) | move({x-0.07},{y},0.945) | {M(f"glass{k%5}",c,0.05,0.1,e)})')
-      else: tray.append(f'cone(0.035,0.015,0.08, segs=14, z0=0.91) | move({x},{y},0) | {M(f"glass{k%5}",c,0.05,0.1,e)} | add(sphere(0.025, segs=12, at=({x},{y},1.0)) | {M("glassw",(0.98,0.98,0.98),0.05,0.1,(0.4,0.4,0.4))}) | add(cone(0.02,0,0.05, segs=8, z0=1.02) | move({x},{y},0) | {M(f"glass{(k+1)%5}",glass[(k+1)%5][0],0.05,0.1,glass[(k+1)%5][1])})')
-  L.append(f'''arm_l = tube([(0,0.215,1.42),(0.06,0.245,1.18),(0.18,0.3,0.98)], r=0.05) | {M("shirt",(0.96,0.96,0.95),0.75)} | add(sphere(0.045, segs=16, at=(0.2,0.31,0.93)) | {M("skin",skin,0.6)}) | add([{', '.join(tray)}]) | pivot((0,0.215,1.42))''')
-  c,e=glass[1]
-  L.append(f'''arm_r = tube([(0,-0.215,1.42),(0.05,-0.25,1.2),(0.12,-0.26,1.02)], r=0.05) | {M("shirt",(0.96,0.96,0.95),0.75)} | add(sphere(0.046, segs=16, at=(0.14,-0.26,0.98)) | {M("skin",skin,0.6)}) | add(revolve([(0.0,0),(0.04,0),(0.06,0.06),(0.03,0.13),(0.045,0.18),(0.0,0.18)], segs=20) | move(0.17,-0.26,0.97) | {M("glassb",c,0.05,0.1,e)}) | pivot((0,-0.215,1.42))''')
-  L+=legs((0.08,0.08,0.1),(0.05,0.04,0.04))
-  return '\n'.join(L)+'\n'
+  skin=(0.78,0.52,0.36); hair=(0.06,0.05,0.05); white=(0.95,0.95,0.93); red=(0.8,0.05,0.08)
+  body=P.Part(); P.torso(body,white,(0.04,0.04,0.055),1.25); P.shirt_stripes(body,(0.05,0.09,0.42),1.25)
+  P.head(body,skin,hair,'smug'); P.moustache(body,hair,1.25)
+  P.cap_hair(body,hair,0.5,(0.95,1.02,0.72)); P.brim_hat(body,STRAWC,red)
+  body.add('torus(0.1,0.032, segs=24, rings=8) | scale(1,1.15,1) | move(0.01,0,1.22)',P.M("scarf",red,0.7))
+  body.add(P.pipe([(0.1,0.05,1.21),(0.17,0.07,1.09),(0.165,0.08,1.0)],0.03),P.M("scarf",red,0.7))
+  # thrown vase
+  a=P.Part(); hand=P.arm(a,1,'down',white,skin)
+  blue=P.M("glassb",(0.08,0.45,0.95),0.05,0.2,(0.02,0.14,0.45)); x,y,z=hand
+  a.add(P.ball(0.075,(x+0.04,y,z-0.07),(1,1,1.1),14),blue)
+  a.add(f'cyl(0.028,0.13, segs=12, at={P.V((x+0.04,y,z-0.17))})',blue)
+  a.add(f'torus(0.04,0.013, segs=16, rings=8) | move{P.V((x+0.04,y,z-0.235))}',blue)
+  # the tray of "Murano" glass
+  t=P.Part(); hand=P.arm(t,-1,'low',white,skin); x,y,z=hand; wood=P.M("tray",(0.24,0.14,0.08),0.5)
+  cx,cy,cz=x+0.05,y-0.03,z+0.075
+  t.add(f'box(0.34,0.36,0.03, at={P.V((cx,cy,cz))})',wood)
+  for dy in (-0.175,0.175): t.add(f'box(0.34,0.014,0.06, at={P.V((cx,cy+dy,cz+0.025))})',wood)
+  cols=[(0.95,0.12,0.3),(0.1,0.85,0.35),(1.0,0.7,0.08),(0.7,0.2,0.95),(0.1,0.55,0.95),(1.0,0.4,0.05)]
+  for i,c in enumerate(cols):
+    gx,gy=cx-0.085+0.17*(i//3),cy-0.11+0.11*(i%3); g=P.M(f"glass{i}",c,0.05,0.2,tuple(v*0.4 for v in c))
+    t.add(P.ball(0.043,(gx,gy,cz+0.052),(1,1,1),10),g)
+    t.add(f'cone(0.012,0.028,0.07, segs=10, z0={cz+0.08:.3f}) | move{P.V((gx,gy,0))}',g)
+  return body,{1:a,-1:t},P.legs_pair((0.04,0.04,0.055),(0.06,0.045,0.04))
 
-# ---------------- the gadget vendor: light-up gondolas, plastic masks "made in China", selfie sticks
 def ambulante():
-  skin=(0.55,0.38,0.27);hair=(0.04,0.03,0.03)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.114, segs=24) | scale(1.0,0.94,0.8) | move(-0.02,0,0.17) | {M("hair",hair,0.9)}')
-  L.append(f'_stub = sphere(0.1, segs=24) | scale(1.04,0.92,0.62) | move(0.015,0,0.08) | {M("stub",(0.2,0.15,0.12),0.95)}')
-  L.append(f'_hat = cyl(0.2,0.012, segs=36, at=(0,0,0.235)) | {STRAW} | add(cyl(0.11,0.08, segs=32, at=(0,0,0.28)) | {STRAW}) | add(cyl(0.113,0.028, segs=32, at=(0,0,0.258)) | {M("ribbon2",(0.1,0.2,0.75),0.6)})')
-  L.append(f'_head = {FACEE} | add(_hair) | add(_stub) | add(_hat) | rot(0,0,8) | scale(1.28,1.28,1.28) | move(0,0,1.45)')
-  L+=torso('_shirt',(0.96,0.96,0.95),stripes=(0.75,0.06,0.08))
-  L.append(f'_bag = box(0.12,0.24,0.1, at=(0.15,0,0.9)) | bevel(all,0.03,segs=2) | {M("pouch",(0.7,0.62,0.1),0.4)} | add(box(0.005,0.2,0.02, at=(0.21,0,0.92)) | {M("zip",(0.1,0.1,0.1),0.4)})')
-  L.append(f'_sh = [sphere(0.07, segs=20, at=(0,s*0.2,1.4)) for s in [-1,1]] | {M("shirt",(0.96,0.96,0.95),0.75)}')
-  # a board of plastic masks strapped on the back
-  masks=[]
-  cols=[(0.95,0.8,0.2),(0.9,0.1,0.15),(0.95,0.95,0.95),(0.1,0.3,0.9),(0.1,0.7,0.3),(0.85,0.3,0.85)]
-  for i in range(6):
-    y=-0.14+(i%3)*0.14;z=1.15+(i//3)*0.2;c=cols[i]
-    masks.append(f'sphere(0.06, segs=14) | scale(0.35,1.1,0.8) | move(-0.235,{y},{z}) | {M(f"mask{i}",c,0.25,0.3)}')
-    masks.append(f'[sphere(0.013, segs=8, at=(-0.255,{y}+s*0.025,{z+0.01})) for s in [-1,1]] | {M("hole",(0.02,0.02,0.02),0.8)}')
-  L.append(f'_board = box(0.03,0.46,0.5, at=(-0.2,0,1.2)) | {M("board",(0.55,0.4,0.25),0.8)} | add([{", ".join(masks)}]) | add(box(0.006,0.3,0.05, at=(-0.255,0,0.98)) | {M("label",(0.98,0.95,0.85),0.6)})')
-  L.append('body = _shirt | add(_shirts) | add(_bag) | add(_sh) | add(_board) | add(_head)')
-  # left hand: a bunch of LED gondolas on sticks, glowing; right: a selfie stick waved in your face
-  led=[(1,0.2,0.7),(0.2,0.6,1),(0.3,1,0.4),(1,0.85,0.2)]
-  gs=[]
-  for i,c in enumerate(led):
-    a=(i-1.5)*14;x=0.25+0.03*math.cos(math.radians(a));y=0.29+0.18*math.sin(math.radians(a));z=1.25+0.03*i
-    gs.append(f'tube([(0.2,0.29,0.98),({x},{y},{z})], r=0.006) | {M("stick",(0.9,0.9,0.9),0.4)}')
-    gs.append(f'loft([ell(0,0.1,0.022), ell(0.02,0.11,0.026)], segs=20) | scale(1,1,1) | move({x},{y},{z}) | {M(f"led{i}",c,0.3,0.0,c)} | add(cone(0.012,0,0.05, segs=6) | rot(0,-60,0) | move({x+0.1},{y},{z+0.03}) | {M(f"led{i}",c,0.3,0.0,c)}) | add(cone(0.012,0,0.05, segs=6) | rot(0,60,0) | move({x-0.1},{y},{z+0.03}) | {M(f"led{i}",c,0.3,0.0,c)})')
-  L.append(f'''arm_l = tube([(0,0.215,1.42),(0.05,0.25,1.18),(0.17,0.29,1.0)], r=0.05) | {M("shirt",(0.96,0.96,0.95),0.75)} | add(sphere(0.045, segs=16, at=(0.2,0.29,0.97)) | {M("skin",skin,0.6)}) | add([{', '.join(gs)}]) | pivot((0,0.215,1.42))''')
-  L.append(f'''arm_r = tube([(0,-0.215,1.42),(0.05,-0.25,1.2),(0.14,-0.26,1.02)], r=0.05) | {M("shirt",(0.96,0.96,0.95),0.75)} | add(sphere(0.046, segs=16, at=(0.16,-0.26,0.98)) | {M("skin",skin,0.6)}) | add(tube([(0.16,-0.26,0.98),(0.5,-0.28,1.4)], r=0.009) | {M("stick",(0.15,0.15,0.16),0.3,0.6)}) | add(box(0.012,0.06,0.11) | rot(0,-40,0) | move(0.52,-0.28,1.43) | {M("phone",(0.05,0.05,0.06),0.2,0.5)}) | add(box(0.003,0.05,0.095) | rot(0,-40,0) | move(0.528,-0.28,1.432) | {M("screen",(0.4,0.7,1.0),0.2,0.0,(0.3,0.5,0.8))}) | pivot((0,-0.215,1.42))''')
-  L+=legs((0.6,0.55,0.45),(0.9,0.9,0.92))
-  return '\n'.join(L)+'\n'
+  skin=(0.55,0.36,0.24); hair=(0.04,0.03,0.03); white=(0.95,0.95,0.93); red=(0.75,0.05,0.08); khaki=(0.5,0.42,0.24)
+  body=P.Part(); P.torso(body,white,khaki); P.shirt_stripes(body,red)
+  P.head(body,skin,hair,'happy'); P.cap_hair(body,hair,0.5,(0.95,1.02,0.72)); P.brim_hat(body,STRAWC,(0.08,0.16,0.55))
+  body.add('box(0.09,0.26,0.11, at=(0.16,0,0.84)) | bevel(all,0.035,segs=2)',P.M("bag",(0.85,0.7,0.06),0.4))
+  body.add('box(0.008,0.2,0.018, at=(0.207,0,0.865))',P.M("zip",(0.08,0.08,0.08),0.4))
+  # the board of plastic masks on his back
+  body.add('box(0.04,0.52,0.54, at=(-0.22,0,1.03))',P.M("board",(0.45,0.29,0.15),0.8))
+  for i,c in enumerate([(0.95,0.8,0.15),(0.9,0.1,0.15),(0.95,0.95,0.95),(0.1,0.3,0.9),(0.1,0.7,0.3),(0.85,0.3,0.85)]):
+    y,z=-0.17+(i%3)*0.17,0.92+(i//3)*0.23
+    body.add(P.ball(0.075,(-0.25,y,z),(0.45,1,1.1),10),P.M(f"mask{i}",c,0.25,0.3))
+    for s in (-1,1): body.add(P.ball(0.017,(-0.283,y+s*0.028,z+0.015),segs=8),P.M("hole",(0.02,0.02,0.02),0.8))
+  # selfie stick, waved in your face
+  a=P.Part(); hand=P.arm(a,1,'down',white,skin); x,y,z=hand
+  a.add(P.pipe([(x,y,z+0.02),(x+0.02,y,z-0.45)],0.014),P.M("stick",(0.1,0.1,0.11),0.35,0.6))
+  a.add(f'box(0.09,0.13,0.03, at={P.V((x+0.03,y,z-0.47))}) | bevel(all,0.008,segs=1)',P.M("phone",(0.3,0.75,1.0),0.15,0.3,(0.1,0.3,0.5)))
+  # a bunch of light-up gondolas
+  g=P.Part(); hand=P.arm(g,-1,'low',white,skin); x,y,z=hand
+  for i,c in enumerate([(1,0.2,0.7),(0.2,0.6,1),(0.3,1,0.4),(1,0.85,0.2)]):
+    tx,ty,tz=x+0.04+0.02*(i%2),y-0.25+i*0.095,z+0.21+0.045*(i%3)
+    g.add(P.pipe([(x,y,z),(tx,ty,tz)],0.008),P.M("rod",(0.9,0.9,0.9),0.4))
+    led=P.M(f"led{i}",c,0.3,0.0,c)
+    g.add(P.pipe([(tx-0.1,ty,tz+0.075),(tx-0.06,ty,tz+0.012),(tx,ty,tz),(tx+0.06,ty,tz+0.012),(tx+0.11,ty,tz+0.1)],0.024),led)
+  return body,{1:a,-1:g},P.legs_pair(khaki,(0.92,0.92,0.94))
 
-# ---------------- tourists
+def tourist_arm(s,pose,skin,shirt):
+  """Bare arm with a short sleeve in the shirt material, which the game recolours."""
+  a=P.Part(); hand=P.arm(a,s,pose,skin,skin,cuff=False)
+  elbow={'down':(0.008,s*0.275,0.98),'low':(0.022,s*0.275,0.98),'raised':(0.04,s*0.3,1.135),'high':(0.02,s*0.32,1.3)}[pose]
+  a.add(P.pipe([(0,s*0.2,1.17),elbow],0.082),P.M("shirt",shirt,0.85))
+  return a,hand
+
 def turista():
-  L=[COMMON]+face(SKIN_T)
-  L.append(f'_hat = loft([ell(0.2,0.118,0.112), ell(0.27,0.115,0.11), ell(0.3,0.08,0.08)], segs=28) | {M("hat",(0.95,0.95,0.92),0.8)} | add(loft([ell(0.2,0.2,0.19), ell(0.215,0.19,0.18)], segs=28) | {M("hat",(0.95,0.95,0.92),0.8)})')
-  L.append(f'_sg = box(0.03,0.2,0.04) | bevel(all,0.012,segs=1) | move(0.1,0,0.165) | {SHADES}')
-  L.append(f'_head = {FACE} | add(_hat) | add(_sg) | scale(1.28,1.28,1.28) | move(0,0,1.45)')
-  L+=torso('_shirt',(0.95,0.4,0.2),belly=1.35)
-  # hawaiian flowers
-  fl=[f'sphere(0.022, segs=8, at=({0.2*math.cos(a)*1.0:.3f},{0.2*math.sin(a):.3f},{z}))' for a,z in [(-0.5,1.0),(0.6,1.1),(0.1,1.25),(-1.0,1.2),(1.1,0.95),(-0.2,0.93),(0.9,1.3)]]
-  L.append(f'_fl = [{", ".join(fl)}] | {M("flower",(1,0.92,0.3),0.6)}')
-  L.append(f'_cam = box(0.07,0.12,0.08, at=(0.2,0,1.12)) | bevel(all,0.015,segs=1) | {M("camera",(0.08,0.08,0.09),0.3,0.4)} | add(cyl(0.03,0.05, axis=x, segs=16, at=(0.25,0,1.12)) | {M("lens",(0.1,0.1,0.12),0.1,0.8)}) | add(tube([(0.17,0.06,1.14),(0.12,0.1,1.38)], r=0.006) | {M("strap",(0.1,0.1,0.1),0.7)}) | add(tube([(0.17,-0.06,1.14),(0.12,-0.1,1.38)], r=0.006) | {M("strap",(0.1,0.1,0.1),0.7)})')
-  L.append(f'_pack = box(0.16,0.3,0.36, at=(-0.24,0,1.14)) | bevel(all,0.05,segs=2) | {M("pack",(0.2,0.45,0.75),0.7)} | add(box(0.06,0.24,0.14, at=(-0.33,0,1.06)) | bevel(all,0.03,segs=1) | {M("pack",(0.2,0.45,0.75),0.7)}) | add(cyl(0.035,0.16, segs=12, at=(-0.24,0.18,1.05)) | {M("bottle",(0.6,0.85,1.0),0.1)})')
-  L.append(f'_sh = [sphere(0.075, segs=20, at=(0,s*0.2,1.4)) for s in [-1,1]] | {M("shirt",(0.95,0.4,0.2),0.75)}')
-  L.append('body = _shirt | add(_fl) | add(_cam) | add(_pack) | add(_sh) | add(_head)')
-  # left: an open map; right: gelato
-  L.append(f'''arm_l = tube([(0,0.215,1.42),(0.06,0.245,1.18),(0.2,0.26,1.05)], r=0.05) | {M("skin",SKIN_T,0.6)} | add(box(0.02,0.3,0.24) | rot(0,-35,0) | move(0.26,0.14,1.1) | {M("map",(0.95,0.92,0.8),0.8)}) | add(box(0.003,0.2,0.012) | rot(0,-35,0) | move(0.275,0.14,1.12) | {M("canal",(0.3,0.55,0.85),0.8)}) | pivot((0,0.215,1.42))''')
-  L.append(f'''arm_r = tube([(0,-0.215,1.42),(0.05,-0.25,1.2),(0.12,-0.26,1.05)], r=0.05) | {M("skin",SKIN_T,0.6)} | add(cone(0.022,0.004,0.1, segs=12, z0=0.98) | move(0.15,-0.26,0) | {M("cone",(0.85,0.6,0.3),0.8)}) | add(sphere(0.03, segs=12, at=(0.15,-0.26,1.09)) | {M("gelato",(0.65,0.95,0.6),0.6)}) | add(sphere(0.026, segs=12, at=(0.15,-0.26,1.135)) | {M("gelato2",(1,0.75,0.85),0.6)}) | pivot((0,-0.215,1.42))''')
-  L+=legs((0.85,0.8,0.62),(0.4,0.26,0.14),sock=(0.97,0.97,0.97),shorts=True,sandal=True)
-  return '\n'.join(L)+'\n'
+  skin=SKIN_T; hair=(0.45,0.25,0.1); shirt=(0.95,0.4,0.15); khaki=(0.72,0.62,0.4)
+  body=P.Part(); P.torso(body,shirt,khaki,1.35)
+  P.head(body,skin,hair,'happy'); P.shades(body); P.brim_hat(body,(0.95,0.95,0.9),(0.15,0.3,0.5),0.29,0.19,0.12)
+  for y,z in [(-0.12,0.9),(0.13,0.98),(-0.02,1.16),(-0.15,1.08),(0.16,1.14),(0.05,0.87)]:
+    body.add(P.ball(0.033,(0.158 if abs(y)<0.1 else 0.13,y,z),(0.5,1,1),8),P.M("flower",(1,0.9,0.25),0.6))
+  body.add('box(0.09,0.15,0.1, at=(0.205,0,1.03)) | bevel(all,0.02,segs=1)',P.M("camera",(0.07,0.07,0.08),0.3,0.4))
+  body.add('cyl(0.038,0.05, axis=x, segs=14, at=(0.265,0,1.03))',P.M("lens",(0.2,0.35,0.55),0.05,0.6))
+  body.add('box(0.18,0.34,0.38, at=(-0.23,0,1.02)) | bevel(all,0.07,segs=2)',P.M("pack",(0.1,0.35,0.75),0.7))
+  # the map, held open
+  a,hand=tourist_arm(1,'low',skin,shirt); x,y,z=hand
+  a.add(f'box(0.02,0.36,0.28) | rot(0,-30,0) | move{P.V((x+0.07,y-0.13,z+0.06))}',P.M("map",(0.96,0.93,0.8),0.8))
+  for dy,dz,c in [(-0.07,0.02,(0.2,0.5,0.9)),(0.05,-0.03,(0.3,0.65,0.3)),(0.0,0.06,(0.85,0.15,0.1))]:
+    a.add(f'box(0.024,0.11,0.02) | rot(0,-30,0) | move{P.V((x+0.066-dz*0.5,y-0.13+dy,z+0.06+dz))}',P.M("ink"+str(int(c[0]*10)),c,0.7))
+  g,hand=tourist_arm(-1,'low',skin,shirt); x,y,z=hand
+  g.add(f'cone(0.012,0.05,0.15, segs=12, z0={z-0.04:.3f}) | move({x+0.02:.3f},{y:.3f},0)',P.M("wafer",(0.85,0.55,0.2),0.8))
+  for k,c in enumerate([(0.95,0.55,0.65),(0.7,0.9,0.55)]): g.add(P.ball(0.055-k*0.006,(x+0.02,y,z+0.14+k*0.075),segs=12),P.M(f"gelato{k}",c,0.5))
+  legs={}
+  for s in (1,-1): legs[s]=P.Part(); P.bare_leg(legs[s],s,skin,khaki,(0.4,0.26,0.14),sandal=True)
+  return body,{1:a,-1:g},legs
 
 def turista2():
-  L=[COMMON]+face(SKIN_T)
-  L.append(f'_hair = sphere(0.118, segs=24) | scale(1.0,0.98,0.9) | move(-0.025,0,0.16) | {M("hair",(0.85,0.7,0.35),0.8)} | add(sphere(0.06, segs=12, at=(-0.12,0,0.1)) | {M("hair",(0.85,0.7,0.35),0.8)})')
-  L.append(f'_hat = cyl(0.25,0.01, segs=40, at=(0,0,0.24)) | {M("hat",(0.98,0.5,0.7),0.8)} | add(cyl(0.12,0.07, segs=32, at=(0,0,0.28)) | {M("hat",(0.98,0.5,0.7),0.8)})')
-  L.append(f'_sg = box(0.03,0.22,0.05) | bevel(all,0.02,segs=2) | move(0.1,0,0.165) | {M("shades2",(0.9,0.3,0.6),0.1,0.5)}')
-  L.append(f'_head = {FACE} | add(_hair) | add(_hat) | add(_sg) | scale(1.25,1.25,1.25) | move(0,0,1.43)')
-  L.append(f'_shirt = loft([ell(0.6,0.2,0.25), ell(0.86,0.15,0.2), ell(1.0,0.13,0.17), ell(1.15,0.14,0.18), ell(1.3,0.13,0.2), ell(1.42,0.09,0.17)], segs=28) | {M("shirt",(0.3,0.75,0.8),0.75)}')
-  L.append(f'_bags = box(0.14,0.06,0.18, at=(-0.02,0.26,0.75)) | {M("bag",(0.95,0.95,0.95),0.6)} | add(text3d("I LOVE VE", height=0.022, depth=0.004) | rot(90,0,0) | move(-0.02,0.292,0.76) | {M("red",(0.85,0.05,0.1),0.6)}) | add(tube([(-0.06,0.26,0.84),(-0.02,0.26,0.92),(0.02,0.26,0.84)], r=0.005) | {M("bag",(0.95,0.95,0.95),0.6)})')
-  L.append(f'_sh = [sphere(0.07, segs=20, at=(0,s*0.19,1.4)) for s in [-1,1]] | {M("shirt",(0.3,0.75,0.8),0.75)}')
-  L.append('body = _shirt | add(_bags) | add(_sh) | add(_head)')
-  L.append(f'''arm_l = tube([(0,0.2,1.42),(0.02,0.24,1.18),(0.0,0.26,0.86)], r=0.045) | {M("skin",SKIN_T,0.6)} | add(sphere(0.04, segs=14, at=(0.0,0.26,0.84)) | {M("skin",SKIN_T,0.6)}) | pivot((0,0.2,1.42))''')
-  # selfie stick held high, phone looking back at her
-  L.append(f'''arm_r = tube([(0,-0.2,1.42),(0.1,-0.24,1.55),(0.2,-0.24,1.68)], r=0.045) | {M("skin",SKIN_T,0.6)} | add(sphere(0.04, segs=14, at=(0.22,-0.24,1.7)) | {M("skin",SKIN_T,0.6)}) | add(tube([(0.22,-0.24,1.7),(0.55,-0.24,2.0)], r=0.009) | {M("stick",(0.85,0.85,0.88),0.3,0.7)}) | add(box(0.012,0.065,0.12) | rot(0,40,0) | move(0.57,-0.24,2.03) | {M("phone",(0.95,0.75,0.8),0.2,0.3)}) | pivot((0,-0.2,1.42))''')
-  for n,s in [('leg_l',1),('leg_r',-1)]:
-    L.append(f'''{n} = cone(0.045, 0.06, 0.5, z0=0.1) | move(0,{s}*0.09,0) | {M("skin",SKIN_T,0.6)} | add(box(0.26,0.1,0.06) | bevel(all,0.025,segs=2) | move(0.05,{s}*0.09,0.03) | {M("shoe",(0.97,0.97,0.97),0.5)}) | pivot((0,{s}*0.09,0.92))''')
-  return '\n'.join(L)+'\n'
+  skin=SKIN_T; hair=(0.92,0.68,0.26); shirt=(0.15,0.7,0.72); pink=(0.95,0.35,0.62)
+  body=P.Part(); P.torso(body,shirt,shirt,0.95,buckle=False)
+  body.add(f'loft([{P.oval(0.54,0.2,0.25)}, {P.oval(0.82,0.155,0.195)}], segs=20)',P.M("shirt",shirt,0.85))
+  P.head(body,skin,hair,'happy'); P.cap_hair(body,hair,0.6,(1,1.08,0.85))
+  for s in (-1,1): body.add(P.pipe([(-0.08,s*0.19,P.HZ+0.05),(-0.1,s*0.215,P.HZ-0.14),(-0.11,s*0.19,P.HZ-0.24)],0.062),P.M("hair",hair,0.6))
+  P.shades(body,0.035); P.brim_hat(body,pink,(0.97,0.97,0.97),0.4,0.18,0.1,0.19)
+  body.add(P.pipe([(0.1,-0.19,1.2),(0.17,0.0,1.04),(0.12,0.2,0.86)],0.016),P.M("strap",pink,0.5))
+  body.add('box(0.09,0.14,0.17, at=(0.08,0.25,0.82)) | bevel(all,0.02,segs=1)',P.M("bag",(0.96,0.96,0.96),0.6))
+  body.add('text3d("I LOVE VE", height=0.026, depth=0.006) | rot(90,0,180) | move(0.08,0.323,0.82)',P.M("red",(0.85,0.05,0.1),0.6))
+  a,hand=tourist_arm(1,'down',skin,shirt)
+  # selfie stick held up, the phone looking back at her
+  r,hand=tourist_arm(-1,'raised',skin,shirt); x,y,z=hand
+  r.add(P.pipe([(x,y,z),(x+0.3,y,z+0.34)],0.012),P.M("stick",(0.85,0.85,0.88),0.3,0.7))
+  r.add(f'box(0.025,0.11,0.19) | rot(0,35,0) | move{P.V((x+0.33,y,z+0.39))}',P.M("phone",pink,0.2,0.3))
+  legs={}
+  for s in (1,-1): legs[s]=P.Part(); P.bare_leg(legs[s],s,skin,skin,(0.96,0.96,0.96))
+  return body,{1:a,-1:r},legs
 
 def guida():
-  skin=(0.85,0.66,0.52)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.118, segs=24) | scale(1.0,0.98,0.9) | move(-0.025,0,0.16) | {M("hair",(0.25,0.12,0.06),0.8)} | add(sphere(0.055, segs=12, at=(-0.1,0,0.27)) | {M("hair",(0.25,0.12,0.06),0.8)})')
-  L.append(f'_mic = tube([(0,0.1,0.12),(0.08,0.06,0.08),(0.11,0.02,0.08)], r=0.005) | {M("mic",(0.1,0.1,0.1),0.4)} | add(sphere(0.012, segs=8, at=(0.11,0.02,0.08)) | {M("mic",(0.1,0.1,0.1),0.4)})')
-  L.append(f'_head = {FACEE} | add(_hair) | add(_mic) | scale(1.25,1.25,1.25) | move(0,0,1.43)')
-  L+=torso('_shirt',(0.98,0.85,0.1))
-  L.append(f'_badge = box(0.005,0.07,0.09, at=(0.155,0.06,1.2)) | {M("badge",(1,1,1),0.6)} | add(tube([(0.15,0.06,1.25),(0.1,0,1.42)], r=0.004) | {M("ribbon",(0.85,0.06,0.08),0.6)})')
-  L.append(f'_sh = [sphere(0.07, segs=20, at=(0,s*0.2,1.4)) for s in [-1,1]] | {M("shirt",(0.98,0.85,0.1),0.75)}')
-  L.append('body = _shirt | add(_badge) | add(_sh) | add(_head)')
-  L.append(f'''arm_l = tube([(0,0.215,1.42),(0.04,0.25,1.18),(0.1,0.26,1.0)], r=0.048) | {M("shirt",(0.98,0.85,0.1),0.75)} | add(sphere(0.042, segs=14, at=(0.12,0.26,0.97)) | {M("skin",skin,0.6)}) | pivot((0,0.215,1.42))''')
-  # the closed umbrella held high, with a little flag and a rubber duck on top: "follow me!"
-  L.append(f'''arm_r = tube([(0,-0.215,1.42),(0.06,-0.24,1.62),(0.1,-0.25,1.8)], r=0.048) | {M("shirt",(0.98,0.85,0.1),0.75)} | add(sphere(0.042, segs=14, at=(0.1,-0.25,1.83)) | {M("skin",skin,0.6)}) | add(cyl(0.008,0.9, segs=8, at=(0.1,-0.25,2.1)) | {M("stick",(0.15,0.15,0.16),0.3,0.6)}) | add(cone(0.045,0.01,0.5, segs=8, z0=2.05) | move(0.1,-0.25,0) | {M("umb",(0.9,0.1,0.5),0.5)}) | add(box(0.006,0.22,0.14, at=(0.1,-0.37,2.48)) | {M("flag",(0.15,0.75,0.95),0.6)}) | add(sphere(0.045, segs=14) | scale(1.3,1,0.9) | move(0.1,-0.25,2.6) | {M("duck",(1,0.85,0.1),0.4)}) | add(sphere(0.03, segs=12, at=(0.14,-0.25,2.66)) | {M("duck",(1,0.85,0.1),0.4)}) | add(cone(0.012,0,0.03, segs=6) | rot(0,90,0) | move(0.18,-0.25,2.66) | {M("beak",(1,0.45,0.05),0.4)}) | pivot((0,-0.215,1.42))''')
-  L+=legs((0.15,0.2,0.35),(0.95,0.95,0.95))
-  return '\n'.join(L)+'\n'
+  skin=(0.88,0.62,0.46); hair=(0.22,0.09,0.04); yellow=(0.98,0.8,0.05); navy=(0.08,0.12,0.3)
+  body=P.Part(); P.torso(body,yellow,navy,0.95)
+  P.head(body,skin,hair,'happy'); P.cap_hair(body,hair,0.6,(1,1.05,0.85))
+  body.add(P.ball(0.1,(-0.16,0,P.HZ+0.22),segs=12),P.M("hair",hair,0.6))
+  body.add(P.pipe([(0.02,0.215,P.HZ),(0.15,0.19,P.HZ-0.1),(0.235,0.07,P.HZ-0.13)],0.009),P.M("mic",(0.08,0.08,0.08),0.4))
+  body.add(P.ball(0.03,(0.237,0.065,P.HZ-0.13),segs=8),P.M("mic",(0.08,0.08,0.08),0.4))
+  body.add(P.pipe([(0.1,0.12,1.21),(0.17,0.05,1.07),(0.1,-0.1,1.21)],0.008),P.M("ribbon",(0.85,0.06,0.08),0.6))
+  body.add('box(0.012,0.09,0.11, at=(0.168,0.05,1.01))',P.M("badge",(0.98,0.98,0.98),0.6))
+  a=P.Part(); P.arm(a,1,'down',yellow,skin)
+  # the closed umbrella held high, with a flag and a rubber duck: "follow me!"
+  r=P.Part(); x,y,z=P.arm(r,-1,'high',yellow,skin)
+  r.add(f'cyl(0.012,0.55, segs=8, at={P.V((x,y,z+0.2))})',P.M("stick",(0.15,0.15,0.16),0.3,0.6))
+  r.add(f'cone(0.065,0.012,0.36, segs=10, z0={z+0.16:.3f}) | move({x},{y},0)',P.M("umb",(0.92,0.1,0.5),0.5))
+  r.add(f'box(0.008,0.24,0.15, at={P.V((x,y-0.12,z+0.43))})',P.M("flag",(0.1,0.7,0.95),0.6))
+  duck=P.M("duck",(1,0.82,0.05),0.4)
+  r.add(P.ball(0.065,(x,y,z+0.57),(1.3,1,0.9)),duck)
+  r.add(P.ball(0.045,(x+0.055,y,z+0.65),segs=10),duck)
+  r.add(f'cone(0.018,0,0.05, segs=6) | rot(0,90,0) | move{P.V((x+0.115,y,z+0.645))}',P.M("beak",(1,0.4,0.03),0.4))
+  return body,{1:a,-1:r},P.legs_pair(navy,(0.95,0.95,0.95))
 
 # ---------------- carnival masks: bauta with tricorn and tabarro; dama in a gown with a feathered mask
 def maschera():
@@ -219,20 +224,26 @@ def dama():
 
 # ---------------- gondoliere (stands on the stern; arm_row = arms + long oar, pivot at the shoulders)
 def gondoliere():
-  skin=(0.78,0.56,0.42)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.114, segs=24) | scale(1.0,0.94,0.8) | move(-0.02,0,0.17) | {M("hair",(0.12,0.1,0.08),0.9)}')
-  L.append(f'_hat = cyl(0.19,0.012, segs=36, at=(0,0,0.24)) | {STRAW} | add(cyl(0.11,0.08, segs=32, at=(0,0,0.28)) | {STRAW}) | add(cyl(0.113,0.03, segs=32, at=(0,0,0.258)) | {M("ribbon",(0.85,0.06,0.08),0.6)})')
-  L.append(f'_head = {FACEE} | add(_hair) | add(_hat) | scale(1.28,1.28,1.28) | move(0,0,1.45)')
-  L+=torso('_shirt',(0.97,0.97,0.96),stripes=(0.08,0.12,0.45))
-  L.append(f'_sash = loft([ell(0.86,0.15,0.195), ell(0.92,0.15,0.195)], segs=28) | {M("ribbon",(0.85,0.06,0.08),0.6)}')
-  L.append(f'_sh = [sphere(0.07, segs=20, at=(0,s*0.2,1.4)) for s in [-1,1]] | {M("shirt",(0.97,0.97,0.96),0.75)}')
-  L.append('body = _shirt | add(_shirts) | add(_sash) | add(_sh) | add(_head)')
+  skin=(0.8,0.55,0.4); hair=(0.1,0.07,0.05); white=(0.96,0.96,0.95); red=(0.82,0.05,0.08); black=(0.035,0.035,0.045)
+  body=P.Part(); P.torso(body,white,black,buckle=False); P.shirt_stripes(body,(0.05,0.09,0.42))
+  body.add(f'loft([{P.oval(0.79,0.162,0.204)}, {P.oval(0.87,0.168,0.208)}], segs=20)',P.M("sash",red,0.6))
+  P.head(body,skin,hair,'smug'); P.cap_hair(body,hair,0.5,(0.95,1.02,0.72)); P.brim_hat(body,STRAWC,red)
   # both hands on the remo, which goes down on his right into the water
-  L.append(f'''arm_row = tube([(0,0.215,1.42),(0.12,0.2,1.2),(0.3,0.0,1.1)], r=0.05) | add(tube([(0,-0.215,1.42),(0.1,-0.24,1.2),(0.25,-0.18,1.05)], r=0.05)) | {M("shirt",(0.97,0.97,0.96),0.75)} | add([sphere(0.045, segs=14, at=p) for p in [(0.3,0.0,1.1),(0.25,-0.18,1.05)]] | {M("skin",skin,0.6)}) | add(tube([(0.42,0.12,1.18),(0.25,-0.2,1.0),(-0.4,-0.85,-0.3)], r=0.022) | {M("oar",(0.72,0.52,0.3),0.6)}) | add(box(0.25,0.012,0.12) | rot(0,-40,-48) | move(-0.45,-0.9,-0.38) | {M("oar",(0.72,0.52,0.3),0.6)}) | pivot((0,0,1.42))''')
-  L+=legs((0.06,0.06,0.07),(0.08,0.06,0.05))
-  return '\n'.join(L)+'\n'
+  arms=P.Part(); SL=P.M("sleeve",white,0.85); SK=P.M("skin",skin,0.62)
+  for s,elbow,hand in [(1,(0.14,0.25,0.93),(0.32,0.02,0.94)),(-1,(0.07,-0.3,0.93),(0.27,-0.18,0.85))]:
+    arms.add(P.pipe([(0,s*0.2,1.17),elbow,hand],0.062),SL)
+    arms.add(P.ball(0.074,hand,segs=12),SK)
+  oar=P.M("oar",(0.66,0.42,0.18),0.6)
+  arms.add(P.pipe([(0.42,0.14,1.04),(0.27,-0.18,0.85),(-0.4,-0.85,-0.3)],0.024),oar)
+  arms.add('box(0.25,0.016,0.13) | rot(0,-40,-48) | move(-0.45,-0.9,-0.38)',oar)
+  legs=P.legs_pair(black,(0.07,0.05,0.04))
+  lines=['smooth(50)']+body.code('body')+arms.code('arm_row',(0,0,1.17))
+  for s,n in ((1,'l'),(-1,'r')): lines+=legs[s].code(f'leg_{n}',(0,s*0.095,0.74))
+  open(f'{D}/gondoliere.sculta','w').write('\n'.join(lines)+'\n')
 
-for n,f in [('murano',murano),('ambulante',ambulante),('turista',turista),('turista2',turista2),('guida',guida),('maschera',maschera),('dama',dama),('gondoliere',gondoliere)]:
+for n,f in [('murano',murano),('ambulante',ambulante),('turista',turista),('turista2',turista2),('guida',guida)]:
+  P.build(D,n,*f())
+gondoliere()
+for n,f in [('maschera',maschera),('dama',dama)]:
   open(f'{D}/{n}.sculta','w').write(f())
 print('ok')

@@ -72,12 +72,13 @@ def torso(p,cloth,pants,belly=1.0,buckle=True):
   for s in (-1,1): p.add(ball(0.078,(0,s*0.195,1.15),(1,1,0.95),14),C)
 
 def arm(p,s,pose,sleeve,skin,cuff=True):
-  """pose: down (by the side), low (hand forward), raised. Returns where the hand is."""
+  """pose: down (by the side), low (hand forward), raised, high (above the head). Returns where the hand is."""
   S=M("skin",skin,0.62); SL=M("sleeve",sleeve,0.85)
   path={'down':[(0,s*0.2,1.17),(0.01,s*0.29,0.94),(0.04,s*0.3,0.74)],
         'low':[(0,s*0.2,1.17),(0.03,s*0.29,0.93),(0.2,s*0.27,0.9)],
-        'raised':[(0,s*0.2,1.17),(0.06,s*0.34,1.12),(0.17,s*0.33,1.34)]}[pose]
-  hand={'down':(0.06,s*0.305,0.69),'low':(0.265,s*0.262,0.9),'raised':(0.19,s*0.325,1.415)}[pose]
+        'raised':[(0,s*0.2,1.17),(0.06,s*0.34,1.12),(0.17,s*0.33,1.34)],
+        'high':[(0,s*0.2,1.17),(0.03,s*0.36,1.36),(0.08,s*0.34,1.64)]}[pose]
+  hand={'down':(0.06,s*0.305,0.69),'low':(0.265,s*0.262,0.9),'raised':(0.19,s*0.325,1.415),'high':(0.09,s*0.335,1.72)}[pose]
   p.add(pipe(path,0.064),SL)
   p.add(ball(0.066,path[1],segs=12),SL)
   if cuff: p.add(ball(0.052,path[2],(1.15,1.15,1.15),12),M("cuff",tuple(min(1,c*1.5+0.03) for c in sleeve),0.8))
@@ -122,6 +123,21 @@ def build(folder,name,body,arms={},legs={}):
     if s in legs: lines+=legs[s].code(f'leg_{n}',(0,s*0.095,0.74))
   open(f'{folder}/{name}.sculta','w').write('\n'.join(lines)+'\n')
 
+def bare_leg(p,s,skin,shorts,shoe,sock=(0.97,0.97,0.97),sandal=False):
+  """Shorts, bare shins, socks; with sandals if asked (socks and sandals: the tourist)."""
+  S=M("skin",skin,0.62)
+  p.add(pipe([(0,s*0.095,0.74),(0.02,s*0.108,0.5)],0.098),M("pants",shorts,0.85))
+  p.add(ball(0.1,(0,s*0.095,0.72),(1,1,1.1),12),M("pants",shorts,0.85))
+  p.add(pipe([(0.02,s*0.108,0.5),(0.025,s*0.11,0.43),(0,s*0.115,0.13)],0.064),S)
+  p.add(pipe([(0.008,s*0.114,0.24),(0,s*0.115,0.1)],0.072),M("sock",sock,0.9))
+  p.add(f'box(0.3,0.15,0.04, at=(0.065,{s*0.118},0.02)) | bevel(vertical,0.06,segs=3)',M("sole",(0.3,0.17,0.07) if sandal else (0.94,0.92,0.86),0.7))
+  if sandal:
+    p.add(ball(0.078,(0.1,s*0.118,0.062),(1.35,0.92,0.66),14),M("sock",sock,0.9))
+    for x in (0.02,0.12): p.add(f'box(0.035,0.17,0.02, at=({x},{s*0.118},{0.128 if x<0.1 else 0.112}))',M("shoe",(0.3,0.17,0.07),0.6))
+  else:
+    p.add(ball(0.082,(0.11,s*0.118,0.065),(1.35,0.95,0.72),14),M("shoe",shoe,0.45))
+    p.add(ball(0.075,(0.01,s*0.118,0.09),(1.05,0.98,1),12),M("shoe",shoe,0.45))
+
 def legs_pair(pants,shoe):
   out={}
   for s in (1,-1): out[s]=Part(); leg(out[s],s,pants,shoe)
@@ -156,3 +172,23 @@ def lapels(p,shirt,tie=None):
 def quiff(p,col,shine=0.9):
   """A lock swept up over the forehead."""
   p.add(ball(0.1,(0.09,-0.015,HZ+0.21),(1.15,1.55,0.6),14,(0,-12,8)),M("hair",col,shine))
+
+def shirt_stripes(p,col,belly=1.0):
+  """Horizontal stripes round the torso of torso()."""
+  rows=[(0.76,0.14,0.18),(0.9,0.15*belly,0.19),(1.04,0.15,0.205),(1.17,0.125,0.215),(1.25,0.085,0.15)]
+  def at(z):
+    for (z0,a0,b0),(z1,a1,b1) in zip(rows,rows[1:]):
+      if z<=z1: f=(z-z0)/(z1-z0); return a0+(a1-a0)*f, b0+(b1-b0)*f
+    return rows[-1][1:]
+  for i in range(5):
+    z=0.86+i*0.078; bands=[]
+    for h in (z,z+0.036):
+      a,b=at(h); bands.append(oval(round(h,3),round(a+0.008,3),round(b+0.008,3)))
+    p.add(f'loft([{", ".join(bands)}], segs=20)',M("stripe",col,0.75))
+
+def brim_hat(p,col,ribbon,brim=0.33,crown=0.175,height=0.11,z=0.17):
+  """A hat sitting on the back of the head: straw boater, sun hat, bucket."""
+  H=M("hat",col,0.85); x=-0.03
+  p.add(f'cyl({brim},0.022, segs=24, at=({x},0,{HZ+z:.3f}))',H)
+  p.add(f'cyl({crown},{height}, segs=24, at=({x},0,{HZ+z+height/2:.3f}))',H)
+  p.add(f'cyl({crown+0.004},0.034, segs=24, at=({x},0,{HZ+z+0.028:.3f}))',M("ribbon",ribbon,0.6))
