@@ -9,6 +9,7 @@ import {cell, N4, lmAt} from './04-stato-audio-input.js';
 import {BALU2} from '../citta/napoli/02-3d.js';
 import {ctex, envFor, GLB} from './07-nemici-3d.js';
 import {GLOWT} from '../citta/venezia/02-3d.js';
+import {contorno} from './32-contorno.js';
 import {floorAO, groundDetail, roofQuad} from './11-grafica.js';
 import {buildCagliari3d} from '../citta/cagliari/02-3d.js';
 import {buildFirenze3d} from '../citta/firenze/02-3d.js';
@@ -70,6 +71,9 @@ export function resize3d(){const w=innerWidth,h=innerHeight,a=w/h;RND.setSize(w,
 // ---------- 3D facade details: sills, frames, shutters, balconies, string courses, brackets, roofs, chimneys ----------
 export function gq(b,pts,n,col){const [a,b2,c,d]=pts,e1=[b2[0]-a[0],b2[1]-a[1],b2[2]-a[2]],e2=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],nx=e1[1]*e2[2]-e1[2]*e2[1],ny=e1[2]*e2[0]-e1[0]*e2[2],nz=e1[0]*e2[1]-e1[1]*e2[0];
   const P=(nx*n[0]+ny*n[1]+nz*n[2])<0?[a,d,c,b2]:pts;b.quad(P[0],P[1],P[2],P[3],[[0,0],[1,0],[1,1],[0,1]],[col,col,col,col])}
+
+// a single face at depth d looking into the block: the back of whatever stands above the roofs
+export function fRetro(b,x,y,dx,dy,u0,u1,v0,v1,d,col){const cx=x+.5+dx*.5,cz=y+.5+dy*.5,P=(u,v)=>[cx+dy*(u-.5)+dx*d,v,cz-dx*(u-.5)+dy*d];gq(b,[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)],[-dx,0,-dy],col)}
 
 export function fBox(b,x,y,dx,dy,u0,u1,v0,v1,d0,d1,col,cb){const cx=x+.5+dx*.5,cz=y+.5+dy*.5,rx=dy,rz=-dx,P=(u,v,d)=>[cx+rx*(u-.5)+dx*d,v,cz+rz*(u-.5)+dy*d],R=[rx,0,rz],N=[dx,0,dy],sh=k=>col.map(c=>c*k),bc=cb||col;
   gq(b,[P(u0,v0,d1),P(u1,v0,d1),P(u1,v1,d1),P(u0,v1,d1)],N,col);gq(b,[P(u0,v1,d0),P(u1,v1,d0),P(u1,v1,d1),P(u0,v1,d1)],[0,1,0],sh(1.12));
@@ -148,10 +152,13 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
       for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(n==='p'||!open(n))continue;const raw=stato.C.arch(x,y),nt=raw.noTall,at=nt?raw:tall(raw),ab=grp(at,{arch:true}),l=lmAt(x+.5,y+.5),cA=warm(l*.8+.15),cB=warm(.1);
         if(nt)face(ab,x,y,dx,dy,0,2,2,cA,cA,0);else{face(ab,x,y,dx,dy,0,3,3,cA,cB,0);if(raw.lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,3,raw.lay,l,true);face(ab,x,y,dx,dy,0,1.62,3,cA,cA,-.18)}
         const rx=dy*.5,rz=-dx*.5,cx=x+.5+dx*.41,cz=y+.5+dy*.41;cols.push([cx-rx,cz-rz],[cx+rx,cz+rz])}}}
+  CK=-1;contorno(WORLD,t=>grp(stato.C.floors[t]||stato.C.floors[0]));   // the ground beyond the map
   for(const [k,by]of groups)for(const e of by.values()){let m;
     if(k==='glass'){m=e.b.mesh(new THREE.MeshLambertMaterial({map:T3(GLASS),transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,emissive:0x9cc8f0,emissiveIntensity:.25}));m.castShadow=false;WORLD.add(m);continue}
     if(k==='X'){if(!mats.has(k)){const ta=stato.WT.X[0],tb=stato.WT.X[1];XMAT=lam(0xffffff,{map:T3(ta),vertexColors:true});XMAT.userData={a:T3(ta),b:T3(tb)};mats.set(k,XMAT)}m=e.b.mesh(mats.get(k))}
-    else{const g=GLOW(e.t);let mt=mats.get(k);if(!mt){mt=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,normalMap:NRM(e.t),normalScale:new THREE.Vector2(.8,.8),map:T3(e.t),vertexColors:true,...(g?{emissive:0xffffff,emissiveMap:g,emissiveIntensity:stato.DAY?.3:.95}:{}),...(e.opt.arch?{alphaTest:.5,side:THREE.DoubleSide}:{})});stato.weather(mt,floorC.has(k));mats.set(k,mt)}m=e.b.mesh(mt)}
+    else{const g=GLOW(e.t);let mt=mats.get(k);if(!mt){
+      // walls have two sides: over a lower roof or across the water you see the back of a house, never through it
+      mt=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,normalMap:NRM(e.t),normalScale:new THREE.Vector2(.8,.8),map:T3(e.t),vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide,...(g?{emissive:0xffffff,emissiveMap:g,emissiveIntensity:stato.DAY?.3:.95}:{}),...(e.opt.arch?{alphaTest:.5,shadowSide:THREE.DoubleSide}:{})});stato.weather(mt,floorC.has(k));mats.set(k,mt)}m=e.b.mesh(mt)}
     if(e.opt.arch)m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:T3(e.t),alphaTest:.5});
     WORLD.add(m)}
   {const rt=ROOFT();rt.wrapS=rt.wrapT=THREE.RepeatWrapping;const tr=RAILT();tr.wrapS=THREE.RepeatWrapping;

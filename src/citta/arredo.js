@@ -18,7 +18,8 @@ export function coppi(box,v,d){box(0,1,v,v+.045,-.5,d-.03,COTTO);for(let i=0;i<8
 
 // a medieval tower house rising above its neighbours
 export function casatorre(box,alto,muro){const cima=alto+2.6;
-  box(-.15,1.15,alto,cima,-.95,-.03,muro);
+  box(-.15,1.15,alto,cima,-.95,-.03,muro);box.retro(-.15,1.15,alto,cima,-.95,muro);   // it is seen from behind too
+  for(const u of[.22,.7])box.retro(u,u+.08,alto+1.4,alto+1.9,-.955,VETRO);
   for(const v of[alto+.55,alto+1.55])for(const u of[.12,.66]){box(u-.02,u+.22,v,v+.5,-.03,-.005,PIETRA);box(u,u+.2,v,v+.46,-.02,.005,VETRO);box(u+.04,u+.16,v+.46,v+.53,-.02,.005,VETRO)}
   box(-.22,1.22,cima,cima+.1,-1.02,.08,PIETRA);coppi(box,cima+.1,.14)}
 

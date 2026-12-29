@@ -69,7 +69,8 @@ const syrM=(k=1)=>{const g=new THREE.Group(),clear=std(0xe8f4fa,.1,.1,{transpare
   // built along x, needle first
   const c=(r,l,m,x)=>{const o=cyl(r,r,l,m,x,0,0,10);o.rotation.z=Math.PI/2;return o};g.add(c(.034,.19,clear,0),c(.027,.13,liq,.02),c(.005,.14,steel,.165),c(.02,.02,orange,.1),c(.01,.08,steel,-.13),c(.04,.012,orange,-.17),c(.046,.008,orange,-.095));g.scale.setScalar(k);return g};
 Object.assign(PROPS,{
-  vtree(o){const g=new THREE.Group(),bark=std(0x8a7a64,.95),pale=std(0xc4bca4,.95),lf=[std(0x3c6e2c,.9),std(0x56873a,.9),std(0x8a8a30,.9)];const h=1.7;g.add(cyl(.11,.17,h,bark,0,h/2,0,10));for(let i=0;i<5;i++)g.add(box(.1,.16,.03,pale,Math.cos(i*2.5)*.13,.3+i*.27,Math.sin(i*2.5)*.13));
+  vtree(o){const g=new THREE.Group(),bark=std(0x8a7a64,.95),pale=std(0xc4bca4,.95),lf=[std(0x3c6e2c,.9),std(0x56873a,.9),std(0x8a8a30,.9)];const h=1.7;g.add(cyl(.11,.17,h,bark,0,h/2,0,10));// the plane tree's peeling patches are slivers of the trunk itself, so they follow its taper
+    const raggio=y=>.17-.06*y/h+.003;for(let i=0;i<5;i++){const y=.3+i*.27;g.add(mesh(new THREE.CylinderGeometry(raggio(y+.08),raggio(y-.08),.16,4,1,true,i*2.5,.8),pale,0,y,0))}
     for(const [x,y,z,r,m]of[[0,2.25,0,.62,0],[.4,2.05,.18,.4,1],[-.38,2.1,-.2,.44,1],[.05,2.75,-.1,.42,2],[-.2,2.0,.4,.34,0]]){const s=mesh(sphG(r,12,9),lf[m],x,y,z);s.scale.y=.82;g.add(s)}g.traverse(q=>{if(q.isMesh){q.castShadow=true}});return g},
   vbench(){const g=new THREE.Group(),w=std(0x2e5a34,.7),iron=std(0x1c1c20,.5,.7);for(let i=0;i<3;i++)g.add(box(.7,.025,.07,w,0,.24,-.08+i*.085),box(.7,.07,.025,w,0,.34+i*.085,-.14-i*.012));for(const x of[-.3,.3])g.add(box(.035,.24,.24,iron,x,.12,0),box(.035,.34,.03,iron,x,.4,-.15));return g},
   vbott(o){const g=new THREE.Group(),m=bottleM();g.userData.salta=true;for(let i=0;i<7;i++){const b=m.clone(),a=i*2.4+o.x;b.position.set(Math.cos(a)*(.08+i*.025),i%3?.052:.085,Math.sin(a)*(.08+i*.025));if(i%3){b.rotation.z=Math.PI/2;b.rotation.y=a*1.7}g.add(b)}

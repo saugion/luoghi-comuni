@@ -55,7 +55,8 @@ TOSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addC
   g.fillStyle='#fbfdff';for(const [x,y]of[[215,-62],[248,-52],[140,-42],[50,-30]]){g.beginPath();const q=hz+y;g.moveTo(x,q);g.lineTo(x-17,q+14);g.lineTo(x-5,q+9);g.lineTo(x+5,q+17);g.lineTo(x+18,q+13);g.fill()}
   // the hill across the Po, with the basilica of Superga on top
   g.fillStyle='#4e7054';g.beginPath();g.moveTo(520,hz+6);g.quadraticCurveTo(620,hz-18,690,hz-30);g.quadraticCurveTo(740,hz-38,800,hz-20);g.quadraticCurveTo(900,hz-4,1000,hz-10);g.lineTo(1024,hz+6);g.fill();
-  g.fillStyle='#a89880';g.fillRect(716,hz-46,26,11);g.beginPath();g.arc(729,hz-48,7,Math.PI,0);g.fill();g.fillRect(727,hz-60,4,7);g.fillRect(706,hz-50,5,15);g.fillRect(747,hz-50,5,15);
+  g.fillStyle='#a89880';g.fillRect(716,hz-46,26,18);g.beginPath();g.arc(729,hz-48,7,Math.PI,0);g.fill();g.fillRect(727,hz-60,4,7);g.fillRect(706,hz-50,5,22);g.fillRect(747,hz-50,5,22);g.fillRect(722,hz-49,14,4);g.fillRect(706,hz-38,46,10);   // one building: drum under the dome, wings to the bell towers
+  g.fillStyle='#776a56';for(let x=718;x<740;x+=5)g.fillRect(x,hz-44,2,13);
   g.fillStyle='#ffd070';for(let i=0;i<50;i++)g.fillRect(540+rnd()*440,hz-rnd()*14,1.6,1.6);
   g.fillStyle='#8a94a0';g.fillRect(0,hz+3,w,8)});
 Object.assign(DRAW,{

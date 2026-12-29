@@ -1,3 +1,4 @@
+import {mare} from '../../motore/31-mare.js';
 import {talk, frase} from '../../motore/03-voci.js';
 import {stato} from '../../stato.js';
 import {rnd, canvasOf, texOf, hex, speck, brickRows, txt} from '../../motore/01-opzioni.js';
@@ -96,7 +97,13 @@ NSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addCo
   g.fillStyle='#2a6ab8';g.fillRect(0,h-8,w,8);g.fillStyle='#bfe0ff';for(let i=0;i<160;i++)g.fillRect(rnd()*w|0,h-8+(rnd()*7|0),2+(rnd()*4|0),1);
   // Sorrento coast and Capri far away, then the city on the hills
   g.fillStyle='#9aa8c4';g.beginPath();g.moveTo(330,h-8);g.quadraticCurveTo(420,h-22,520,h-12);g.lineTo(520,h-8);g.fill();g.beginPath();g.moveTo(560,h-8);g.quadraticCurveTo(590,h-24,625,h-8);g.fill();
-  g.fillStyle='#5a7a4a';g.beginPath();g.moveTo(640,h);g.quadraticCurveTo(780,h-112,920,h);g.fill();g.fillStyle='#4a6a3a';for(let i=0;i<60;i++)g.fillRect(660+rnd()*240|0,h-rnd()*48|0,3,2);g.fillStyle='#c9b088';g.fillRect(760,h-52,44,12);g.fillStyle='#a8906a';for(let x=764;x<800;x+=8)g.fillRect(x,h-56,4,4);
+  g.fillStyle='#5a7a4a';g.beginPath();g.moveTo(640,h);g.quadraticCurveTo(780,h-112,920,h);g.fill();
+  g.save();g.clip();g.fillStyle='#4a6a3a';for(let i=0;i<60;i++)g.fillRect(660+rnd()*240|0,h-rnd()*48|0,3,2);g.restore();   // the trees stay on the hill
+  // Castel Sant'Elmo: sloping ramparts that grow out of the ridge
+  const rocca=(c,p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,h-y):g.moveTo(x,h-y));g.fill()};
+  rocca('#b89c74',[[746,44],[762,64],[804,64],[822,44]]);rocca('#d4bc94',[[762,64],[804,64],[806,56],[760,56]]);
+  g.fillStyle='#d4bc94';for(let x=764;x<800;x+=8)g.fillRect(x,h-68,4,4);g.fillStyle='#6a5840';for(let x=766;x<802;x+=9)g.fillRect(x,h-62,3,4);
+  g.fillStyle='#5a7a4a';g.beginPath();g.moveTo(736,h-44);g.quadraticCurveTo(784,h-56,832,h-44);g.lineTo(832,h-36);g.lineTo(736,h-36);g.fill();
   for(let x=650;x<w;x+=10+(rnd()*12|0)){const hh=8+rnd()*16;g.fillStyle=['#e8c890','#e0a090','#f0e0c0','#d8b070','#c8d0d8'][(rnd()*5)|0];g.fillRect(x,h-hh,12,hh);g.fillStyle='#0002';g.fillRect(x+9,h-hh,3,hh)}
   g.fillStyle='#2f5a2a';for(const x of[520,548,610,940,975]){g.fillStyle='#6a4a2a';g.fillRect(x,h-28,2,20);g.fillStyle='#2f5a2a';g.beginPath();g.ellipse(x+1,h-30,13,5,0,0,7);g.fill()}});
 colonnade.noTall=true;
@@ -117,7 +124,7 @@ CITIES={
   tex(){stato.seed=11;return{WT:{'#':[stato.facade('#a8452c','door'),stato.facade('#a8452c','shut')],'o':[stato.facade('#d09440','door'),stato.facade('#d09440','shut')],'y':[stato.facade('#c86a50','door'),stato.facade('#c86a50','shut')],
     'A':[towerTex],'G':[towerTex],'N':[petronio(false)],'X':[petronio(true,false),petronio(true,true)]},ARCH:[archTex('#a8452c'),archTex('#d09440'),archTex('#c86a50')],SHOPS:[0,1,2,0,1,3].map(shopTex),
     plaque:l=>plaque(l),graffiti:l=>graffiti(l,'#c86a50')}},
-  arch:(x,y)=>stato.ARCH[hsh(x,y)%3],floors:[COB,TERR,SLAB,TRACK],outFloor:0,vault:VAULT,sky:SKY,
+  arch:(x,y)=>stato.ARCH[hsh(x,y)%3],floors:[COB,TERR,SLAB,TRACK],outFloor:0,vault:VAULT,sky:SKY,contorno:{},
   start:{x:5.5,y:2.5,a:Math.PI/2},menu:{x:10.5,y:25.2,a:-Math.PI/2},exit:{x:10.5,y:27,label:'San Petronio'},
   foes:[['m',5,9],['m',12,6],['m',27,11],['m',15,13],['m',8,20],['m',24,20],['m',16,24],['m',4,26],['d',26,2],['d',21,8],['d',11,18],['d',16,18],['d',25,18],['d',6,23],['c',13,6],['c',20,3],['c',28,7],['c',4,21],['c',14,22],['c',23,22],['c',27,17],['c',10,13]],
   pick:[['h',20,2],['h',4,11],['h',28,9],['h',3,25],['h',26,24],['h',17,13],['h',12,22],['a',6,4],['a',16,6],['a',22,9],['a',9,15],['a',18,21],['a',23,17],['a',12,25],['a',28,23]],
@@ -157,7 +164,7 @@ CITIES={
       graffiti:l=>texOf(64,128,g=>{g.drawImage(stato.napFacade('#b8473a','shut').c,0,0,64,128);if(l[0]==='D10S'){g.fillStyle='#5ab0f0';g.fillRect(8,66,48,56);g.fillStyle='#1a4a9a';g.fillRect(20,86,24,30);txt(g,'10',32,100,14,'#fff','900');g.fillStyle='#e8b088';g.beginPath();g.arc(32,78,7,0,7);g.fill();g.fillStyle='#1a1008';g.fillRect(24,70,16,6);txt(g,'D10S',32,118,8,'#fff','900');return}
         g.save();g.translate(32,98);g.rotate(-.12);l.forEach((s,i)=>{const z=s.length>8?7:10;txt(g,s,0,i*11-4,z,'#111','900');txt(g,s,-1,i*11-5,z,i?'#5ab0f0':'#ffe23a','900')});g.restore()})}},
   extraTex(ct){for(let i=0;i<5;i++)ct.set((15+i)*stato.MW+2,this._ch[i])},
-  arch:(x,y)=>x<10?stato.ARCH[0]:stato.ARCH[1],floors:[BASOLI,MARBLE,PLEB,BASOLI,WATER],outFloor:4,vault:GLASS,sky:NSKY,noShop:'D',
+  arch:(x,y)=>x<10?stato.ARCH[0]:stato.ARCH[1],floors:[BASOLI,MARBLE,PLEB,BASOLI,WATER],outFloor:4,vault:GLASS,sky:NSKY,contorno:{acqua:()=>mare(0x2f86c4,0x0c3f78,[-.1,1])},noShop:'D',
   start:{x:9.5,y:1.5,a:Math.PI/2},menu:{x:13.5,y:17.5,a:Math.PI},exit:{x:27.5,y:25,label:"Castel dell'Ovo"},
   foes:[['s',13,8],['s',17,6],['s',17,15],['s',6,8],['s',10,17],['s',20,22],['s',28,18],['s',24,19],['w',9,5],['w',3,10],['w',17,10],['w',13,19],['w',27,4],
     ['u',17,3],['u',24,5],['u',8,16],['u',14,15],['u',10,22],['u',28,20],['u',22,22],['r',17,18],['r',6,19],['r',29,17],['r',26,4],['r',12,14]],

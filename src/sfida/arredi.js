@@ -1,6 +1,7 @@
 import * as THREE from '../../three/three.module.min.js';
 import {stato} from '../stato.js';
-import {box, cyl, geo} from '../motore/06-render-base.js';
+import {box, geo} from '../motore/06-render-base.js';
+import {fromGLB} from '../citta/venezia/02-3d.js';
 
 // ================= what the challenges put in the streets. It all lives in stato.ENTS, which every new game empties =================
 const stoffa=(colore,extra)=>new THREE.MeshLambertMaterial({color:colore,side:THREE.DoubleSide,...extra});
@@ -17,13 +18,9 @@ export function strettoia(x,y,dx,dy,largo=3){
   if(a+b+1>largo)return null;
   return Array.from({length:a+b+1},(_,i)=>[x+(i-a)*dx,y+(i-a)*dy])}
 
-// a fan in sky blue, arms up, every other one with a flag; it faces +x
+// a fan in sky blue (sculta/napoli/tifosi.py), one with the scarf up and the next with the flag; it faces +x
 export function tifoso(i){
-  const g=new THREE.Group(),azzurro=mat(0x2a9ae8),bianco=mat(0xf4f4f4),pelle=mat(0xd8a078),jeans=mat(0x2a3a5a);
-  for(const z of[-.07,.07])g.add(cyl(.045,.05,.34,jeans,0,.17,z,8));
-  g.add(cyl(.1,.12,.32,azzurro,0,.5,0,10),cyl(.104,.11,.05,bianco,0,.52,0,10),cyl(.085,.085,.14,pelle,0,.75,0,10),cyl(.09,.09,.05,azzurro,0,.84,0,10));
-  for(const z of[-1,1]){const b=cyl(.028,.028,.3,pelle,0,.74,z*.17,6);b.rotation.x=z*.5;g.add(b)}
-  if(i%2===0){g.add(cyl(.01,.01,.7,bianco,0,1.1,.24,5),box(.34,.22,.01,azzurro,-.18,1.34,.24),box(.34,.07,.014,bianco,-.18,1.34,.24))}
+  const g=fromGLB(i%2?'tifosa':'tifoso',()=>box(.5,i%2?1.45:1.2,.5,mat(0x2a9ae8),0,i%2?.725:.6,0),1,true);g.name='tifoso';
   stato.ENTS.add(g);return g}
 
 // washing on a line, from above the head down to the knees

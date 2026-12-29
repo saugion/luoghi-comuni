@@ -28,7 +28,8 @@ function avanti(q,passo){
   if(q.s>q.lungo||q.s<0){q.s=Math.max(0,Math.min(q.lungo,q.s));q.verso*=-1}}
 
 // ---------- Napoli: the scudetto. Processions of fans run through the streets: they sweep you along and soak up your shots ----------
-let cortei=[],festa;
+const TIFOSO=.4;   // how close you can get to a fan
+let cortei=[],festa,qui;   // qui: where you stood before this step
 function scudetto(caso){
   cortei=[];festa={coro:2,botto:1};
   for(const [x,y]of mescola(lontane(4).slice(),caso)){
@@ -38,21 +39,32 @@ function scudetto(caso){
     if(lungo<3)continue;
     cortei.push({x0:x+.5,y0:y+.5,dx,dy,lungo,s:caso()*lungo,verso:1,tifosi:Array.from({length:5},(_,i)=>({m:tifoso(i),avanti:(i%3)*.42-.42,lato:(i%2?.24:-.24),fase:caso()*6}))})}
   velo('#2a8ae0',.07)}
+// where a fan of a procession walks, `s` along its stretch
+const posto=(c,f,s)=>{const a=s+f.avanti;return[c.x0+c.dx*a-c.dy*f.lato,c.y0+c.dy*a+c.dx*f.lato]};
+// the fans are solid: true when (x,y) is inside one and nearer to it than (da,db) was
+const dentro=(x,y,da,db,c,s)=>c.tifosi.some(f=>{const [fx,fy]=posto(c,f,s),d=Math.hypot(x-fx,y-fy);return d<TIFOSO&&d<Math.hypot(da-fx,db-fy)-1e-6});
 function corteo(dt){
   const t=performance.now()/1000;let addosso=null;
   for(const c of cortei){
-    avanti(c,dt*1.7);
+    const prima=c.s,verso=c.verso;avanti(c,dt*1.7);
+    // walking into you: they carry you along, and where you cannot go any farther they turn round
+    const [fx,fy]=posto(c,c.tifosi[0],prima),vicino=Math.hypot(fx-P.x,fy-P.y)<3;
+    const urta=()=>c.tifosi.some(f=>{const [ax,ay]=posto(c,f,prima),[x,y]=posto(c,f,c.s),d=Math.hypot(P.x-x,P.y-y);return d<TIFOSO&&d<Math.hypot(P.x-ax,P.y-ay)-1e-6});
+    if(vicino&&urta()){addosso=c;stato.tryMove(P,c.dx*verso*1.7*dt,c.dy*verso*1.7*dt,.22,false);if(urta()){c.s=prima;c.verso=-verso}}
     for(const f of c.tifosi){
-      const a=c.s+f.avanti,x=c.x0+c.dx*a-c.dy*f.lato,y=c.y0+c.dy*a+c.dx*f.lato,salto=Math.abs(Math.sin(t*7+f.fase));
-      f.m.position.set(x,salto*.09,y);f.m.rotation.y=Math.atan2(-c.dy*c.verso,c.dx*c.verso);
-      if(Math.hypot(x-P.x,y-P.y)<.5)addosso=c;
+      const [x,y]=posto(c,f,c.s),salto=Math.abs(Math.sin(t*7+f.fase));
+      f.m.position.set(x,salto*.09,y);f.m.rotation.y=Math.atan2(-c.dy*c.verso,c.dx*c.verso);f.m.visible=Math.hypot(x-P.x,y-P.y)<24;   // far ones are not worth drawing
       for(const s of stato.shots)if(!s.dead&&s.z<1.1&&Math.hypot(x-s.x,y-s.y)<.27){s.dead=true;stato.parts.push({x:s.x,y:s.y,z:s.z,vx:0,vy:0,vz:1,life:.4,col:0xfff0b040,g:3})}}}
-  if(addosso){stato.tryMove(P,addosso.dx*addosso.verso*1.5*dt,addosso.dy*addosso.verso*1.5*dt,.22,false);
-    if(stato.msgT<=0)stato.say('Il corteo ti porta via con sé!',1.4)}
+  if(addosso&&stato.msgT<=0)stato.say('Il corteo ti porta via con sé!',1.4);
+  qui=[P.x,P.y];
   festa.coro-=dt;if(festa.coro<=0){festa.coro=8+Math.random()*5;if(stato.msgT<=0){const q=frase(CORI);talk(q);stato.say('«'+q+'»',1.6)}}
   festa.botto-=dt;if(festa.botto<=0){festa.botto=.8+Math.random()*2.2;noise(.25,.14,1800,120);
     const x=P.x+Math.cos(P.a)*5+(Math.random()-.5)*6,y=P.y+Math.sin(P.a)*5+(Math.random()-.5)*6;
     for(let i=0;i<22;i++)stato.parts.push({x,y,z:1.7,vx:(Math.random()-.5)*2.4,vy:(Math.random()-.5)*2.4,vz:Math.random()*2,life:.9,col:i%3?0xfff0b040:0xffffffff,g:2.5})}}
+
+// and you cannot walk into them: a step that ends inside a fan is taken back
+function fuoriDaiTifosi(){
+  if(qui&&cortei.some(c=>dentro(P.x,P.y,...qui,c,c.s)))[P.x,P.y]=qui}
 
 // ---------- Bologna: too full. Now and then you nod off: a yawn warns you, then the eyes close for a moment ----------
 let sonno;
@@ -132,7 +144,7 @@ function cortesi(){
     f.quieto=false;f.awake=true;f.sp*=1.9;f.cd=.45;snd(700,.14,'sawtooth',.07,500);const q=frase(FALSI);talk(q);stato.say('«'+q+'»',1.6)}}
 
 export const REGOLE={
-  na:{nome:'Scudetto!',testo:'Cortei di tifosi ovunque: ti trascinano via e ti fermano i colpi.',inizia:scudetto,passo:corteo},
+  na:{nome:'Scudetto!',testo:'Cortei di tifosi ovunque: ti trascinano via e ti fermano i colpi.',inizia:scudetto,passo:corteo,dopo:fuoriDaiTifosi},
   bo:{nome:'Abbiocco da tagliatelle',testo:'Sei pieno: ogni tanto ti si chiudono gli occhi.',inizia(){sonno={t:8,dorme:false}},passo:abbiocco},
   mi:{nome:'Nebbia fitta',testo:'Non si alza mai: li vedi quando li hai addosso.',
     inizia(){SCN.fog.near=.3;SCN.fog.far=7;velo('#b8bcc0',.2)}},

@@ -1,3 +1,4 @@
+import {hitScan} from './12-collisioni.js';
 import * as THREE from '../../three/three.module.min.js';
 import {stato} from '../stato.js';
 import {WATER} from '../citta/bologna-napoli/01-dati.js';
@@ -187,7 +188,7 @@ function milanoExtra(){const wh=M(0xece6da,.75),st=M(0xcfc4ac),br=M(0x9a4a30),dk
   // the park: trees, the pond's benches and lamps; boats and bar umbrellas along the canals
   {const tr=M(0x6a4a30),lf=[M(0x4a7a34),M(0x5c8a3c),M(0x3d6a2e)];let i=0;for(const [x,z]of[[3,7],[3,11],[3,16],[5.5,10],[6,17],[10,16.5],[11,4],[13,2.6],[17,3],[20,4],[19,8],[17,11],[20,13],[18,16.5],[15,12],[9,12],[16,6]]){const g=prop(x,z),k=1+(i%3)*.15;g.add(cyl(.1,.15,1.3*k,tr,0,.65*k,0,8),mesh(sphG(.7,9,7),lf[i%3],0,1.7*k,0),mesh(sphG(.45,8,6),lf[(i+1)%3],.35,2.2*k,.15));i++}}
   for(const [x,z,c]of[[11,57,0x8a3a2a],[16,59,0x2a5a7a],[2.5,59.5,0x6a5a3a],[13.7,65,0x7a2a4a]]){const g=prop(x,z);g.add(box(1.3,.22,.5,M(c),0,.1,0),box(1.15,.05,.36,M(0xc8a878),0,.23,0))}
-  for(const [x,z,c]of[[2.5,55.8,0xc8302a],[6.5,55.8,0x2a7a5a],[2.5,62.6,0xe8a020],[7,62.6,0x8a2a6a],[11,64.5,0x2a5aa8]]){const g=prop(x,z);g.add(cyl(.025,.025,1.3,dk,0,.65,0,6),cyl(0,.6,.3,M(c),0,1.42,0,10),cyl(.25,.25,.04,wh,0,.55,0,12),cyl(.03,.03,.55,dk,0,.28,0,6))}
+  for(const [x,z,c]of[[2.5,55.8,0xc8302a],[6.5,55.8,0x2a7a5a],[2.5,62.6,0xe8a020],[7,62.6,0x8a2a6a],[11,64.5,0x2a5aa8]]){const g=prop(x,z);g.add(cyl(.025,.025,1.95,dk,0,.975,0,6),cyl(0,.6,.3,M(c),0,2.05,0,10),cyl(.25,.25,.04,wh,0,.55,0,12),cyl(.03,.03,.55,dk,0,.28,0,6))}
 }
 // Piazza del Plebiscito as everybody knows it, Gesu Nuovo and the Duomo
 function plebiscito(){const wh=M(0xe8e2d4,.75),st=M(0xc8c0ae),lead=std(0x9aa4ac,.45,.5),pip=M(0x6a645c);
@@ -238,6 +239,8 @@ function weldMonuments(made){const bins=new Map(),v=new THREE.Vector3();WORLD.up
     for(const [name,size]of[['position',3],['normal',3],['uv',2],...(list[0].material.vertexColors?[['color',3]]:[])]){const arr=new Float32Array(n*size);let at=0;
       for(const g of gs){if(g.attributes[name])arr.set(g.attributes[name].array,at);at+=g.attributes.position.count*size}out.setAttribute(name,new THREE.BufferAttribute(arr,size))}
     const w=new THREE.Mesh(out,list[0].material);w.castShadow=list[0].castShadow;w.receiveShadow=list[0].receiveShadow;WORLD.add(w);for(const o of list)o.removeFromParent();gs.forEach(g=>g.dispose())}}
-{const bw=stato.buildWorld;stato.buildWorld=function(){bw();if(MON[stato.C.id]){const had=new Set(WORLD.children);MON[stato.C.id]();weldMonuments(WORLD.children.filter(o=>!had.has(o)))}}}
+{const bw=stato.buildWorld;stato.buildWorld=function(){bw();if(MON[stato.C.id]){const had=new Set(WORLD.children);MON[stato.C.id]();const fatti=WORLD.children.filter(o=>!had.has(o));
+  for(const o of fatti)hitScan(o);   // built after the solid-things scan: add them, or you walk through parasols and trees
+  weldMonuments(fatti)}}}
 }
 }
