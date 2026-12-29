@@ -18,7 +18,7 @@ function freeCells(){if(FREEC[stato.C.id])return FREEC[stato.C.id];const S=4,W=s
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // n random cells, as far apart as they fit: start with a wide gap and narrow it until everybody has a place
-function scatter(n,used,fromStart,gap){const L=mix(FREEC[stato.C.id].filter(([x,y])=>!used.has(y*stato.MW+x)&&Math.hypot(x+.5-stato.C.start.x,y+.5-stato.C.start.y)>fromStart)),out=[];
+function scatter(n,used,fromStart,gap,dentro){const L=mix(FREEC[stato.C.id].filter(([x,y])=>(!dentro||x>=dentro[0]&&x<=dentro[2]&&y>=dentro[1]&&y<=dentro[3])&&!used.has(y*stato.MW+x)&&Math.hypot(x+.5-stato.C.start.x,y+.5-stato.C.start.y)>fromStart)),out=[];
   for(let D=gap;out.length<n&&D>.9;D*=.9)for(const c of L){if(out.length>=n)break;if(out.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1])>=D))out.push(c)}
   for(const [x,y]of out)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)used.add((y+b)*stato.MW+x+a);return mix(out)}
 
@@ -35,7 +35,9 @@ function shuffleCity(){if(!stato.C.cells||HITC!==stato.C.id||!freeCells().length
   const fk=stato.C.foes.map(f=>f[0]),fo=[];
   // in Rome about half of the boars wait next to a bin, never the same ones
   if(stato.C.bins&&stato.C.hideIn){const n=Math.min(5,fk.filter(k=>k===stato.C.hideIn).length);for(const [bx,by]of mix(stato.C.bins.filter(b=>Math.hypot(b[0]-stato.C.start.x,b[1]-stato.C.start.y)>11))){if(fo.length>=n)break;const c=FREEC[stato.C.id].filter(([x,y])=>!used.has(y*stato.MW+x)&&Math.hypot(x+.5-bx,y+.5-by)<1.6)[0];if(!c)continue;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)used.add((c[1]+b)*stato.MW+c[0]+a);fo.push([stato.C.hideIn,...c]);fk.splice(fk.indexOf(stato.C.hideIn),1)}}
-  const pos=scatter(fk.length,used,11,R*.3);if(pos.length===fk.length)stato.C.foes=fo.concat(mix(fk).map((k,i)=>[k,...pos[i]]))}
+  const pos=scatter(fk.length,used,11,R*.3);if(pos.length===fk.length)stato.C.foes=fo.concat(mix(fk).map((k,i)=>[k,...pos[i]]));
+  // some kinds never leave their own corner of town (the satanists, round Piazza Statuto)
+  for(const [k,zona]of Object.entries(stato.C.recinti||{})){const loro=stato.C.foes.filter(f=>f[0]===k);scatter(loro.length,used,3,3,zona).forEach((c,i)=>{loro[i][1]=c[0];loro[i][2]=c[1]})}}
 
 let FRESH=false;
 

@@ -63,6 +63,7 @@ import * as ms from './citta/milano/04-strada.js';
 import * as vs from './citta/venezia/05-strada.js';
 import * as ps from './citta/palermo/04-strada.js';
 import * as bas from './citta/bari/03-strada.js';
+import * as tos from './citta/torino/04-strada.js';
 import * as cas from './citta/cagliari/03-strada.js';
 import * as bm from './citta/bologna/04-movimenti.js';
 import * as m48 from './motore/20-monumenti.js';
@@ -85,7 +86,7 @@ import * as fg from './figurine/album.js';
 import * as app from './app.js';
 
 // the order matters: each part builds on the ones above it
-const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,g1,g2,c1,c2,z1,z2,m43,m51,m44,m45,m46,m47,bs,rs,fs,ns,ms,vs,ps,bas,cas,bm,m48,m49,g3,c3,z3,me,mc,m50,m52,m53,m54,m55,ar,sf,fg,m56,m57,ri,cs,app];
+const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,g1,g2,c1,c2,z1,z2,m43,m51,m44,m45,m46,m47,bs,rs,fs,ns,ms,vs,ps,bas,cas,tos,bm,m48,m49,g3,c3,z3,me,mc,m50,m52,m53,m54,m55,ar,sf,fg,m56,m57,ri,cs,app];
 {
   for(const p of parts)p.prepara?.();
   for(const p of parts)p.avvia?.();

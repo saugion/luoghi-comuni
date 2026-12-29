@@ -8,7 +8,6 @@ import {los, burst, killFoe} from '../../motore/05-logica.js';
 import {WORLD, glowM, T3, glbStatic, LBL, geo, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
 import {std, mesh, sphG} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
-import {setDims} from '../piante/01-comune.js';
 import {FXG} from '../../motore/11-grafica.js';
 import {hitScan} from '../../motore/12-collisioni.js';
 import {CGLB} from '../../motore/14-caricamento.js';
@@ -164,9 +163,6 @@ const kindAt=b=>{let k='tst',bd=1e9;for(const f of foes){if(f.dead||BEH[f.k]!=='
 Object.defineProperty(TO,'brag',{get:()=>SAY[stato.bolts.length?kindAt(stato.bolts[stato.bolts.length-1]):'tst'],configurable:true});
 const whisper=()=>{noise(.5,.07,900,200);snd(98,.6,'sawtooth',.05,-12)};
 Object.assign(WAKE,{tma:()=>{snd(660,.09,'sine',.08);snd(880,.14,'sine',.08,0,.1)},tst:whisper,tum:()=>{snd(1900,.05,'square',.05);snd(1500,.08,'square',.05,0,.09)},tut:()=>{snd(2100,.18,'square',.06);snd(2100,.3,'square',.06,0,.24)}});
-// the satanists stay round Piazza Statuto and a few streets of the centre: half of them near the square
-{const inZ=(z,x,y)=>x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3],Z=TO.zone.statuto,had=stato.C;setDims(TO);const free=TO.cells.filter(([x,y])=>inZ(Z,x,y)),used=new Set(TO.foes.map(f=>f[2]*stato.MW+f[1]));let n=4;
-  for(const f of TO.foes){if(f[0]!=='tst'||!n)continue;const L=free.filter(([x,y])=>!used.has(y*stato.MW+x));if(!L.length)break;const c=L[(n*7)%L.length];f[1]=c[0];f[2]=c[1];used.add(c[1]*stato.MW+c[0]);n--}if(had)setDims(had)}
 {const mi=stato.mkItem3;stato.mkItem3=function(it){if(stato.C.id!=='to'||it.k==='q')return mi(it);it.m=mkToItem(it.k);it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k==='a'?0xffc060:it.k==='bc'?0xffa030:it.k==='vm'?0xff4060:0xff90a0,it.k==='bc'?.9:.6);gs.position.y=.15;it.m.add(gs);stato.ENTS.add(it.m)}}
 // every fifth shot is a grissino (double damage); after a bottle of vermouth the next shots explode
 {const sh=stato.shoot;stato.shoot=function(){const before=stato.shots.length;sh();if(stato.C.id!=='to'||stato.shots.length<=before)return;const s=stato.shots[stato.shots.length-1];P.shotN=(P.shotN||0)+1;
