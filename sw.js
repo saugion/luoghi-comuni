@@ -1,7 +1,7 @@
 // Service worker of the installed game. Network first, so the app is always as new as the site:
 // the saved copy is used only when there is no connection. Only what has been played gets saved.
 const CACHE = 'luoghi-comuni';
-const GUSCIO = ['./', './three/three.module.min.js', './three/three.core.min.js', './manifest.webmanifest'];
+const GUSCIO = ['./', './three/three.module.min.js', './three/three.core.min.js', './manifest.webmanifest', './offline.json'];
 const CARATTERI = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

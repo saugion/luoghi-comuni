@@ -131,17 +131,34 @@ function aggiornaRiga(){
 // null without a nickname
 export const salvaArcade=async(livello,tappe)=>io?chiama('salva_arcade',{p_codice:io.codice,p_livello:livello,p_tappe:tappe}):null;
 
+// ---------- scores made without a connection ----------
+// kept in this browser and sent when the connection is back; the daily challenge is accepted only on its own day
+const ATTESA='lc-inattesa';
+const inAttesa=()=>{try{return JSON.parse(localStorage.getItem(ATTESA))??[]}catch(_){return[]}};
+const metti=coda=>{try{localStorage.setItem(ATTESA,JSON.stringify(coda.slice(-40)))}catch(_){}};
+const manda=partita=>'p_giorno'in partita?chiama('salva_sfida',partita):salvaPunteggio(partita);
+let spedisco=false;
+async function spedisci(){
+  if(spedisco)return;spedisco=true;
+  try{for(let partita;(partita=inAttesa()[0]);){
+    // a score the server refuses is dropped; with no answer it waits for the next time
+    try{await manda(partita)}catch(e){if(!ERRORI[e?.codice])break}
+    metti(inAttesa().slice(1))}}
+  finally{spedisco=false}}
+
 // ---------- end of a level ----------
 async function salva(partita,mio){
   fine.replaceChildren(crea('p','Salvo il punteggio…','cl-nota'));fine.hidden=false;
   try{const sfida='p_giorno'in partita;
-    const r=await(sfida?chiama('salva_sfida',partita):salvaPunteggio(partita));if(mio!==ritorno)return;
+    const r=await manda(partita);if(mio!==ritorno)return;
     const c=r.classifica,dove=sfida?'nella Sfida di oggi':`a ${nomeCitta(partita.p_citta)} (${partita.p_livello.toLowerCase()})`;
     fine.replaceChildren(crea('p',c.io?`Sei ${c.io.posto}° ${dove}!`:'Punteggio salvato.','cl-posto'),
       crea('p',r.record?'Nuovo record personale.':'Il tuo record resta migliore.','cl-nota'),
       tasto('Vedi la classifica',()=>mostraClassifica(sfida?'sfida-oggi':partita.p_citta,partita.p_livello),'cl-link'))}
-  catch(e){if(mio!==ritorno)return;const p=crea('p',spiega(e),'cl-nota');fine.replaceChildren(p);
-    if(!ERRORI[e?.codice])fine.appendChild(tasto('Riprova',()=>salva(partita,mio),'cl-link'))}}
+  catch(e){
+    if(!ERRORI[e?.codice])metti([...inAttesa(),partita]);
+    if(mio!==ritorno)return;
+    fine.replaceChildren(crea('p',ERRORI[e?.codice]??`Non c’è rete: il punteggio resta sul telefono e parte da solo appena torni online${'p_giorno'in partita?' (la Sfida vale solo se è ancora oggi)':''}.`,'cl-nota'))}}
 
 // run once, in the order listed in main.js
 export function avvia(){

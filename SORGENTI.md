@@ -40,6 +40,10 @@ Per metterla nel viaggio Arcade aggiungila a `src/arcade/percorso.js` e aggiorna
 permettono di installare il gioco sul telefono. `sw.js` chiede sempre prima alla rete, quindi l'app
 installata si aggiorna come il sito; la copia salvata serve solo senza connessione.
 
+I moduli stanno in `src/app/`: la registrazione di `sw.js`, la domanda e il tasto per installare, il tasto «Scarica
+le città». L'elenco dei file da scaricare è `offline.json`, riscritto a ogni build da `strumenti/offline.mjs`.
+I punteggi fatti senza rete restano nel browser (`src/motore/24-classifica.js`) e partono appena torna.
+
 ## Modelli e voci
 
 Il gioco scarica i modelli compressi di `models/` e le voci della sola città (`models/voci-<città>.json`).
