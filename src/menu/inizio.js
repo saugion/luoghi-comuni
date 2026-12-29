@@ -23,7 +23,7 @@ const css=document.createElement('style');css.textContent=`body:has(#start:not(.
 #arcadeBtn{order:1}#classificaBtn{order:2}#albumBtn{order:3}
 #condividiBtn{font-size:15px;padding:4px;min-height:46px;background:#1f8a4c;box-shadow:0 3px 0 #0008}
 #start .ironia{margin:0;font-size:12px;line-height:1.35;color:#f3dcc4;max-width:52ch;text-wrap:balance}
-#start .ironia button{font-size:12px;min-height:32px;padding:2px 4px}
+#start .ironia button{font-size:inherit;line-height:inherit;min-height:0;padding:8px 4px;margin:-8px 0}
 @media(orientation:portrait) and (max-height:700px){#start .card{gap:5px}#start h1{font-size:30px}#start .invito{font-size:15px}
 #start .testa button{min-height:36px}#start .mappa{min-height:280px}#sfidaBtn,#start .modi>button{min-height:44px}#condividiBtn{min-height:40px}}
 @media(orientation:landscape) and (max-height:620px){#start .card{gap:4px;max-width:860px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-content:center}
