@@ -11,42 +11,43 @@ def arm(n,s,sleeve,skin,extra='',elbow=(0.06,0.3,1.18),hand=(0.24,0.3,1.08),r=0.
   e=(elbow[0],s*elbow[1],elbow[2]); h=(hand[0],s*hand[1],hand[2])
   return f'{n} = tube([(0,{s*0.215},1.42),{e},{h}], r={r}) | {sleeve} | add(sphere(0.058, segs=14, at={h}) | {M("skin",skin,0.6)}){extra} | pivot((0,{s*0.215},1.42))'
 def calciante():
-  skin=(0.78,0.5,0.34);hair=(0.07,0.05,0.04);S=M("skin",skin,0.6);RED=M("red",(0.8,0.06,0.08),0.8);YE=M("yellow",(0.96,0.76,0.1),0.8)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.114, segs=24) | scale(1.0,0.94,0.7) | move(-0.02,0,0.2) | {M("hair",hair,0.9)}')
-  L.append(f'_beard = sphere(0.085, segs=18) | scale(0.8,1.15,0.75) | move(0.05,0,0.055) | {M("hair",hair,0.95)}')
-  L.append(f'_head = {FACEE} | add(_hair) | add(_beard) | scale(1.25,1.25,1.25) | move(0,0,1.45)')
-  L.append(f'_chest = loft([ell(0.92,0.13,0.18), ell(1.1,0.15,0.21), ell(1.28,0.18,0.28), ell(1.42,0.13,0.25)], segs=28) | {S}')
-  L.append(f'_pec = [sphere(0.085, segs=16) | scale(0.7,1.2,0.75) | move(0.11,s*0.09,1.29) for s in [-1,1]] | {S}')
-  L.append(f'_sh = [sphere(0.11, segs=18, at=(0,s*0.26,1.39)) for s in [-1,1]] | {S}')
+  skin=(0.82,0.5,0.33); hair=(0.07,0.05,0.04); red=(0.82,0.05,0.07); yellow=(0.98,0.72,0.06); S=P.M("skin",skin,0.62)
+  body=P.Part(); P.torso(body,skin,red,0.95,buckle=False)
+  for s in (-1,1):
+    body.add(P.ball(0.1,(0.095,s*0.092,1.12),(0.65,1.1,0.8),14),S)                      # chest
+    body.add(P.ball(0.115,(0,s*0.215,1.17),segs=14),S)                                  # shoulders
+    body.add(P.ball(0.017,(0.165,s*0.095,1.09),segs=8),P.M("nipple",(0.55,0.25,0.18),0.7))
   # puffed breeches, one half red and one half yellow
-  L.append(f'_br_l = sphere(0.17, segs=22) | scale(1.05,0.9,1.0) | move(0,0.1,0.78) | {RED}')
-  L.append(f'_br_r = sphere(0.17, segs=22) | scale(1.05,0.9,1.0) | move(0,-0.1,0.78) | {YE}')
-  L.append(f'_sash = loft([ell(0.88,0.16,0.22), ell(0.97,0.15,0.21)], segs=28) | {M("sash",(0.95,0.94,0.9),0.7)}')
-  L.append('body = _chest | add(_pec) | add(_sh) | add(_br_l) | add(_br_r) | add(_sash) | add(_head)')
-  L.append(arm('arm_l',1,S,skin,elbow=(0.02,0.42,1.18),hand=(0.24,0.36,1.05),r=0.075))
-  L.append(arm('arm_r',-1,S,skin,elbow=(0.02,0.42,1.18),hand=(0.24,0.36,1.05),r=0.075))
-  for n,s,c in [('leg_l',1,RED),('leg_r',-1,YE)]:
-    L.append(f'{n} = cone(0.058,0.085,0.62, z0=0.12) | move(0,{s*0.1},0) | {c} | add(box(0.27,0.12,0.11) | bevel(all,0.04,segs=2) | move(0.05,{s*0.1},0.055) | {M("shoe",(0.12,0.08,0.05),0.6)}) | pivot((0,{s*0.1},0.75))')
-  return '\n'.join(L)+'\n'
+  for s,n,c in [(1,"red",red),(-1,"yellow",yellow)]: body.add(P.ball(0.165,(0,s*0.095,0.72),(1.05,0.95,0.95),18),P.M(n,c,0.8))
+  body.add(f'loft([{P.oval(0.8,0.16,0.2)}, {P.oval(0.87,0.163,0.204)}], segs=20)',P.M("sash",(0.96,0.95,0.9),0.7))
+  P.head(body,skin,hair,'angry'); P.cap_hair(body,hair,0.5,(0.95,1.0,0.74))
+  body.add(f'sphere(0.175, segs=22) | scale(1.02,1.16,0.85) | move(0.045,0,{P.HZ-0.11}) | cut(box(0.3,0.34,0.17, at=(0.2,0,{P.HZ-0.075})))',P.M("beard",hair,0.95))
+  arms,legs={},{}
+  for s,n,c in [(1,"red",red),(-1,"yellow",yellow)]:
+    a=arms[s]=P.Part(); hand=P.arm(a,s,'down' if s==1 else 'low',skin,skin,cuff=False)
+    elbow=(0.01,s*0.29,0.94) if s==1 else (0.03,s*0.29,0.93)
+    a.add(P.pipe([(0,s*0.2,1.17),elbow],0.085),S); a.add(P.ball(0.092,elbow,segs=12),S)
+    a.add(P.ball(0.062,hand,(1.15,1.15,1.15),12),P.M("wrap",(0.95,0.93,0.86),0.8))
+    l=legs[s]=P.Part(); P.leg(l,s,c,(0.12,0.08,0.05))
+  return body,arms,legs
 def macellaio():
-  skin=(0.93,0.6,0.46);hair=(0.25,0.14,0.08);WH=M("white",(0.96,0.95,0.92),0.75);RED=M("red",(0.75,0.07,0.08),0.7);ST=M("steel",(0.8,0.84,0.9),0.18,1.0)
-  L=[COMMON]+face(skin)
-  L.append(f'_tache = loft([ell(0.0,0.02,0.075), ell(0.028,0.024,0.08)], segs=20) | rot(0,90,0) | move(0.095,0,0.11) | {M("hair",hair,0.9)}')
-  L.append(f'_brows = [box(0.02,0.055,0.014) | rot(s*-20,0,0) | move(0.103,s*0.038,0.19) for s in [-1,1]] | {M("hair",hair,0.9)}')
-  L.append(f'_hat = cyl(0.11,0.1, segs=28, at=(0,0,0.29)) | {WH} | add(sphere(0.13, segs=22) | scale(1,1,0.6) | move(0,0,0.36) | {WH})')
-  L.append(f'_head = {FACEE} | add(_tache) | add(_brows) | add(_hat) | scale(1.3,1.3,1.3) | move(0,0,1.45)')
-  L+=torso('_shirt',(0.94,0.93,0.9),stripes=(0.7,0.08,0.1),belly=1.5)
-  L.append(f'_apron = box(0.035,0.32,0.66) | bevel(all,0.012,segs=1) | move(0.228,0,0.92) | {WH}')
-  L.append(f'_bib = box(0.035,0.2,0.2) | bevel(all,0.012,segs=1) | move(0.19,0,1.31) | {WH}')
-  L.append(f'_stain = [sphere(r, segs=10) | scale(0.25,1,0.8) | move(0.247,y,z) for y,z,r in [(0.05,1.05,0.045),(-0.08,0.92,0.03),(0.09,0.78,0.022)]] | {M("stain",(0.45,0.02,0.02),0.6)}')
-  L.append(f'_sh = [sphere(0.085, segs=18, at=(0,s*0.2,1.4)) for s in [-1,1]] | {WH}')
-  L.append('body = _shirt | add(_shirts) | add(_apron) | add(_bib) | add(_stain) | add(_sh) | add(_head)')
-  L.append(arm('arm_l',1,WH,skin))
-  cleaver=f' | add(cyl(0.024,0.13, segs=10, at=(0.24,-0.33,1.66)) | {M("wood",(0.4,0.22,0.08),0.7)}) | add(box(0.2,0.022,0.17) | bevel(all,0.006,segs=1) | move(0.3,-0.33,1.8) | {ST})'
-  L.append(arm('arm_r',-1,WH,skin,extra=cleaver,elbow=(0.04,0.38,1.33),hand=(0.23,0.33,1.6)))
-  L+=legs((0.16,0.16,0.2),(0.05,0.035,0.025))
-  return '\n'.join(L)+'\n'
+  skin=(0.95,0.6,0.46); hair=(0.27,0.13,0.06); white=(0.96,0.95,0.92); red=(0.78,0.05,0.07); pants=(0.14,0.14,0.18)
+  body=P.Part(); P.torso(body,white,pants,1.35,buckle=False); P.shirt_stripes(body,red,1.35)
+  P.head(body,skin,hair,'angry'); P.moustache(body,hair,1.35)
+  body.add(f'cyl(0.165,0.13, segs=22, at=(-0.02,0,{P.HZ+0.23}))',P.M("chef",white,0.8))
+  for x,y,r in [(-0.02,0,0.17),(0.04,0.09,0.11),(-0.07,-0.09,0.11)]: body.add(P.ball(r,(x,y,P.HZ+0.33),(1,1,0.65),14),P.M("chef",white,0.8))
+  # the stained apron
+  rows=[P.oval(0.46,0.17,0.19),P.oval(0.72,0.175,0.2),P.oval(0.9,0.218,0.205),P.oval(1.04,0.172,0.215),P.oval(1.17,0.142,0.17)]
+  body.add(f'loft([{", ".join(rows)}], segs=24) | cut(box(0.5,0.6,1.0, at=(-0.17,0,0.8)))',P.M("apron",(0.99,0.98,0.95),0.7))
+  for r,x,y,z in [(0.06,0.195,0.06,1.0),(0.04,0.2,-0.08,0.87),(0.028,0.165,0.05,0.66),(0.02,0.167,-0.07,0.57),(0.022,0.165,-0.09,1.05)]:
+    body.add(P.ball(r,(x,y,z),(0.4,1,0.85),10),P.M("stain",(0.5,0.02,0.02),0.5))
+  a=P.Part(); P.arm(a,1,'down',white,skin)
+  # the cleaver, raised
+  b=P.Part(); x,y,z=P.arm(b,-1,'high',white,skin)
+  b.add(f'cyl(0.028,0.18, segs=10, at={P.V((x,y,z+0.06))})',P.M("wood",(0.42,0.22,0.07),0.7))
+  b.add(f'box(0.26,0.028,0.2, at={P.V((x+0.08,y,z+0.23))}) | bevel(all,0.008,segs=1)',P.M("steel",(0.75,0.8,0.88),0.25,0.8))
+  b.add(P.ball(0.03,(x+0.17,y-0.014,z+0.2),(1,0.3,1),8),P.M("stain",(0.5,0.02,0.02),0.5))
+  return body,{1:a,-1:b},P.legs_pair(pants,(0.06,0.04,0.03))
 def pellettiere():
   skin=(0.82,0.54,0.36); hair=(0.03,0.022,0.018); jacket=(0.3,0.11,0.03)
   COL=[(0.75,0.03,0.05),(0.86,0.52,0.1),(0.03,0.025,0.025),(0.02,0.25,0.17)]
@@ -68,24 +69,26 @@ def pellettiere():
     bag(a,0.04,s*0.39,1.01,i+1)                                                          # one on the elbow
   return body,arms,P.legs_pair((0.03,0.05,0.14),(0.17,0.06,0.015))
 def studentessa():
-  skin=(0.96,0.68,0.55);BL=M("blonde",(0.98,0.8,0.32),0.55);WH=M("white",(0.97,0.97,0.97),0.7);S=M("skin",skin,0.6);JE=M("denim",(0.16,0.36,0.68),0.85)
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.122, segs=26) | scale(0.95,1.05,1.0) | move(-0.032,0,0.175) | {BL}')
-  L.append(f'_pony = tube([(-0.11,0,0.23),(-0.2,0,0.17),(-0.21,0,0.0),(-0.17,0,-0.1)], r=0.04) | {BL}')
-  L.append(f'_sg = [torus(0.027,0.007, segs=18) | rot(0,90,0) | move(0.112,s*0.038,0.162) for s in [-1,1]] | {M("frame",(0.9,0.15,0.4),0.3)}')
-  L.append(f'_head = {FACEE} | add(_hair) | add(_pony) | add(_sg) | scale(1.3,1.3,1.3) | move(0,0,1.45)')
-  L+=torso('_tee',(0.97,0.97,0.97),belly=0.85)
-  L.append(f'_txt = text3d("ITALY", height=0.075, depth=0.008) | rot(90,0,90) | move(0.14,0,1.24) | {M("ink",(0.8,0.05,0.1),0.5)}')
-  L.append(f'_skirt = cone(0.2,0.14,0.22, segs=26, z0=0.76) | {JE}')
-  L.append(f'_pack = box(0.17,0.3,0.34, at=(-0.23,0,1.18)) | bevel(all,0.07,segs=2) | {M("pack",(0.5,0.1,0.55),0.7)}')
-  L.append(f'_sh = [sphere(0.065, segs=18, at=(0,s*0.19,1.4)) for s in [-1,1]] | {WH}')
-  L.append('body = _tee | add(_txt) | add(_skirt) | add(_pack) | add(_sh) | add(_head)')
-  L.append(arm('arm_l',1,S,skin,r=0.04))
-  glass=f' | add(cyl(0.062,0.11, segs=18, at=(0.27,-0.28,1.5)) | {M("spritz",(1.0,0.38,0.04),0.15,0,(0.5,0.12,0.0))}) | add(cyl(0.008,0.09, segs=8, at=(0.27,-0.28,1.4)) | {M("glass",(0.85,0.94,0.98),0.05,0.3)}) | add(cyl(0.008,0.1, segs=8, at=(0.29,-0.26,1.6)) | {M("straw",(0.05,0.05,0.05),0.5)})'
-  L.append(arm('arm_r',-1,S,skin,extra=glass,elbow=(0.08,0.33,1.24),hand=(0.26,0.28,1.42),r=0.04))
-  for n,s in [('leg_l',1),('leg_r',-1)]:
-    L.append(f'{n} = cone(0.038,0.072,0.76, z0=0.14) | move(0,{s*0.085},0) | {S} | add(box(0.2,0.09,0.035) | bevel(all,0.012,segs=1) | move(0.06,{s*0.085},0.13) | {M("heel",(0.85,0.1,0.35),0.35)}) | add(cyl(0.018,0.13, segs=8, at=(-0.02,{s*0.085},0.065)) | {M("heel",(0.85,0.1,0.35),0.35)}) | add(box(0.09,0.08,0.09) | move(0.12,{s*0.085},0.07) | rot(0,0,0) | {M("heel",(0.85,0.1,0.35),0.35)}) | pivot((0,{s*0.085},0.9))')
-  return '\n'.join(L)+'\n'
+  skin=(0.97,0.68,0.55); blonde=(0.98,0.76,0.24); white=(0.98,0.98,0.98); pink=(0.92,0.1,0.42); denim=(0.12,0.3,0.66)
+  body=P.Part(); P.torso(body,white,denim,0.85,buckle=False)
+  body.add(f'loft([{P.oval(0.6,0.205,0.245)}, {P.oval(0.82,0.15,0.19)}], segs=20)',P.M("pants",denim,0.85))
+  body.add('text3d("ITALY", height=0.085, depth=0.016) | rot(90,0,90) | move(0.146,0,1.02)',P.M("ink",(0.82,0.04,0.09),0.5))
+  body.add('box(0.18,0.32,0.36, at=(-0.22,0,1.02)) | bevel(all,0.08,segs=2)',P.M("pack",(0.5,0.08,0.58),0.7))
+  P.head(body,skin,blonde,'happy'); P.cap_hair(body,blonde,0.55,(1,1.08,0.85)); P.quiff(body,blonde,0.55)
+  body.add(P.pipe([(-0.17,0,P.HZ+0.2),(-0.3,0,P.HZ+0.12),(-0.32,0,P.HZ-0.08),(-0.27,0,P.HZ-0.2)],0.07),P.M("hair",blonde,0.55))
+  for s in (-1,1): body.add(f'torus(0.062,0.014, segs=22, rings=8) | rot(0,90,0) | move(0.228,{s*0.082},{P.HZ+0.035})',P.M("frame",pink,0.3))
+  body.add(P.pipe([(0.232,-0.022,P.HZ+0.045),(0.232,0.022,P.HZ+0.045)],0.01),P.M("frame",pink,0.3))
+  a=P.Part(); P.arm(a,1,'down',skin,skin,cuff=False)
+  # a spritz in the right hand
+  b=P.Part(); x,y,z=P.arm(b,-1,'low',skin,skin,cuff=False); gx=x+0.03; y-=0.07
+  b.add(f'cyl(0.008,0.1, segs=8, at={P.V((gx,y,z+0.07))})',P.M("glass",(0.85,0.94,0.98),0.05,0.3))
+  b.add(f'cone(0.045,0.085,0.15, segs=18, z0={z+0.11:.3f}) | move({gx:.3f},{y:.3f},0)',P.M("spritz",(1.0,0.36,0.03),0.15,0,(0.45,0.1,0.0)))
+  b.add(P.pipe([(gx,y,z+0.2),(gx+0.05,y+0.02,z+0.36)],0.009),P.M("straw",(0.05,0.05,0.05),0.5))
+  b.add(P.ball(0.045,(gx,y-0.07,z+0.26),(0.35,1,1),10),P.M("slice",(1.0,0.6,0.05),0.5))
+  legs={}
+  for s in (1,-1):
+    legs[s]=P.Part(); P.bare_leg(legs[s],s,skin,skin,pink,sock=skin)
+  return body,{1:a,-1:b},legs
 def lucchetto():
   G=M("brass",(0.98,0.75,0.2),0.25,1.0,(0.22,0.14,0.0))
   L=['smooth(45)',
@@ -95,7 +98,7 @@ def lucchetto():
      f'_tip = cone(0.0,0.066,0.09, segs=16, z0=0.09) | move(0.068,0,0) | {M("heart",(0.9,0.05,0.15),0.35,0,(0.3,0.0,0.02))}',
      'body = _case | add(_sh) | add(_heart) | add(_tip)']
   return '\n'.join(L)+'\n'
-for n,f in [('calciante',calciante),('macellaio',macellaio),('studentessa',studentessa),('lucchetto',lucchetto)]:
-  open(f'{D}/{n}.sculta','w').write(f())
-P.build(D,'pellettiere',*pellettiere())
+for n,f in [('calciante',calciante),('macellaio',macellaio),('pellettiere',pellettiere),('studentessa',studentessa)]:
+  P.build(D,n,*f())
+open(f'{D}/lucchetto.sculta','w').write(lucchetto())
 print('ok')
