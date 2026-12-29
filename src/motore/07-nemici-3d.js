@@ -1,5 +1,6 @@
 import * as THREE from '../../three/three.module.min.js';
 import {RND, LBL, geo, bake, MODELS} from './06-render-base.js';
+import {disegnaFaccia} from './faccia.js';
 
 let CT;
 // ================= detailed enemy models =================
@@ -56,9 +57,7 @@ function sit(h,armsFwd=1.1){h.userData.legs.forEach(L=>{L.rotation.z=1.35});h.us
 export function bakeDeep(g,keep=[]){const ks=new Set();for(const k of keep)k.traverse(o=>{ks.add(o);o.userData.spin=1});const walk=n=>{for(const c of[...n.children])if(c.isGroup&&!ks.has(c))walk(c);bake(n,[...n.children].filter(c=>ks.has(c)))};walk(g);return g}
 
 // ---------- the enemies ----------
-export const faceT=()=>ctex('ledface',128,128,(g,w,h)=>{g.fillStyle='#050505';g.fillRect(0,0,w,h);g.fillStyle='#ff2a10';g.shadowColor='#ff3010';g.shadowBlur=8;
-  g.beginPath();g.moveTo(14,40);g.lineTo(54,54);g.lineTo(50,66);g.lineTo(18,58);g.fill();g.beginPath();g.moveTo(114,40);g.lineTo(74,54);g.lineTo(78,66);g.lineTo(110,58);g.fill();
-  g.beginPath();g.moveTo(24,92);for(let i=0;i<=8;i++)g.lineTo(24+i*10,i%2?84:100);g.lineTo(104,106);g.lineTo(24,106);g.fill()});
+export const faceT=()=>ctex('ledface',128,128,disegnaFaccia);
 
 // image based lighting so the glossy materials of the enemies catch real reflections
 const ENVC={};

@@ -14,6 +14,7 @@ const PAGINA=`<!doctype html><meta charset="utf-8"><script type="module">
 import * as THREE from './three/three.module.min.js';
 import {GLTFLoader} from './three/GLTFLoader.js';
 import {spacchetta} from './src/motore/03c-modelli.js';
+import {disegnaFaccia} from './src/motore/faccia.js';
 const LATO=640,MAX=400,R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 R.setSize(LATO,LATO);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 const L=new GLTFLoader(),tela=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
@@ -21,9 +22,14 @@ function glb(j){
   const bin=spacchetta(j),js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,out=new Uint8Array(28+jl+bl),d=new DataView(out.buffer);
   [[0,0x46546C67],[4,2],[8,out.length],[12,jl],[16,0x4E4F534A],[20+jl,bl],[24+jl,0x004E4942]].forEach(([a,v])=>d.setUint32(a,v,true));
   out.fill(32,20,20+jl);out.set(js,20);out.set(bin,28+jl);return out.buffer}
+// the part called "screen" shows a face, as it does in the game
+const faccia=()=>{const c=tela(128,128);disegnaFaccia(c.getContext('2d'),128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t})};
 window.scatta=async nome=>{
   const o=(await L.parseAsync(glb(await (await fetch('models/'+nome+'.json')).json()),'')).scene,S=new THREE.Scene();
-  const sole=new THREE.DirectionalLight(0xffffff,2.2);sole.position.set(3,4,2);S.add(o,sole,new THREE.HemisphereLight(0xfff4e6,0x8a7060,2.2));
+  const sole=new THREE.DirectionalLight(0xffffff,2.2);sole.position.set(3,4,2);
+  const schermo=o.getObjectByName('screen');
+  if(schermo){const n=new THREE.Box3().setFromObject(schermo),m=n.getSize(new THREE.Vector3()),p=new THREE.Mesh(new THREE.PlaneGeometry(m.z,m.y),faccia());
+    p.rotation.y=Math.PI/2;p.position.copy(n.getCenter(new THREE.Vector3()));p.position.x=n.max.x+.002;o.add(p)}S.add(o,sole,new THREE.HemisphereLight(0xfff4e6,0x8a7060,2.2));
   const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
   const cam=new THREE.PerspectiveCamera(26,1,r/20,r*20),lontano=r*.98/Math.sin(13*Math.PI/180);
   cam.position.set(c.x+Math.cos(.5)*lontano,c.y+lontano*.16,c.z+Math.sin(.5)*lontano);cam.lookAt(c);R.render(S,cam);
