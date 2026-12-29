@@ -2,60 +2,10 @@
 # studente / laureato - drunk students who lob bottles; fattone - hooded junkie in the park who throws syringes
 # Drawn as caricatures: big head, readable face, big hands and shoes. Parts body, arm_l, arm_r, leg_l, leg_r;
 # the game swings arms and legs round their pivot.
-import os,math
+import os,math,sys
 D=os.path.dirname(os.path.abspath(__file__))
-
-def M(n,c,r=0.75,m=0.0,e=None):
-  s=f'mat("{n}", color=({c[0]},{c[1]},{c[2]}), roughness={r}, metallic={m}'
-  if e: s+=f', emissive=({e[0]},{e[1]},{e[2]})'
-  return s+')'
-def V(p): return '('+','.join(f'{v:.3f}' for v in p)+')'
-def ball(r,at,scale=(1,1,1),segs=14,turn=(0,0,0)):
-  s=f'sphere({r}, segs={segs}, rings={max(6,segs//2+1)})'
-  if scale!=(1,1,1): s+=f' | scale{V(scale)}'
-  if turn!=(0,0,0): s+=f' | rot{V(turn)}'
-  return s+f' | move{V(at)}'
-def pipe(points,r,segs=10): return f'tube([{", ".join(V(p) for p in points)}], r={r})'
-def oval(z,a,b,dx=0): return f'({z}, [({a}*cos(2*pi*i/20)+{dx}, {b}*sin(2*pi*i/20)) for i in range(20)])'
-
-class Part:
-  """One named part of the model: shapes are added one by one, each with its material."""
-  def __init__(self): self.shapes=[]
-  def add(self,shape,mat): self.shapes.append(f'{shape} | {mat}')
-  def code(self,name,pivot=None):
-    out=[f'_{name}{i} = {s}' for i,s in enumerate(self.shapes)]
-    tail=''.join(f' | add(_{name}{i})' for i in range(1,len(self.shapes)))
-    if pivot: tail+=f' | pivot({V(pivot)})'
-    return out+[f'{name} = _{name}0{tail}']
-
-# ---------------- the head: centre at HZ, face towards +x ----------------
-HZ=1.44
-def head(p,skin,hair,mood):
-  S=M("skin",skin,0.62); WHITE=M("eyew",(0.96,0.95,0.92),0.35); INK=M("pupil",(0.05,0.03,0.02),0.25)
-  LIP=M("mouth",(0.3,0.05,0.05),0.6); BROW=M("brow",hair,0.9)
-  p.add(f'cyl(0.065,0.14, segs=12, at=(0,0,{HZ-0.22}))',S)
-  p.add(ball(0.215,(0,0,HZ),(0.94,0.95,1.06),22),S)
-  p.add(ball(0.15,(0.045,0,HZ-0.105),(1,1.12,0.78),18),S)                              # jaw
-  for s in (-1,1):
-    p.add(ball(0.062,(-0.01,s*0.205,HZ-0.01),(0.55,0.8,1.2),10),S)                     # ears
-    y=s*0.082
-    p.add(ball(0.058,(0.166,y,HZ+0.035),(0.7,1,1.08),14),WHITE)
-    look=0.012 if mood=='happy' else -0.004
-    p.add(ball(0.025,(0.208,y-s*0.012,HZ+0.035+look*(1 if s>0 else -1)),(0.6,1,1),10),INK)
-    if mood!='happy':                                                                   # heavy lids and bags
-      p.add(ball(0.062,(0.168,y,HZ+0.068),(0.74,1.04,0.62),12),M("lid",tuple(c*0.82 for c in skin),0.7))
-      p.add(ball(0.048,(0.17,y,HZ-0.03),(0.55,1,0.34),10),M("bags",(0.36,0.17,0.3),0.8))
-    tilt=(0.03,-0.012) if mood=='happy' else (-0.012,0.018)
-    p.add(pipe([(0.19,s*0.035,HZ+0.108+tilt[0]*0.4),(0.2,s*0.085,HZ+0.118+tilt[0]),(0.165,s*0.14,HZ+0.108+tilt[1])],0.017),BROW)
-  p.add(ball(0.06,(0.222,0,HZ-0.04),(1.15,0.95,1),14),M("nose",(skin[0],skin[1]*0.72,skin[2]*0.66) if mood=='happy' else skin,0.55))
-  if mood=='happy':                                                                     # wide open laughing mouth
-    p.add(ball(0.066,(0.168,0,HZ-0.13),(0.55,1.35,0.62),16),LIP)
-    p.add(f'box(0.02,0.11,0.024, at=(0.198,0,{HZ-0.105})) | bevel(all,0.008,segs=1)',M("teeth",(0.97,0.95,0.86),0.3))
-    p.add(ball(0.03,(0.19,0,HZ-0.152),(0.8,1.4,0.6),10),M("tongue",(0.75,0.18,0.22),0.5))
-    for s in (-1,1): p.add(ball(0.04,(0.158,s*0.128,HZ-0.062),(0.55,1,0.8),10),M("cheek",(0.93,0.33,0.28),0.7))
-  else:                                                                                 # slack crooked mouth, stubble
-    p.add(pipe([(0.185,-0.075,HZ-0.142),(0.2,-0.01,HZ-0.115),(0.188,0.06,HZ-0.125)],0.016),LIP)
-    p.add(ball(0.098,(0.075,0,HZ-0.14),(1.05,1.25,0.68),16),M("stubble",(0.33,0.29,0.24),1.0))
+sys.path.insert(0,D+'/..')
+from personaggi import *
 
 def hair_student(p,hair,grad):
   H=M("hair",hair,0.92)
@@ -76,39 +26,6 @@ def hood(p,cloth,hair):
   p.add(f'torus(0.19,0.028, segs=28, rings=8) | rot(0,90,0) | scale(1,0.98,1.12) | move(0.08,0,{HZ+0.005})',H)
   p.add(pipe([(0.13,0.05,HZ+0.17),(0.19,0.0,HZ+0.13),(0.2,-0.07,HZ+0.15)],0.03),M("hair",hair,0.95))   # a greasy lock
   p.add(ball(0.09,(-0.22,0,HZ+0.21),(1.2,1,0.9),12),H)                                  # the tip of the hood
-
-# ---------------- body, arms, legs ----------------
-def torso(p,cloth,pants,belly):
-  C=M("shirt",cloth,0.85)
-  rows=[oval(0.76,0.14,0.18),oval(0.9,round(0.15*belly,3),0.19),oval(1.04,0.15,0.205),oval(1.17,0.125,0.215),oval(1.25,0.085,0.15)]
-  p.add(f'loft([{", ".join(rows)}], segs=20)',C)
-  p.add(f'loft([{oval(0.68,0.135,0.172)}, {oval(0.79,0.148,0.186)}], segs=20)',M("pants",pants,0.85))
-  p.add(f'loft([{oval(0.775,0.152,0.192)}, {oval(0.82,0.154,0.194)}], segs=20)',M("belt",(0.09,0.05,0.03),0.6))
-  p.add(f'box(0.02,0.055,0.045, at=(0.155,0,0.8))',M("buckle",(0.95,0.75,0.3),0.25,1.0))
-  for s in (-1,1): p.add(ball(0.078,(0,s*0.195,1.15),(1,1,0.95),14),C)
-
-def arm(p,s,raised,sleeve,skin):
-  S=M("skin",skin,0.62); SL=M("sleeve",sleeve,0.85)
-  path=[(0,s*0.2,1.17),(0.06,s*0.34,1.12),(0.17,s*0.33,1.34)] if raised else [(0,s*0.2,1.17),(0.03,s*0.29,0.93),(0.2,s*0.27,0.9)]
-  hand=(0.19,s*0.325,1.415) if raised else (0.265,s*0.262,0.9)
-  p.add(pipe(path,0.064),SL)
-  p.add(ball(0.066,path[1],segs=12),SL)
-  p.add(ball(0.052,path[2],(1.15,1.15,1.15),12),M("cuff",tuple(min(1,c*1.5+0.03) for c in sleeve),0.8))
-  p.add(ball(0.07,hand,(1,0.92,1.05),14),S)
-  for i in range(3): p.add(ball(0.027,(hand[0]+0.05,hand[1],hand[2]+0.034-i*0.034),(1,1.5,1),8),S)
-  p.add(ball(0.03,(hand[0]+0.012,hand[1]-s*0.055,hand[2]+0.028),(1.4,1,1),8),S)
-  return hand
-
-def leg(p,s,pants,shoe):
-  P=M("pants",pants,0.85)
-  p.add(pipe([(0,s*0.095,0.74),(0.025,s*0.108,0.43),(0,s*0.115,0.13)],0.09),P)
-  p.add(ball(0.1,(0,s*0.095,0.72),(1,1,1.1),12),P)
-  p.add(f'loft([{oval(0.11,0.1,0.1)}, {oval(0.17,0.096,0.096)}], segs=20) | move(0,{s*0.115},0)',M("turnup",tuple(min(1,c*1.45+0.04) for c in pants),0.85))
-  SH=M("shoe",shoe,0.45); SOLE=M("sole",(0.94,0.92,0.86),0.6)
-  p.add(f'box(0.3,0.15,0.04, at=(0.065,{s*0.118},0.02)) | bevel(vertical,0.06,segs=3)',SOLE)
-  p.add(ball(0.082,(0.11,s*0.118,0.065),(1.35,0.95,0.72),14),SH)
-  p.add(ball(0.075,(0.01,s*0.118,0.09),(1.05,0.98,1),12),SH)
-  p.add(pipe([(0.07,s*0.075,0.118),(0.12,s*0.118,0.13),(0.07,s*0.16,0.118)],0.009),SOLE)
 
 def bottle(p,at,col):
   G=M("glass",col,0.08,0.35); x,y,z=at
@@ -142,7 +59,7 @@ def student(grad=False):
     body.add('box(0.17,0.3,0.34, at=(-0.215,0,1.0)) | bevel(all,0.075,segs=2)',M("bag",(0.04,0.3,0.24),0.8))
   head(body,skin,hair,'happy'); hair_student(body,hair,grad)
   for n,s,up in [('arm_l',1,False),('arm_r',-1,True)]:
-    a=arms[n]=Part(); hand=arm(a,s,up,cloth,skin)
+    a=arms[n]=Part(); hand=arm(a,s,'raised' if up else 'low',cloth,skin)
     bottle(a,(hand[0]+0.035,hand[1],hand[2]+0.04),(0.35,0.16,0.02) if up else (0.06,0.4,0.1))
   for n,s in [('leg_l',1),('leg_r',-1)]:
     legs[n]=Part(); leg(legs[n],s,pants,(0.1,0.04,0.02) if grad else (0.82,0.1,0.08))
@@ -159,7 +76,7 @@ def fattone():
   body.add('box(0.01,0.085,0.075, at=(0.146,0.095,1.08))',M("patch",(0.75,0.35,0.06),0.9))
   head(body,skin,hair,'sleepy'); hood(body,cloth,hair)
   for n,s,up in [('arm_l',1,False),('arm_r',-1,True)]:
-    a=arms[n]=Part(); hand=arm(a,s,up,cloth,skin)
+    a=arms[n]=Part(); hand=arm(a,s,'raised' if up else 'low',cloth,skin)
     if up: syringe(a,(hand[0]+0.035,hand[1],hand[2]+0.05))
   for n,s in [('leg_l',1),('leg_r',-1)]:
     legs[n]=Part(); leg(legs[n],s,pants,(0.55,0.54,0.5))

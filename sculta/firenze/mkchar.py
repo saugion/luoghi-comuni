@@ -1,9 +1,12 @@
 # Firenze models for Luoghi Comuni (Sculta). Units: metres, x forward, y left, z up (feet at z=0).
 # calciante, macellaio, pellettiere, studentessa - enemies; lucchetto - the padlock to detach
-import os
+import os,sys
 D=os.path.dirname(os.path.abspath(__file__))
 src=open(D+'/../venezia/mkchar.py').read()
 exec(src[src.index('def M('):src.index('# ---------------- the Murano vendor')])
+sys.path.insert(0,D+'/..')
+import personaggi as P
+HZ=P.HZ
 def arm(n,s,sleeve,skin,extra='',elbow=(0.06,0.3,1.18),hand=(0.24,0.3,1.08),r=0.055):
   e=(elbow[0],s*elbow[1],elbow[2]); h=(hand[0],s*hand[1],hand[2])
   return f'{n} = tube([(0,{s*0.215},1.42),{e},{h}], r={r}) | {sleeve} | add(sphere(0.058, segs=14, at={h}) | {M("skin",skin,0.6)}){extra} | pivot((0,{s*0.215},1.42))'
@@ -45,23 +48,25 @@ def macellaio():
   L+=legs((0.16,0.16,0.2),(0.05,0.035,0.025))
   return '\n'.join(L)+'\n'
 def pellettiere():
-  skin=(0.8,0.55,0.38);hair=(0.05,0.04,0.04);LE=M("leather",(0.34,0.16,0.06),0.42)
-  COL=[(0.7,0.07,0.09),(0.82,0.58,0.2),(0.07,0.06,0.06),(0.5,0.26,0.1)]
-  def bag(x,y,z,i):
-    c=M(f"bag{i}",COL[i%4],0.4)
-    return f'add(box(0.11,0.17,0.13) | bevel(all,0.03,segs=2) | move({x},{y},{z}) | {c}) | add(torus(0.05,0.009, segs=20) | rot(0,90,0) | move({x},{y},{z+0.085}) | {M("strap",(0.15,0.08,0.03),0.6)})'
-  L=[COMMON]+face(skin,grin=True)
-  L.append(f'_hair = sphere(0.114, segs=24) | scale(1.02,0.95,0.82) | move(-0.018,0,0.19) | {M("hair",hair,0.5)}')
-  L.append(f'_sg = box(0.025,0.17,0.03) | bevel(all,0.01,segs=1) | move(0.1,0,0.163) | {SHADES}')
-  L.append(f'_head = {FACE} | add(_hair) | add(_sg) | scale(1.3,1.3,1.3) | move(0,0,1.45)')
-  L+=torso('_jacket',(0.34,0.16,0.06),belly=1.05)
-  L.append(f'_zip = box(0.02,0.022,0.5, at=(0.148,0,1.14)) | {GOLD}')
-  L.append(f'_sh = [sphere(0.078, segs=18, at=(0,s*0.2,1.4)) for s in [-1,1]] | {LE}')
-  L.append('body = _jacket | add(_zip) | add(_sh) | add(_head)')
-  L.append(arm('arm_l',1,LE,skin,extra=' | '+bag(0.18,0.33,0.98,0)+' | '+bag(0.06,0.37,1.11,1),elbow=(0.02,0.34,1.2),hand=(0.24,0.34,1.1)))
-  L.append(arm('arm_r',-1,LE,skin,extra=' | '+bag(0.24,-0.34,0.98,2)+' | '+bag(0.06,-0.37,1.11,3),elbow=(0.02,0.34,1.2),hand=(0.26,0.34,1.1)))
-  L+=legs((0.1,0.14,0.3),(0.2,0.09,0.03))
-  return '\n'.join(L)+'\n'
+  skin=(0.82,0.54,0.36); hair=(0.03,0.022,0.018); jacket=(0.3,0.11,0.03)
+  COL=[(0.75,0.03,0.05),(0.86,0.52,0.1),(0.03,0.025,0.025),(0.02,0.25,0.17)]
+  body=P.Part(); P.torso(body,jacket,(0.03,0.05,0.14),1.1)
+  body.add('box(0.012,0.018,0.4, at=(0.165,0,1.04))',P.M("zip",(1,0.76,0.22),0.22,1.0))
+  for s in (-1,1): body.add(P.pipe([(0.11,s*0.03,1.22),(0.15,s*0.11,1.19),(0.1,s*0.17,1.21)],0.035),P.M("lapel",(0.16,0.05,0.015),0.5))
+  P.head(body,skin,hair,'happy'); P.shades(body)
+  P.cap_hair(body,hair,0.3)
+  P.quiff(body,hair,0.3)
+  def bag(a,x,y,z,i):
+    c=P.M(f"bag{i}",COL[i],0.4)
+    a.add(f'box(0.19,0.1,0.15, at={P.V((x,y,z))}) | bevel(all,0.035,segs=2)',c)
+    a.add(f'torus(0.06,0.012, segs=18, rings=8) | rot(90,0,0) | move({x},{y},{z+0.085})',c)
+    a.add(f'box(0.04,0.11,0.025, at={P.V((x,y,z+0.04))})',P.M("buckle",(1,0.76,0.22),0.22,1.0))
+  arms={}
+  for s,i in ((1,0),(-1,2)):
+    a=arms[s]=P.Part(); hand=P.arm(a,s,'down',jacket,skin)
+    bag(a,hand[0],hand[1]+s*0.05,hand[2]-0.14,i)                                         # one in the hand,
+    bag(a,0.04,s*0.39,1.01,i+1)                                                          # one on the elbow
+  return body,arms,P.legs_pair((0.03,0.05,0.14),(0.17,0.06,0.015))
 def studentessa():
   skin=(0.96,0.68,0.55);BL=M("blonde",(0.98,0.8,0.32),0.55);WH=M("white",(0.97,0.97,0.97),0.7);S=M("skin",skin,0.6);JE=M("denim",(0.16,0.36,0.68),0.85)
   L=[COMMON]+face(skin,grin=True)
@@ -90,6 +95,7 @@ def lucchetto():
      f'_tip = cone(0.0,0.066,0.09, segs=16, z0=0.09) | move(0.068,0,0) | {M("heart",(0.9,0.05,0.15),0.35,0,(0.3,0.0,0.02))}',
      'body = _case | add(_sh) | add(_heart) | add(_tip)']
   return '\n'.join(L)+'\n'
-for n,f in [('calciante',calciante),('macellaio',macellaio),('pellettiere',pellettiere),('studentessa',studentessa),('lucchetto',lucchetto)]:
+for n,f in [('calciante',calciante),('macellaio',macellaio),('studentessa',studentessa),('lucchetto',lucchetto)]:
   open(f'{D}/{n}.sculta','w').write(f())
+P.build(D,'pellettiere',*pellettiere())
 print('ok')

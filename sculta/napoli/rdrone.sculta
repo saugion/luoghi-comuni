@@ -1,0 +1,44 @@
+# The fireworks drone of Napoli: a black bomb with a face, loaded with botti. Front is +x, up is +z. prop_* spin in the game.
+smooth(40)
+body = sphere(0.14, segs=30) | scale(1.05,1,0.88) | move(0,0,0.01) | mat("drone_black", color=(0.06,0.06,0.075), roughness=0.3, metallic=0.4)
+band = torus(0.138, 0.016, segs=40, rings=10) | scale(1.05,1,1) | move(0,0,-0.045) | mat("drone_red", color=(0.86,0.1,0.06), roughness=0.4)
+
+# the fuse on top, already lit
+cap = cyl(0.045, 0.05, at=(-0.01,0,0.14)) | mat("alu", color=(0.6,0.62,0.66), metallic=0.95, roughness=0.3)
+fuse = tube([(-0.01,0,0.16),(-0.02,0.0,0.215),(0.01,0.03,0.245),(0.02,0.06,0.235)], r=0.012) | mat("fuse", color=(0.78,0.66,0.42), roughness=0.9)
+spark = [sphere(0.022, segs=10, at=(0.022,0.066,0.233))] + [cone(0.009,0.001,0.06) | rot(a,b,0) | move(0.022,0.066,0.233) for a,b in [(0,0),(75,0),(-75,0),(0,80),(150,0),(-140,30)]]
+  | mat("spark", color=(1,0.7,0.1), emissive=(1,0.55,0.05), emissive_strength=4)
+
+# face: slit eyes under heavy brows and a wide grin
+eyes = [sphere(0.042, segs=24, at=(0.112,s*0.048,0.046)) for s in [-1,1]] | mat("eye_white", color=(1,0.9,0.3), roughness=0.25, emissive=(0.5,0.4,0.05), emissive_strength=0.8)
+pupils = [sphere(0.017, segs=14, at=(0.151,s*0.038,0.04)) for s in [-1,1]] | mat("eye_red", color=(0.9,0.05,0.02), emissive=(1,0.08,0.02), emissive_strength=2)
+brows = [box(0.028,0.095,0.026) | bevel(all,0.009,segs=2) | rot(s*28,0,0) | move(0.142,s*0.05,0.092) for s in [-1,1]] | mat("drone_red", color=(0.86,0.1,0.06), roughness=0.4)
+mouth = box(0.024,0.15,0.046, at=(0.138,0,-0.012)) | bevel(all,0.012,segs=1) | mat("mouth", color=(0.25,0.01,0.01), roughness=0.7)
+teeth = [box(0.018,0.022,0.019, at=(0.149,y,0.003)) for y in [-0.05,-0.025,0,0.025,0.05]] + [box(0.018,0.022,0.015, at=(0.149,y,-0.027)) for y in [-0.038,-0.013,0.013,0.038]]
+  | mat("teeth", color=(0.98,0.95,0.8), roughness=0.4)
+
+arms = [tube([(0.06*cos(a),0.06*sin(a),0.02),(0.3*cos(a),0.3*sin(a),0.035)], r=0.016) for a in [pi/4,3*pi/4,5*pi/4,7*pi/4]]
+  | mat("carbon", color=(0.07,0.08,0.09), metallic=0.6, roughness=0.35)
+motors = [cyl(0.032, 0.045, at=(0.3*cos(a),0.3*sin(a),0.05)) | bevel(top_rim,0.008,segs=2) for a in [pi/4,3*pi/4,5*pi/4,7*pi/4]]
+  | mat("motor", color=(0.25,0.26,0.28), metallic=0.85, roughness=0.3)
+guards = [torus(0.13, 0.008, segs=48, rings=8) | move(0.3*cos(a),0.3*sin(a),0.075) for a in [pi/4,3*pi/4,5*pi/4,7*pi/4]]
+  | mat("drone_red", color=(0.86,0.1,0.06), roughness=0.35)
+def strut(a,b) = tube([(0.3*cos(a)+0.13*cos(a+b),0.3*sin(a)+0.13*sin(a+b),0.075),(0.3*cos(a)+0.03*cos(a+b),0.3*sin(a)+0.03*sin(a+b),0.06)], r=0.006)
+guard_struts = [strut(pi/4+(i//3)*pi/2, (i%3)*2*pi/3) for i in range(12)]
+  | mat("carbon", color=(0.07,0.08,0.09), metallic=0.6, roughness=0.35)
+def prop(a) = [box(0.22, 0.026, 0.006, at=(0.3*cos(a),0.3*sin(a),0.08)) | bevel(vertical,0.012,segs=2) | rot(0,0,0), cyl(0.014,0.02, at=(0.3*cos(a),0.3*sin(a),0.08))]
+prop_1 = prop(pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(pi/4),0.3*sin(pi/4),0.08))
+prop_2 = prop(3*pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(3*pi/4),0.3*sin(3*pi/4),0.08))
+prop_3 = prop(5*pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(5*pi/4),0.3*sin(5*pi/4),0.08))
+prop_4 = prop(7*pi/4) | mat("prop", color=(0.12,0.12,0.13), roughness=0.4) | pivot((0.3*cos(7*pi/4),0.3*sin(7*pi/4),0.08))
+leds = [sphere(0.012, segs=12, at=(0.3*cos(a),0.3*sin(a),0.02)) for a in [pi/4,7*pi/4]] | mat("led_green", color=(0.2,1,0.3), emissive=(0.2,1,0.3), emissive_strength=3)
+leds_r = [sphere(0.012, segs=12, at=(0.3*cos(a),0.3*sin(a),0.02)) for a in [3*pi/4,5*pi/4]] | mat("led_red", color=(1,0.1,0.1), emissive=(1,0.1,0.1), emissive_strength=3)
+# camera
+
+# the botti: fat red rockets slung underneath, noses forward
+sling = [box(0.03,0.2,0.012, at=(x,0,-0.11)) for x in [-0.06,0.06]] + [tube([(-0.06,s*0.09,-0.06),(-0.06,s*0.095,-0.11)], r=0.008) for s in [-1,1]] + [tube([(0.06,s*0.09,-0.06),(0.06,s*0.095,-0.11)], r=0.008) for s in [-1,1]]
+  | mat("carbon", color=(0.07,0.08,0.09), metallic=0.6, roughness=0.35)
+def rocket(y,z) = cyl(0.036, 0.2, axis=x, segs=18, at=(0,y,z))
+rockets = [rocket(-0.072,-0.145), rocket(0,-0.145), rocket(0.072,-0.145), rocket(-0.036,-0.206), rocket(0.036,-0.206)] | mat("rocket_red", color=(0.86,0.06,0.05), roughness=0.4)
+def tip(y,z) = cone(0.038, 0.002, 0.07) | rot(0,90,0) | move(0.135,y,z)
+tips = [tip(-0.072,-0.145), tip(0,-0.145), tip(0.072,-0.145), tip(-0.036,-0.206), tip(0.036,-0.206)] | mat("rocket_band", color=(0.98,0.8,0.1), roughness=0.4, metallic=0.3)
