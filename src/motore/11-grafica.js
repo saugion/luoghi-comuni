@@ -146,7 +146,7 @@ function fxInit(){const vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(pos
 
 let SHN=0;
 
-export function present(){RND.shadowMap.autoUpdate=false;RND.shadowMap.needsUpdate=SHN++%(LOWGPU?3:2)===0;document.body.classList.toggle('fx',OPT.fx&&!stato.FXOFF);if(!OPT.fx||stato.FXOFF){RND.setRenderTarget(null);RND.clear();RND.render(SCN,CAM);RND.clearDepth();RND.render(GSCN,GCAM);return}
+export function present(){RND.shadowMap.autoUpdate=false;RND.shadowMap.needsUpdate=SHN++%(LOWGPU?3:2)===0;if(stato.presenta?.())return;document.body.classList.toggle('fx',OPT.fx&&!stato.FXOFF);if(!OPT.fx||stato.FXOFF){RND.setRenderTarget(null);RND.clear();RND.render(SCN,CAM);RND.clearDepth();RND.render(GSCN,GCAM);return}
   if(!FX){if(!RND.extensions.has('EXT_color_buffer_float')&&!RND.extensions.has('EXT_color_buffer_half_float')){stato.FXOFF=true;SHN--;return present()}fxInit()}RND.getDrawingBufferSize(FXSZ);const w=FXSZ.x,h=FXSZ.y;if(FX.w!==w||FX.h!==h){FX.w=w;FX.h=h;FX.A.setSize(w,h);FX.B.forEach((r,i)=>r.setSize(Math.max(2,w>>(i<2?2:4)),Math.max(2,h>>(i<2?2:4))))}
   const G=FXG[stato.C.id],pass=(m,to)=>{FX.q.material=m;RND.setRenderTarget(to);RND.render(FX.sc,FX.cam)},[a,b,c,d]=FX.B;
   RND.setRenderTarget(FX.A);RND.clear();RND.render(SCN,CAM);RND.clearDepth();RND.render(GSCN,GCAM);

@@ -8,6 +8,8 @@ Il ramo `main` è il sito pubblico. Questo ramo contiene i sorgenti della versio
 
 ## Com'è fatto
 
+- `src/stile/`: prova di tre direzioni artistiche, solo su Bologna e solo con `?stile=vignetta|manifesto|plastico`.
+  `stile.js` sceglie la luce, `ritocco.js` ridisegna il fotogramma. Senza il parametro il gioco non cambia.
 - `src/motore/`: il motore del gioco, numerato nell'ordine di avvio.
 - `src/speciali/`: l'arma speciale di ogni città e gli oggetti che lancia. La combo è in `src/motore/25-combo.js`.
 - `src/menu/`: il menu della partita libera. `cartina.js` è la cartina dell'Italia con tutte le città, `schede.js`
