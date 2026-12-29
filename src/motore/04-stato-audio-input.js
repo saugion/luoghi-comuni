@@ -122,8 +122,8 @@ export function flowStep(f,air){const fd=air?FLOW.a:FLOW.g,cx=f.x|0,cy=f.y|0,her
 const LR=4;
 
 function bakeLight(){LM=new Float32Array(stato.MW*LR*stato.MH*LR);
-  if(stato.DAY){const tE=Math.tan(.62);for(let j=0;j<stato.MH*LR;j++)for(let i=0;i<stato.MW*LR;i++){const wx=(i+.5)/LR,wy=(j+.5)/LR,c0=cell(wx,wy);let v;
-      if(c0==='p')v=stato.C.covSun(wx,wy);else{v=1;for(let t=.2;t<4.5;t+=.2){const ch=cell(wx+stato.SUX*t,wy+stato.SUY*t);if(isSolid(ch)&&(stato.WH[ch]||2)>t*tE){v=.05;break}}}
+  if(stato.DAY){const tE=Math.tan(stato.C.sunE||.62),lungo=stato.C.sunE?7:4.5;for(let j=0;j<stato.MH*LR;j++)for(let i=0;i<stato.MW*LR;i++){const wx=(i+.5)/LR,wy=(j+.5)/LR,c0=cell(wx,wy);let v;
+      if(c0==='p')v=stato.C.covSun(wx,wy);else{v=1;for(let t=.2;t<lungo;t+=.2){const ch=cell(wx+stato.SUX*t,wy+stato.SUY*t);if(isSolid(ch)&&(stato.WH[ch]||2)>t*tE){v=.05;break}}}
       LM[j*stato.MW*LR+i]=v}
     for(let k=0;k<2;k++){const L2=LM.slice();for(let j=1;j<stato.MH*LR-1;j++)for(let i=1;i<stato.MW*LR-1;i++){const o=j*stato.MW*LR+i;LM[o]=(L2[o]*2+L2[o-1]+L2[o+1]+L2[o-stato.MW*LR]+L2[o+stato.MW*LR])/6}}
     return}const src=[];for(const o of obs)if(o.k==='L')src.push([o.x,o.y,3.4,1.1]);

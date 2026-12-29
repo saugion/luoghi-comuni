@@ -101,7 +101,7 @@ Object.assign(DRAW,{
 Object.assign(SP,{cg:mk('cg',2),ga:mk('ga',2),ce:mk('ce',2),gu:mk('gu',3),gs:mk('gs'),kc:mk('kc'),ka:mk('ka'),kp:mk('kp'),tx:mk('tx'),bu:mk('bu')});
 Object.assign(BEH,{cg:'k',ga:'c',ce:'w'});
 Object.assign(ST,{cg:{hp:4,sp:1.9,dmg:14,z:0,hs:.6,ws:.8},ga:{hp:2,sp:2.5,dmg:7,z:1.3,hs:.55,ws:.75},ce:{hp:3,sp:2.0,dmg:3,z:0,hs:1,ws:.6}});
-CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'colosseo',X:'colosseo'},colCol:0xe8d8b8,day:true,fog:[236,214,186],fogD:30,sunA:2.2,fogC:0xead8bc,fogN:12,fogF:52,bgC:0xa8c8e8,sunI:3.1,hemiI:1.6,
+CITIES.rm={id:'rm',name:'Roma',ht:{V:4.6,K:5,X:5},full:'VKX',mdl:{V:'trevi',K:'colosseo',X:'colosseo'},colCol:0xe8d8b8,day:true,fog:[238,204,164],fogD:30,sunA:2.85,sunE:.45,sunC:0xffbe74,hemiC:0xaabce8,luce:{ombra:[.68,.64,.76],sole:[1.2,1,.74]},fogC:0xeccca0,fogN:12,fogF:52,bgC:0xa8c8e8,sunI:4,hemiI:1.45,
   covSun:(x,y)=>.3,wh:{a:3,b:3,c:3,d:3,V:4.6,K:5,X:5,W:.4},facades:'abcd',hazard:'traffico',noBalu:true,
   lanes:[{y:15.5,dir:1},{y:16.5,dir:-1}],carTypes:['taxirm','taxirm','panda','taxirm','suv','taxirm'],laneMid:16,laneSafe:[14.45,17.55],taxiRage:true,trafficKill:'Il tassinaro ha fatto giustizia',ammoN:30,drop:.4,
   build(){const m=blank(),rect=rectOn(m);

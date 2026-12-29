@@ -35,7 +35,8 @@ function GLOW(t){let tx=GLOWC.get(t.c);if(tx!==undefined)return tx;const w=t.c.w
 
 export function tall(t){if(t.h!==128)return t;let r=C3.get(t.c);if(!r){r=texOf(64,192,g=>{g.drawImage(t.c,0,0,t.c.width,t.c.width,0,0,64,64);g.drawImage(t.c,0,64,64,128)});C3.set(t.c,r)}return r}
 
-export const warm=(l,k=1)=>stato.DAY?[.7+l*.36,.7+l*.36,.74+l*.32]:[.62+l*1.15*k,.6+l*.8*k,.7+l*.32*k];
+// the baked light of a surface; a city may give the colours of its own shade and sun
+export const warm=(l,k=1)=>stato.DAY?(stato.C.luce?stato.C.luce.ombra.map((o,i)=>o+(stato.C.luce.sole[i]-o)*l):[.7+l*.36,.7+l*.36,.74+l*.32]):[.62+l*1.15*k,.6+l*.8*k,.7+l*.32*k];
 
 function skyTex(t){let x=SKYC.get(t.c);if(!x){x=T3(t).clone();x.wrapS=THREE.RepeatWrapping;x.repeat.x=-1;x.offset.x=.25;x.needsUpdate=true;SKYC.set(t.c,x)}return x}
 
@@ -107,14 +108,14 @@ function NRM(t){let tx=NRMC.get(t.c);if(tx)return tx;const w=t.c.width,h=t.c.hei
   g.putImageData(o,0,0);tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;NRMC.set(t.c,tx);return tx}
 
 function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geometry)o.geometry.dispose()})}WORLD=new THREE.Group();SCN.add(WORLD);WORLDC=stato.C.id;
-  const day=stato.DAY;HEMI.color.set(day?0xe6ecf4:0x8c7ad0);HEMI.groundColor.set(day?0xa08a68:0x3a2216);HEMI.intensity=stato.C.hemiI||(day?1.55:1.25);MOON.color.set(day?0xfff0d8:0xc0c8ff);MOON.intensity=day?(stato.C.sunI||3.3):1.5;
-  if(day)MOON.position.set(16+stato.SUX*30,24,14+stato.SUY*30);else MOON.position.set(34,30,-4);SCN.background.set(day?(stato.C.bgC||0x86b8ea):0x0b0a24);SCN.fog.color.set(day?(stato.C.fogC||0xc8daee):0x2c1832);SCN.fog.near=day?(stato.C.fogN||12):5;SCN.fog.far=stato.C.fogF||(day?55:27);
+  const day=stato.DAY;HEMI.color.set(day?(stato.C.hemiC||0xe6ecf4):0x8c7ad0);HEMI.groundColor.set(day?0xa08a68:0x3a2216);HEMI.intensity=stato.C.hemiI||(day?1.55:1.25);MOON.color.set(day?(stato.C.sunC||0xfff0d8):0xc0c8ff);MOON.intensity=day?(stato.C.sunI||3.3):1.5;
+  if(day)MOON.position.set(16+stato.SUX*30,stato.SUH,14+stato.SUY*30);else MOON.position.set(34,30,-4);SCN.background.set(day?(stato.C.bgC||0x86b8ea):0x0b0a24);SCN.fog.color.set(day?(stato.C.fogC||0xc8daee):0x2c1832);SCN.fog.near=day?(stato.C.fogN||12):5;SCN.fog.far=stato.C.fogF||(day?55:27);
   RND.toneMappingExposure=stato.C.expo||(day?1.02:1.25);PLIGHT.intensity=day?0:1.6;SKYM.material.map=stato.skyTex(stato.C.sky);SKYM.material.needsUpdate=true;SCN.environment=envFor(day);SCN.environmentIntensity=day?.9:.55;if(stato.WATER3){SCN.remove(stato.WATER3);stato.WATER3=null}
   const groups=new Map(),mats=new Map();let CK=0;const grp=(t,opt={})=>{const k=t.c?t.c:t;let by=groups.get(k);if(!by){by=new Map();groups.set(k,by)}let e=by.get(CK);if(!e){e={t,b:new GB(),opt};by.set(CK,e)}return e.b};
   const floorC=new Set(stato.C.floors.map(f=>f.c));
   const open=c=>c==='.'||c==='q'||c==='='||c==='p',vH=(x,y)=>stato.C.vaultH?stato.C.vaultH(x,y):1;
-  const face=(b,x,y,dx,dy,y0,y1,U,col0,col1,off=0,u0=0,u1=1)=>{const cx=x+.5+dx*(.5+off),cz=y+.5+dy*(.5+off),rx=dy,rz=-dx;
-    const bl=[cx-rx*.5,y0,cz-rz*.5],br=[cx+rx*.5,y0,cz+rz*.5],tr=[cx+rx*.5,y1,cz+rz*.5],tl=[cx-rx*.5,y1,cz-rz*.5];b.quad(bl,br,tr,tl,[[u0,y0/U],[u1,y0/U],[u1,y1/U],[u0,y1/U]],[col0,col0,col1,col1])};
+  const face=(b,x,y,dx,dy,y0,y1,U,col0,col1,off=0,u0=0,u1=1,giu=0)=>{const cx=x+.5+dx*(.5+off),cz=y+.5+dy*(.5+off),rx=dy,rz=-dx;
+    const bl=[cx-rx*.5,y0,cz-rz*.5],br=[cx+rx*.5,y0,cz+rz*.5],tr=[cx+rx*.5,y1,cz+rz*.5],tl=[cx-rx*.5,y1,cz-rz*.5];b.quad(bl,br,tr,tl,[[u0,(y0-giu)/U],[u1,(y0-giu)/U],[u1,(y1-giu)/U],[u0,(y1-giu)/U]],[col0,col0,col1,col1])};
   const cols=[],CHK=new Map(),chunk=()=>{let c=CHK.get(CK);if(!c){c=[new GB(),new GB(),new GB(),new GB()];CHK.set(CK,c)}return c};let eave,DET,RAIL,ROOF;
   for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const ch=stato.map[y][x];CK=((y/13)|0)*16+((x/13)|0);[eave,DET,RAIL,ROOF]=chunk();
     if(!open(ch)){if(ch==='A'||ch==='G'||ch==='W'||ch==='B')continue;if((ch==='Z'||stato.C.mdl&&stato.C.mdl[ch])&&ch!=='C'){const ft=grp(stato.C.floors[0]),c=warm(lmAt(x+.5,y+.5)*.9);ft.quad([x,0,y+1],[x+1,0,y+1],[x+1,0,y],[x,0,y],[[x,-y-1],[x+1,-y-1],[x+1,-y],[x,-y]],[c,c,c,c])}
@@ -123,11 +124,13 @@ function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geomet
         if(ch==='Z')continue;if(n==='p'&&!(stato.C.noShop||'').includes(ch)){const t=stato.SHOPS[hsh(x,y)%stato.SHOPS.length];face(grp(t),x,y,dx,dy,0,1,1,warm(l*1.2+.25),warm(l*1.2+.25));const vh=vH(x+dx,y+dy);if(vh>1){let tu=stato.CELLTEX.get(y*stato.MW+x)||stato.WT[ch][hsh(x,y)%stato.WT[ch].length];face(grp(tall(tu)),x,y,dx,dy,1,vh,3,warm(.5),warm(.6))}continue}
         let t=stato.CELLTEX.get(y*stato.MW+x);if(!t){const arr=stato.WT[ch];t=ch==='X'?arr[0]:arr[hsh(x,y)%arr.length]}
         const h=(stato.C.ht&&stato.C.ht[ch])||3;if(stato.C.mdl&&stato.C.mdl[ch]&&GLB[stato.C.mdl[ch]])continue;if(stato.C.full.includes(ch)){const cf=stato.DAY?[1.3,1.28,1.25]:c0;face(grp(ch==='X'?'X':t,{x:ch==='X'}),x,y,dx,dy,0,h,h,cf,stato.DAY?cf:c1);continue}
-        const lay=t.lay,low=t.low;if(low)groundDetail(DET,x,y,dx,dy,low,h,l);t=tall(t);face(grp(t),x,y,dx,dy,0,h,3,c0,c1);if(lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,h,lay,l,true);
+        const lay=t.lay,low=t.low;if(low)groundDetail(DET,x,y,dx,dy,low,h,l);t=tall(t);const alto=lay&&stato.C.piani?stato.C.piani(x,y):h;face(grp(t),x,y,dx,dy,0,Math.min(alto,h),3,c0,c1);
+        for(let k=h;k<alto;k++)face(grp(t),x,y,dx,dy,k,k+1,3,c1,c1,0,0,1,k-2);   // one more floor: the same row of windows again
+        if(lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,alto,lay,l,true);
         // cornice
         const cx=x+.5+dx*.5,cz=y+.5+dy*.5,ox=dx*.14,oz=dy*.14,rx=dy*.5,rz=-dx*.5,ec=[.5,.36,.3];
-        eave.quad([cx-rx+ox,h-.1,cz-rz+oz],[cx+rx+ox,h-.1,cz+rz+oz],[cx+rx+ox,h+.02,cz+rz+oz],[cx-rx+ox,h+.02,cz-rz+oz],[[0,0],[1,0],[1,1],[0,1]],[ec,ec,ec,ec]);
-        eave.quad([cx+rx,h-.1,cz+rz],[cx-rx,h-.1,cz-rz],[cx-rx+ox,h-.1,cz-rz+oz],[cx+rx+ox,h-.1,cz+rz+oz],[[0,0],[1,0],[1,1],[0,1]],[[.3,.2,.18],[.3,.2,.18],[.3,.2,.18],[.3,.2,.18]])}
+        eave.quad([cx-rx+ox,alto-.1,cz-rz+oz],[cx+rx+ox,alto-.1,cz+rz+oz],[cx+rx+ox,alto+.02,cz+rz+oz],[cx-rx+ox,alto+.02,cz-rz+oz],[[0,0],[1,0],[1,1],[0,1]],[ec,ec,ec,ec]);
+        eave.quad([cx+rx,alto-.1,cz+rz],[cx-rx,alto-.1,cz-rz],[cx-rx+ox,alto-.1,cz-rz+oz],[cx+rx+ox,alto-.1,cz+rz+oz],[[0,0],[1,0],[1,1],[0,1]],[[.3,.2,.18],[.3,.2,.18],[.3,.2,.18],[.3,.2,.18]])}
       continue}
     for(const [dx,dy]of N4){if(stato.C.noBalu||cell(x+dx,y+dy)!=='W')continue;face(grp(BALU2(),{arch:true}),x+dx,y+dy,-dx,-dy,0,.42,.42,[1,1,1],[1,1,1])}
     // floor, finely split so the baked lamp light reads as soft pools

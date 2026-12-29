@@ -1,6 +1,6 @@
 import {texOf, hex, speck} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
-import {installa, PIETRA, FERRO, LEGNO, FOGLIE, COTTO, VETRO, LUCE} from '../../motore/30-strada.js';
+import {installa, PIETRA, FERRO, LEGNO, COTTO, VETRO, LUCE} from '../../motore/30-strada.js';
 
 // Bologna's street: ochre and red plasters, porticoes with curtains and lanterns, small cobbles, street lamps.
 
@@ -15,7 +15,7 @@ function lampione(box,u){const b=(a,z,v0,v1,d0,d1,col)=>box(u+a,u+z,v0,v1,d0,d1,
   b(-.05,.05,1.2,1.34,.092,.192,LUCE);b(-.07,.07,1.34,1.37,.08,.205,FERRO);b(-.03,.03,1.37,1.41,.12,.165,FERRO)}
 
 // one front: what stands above it, at its windows, and at its foot
-function arreda(box,palo,f,insegna){const {portico,cella,n,h}=f;
+function arreda(box,palo,f,insegna,pittura){const {portico,cella,n,h}=f;
   // rooflines: some houses have one more low floor, under its own eave
   const sopra=[0,.55,.95,0,.35][n%5],muro=INTONACI[n%INTONACI.length];
   if(sopra){box(0,1,3,3+sopra,-.45,.03,muro);box(0,1,3,3.045,0,.08,PIETRA);
@@ -25,7 +25,7 @@ function arreda(box,palo,f,insegna){const {portico,cella,n,h}=f;
   if(h%11===0)box(.42,.54,3+sopra,3.34+sopra,-.4,-.28,COTTO);                  // chimney
   // windows: flowers, sun curtains, washing
   for(let piano=1;piano<3;piano++)for(const [j,a]of[[0,8/64],[1,38/64]].entries()){const w=a[1],z=(h>>>(piano*3+j*5))%9,b=w+18/64,basso=piano+.29,alto=piano+.69;
-    if(z<2){box(w,b,basso-.07,basso,.03,.11,COTTO);for(let i=0;i<4;i++){const u=w+.02+i*.065;box(u,u+.055,basso,basso+.05+(i&1)*.025,.04,.11,i%3===z?[.6,.04,.06]:FOGLIE)}}
+    if(z<2){box(w,b,basso-.07,basso,.03,.11,COTTO);pittura(f,n%4?'geranio':'rosa',w-.06,b+.06,basso-.035,basso+.215,.115)}
     else if(z===2){const t=TENDE[n%TENDE.length];box(w-.01,b+.01,alto-.13,alto+.02,.04,.09,t);box(w-.01,b+.01,basso+.1,alto-.13,.085,.1,t.map(q=>q*.8))}
     else if(z===3&&piano===1){box(w-.03,b+.05,basso-.02,basso-.012,.13,.14,FERRO);for(let i=0;i<3;i++){const u=w+i*.11;box(u,u+.08,basso-.14-(i&1)*.06,basso-.02,.13,.142,[[.8,.8,.82],[.1,.22,.5],[.6,.06,.08]][(i+h)%3])}}}
   if(portico){
@@ -36,7 +36,7 @@ function arreda(box,palo,f,insegna){const {portico,cella,n,h}=f;
   // on the portico side the lamp stands by the column, so the arch stays free
   if(h%(portico?7:11)===6)lampione(palo,portico?.07:.5);
   // shop signs that stick out from the wall
-  if(cella===1&&n%3!==2){box(.49,.51,1.245,1.26,0,.53,FERRO);insegna(f,n%INSEGNE.length)}}
+  if(cella===1&&n%3!==2){box(.49,.51,1.245,1.26,0,.45,FERRO);insegna(f,n%INSEGNE.length)}}
 
 // small cobbles with soft joints, four times as many as before
 function ciottoli(){return texOf(64,64,g=>{g.fillStyle='#4a403d';g.fillRect(0,0,64,64);
