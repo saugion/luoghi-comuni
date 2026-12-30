@@ -7,7 +7,7 @@ import {quota} from '../motore/28-rilievo.js';
 // ================= what the player has in front of their eyes: the targets of a special weapon =================
 // cells with no height of their own count as houses, as in the baked light; a city lists in `bassi` the blocks
 // ([x0,y0,x1,y1]) that are solid to walk into but low enough to see over
-const PASSO=.2,ALTEZZA_CASE=2,ALTEZZA_BASSI=.6;
+const PASSO=.2,ALTEZZA_CASE=2,ALTEZZA_BASSI=.35;
 const altezza=(x,y,c)=>stato.C.bassi?.some(([x0,y0,x1,y1])=>x>=x0&&x<x1+1&&y>=y0&&y<y1+1)?ALTEZZA_BASSI:stato.WH[c]??ALTEZZA_CASE;
 
 // a straight line from the eye to a point of the picture; only what rises above it hides what is behind

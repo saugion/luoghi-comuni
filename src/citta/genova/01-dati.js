@@ -102,6 +102,7 @@ Object.assign(ST,{ve:{hp:2,sp:0,dmg:8,z:.82,hs:.62,ws:.7},cm:{hp:4,sp:1.4,dmg:8,
 Object.assign(COLS,{ve:[0xff602452,0xffd8d4d0,0xff6a92d8,0xffe0a060],cm:[0xfff0f4f4,0xff141ac8,0xff508cb8,0xff28344a],fo:[0xfff0f4f4,0xff30a0d8,0xff386a2a,0xff60c8f0],br:[0xff304048,0xff105878,0xff40b8e8,0xffd8e0e8],
   pst:[0xff24a04a,0xff4ad08a,0xff187a2a,0xff80e8c0],csc:[0xff38689a,0xff20486a,0xff508cb8,0xff283850],sec:[0xffe0b050,0xfffff0d0,0xffd89030,0xffffffff]});
 CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:2.4,M:4.6,X:4,W:.4},full:'wMX',noShop:'wMX',colCol:0xd8d4cc,day:true,
+  bassi:[[53,35,54,36]],   // the fountain of De Ferrari: you see over it
   // the hill, as in the real town: flat along the harbour and by the sea, up through the caruggi to Piazza De Ferrari
   // (nearly level), then higher still to Castelletto in the north-east. The rules of the slopes are in
   // motore/28-rilievo.js; here only the heights, the two monuments wider than their cells and Genoa's stone
@@ -187,7 +188,6 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. «E il conto chi lo paga?» Riprova.`}};
 furnish(CITIES.ge,{seed:1147,props:{views:[[49.5,36.5,0]]},
   coll:[[34,20],[46,29],[33,39],[57,54],[11,22],[62,43],[40,6]],
-  bassi:[[53,35,54,36]],   // the fountain of De Ferrari: you see over it
   foes:[['ve',8],['cm',8],['fo',7],['br',5],['cg',4]],pick:[['h',4],['f',4],['s',3],['r',2],['a',22],['o',3],['x',3],['c',3]],lamps:34,
   obs(ob){
     for(const [x,y]of[[56.4,53.5],[58.6,54.4],[60.5,53.3]])ob('gebarca',x,y,.4,.5,1.1);

@@ -96,6 +96,7 @@ Object.assign(ST,{tsm:{hp:3,sp:2.0,dmg:7,z:0,hs:1,ws:.66},tsv:{hp:4,sp:1.5,dmg:8
 Object.assign(COLS,{tsm:[0xff9a8a0a,0xff3862b8,0xff5a3cf0,0xff14c8ff],tsv:[0xff28486a,0xfff4f8fa,0xffd8dce0,0xff1410c0],tsb:[0xfff4f8fa,0xff100c0c,0xff88a8e8,0xff0c2850],tsw:[0xfff4f8fa,0xff5a180a,0xff30a0d8,0xff1414d0],
   chi:[0xff102c5a,0xff2a5a98,0xff70b0e0],cia:[0xff14c8ff,0xffc04020,0xffffffff,0xff3862b8]});
 CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:3.2,C:3.6,M:4,N:4,X:3.2},full:'wCMNX',noShop:'wCMNX',colCol:0xe4ddcc,day:true,fog:[214,228,240],fogD:36,sunA:.9,
+  bassi:[[34,30,37,35]],   // the Roman theatre: you see over it
   fogC:0xd6e4ee,fogN:14,fogF:52,bgC:0x8ec0ea,sunI:2.4,sunE:.75,hemiI:1.55,expo:.9,wet:0,lay:'tr',det:trDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'bora',ammoN:25,drop:.45,w:56,h:62,tr:14,
   // flat along the sea and in the Borgo Teresiano; the hill of San Giusto climbs to the east
   rilievo:{verso:[1,0],da:38,a:48,alto:3,riva:{verso:[0,1],da:17,a:28},case:{fianchi:{a:0xe8dcb8,b:0xe0b080,c:0xd8a8a0,d:0xc8ccc4,w:0xa89c86}}},
@@ -154,7 +155,6 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. No se pol! Riprova.`}};
 furnish(CITIES.tr,{seed:3413,props:{views:[[18.5,35,0]]},
   coll:[[7,33],[20,3],[41,21],[24,35],[38,52],[18,58],[53,38]],
-  bassi:[[34,30,37,35]],   // the Roman theatre: you see over it
   foes:[['tsm',8],['tsv',7],['tsb',7],['tsw',8],['ga',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:30,sgombro:(x,y)=>(x>34&&x<40&&y>42&&y<48)||(x>33.5&&x<38.5&&y>29.5&&y<36.5),   // no lamps by the arch and the theatre's chain
   obs(ob){
     ob('trfontana',24.5,34.5,.6,1.3,1.5);ob('trjoyce',22.2,16.5,.16,1.1,.4);
