@@ -151,7 +151,7 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. No se pol! Riprova.`}};
 furnish(CITIES.tr,{seed:3413,props:{views:[[18.5,35,0]]},
   coll:[[7,33],[20,3],[41,21],[24,35],[38,52],[18,58],[53,38]],
-  foes:[['tsm',8],['tsv',7],['tsb',7],['tsw',8],['ga',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:30,
+  foes:[['tsm',8],['tsv',7],['tsb',7],['tsw',8],['ga',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:30,sgombro:(x,y)=>x>35&&x<38&&y>42&&y<49,   // nothing in front of the Arco di Riccardo
   obs(ob){
     ob('trfontana',24.5,34.5,.6,1.3,1.5);ob('trjoyce',22.2,16.5,.16,1.1,.4);
     for(const [x,y]of[[42.3,39.3],[42.3,42.5],[42.3,45.5],[50.5,39.3]])ob('trcolonna',x,y,.16,1.5,.4);

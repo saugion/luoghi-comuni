@@ -92,16 +92,17 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     // one round bastion and one pointed one, as the castle has
     for(const [z,lati]of[[27,18],[34,3]]){put(cyl(1.05,1.15,1.3,scura,47,3.85,z,lati));for(let i=0;i<(lati>3?10:0);i++){const a=i*.628;put(box(.3,.34,.3,pietra,47+Math.cos(a)*.95,4.66,z+Math.sin(a)*.95))}}
     put(box(.07,2.2,.07,nero,48,5.5,30.5));put(box(.04,.7,1.1,rosso,48,6.2,31.1));put(box(.05,.5,.07,bianco,48,6.18,31.1));put(box(.05,.07,.42,bianco,48,6.22,31.1))}
-  // ---- the Roman theatre: stepped wedges of stone seats, the stage with its columns towards the sea
-  {const x=34.9,z=33,cunei=4,passo=Math.PI/cunei,terra=std(0x6a8a3a,.95);
+  // ---- the Roman theatre, after its photo: grey stone tiers, the grass of the hill above them inside the old wall,
+  // the red earth of the orchestra with two fallen columns, and only the footings left of the stage
+  {const x=34.9,z=33,cunei=4,passo=Math.PI/cunei,arco=[-Math.PI/2,Math.PI/2],erba=std(0x5f8a34,.95),terra=std(0xb06a44,.95),chiara=std(0xb4aa96,.9),cupa=std(0x8c8474,.9),antica=std(0x8a7a62,.95);
+    put(spicchio(terra,0,.66,...arco,.03,x,z));
     for(let c=0;c<cunei;c++){const a=-Math.PI/2+c*passo;
-      for(let r=0;r<5;r++){const R=.65+r*.27,h=.14+r*.14;put(spicchio(r%2?pietra:bianco,R,R+.27,a+.05,a+passo-.05,h,x,z))}}
-    // the stairs between the wedges, and behind the top row the grass of the hill it leans on
-    put(spicchio(scura,.65,2,-Math.PI/2,Math.PI/2,.06,x,z));for(const [r,h]of[[2,.66],[2.1,.46],[2.2,.24]])put(spicchio(terra,r,r+.1,-Math.PI/2,Math.PI/2,h,x,z));
-    put(box(.55,.14,3.6,scura,34.45,.07,z));
-    // the stage: its two side wings, with the niches where the statues stood
-    for(const d of[-1.35,1.35]){put(box(.3,.62,.8,pietra,34.45,.45,z+d));put(box(.36,.07,.86,scura,34.45,.8,z+d));
-      for(const k of[-.2,.2]){put(box(.02,.26,.18,nero,34.29,.38,z+d+k));const n=cyl(.09,.09,.02,nero,34.29,.51,z+d+k,14);n.rotation.z=Math.PI/2;put(n)}}}
+      for(let r=0;r<5;r++){const R=.66+r*.18;put(spicchio(r%2?chiara:cupa,R,R+.18,a+.04,a+passo-.04,.1+r*.1,x,z))}
+      for(let r=0;r<2;r++){const R=1.56+r*.23;put(spicchio(erba,R,R+.23,a+.05,a+passo-.05,.56+r*.1,x,z))}}
+    put(spicchio(cupa,.66,2,...arco,.07,x,z));                                                // the stairs between the wedges
+    put(spicchio(antica,2.02,2.18,...arco,.8,x,z));put(spicchio(cupa,2,2.22,...arco,.06,x,z).translateY(.8));
+    put(box(.16,.12,3.6,cupa,34.55,.06,z));for(let i=-4;i<=4;i++)put(box(.14,.1,.14,chiara,34.3,.05,z+i*.42));
+    for(const [dx,dz,g]of[[.14,-.28,.5],[.22,.3,-.9]]){const c=cyl(.07,.07,.4,bianco,x+dx,.1,z+dz,12);c.rotation.set(0,g,Math.PI/2,'YXZ');put(c)}}
   // ---- the Arco di Riccardo across the lane that climbs from the old town, built into the houses
   {const x=36.5,z=45.5;put(arco(pietra,x,z));put(box(1,.12,.64,scura,x,2.4,z));put(box(1,.3,.46,pietra,x,2.6,z));put(box(1,.1,.6,scura,x,2.8,z));
     put(box(1,.07,.56,scura,x,1.98,z));}

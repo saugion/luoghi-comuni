@@ -43,7 +43,8 @@ export function furnish(c,o){Object.assign(c,o.props);setDims(c);stato.C=c;const
   const pk=[];for(const [k,n]of o.pick){const pc=spread(cells,n,c.col.pts.concat(pk.map(p=>[p[1],p[2]]),[[c.start.x|0,c.start.y|0]]),([x,y])=>!used.has(y*stato.MW+x));for(const [x,y]of pc){pk.push([k,x,y]);used.add(y*stato.MW+x)}}c.pick=pk;
   // street lamps hug a wall, so even a one-cell alley stays passable
   const sides=[];for(const [x,y]of cells){if(used.has(y*stato.MW+x)||m[y][x]==='B'||Math.hypot(x+.5-c.exit.x,y+.5-c.exit.y)<3||(c.tramRow||c.hazard==='tram')&&Math.abs(y-(c.tramRow||stato.TR))<2)continue;for(const [dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=(m[y+dy]||[])[x+dx];if(n&&!OPEN(n)&&n!=='W'){sides.push([x,y,dx,dy]);break}}}
-  const lamps=spread(sides.map(s=>[s[0],s[1]]),o.lamps||22,[],null).map(([x,y])=>{const s=sides.find(q=>q[0]===x&&q[1]===y);return[x+.5+s[2]*.37,y+.5+s[3]*.37]});
+  const lamps=spread(sides.map(s=>[s[0],s[1]]),o.lamps||22,[],null).map(([x,y])=>{const s=sides.find(q=>q[0]===x&&q[1]===y);return[x+.5+s[2]*.37,y+.5+s[3]*.37]})
+    .filter(([x,y])=>!o.sgombro?.(x,y));       // where a city keeps a view clear of lamps
   c.lampAt=lamps;c.solid=solid;c.cells=cells;
   c.obs=ob=>{for(const [x,y]of lamps)ob(c.lamp||'L',x,y,.12,1.8,.45);for(const s of solid){ob(...s)}if(o.obs)o.obs(ob)};
   c.T=null}
