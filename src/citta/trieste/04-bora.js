@@ -9,13 +9,15 @@ import {talk, frase} from '../../motore/03-voci.js';
 import {velo} from '../../sfida/velo.js';
 
 // ================= the bora: a whistle, then a gust that shoves you and bends the shots =================
-// You are out of it behind a wall, under a portico or holding on to the ropes. It never pushes you into the sea.
+// You are out of it behind a wall, under a portico or holding on to a bollard. It never pushes you into the sea.
 // In the daily challenge (bora scura) it hardly ever stops, and throws tables, bins and umbrellas about.
 export const VERSO=[-.4,.92];        // where it blows to, on the plan: down the waterfront and a little towards the sea
-const SPINTA=2,DEVIA=5.5,FISCHIO=1.3,CORDA=1.6;
+const SPINTA=2,DEVIA=5.5,FISCHIO=1.3,PRESA=1;
 export const URLI=['Xe bora!','Tegnite forte!','Ocio al refolo!','La riva la xe tua, ciapela!'];
-// the posts with their ropes, where there is nothing to hide behind
-export const CORDE=[[17.5,32.5],[17.5,37.5],[21,30.5],[21,39.5],[12.4,10.5],[12.4,28],[12.4,41],[12.4,51.5],[8,33.5],[24.5,20.5],[34.5,16],[43,34]];
+// the mooring bollards of the real quay, to hold on to: along the sea and on both sides of the Molo Audace
+export const BITTE=[];
+for(let y=2;y<60;y+=3)if(y<27||y>31)BITTE.push([12.25,y]);
+for(let x=4;x<12;x+=2.5)BITTE.push([x,28.25],[x,29.75]);
 let B=null,roba=[];
 
 const calma=()=>stato.sfida?1+Math.random():7+Math.random()*5;
@@ -23,17 +25,14 @@ const durata=()=>stato.sfida?5+Math.random()*2.5:3+Math.random();
 
 // is there something between you and the wind?
 export function riparato(x,y){
-  if(covered(x,y)||CORDE.some(([a,b])=>Math.hypot(a-x,b-y)<CORDA))return true;
+  if(covered(x,y)||BITTE.some(([a,b])=>Math.hypot(a-x,b-y)<PRESA))return true;
   for(let d=.4;d<=1.7;d+=.3){const c=cell(x-VERSO[0]*d,y-VERSO[1]*d);if(isSolid(c)&&c!=='W')return true}
   return false}
 
-// the ropes: red posts with two sagging cords; built with the city
-export function corde(){const palo=std(0xb81a1a,.6),oro=std(0xd8a830,.35,.8),canapa=std(0x6a4a24,.95),g=new THREE.Group();
-  for(const [x,y]of CORDE){const p=new THREE.Group();p.add(cyl(.03,.045,.62,palo,0,.31,0,8),sph(.045,oro,0,.65,0));
-    // the cords hang out on both sides, along the wind
-    for(const s of[-1,1])for(const h of[.5,.3])for(let i=0;i<5;i++){const u=(i+.5)/5,q=.62*s,c=box(.018,.018,q*s/5+.012,canapa,0,h-Math.sin(u*Math.PI)*.07,q*u);p.add(c)}
-    p.position.set(x,0,y);p.rotation.y=Math.atan2(VERSO[0],VERSO[1]);g.add(bake(p))}
-  WORLD.add(g);hitScan(g)}
+// short iron bollards, rusty at the neck; built with the city
+export function bitte(){const ferro=std(0x26262a,.5,.7),ruggine=std(0x5a3420,.8,.3),g=new THREE.Group();
+  for(const [x,y]of BITTE)g.add(cyl(.12,.13,.03,ferro,x,.015,y,14),cyl(.065,.085,.16,ruggine,x,.11,y,12),cyl(.115,.075,.06,ferro,x,.22,y,14),sph(.06,ferro,x,.25,y));
+  const tutto=bake(g);WORLD.add(tutto);hitScan(tutto)}
 
 export function avviaBora(){B={fase:'calma',t:stato.sfida?3:9,detto:false};roba=[];if(stato.sfida)velo('#8aa0b8',.1)}
 

@@ -11,7 +11,7 @@ import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {quota} from '../../motore/28-rilievo.js';
 import {cupola} from '../arredo.js';
-import {avviaBora, muoviBora, disegnaBora, corde} from './04-bora.js';
+import {avviaBora, muoviBora, disegnaBora, bitte} from './04-bora.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
 const luce=(c,r=.55,k=.22)=>std(c,r,0,glow(c,k));
@@ -64,16 +64,13 @@ function orologio(){const c=document.createElement('canvas');c.width=c.height=12
   g.lineWidth=7;g.beginPath();g.moveTo(64,64);g.lineTo(64,28);g.stroke();g.beginPath();g.moveTo(64,64);g.lineTo(90,78);g.stroke();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.CircleGeometry(.52,28),new THREE.MeshLambertMaterial({map:t,emissive:0x3a3428}))}
 
-// on a slope each block stands level on its own spot, instead of the whole monument on one tall plinth: merged here
-// by material, each vertex told where it stands (see 29-case.js)
-function suolo(meshes){const per=new Map();
-  for(const m of meshes){m.updateMatrix();const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix),piede=new Float32Array(g.attributes.position.count*3);
-    for(let i=0;i<piede.length;i+=3)piede.set([m.position.x,m.position.z,1],i);g.setAttribute('aPiede',new THREE.BufferAttribute(piede,3));
-    if(!per.has(m.material))per.set(m.material,[]);per.get(m.material).push(g)}
-  return[...per].map(([materiale,parti])=>{const u=new THREE.BufferGeometry();
-    for(const nome of['position','normal','uv','aPiede']){const n=parti[0].attributes[nome].itemSize,a=new Float32Array(parti.reduce((t,g)=>t+g.attributes[nome].count*n,0));
-      let da=0;for(const g of parti){a.set(g.attributes[nome].array,da);da+=g.attributes[nome].array.length}u.setAttribute(nome,new THREE.BufferAttribute(a,n))}
-    const o=new THREE.Mesh(u,materiale);o.receiveShadow=o.castShadow=true;return o})}
+// a wedge of stone steps: the ring between two radii and two angles (0 points east), standing h tall
+function spicchio(m,r0,r1,a0,a1,h,x,z){const s=new THREE.Shape();s.absarc(0,0,r1,a0,a1,false);s.absarc(0,0,r0,a1,a0,true);
+  const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:8});g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,0,z);return o}
+
+// the Arco di Riccardo: one massive block with a round opening, across a lane one cell wide
+function arco(m,x,z){const L=.5,l=.38,su=1.5,alto=2.35,s=new THREE.Shape();s.moveTo(-L,0);s.lineTo(-l,0);s.lineTo(-l,su);s.absarc(0,su,l,Math.PI,0,true);s.lineTo(l,0);s.lineTo(L,0);s.lineTo(L,alto);s.lineTo(-L,alto);s.lineTo(-L,0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});g.translate(0,0,-.25);const o=new THREE.Mesh(g,m);o.position.set(x,0,z);return o}
 
 export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const pietra=std(0xe6dcc4,.85),scura=std(0xb0a48c,.9),bianco=std(0xf6f4ee,.7),nero=std(0x22242a,.8),bronzo=std(0x3a4a40,.45,.6),oro=std(0xd8a830,.35,.8),tegola=std(0xa8502e,.75),rame=std(0x5a9a8a,.5,.4),rosso=std(0xc81a20,.7);
@@ -86,27 +83,30 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
   // ---- Sant'Antonio: six columns, the pediment and the flat dome at the head of the canal
   {for(let i=0;i<6;i++){const z=13.5+i;put(cyl(.19,.22,3.3,bianco,35.62,1.65,z,16));put(box(.48,.14,.48,pietra,35.62,3.37,z));put(box(.52,.12,.52,pietra,35.62,.06,z))}
     put(box(.9,.55,6,pietra,35.75,3.72,16));put(tetto(pietra,.8,1.3,6,35.75,4,16));
-    WORLD.add(cupola(38.8,16,.42,{pietra:0xe8e2d2,ombra:0xb8b0a0,calotta:0x8a9a94,costoloni:0x6a7a74}).translateY(1.9));
-    const s=tela('SANT’ANTONIO NUOVO',3.4,.34,'#e8e2d2','#2a241c',11);s.position.set(35.29,3.72,16);s.rotation.y=-Math.PI/2;WORLD.add(s)}
+    WORLD.add(cupola(38.8,16,.42,{pietra:0xe8e2d2,ombra:0xb8b0a0,calotta:0x8a9a94,costoloni:0x6a7a74}).translateY(1.9));}
   // ---- the cathedral of San Giusto with its squat tower
   {put(tetto(tegola,6,1.5,6,49,3.6,44));put(box(1.9,3,1.9,scura,47,4.9,41.9));put(box(2.1,.16,2.1,pietra,47,6.45,41.9));put(tetto(tegola,2,.8,2,47,6.5,41.9));
     for(const d of[-.4,.4]){put(box(.03,.8,.32,nero,46.04,5.2,41.9+d));put(box(.32,.8,.03,nero,47+d,5.2,40.94))}}
   // ---- the castle: battlements, two round bastions and the flag with the halberd of Trieste
   {for(let x=46.25;x<53;x+=.75)for(const z of[26.15,34.85])put(box(.4,.42,.3,scura,x,3.4,z));for(let z=26.9;z<34.5;z+=.75)for(const x of[46.15,52.85])put(box(.3,.42,.4,scura,x,3.4,z));
-    for(const z of[27,34]){put(cyl(1.05,1.15,1.3,scura,47,3.85,z,18));for(let i=0;i<10;i++){const a=i*.628;put(box(.3,.34,.3,pietra,47+Math.cos(a)*.95,4.66,z+Math.sin(a)*.95))}}
+    // one round bastion and one pointed one, as the castle has
+    for(const [z,lati]of[[27,18],[34,3]]){put(cyl(1.05,1.15,1.3,scura,47,3.85,z,lati));for(let i=0;i<(lati>3?10:0);i++){const a=i*.628;put(box(.3,.34,.3,pietra,47+Math.cos(a)*.95,4.66,z+Math.sin(a)*.95))}}
     put(box(.07,2.2,.07,nero,48,5.5,30.5));put(box(.04,.7,1.1,rosso,48,6.2,31.1));put(box(.05,.5,.07,bianco,48,6.18,31.1));put(box(.05,.07,.42,bianco,48,6.22,31.1))}
-  // ---- the Roman theatre: half rings of stone seats round the stage, climbing the hill with the ground
-  {const gradini=[],qui=m=>gradini.push(m);
-   for(let r=0;r<4;r++){const R=.75+r*.36,n=9+r*3;for(let i=0;i<n;i++){const a=-Math.PI/2+(i+.5)/n*Math.PI,outer=r===3,h=(.2+r*.22)*(outer&&i%5===2?.7:1),
-      m=box(.34,h,Math.PI*R/n+.02,r%2?pietra:scura,35.1+Math.cos(a)*R,h/2,32.5+Math.sin(a)*R);m.rotation.y=-a;qui(m);
-      // seen from the street the back of the last ring is a row of dark vaults, broken here and there
-      if(outer&&i%2){const fuori=R+.18,v=box(.02,.3,.2,nero,35.1+Math.cos(a)*fuori,.15,32.5+Math.sin(a)*fuori),c=cyl(.1,.1,.02,nero,35.1+Math.cos(a)*fuori,.3,32.5+Math.sin(a)*fuori,14);v.rotation.y=c.rotation.y=-a;c.rotation.z=Math.PI/2;c.rotation.order='YXZ';qui(v);qui(c)}}}
-    qui(box(.5,.1,2.8,scura,34.5,.05,32.5));for(const z of[31.5,33.5]){qui(cyl(.11,.13,1.1,bianco,34.4,.55,z,12));qui(box(.3,.08,.3,bianco,34.4,1.14,z))}
-   for(const m of suolo(gradini))WORLD.add(m)}
-  // ---- the Arco di Riccardo over the lane that climbs from the old town
-  {for(const z of[42.58,43.42])put(box(.32,1.7,.14,pietra,36.5,.85,z));for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI,m=box(i%2?.34:.36,.14,.19,i%2?pietra:scura,36.5,1.62+Math.sin(a)*.34,43+Math.cos(a)*.44);m.rotation.x=Math.PI/2-a;put(m)}put(box(.3,.2,1.1,pietra,36.5,2.1,43))}
+  // ---- the Roman theatre: stepped wedges of stone seats, the stage with its columns towards the sea
+  {const x=34.9,z=33,cunei=4,passo=Math.PI/cunei,terra=std(0x6a8a3a,.95);
+    for(let c=0;c<cunei;c++){const a=-Math.PI/2+c*passo;
+      for(let r=0;r<5;r++){const R=.65+r*.27,h=.14+r*.14;put(spicchio(r%2?pietra:bianco,R,R+.27,a+.05,a+passo-.05,h,x,z))}}
+    // the stairs between the wedges, and behind the top row the grass of the hill it leans on
+    put(spicchio(scura,.65,2,-Math.PI/2,Math.PI/2,.06,x,z));for(const [r,h]of[[2,.66],[2.1,.46],[2.2,.24]])put(spicchio(terra,r,r+.1,-Math.PI/2,Math.PI/2,h,x,z));
+    put(box(.55,.14,3.6,scura,34.45,.07,z));
+    // the stage: its two side wings, with the niches where the statues stood
+    for(const d of[-1.35,1.35]){put(box(.3,.62,.8,pietra,34.45,.45,z+d));put(box(.36,.07,.86,scura,34.45,.8,z+d));
+      for(const k of[-.2,.2]){put(box(.02,.26,.18,nero,34.29,.38,z+d+k));const n=cyl(.09,.09,.02,nero,34.29,.51,z+d+k,14);n.rotation.z=Math.PI/2;put(n)}}}
+  // ---- the Arco di Riccardo across the lane that climbs from the old town, built into the houses
+  {const x=36.5,z=45.5;put(arco(pietra,x,z));put(box(1,.12,.64,scura,x,2.4,z));put(box(1,.3,.46,pietra,x,2.6,z));put(box(1,.1,.6,scura,x,2.8,z));
+    put(box(1,.07,.56,scura,x,1.98,z));}
   // ---- the Molo Audace and its wind rose; Miramare and the Victory lighthouse far out on the coast
-  {const s=box(9,.16,2,scura,7.5,-.09,34);put(s);put(cyl(.22,.26,.5,pietra,3.5,.25,34,8));put(cyl(.3,.3,.05,bronzo,3.5,.53,34,16));for(let i=0;i<4;i++){const m=box(.56,.02,.05,oro,3.5,.57,34);m.rotation.y=i*Math.PI/4;put(m)}
+  {const s=box(9,.16,2,scura,7.5,-.09,29);put(s);put(cyl(.22,.26,.5,bianco,3.5,.25,29,8));put(cyl(.3,.3,.05,bronzo,3.5,.53,29,16));for(let i=0;i<4;i++){const m=box(.56,.02,.05,oro,3.5,.57,29);m.rotation.y=i*Math.PI/4;put(m)}
     put(box(3.6,.7,3,scura,-16,.2,4));put(box(2,1.5,1.6,bianco,-16,1.3,4));put(box(.8,2.6,.8,bianco,-14.8,1.85,3.4));for(let i=0;i<4;i++)put(box(.2,.25,.84,bianco,-17+i*.6,2.15,4));
     put(cyl(.6,1,7,bianco,-9,3.5,-9,12));put(cyl(.75,.75,.35,scura,-9,7.1,-9,12));put(sph(.45,rame,-9,7.6,-9));put(box(.1,1.4,.5,oro,-9,8.6,-9))}
   // the stone edge of the quay and of the canal: low, to look over, and reaching down to the water
@@ -117,9 +117,9 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
   const acqua=mare(0x2f86b8,0x10416a,[-1,-.2]);
   const piano=(x0,z0,x1,z1,cx,cz)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0,cx,cz),acqua);m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,-.09,(z0+z1)/2);m.receiveShadow=true;WORLD.add(m);return m};
   const sea=piano(-110,-60,12,130,1,1),canale=piano(12,15,34,18,22,3);
-  flotta(-.09,[['nave',-8,20,1.6],['vela',-3,28,.4,0xf6f4ee],['vela',-9,40,2.6,0xf6f4ee],['vela',-4,47,1.1,0xd8302a],['gozzo',6,29,3,0x1a5aaa],['gozzo',7,39,.2,0xc83a2a],['vela',-14,55,2,0xf6f4ee],
+  flotta(-.09,[['nave',-8,20,1.6],['vela',-3,28,.4,0xf6f4ee],['vela',-9,40,2.6,0xf6f4ee],['vela',-4,47,1.1,0xd8302a],['gozzo',6,24,3,0x1a5aaa],['gozzo',7,39,.2,0xc83a2a],['vela',-14,55,2,0xf6f4ee],
     ['gozzo',18,15.9,0,0x1a5aaa],['gozzo',27.5,17.3,3.14,0x2a8a5a],['gozzo',31,15.9,0,0xc83a2a]]);
-  corde();
+  bitte();
   // ---- the open door of the castle: glow, arrow and sign
   const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(45.7,1,31.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cono=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cono.rotation.x=Math.PI;ar.add(cono,box(.15,.4,.15,gm,0,.4,0));ar.position.set(45.3,2,31.5);
   const sg=new THREE.Sprite(new THREE.SpriteMaterial({map:LBL('ENTRA!',96,32,'#2fd27a','#ffffff',20),depthTest:false}));sg.scale.set(1.4,.46,1);sg.position.set(45.3,3,31.5);F.add(halo,ar,sg);F.userData={ar,halo};F.visible=false;WORLD.add(F);
@@ -139,7 +139,6 @@ Object.assign(PROPS,{
     g.add(cyl(.085,.13,.4,br,0,.65,0,12),sph(.088,br,0,.95,0),cyl(.15,.15,.016,scuro,0,1.01,0,18),cyl(.072,.082,.075,scuro,0,1.055,0,14),box(.02,.3,.035,scuro,.1,.66,0));
     for(const s of[-1,1]){const braccio=cyl(.028,.024,.34,br,.01,.66,s*.14,8);braccio.rotation.x=-s*.22;g.add(braccio)}g.add(box(.09,.11,.03,std(0xc8b060,.4,.7),.05,.5,.19));return bake(g)},
   trcolonna(){const g=new THREE.Group(),st=std(0xe0d8c4,.85);g.add(box(.36,.1,.36,st,0,.05,0),cyl(.1,.13,1.25,st,0,.72,0,12),box(.3,.09,.3,st,0,1.39,0));for(let i=0;i<8;i++){const a=i*.785;g.add(box(.018,1.2,.018,st,Math.cos(a)*.115,.72,Math.sin(a)*.115))}return bake(g)},
-  trbitta(){const g=new THREE.Group(),f=std(0x24262c,.4,.8);g.add(cyl(.09,.12,.22,f,0,.11,0,12),cyl(.13,.1,.09,f,0,.26,0,12),sph(.08,f,0,.3,0));return bake(g)},
   trtavolo(){const g=new THREE.Group(),m=std(0xc8ccd4,.3,.8),legno=std(0x8a5a2a,.8),c=std(0xf8f8f4,.3);g.add(cyl(.26,.26,.03,m,0,.46,0,18),cyl(.025,.025,.46,m,0,.23,0,8),cyl(.15,.15,.025,m,0,.012,0,14),cyl(.04,.033,.06,c,.08,.505,.05,10),cyl(.04,.033,.06,c,-.1,.505,-.06,10));
     for(const x of[-.42,.42]){g.add(box(.2,.03,.22,legno,x,.28,0),box(.03,.32,.22,legno,x+Math.sign(x)*.1,.44,0));for(const a of[-.08,.08])for(const b of[-.09,.09])g.add(cyl(.012,.012,.28,legno,x+a,.14,b,6))}return bake(g)}});
 Object.assign(WAKE,{tsm:()=>{snd(660,.16,'triangle',.07,200);grido('tsm')},tsv:()=>{snd(220,.2,'square',.05,-60);grido('tsv')},tsb:()=>{noise(.15,.12,3000,900);grido('tsb')},tsw:()=>{snd(392,.14,'triangle',.07,200);grido('tsw')}});

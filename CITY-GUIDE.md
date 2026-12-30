@@ -7,6 +7,9 @@ Game texts are in Italian. Internal guides are in English.
 
 ## 1. Before building
 
+- **Follow the real city** (Saul's rule): the plan, the monuments and the street furniture match reality as far as the
+  game allows. Do not invent things the city does not have, even when the gameplay would like them. Check the plan on
+  a real map or aerial view and each monument on photos, and say what could not be checked.
 - **Get the plan approved first.** It lists what you shoot, the foes, the 7 things to collect, the exit monument,
   the typical hazard, the special weapon and the city's *Sfida del giorno* rule.
 - **No bosses.**
@@ -101,8 +104,10 @@ The full rules are in the headers of `src/motore/28-rilievo.js` and `29-case.js`
 - The street never covers a door, window or sign. Porticoes are never too low.
 - People stand upright, vehicles lie on the road, the camera tilts with the street.
 - Keep slopes under about 0.4 per cell and wide monuments on flat ground, or the bases get very tall.
-- A low monument made of many blocks (tiers of a theatre, steps) can climb with the street: give every block its own
-  `aPiede`, so no tall plinth hides it (`suolo()` in `src/citta/trieste/02-3d.js`).
+- A monument you walk round or look into (a theatre, an arch) goes on flat ground: on a slope its plinth hides it, and
+  splitting it into blocks that follow the street leaves it jagged. Move where the slope starts instead.
+- Before modelling a real monument, look at photos of it, and check which way it faces: an arch must span the lane,
+  not run along it.
 - Water and far banks stay level while the street climbs.
 - Things added after the build use `appoggia()`; fixed props merged into one mesh set `userData.fermi`.
 - On ice you can still always climb, without jumping: slower but steady.

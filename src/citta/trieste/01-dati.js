@@ -63,8 +63,7 @@ const trDuomo=rose=>trStone('#c4b8a0',g=>{if(rose){g.fillStyle='#e8e0cc';g.begin
 const trGate=open=>trStone('#a89c86',g=>{g.fillStyle='#d8ceb8';g.fillRect(8,56,48,72);g.beginPath();g.arc(32,62,24,Math.PI,0);g.fill();
   g.fillStyle=open?'#ffc060':'#3a2410';g.fillRect(13,68,38,60);g.beginPath();g.arc(32,68,19,Math.PI,0);g.fill();
   if(open){g.fillStyle='#fff0c0';g.fillRect(24,72,16,56);g.fillStyle='#3a2410';g.fillRect(13,68,7,60);g.fillRect(44,68,7,60)}else{g.fillStyle='#1a1008';for(let x=14;x<52;x+=6)g.fillRect(x,52,1,76);g.fillStyle='#b8b8c0';for(let y=74;y<124;y+=10)for(let x=17;x<48;x+=8)g.fillRect(x,y,2,2)}
-  g.fillStyle='#b81a20';g.fillRect(25,14,14,18);g.fillStyle='#fff';g.fillRect(31,17,2,13);g.fillRect(27,21,10,2);g.beginPath();g.moveTo(32,14);g.lineTo(35,19);g.lineTo(29,19);g.fill();
-  txt(g,'CASTELLO DI S. GIUSTO',32,40,4.6,'#2a1a10','900')});
+  g.fillStyle='#b81a20';g.fillRect(25,14,14,18);g.fillStyle='#fff';g.fillRect(31,17,2,13);g.fillRect(27,21,10,2);g.beginPath();g.moveTo(32,14);g.lineTo(35,19);g.lineTo(29,19);g.fill();});
 
 const trFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*22-11)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff3'])});
 
@@ -99,10 +98,10 @@ Object.assign(COLS,{tsm:[0xff9a8a0a,0xff3862b8,0xff5a3cf0,0xff14c8ff],tsv:[0xff2
 CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:3.2,C:3.6,M:4,N:4,X:3.2},full:'wCMNX',noShop:'wCMNX',colCol:0xe4ddcc,day:true,fog:[214,228,240],fogD:36,sunA:.9,
   fogC:0xd6e4ee,fogN:14,fogF:52,bgC:0x8ec0ea,sunI:2.4,sunE:.75,hemiI:1.55,expo:.9,wet:0,lay:'tr',det:trDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'bora',ammoN:25,drop:.45,w:56,h:62,tr:14,
   // flat along the sea and in the Borgo Teresiano; the hill of San Giusto climbs to the east
-  rilievo:{verso:[1,0],da:31,a:48,alto:3,riva:{verso:[0,1],da:17,a:28},case:{fianchi:{a:0xe8dcb8,b:0xe0b080,c:0xd8a8a0,d:0xc8ccc4,w:0xa89c86}}},
+  rilievo:{verso:[1,0],da:38,a:48,alto:3,riva:{verso:[0,1],da:17,a:28},case:{fianchi:{a:0xe8dcb8,b:0xe0b080,c:0xd8a8a0,d:0xc8ccc4,w:0xa89c86}}},
   build(){const {m,set,rect,street}=pen();
     rect(0,0,11,61,'W');                                                                       // the Adriatic
-    rect(12,1,15,60,'q');rect(3,33,11,34,'q');                                                  // the Rive and the Molo Audace
+    rect(12,1,15,60,'q');rect(3,28,11,29,'q');                                                  // the Rive and the Molo Audace
     // ---- the Borgo Teresiano: a grid of straight streets round the Canal Grande
     for(const y of[3,9,23])street([[15,y],[44,y]],2);
     for(const x of[19,28,34,44])street([[x,3],[x,24]],1);
@@ -125,7 +124,7 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     rect(43,28,44,28,'q');rect(43,36,44,38,'q');                                             // the two steps up to the castle square
     rect(42,39,52,40,'q');rect(42,40,45,48,'q');rect(46,42,51,47,'C');street([[36,47],[42,47]],1);street([[40,52],[44,49],[45,48]],2);
     return skin(m,3413,'a','b','c','d')},
-  signs:[[21,35,['PIAZZA UNITÀ']],[10,33,['MOLO AUDACE']],[23,16,['PONTE ROSSO']],[34,16,["SANT'ANTONIO"]],[35,30,['TEATRO ROMANO']],[43,32,['SAN GIUSTO','CASTELLO']],[43,42,['CATTEDRALE']],[20,26,['CORSO ITALIA']],[14,52,['LE RIVE']],[31,45,['CITTAVECCHIA']]],
+  signs:[[21,35,['PIAZZA UNITÀ']],[10,28,['MOLO AUDACE']],[23,16,['PONTE ROSSO']],[34,16,["SANT'ANTONIO"]],[35,30,['TEATRO ROMANO']],[43,32,['SAN GIUSTO','CASTELLO']],[43,42,['CATTEDRALE']],[20,26,['CORSO ITALIA']],[14,52,['LE RIVE']],[31,45,['CITTAVECCHIA']]],
   graf:[[20,9,['NO SE POL']],[31,13,['VIVA L’A','E PO’ BON']],[22,43,['BORA:','TIGNIVE']],[38,47,['CAPO IN B','O NIENTE']],[28,21,['OSMIZA','→ 3 KM']],[30,56,['BARCOLA','365 GIORNI']],[44,24,['XE SOLO','UN REFOLO']],[19,57,['NO SE POL','GNANCA QUA']],[36,45,['MULI, A','BAGNO!']]],
   tex(){stato.seed=111;const F=b=>[trFacade(b,'buffet'),trFacade(b,'caffe'),trFacade(b,'portone'),trFacade(b,'farmacia'),trFacade(b,'chiuso')],[A,B,C,D]=TRCOL;
     return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[trStone('#a89c86'),trStone('#9c907c'),trStone('#b4a890')],C:[trDuomo(false),trDuomo(true)],M:[trComune(false),trComune(true)],N:[trTempio()],X:[trGate(false),trGate(true)]},
@@ -156,6 +155,5 @@ furnish(CITIES.tr,{seed:3413,props:{views:[[18.5,35,0]]},
   obs(ob){
     ob('trfontana',24.5,34.5,.6,1.3,1.5);ob('trjoyce',22.2,16.5,.16,1.1,.4);
     for(const [x,y]of[[42.3,39.3],[42.3,42.5],[42.3,45.5],[50.5,39.3]])ob('trcolonna',x,y,.16,1.5,.4);
-    for(const [x,y]of[[5,33.15],[8,34.85],[12.2,6.5],[12.2,21.5],[12.2,44.5],[12.2,50.5]])ob('trbitta',x,y,.12,.35,.3);
-    for(const [x,y]of[[24.5,19.4],[27.5,22.5],[16.5,30.4],[16.5,39.5]])ob('trtavolo',x,y,.25,.7,.7)}});
+    for(const [x,y]of[[16.5,30.4],[18.5,30.4]])ob('trtavolo',x,y,.25,.7,.7)}});
 }
