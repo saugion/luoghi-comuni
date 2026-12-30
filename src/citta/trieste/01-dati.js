@@ -154,6 +154,7 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. No se pol! Riprova.`}};
 furnish(CITIES.tr,{seed:3413,props:{views:[[18.5,35,0]]},
   coll:[[7,33],[20,3],[41,21],[24,35],[38,52],[18,58],[53,38]],
+  bassi:[[34,30,37,35]],   // the Roman theatre: you see over it
   foes:[['tsm',8],['tsv',7],['tsb',7],['tsw',8],['ga',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:30,sgombro:(x,y)=>(x>34&&x<40&&y>42&&y<48)||(x>33.5&&x<38.5&&y>29.5&&y<36.5),   // no lamps by the arch and the theatre's chain
   obs(ob){
     ob('trfontana',24.5,34.5,.6,1.3,1.5);ob('trjoyce',22.2,16.5,.16,1.1,.4);

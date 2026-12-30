@@ -187,6 +187,7 @@ CITIES.ge={id:'ge',name:'Genova',ht:{w:2.4,M:4.6,X:4},wh:{a:3.2,b:3.2,c:3.2,d:3.
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. «E il conto chi lo paga?» Riprova.`}};
 furnish(CITIES.ge,{seed:1147,props:{views:[[49.5,36.5,0]]},
   coll:[[34,20],[46,29],[33,39],[57,54],[11,22],[62,43],[40,6]],
+  bassi:[[53,35,54,36]],   // the fountain of De Ferrari: you see over it
   foes:[['ve',8],['cm',8],['fo',7],['br',5],['cg',4]],pick:[['h',4],['f',4],['s',3],['r',2],['a',22],['o',3],['x',3],['c',3]],lamps:34,
   obs(ob){
     for(const [x,y]of[[56.4,53.5],[58.6,54.4],[60.5,53.3]])ob('gebarca',x,y,.4,.5,1.1);

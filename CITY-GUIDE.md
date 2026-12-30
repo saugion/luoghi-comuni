@@ -99,7 +99,8 @@ file lists what `style` may contain. Shared pieces (windows, lanterns, arches, w
   Foes out of view, behind the player included, are spared.
 - Its effect is seen travelling to them and to the end of the street or square (`fondo()`): no foe just vanishes.
   A new way of hitting gets the targets and that length, grows or speeds up with them, and ends within a few seconds.
-- A low thing hides nobody that can be seen over it: give any new solid cell its height in `wh`.
+- A low thing hides nobody that can be seen over it: give any new solid cell its height in `wh`, or, for a low
+  monument standing on `Z` cells (a fountain, a ruin), list its block in the city's `bassi`.
 
 ## 6. Hills
 

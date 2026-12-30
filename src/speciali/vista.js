@@ -5,13 +5,16 @@ import {CAM} from '../motore/06-render-base.js';
 import {quota} from '../motore/28-rilievo.js';
 
 // ================= what the player has in front of their eyes: the targets of a special weapon =================
-const PASSO=.2,ALTEZZA_CASE=2;   // cells with no height of their own, as in the baked light
+// cells with no height of their own count as houses, as in the baked light; a city lists in `bassi` the blocks
+// ([x0,y0,x1,y1]) that are solid to walk into but low enough to see over
+const PASSO=.2,ALTEZZA_CASE=2,ALTEZZA_BASSI=.6;
+const altezza=(x,y,c)=>stato.C.bassi?.some(([x0,y0,x1,y1])=>x>=x0&&x<x1+1&&y>=y0&&y<y1+1)?ALTEZZA_BASSI:stato.WH[c]??ALTEZZA_CASE;
 
 // a straight line from the eye to a point of the picture; only what rises above it hides what is behind
 function scoperto(x,y,z){
   const ex=CAM.position.x,ey=CAM.position.z,ez=CAM.position.y+quota(P.x,P.y),tz=z+quota(x,y),d=Math.hypot(x-ex,y-ey);
   for(let s=PASSO;s<d-.35;s+=PASSO){const u=s/d,cx=ex+(x-ex)*u,cy=ey+(y-ey)*u,c=cell(cx,cy);
-    if(opaque(c)&&(stato.WH[c]??ALTEZZA_CASE)+quota(cx,cy)>ez+(tz-ez)*u)return false}
+    if(opaque(c)&&altezza(cx,cy,c)+quota(cx,cy)>ez+(tz-ez)*u)return false}
   return true}
 
 const punto=new THREE.Vector3();
