@@ -172,7 +172,9 @@ export const REGOLE={
   // the herds themselves are in citta/campobasso/04-transumanza.js, which reads that a challenge is on
   cb:{nome:'Transumanza straordinaria',testo:'Le mandrie passano una dietro l’altra: mai fermi in mezzo alla strada.'},
   // the ice is in citta/bolzano/05-ghiaccio.js and the skiers in 04-sciatori.js, which read that a challenge is on
-  bz:{nome:'La gelata',testo:'Tutta la città è una lastra di ghiaccio e gli sciatori arrivano a raffica.'}};
+  bz:{nome:'La gelata',testo:'Tutta la città è una lastra di ghiaccio e gli sciatori arrivano a raffica.'},
+  // the gusts are in citta/trieste/04-bora.js, which reads that a challenge is on
+  tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'}};
 
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr'];

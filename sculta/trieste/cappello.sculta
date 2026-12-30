@@ -1,0 +1,6 @@
+smooth(50)
+_tesa = cyl(0.24,0.024, segs=30, at=(0,0,0.03)) | mat("felt", color=(0.45,0.22,0.08), roughness=0.85, metallic=0, emissive=(0.08,0.03,0.0))
+_cupola = loft([(0.04, [(0.15*cos(2*pi*i/20)+0, 0.135*sin(2*pi*i/20)) for i in range(20)]), (0.15, [(0.135*cos(2*pi*i/20)+0, 0.12*sin(2*pi*i/20)) for i in range(20)]), (0.2, [(0.11*cos(2*pi*i/20)+0, 0.085*sin(2*pi*i/20)) for i in range(20)]), (0.21, [(0.05*cos(2*pi*i/20)+0, 0.04*sin(2*pi*i/20)) for i in range(20)])], segs=20) | mat("felt", color=(0.45,0.22,0.08), roughness=0.85, metallic=0, emissive=(0.08,0.03,0.0))
+_nastro = loft([(0.043, [(0.154*cos(2*pi*i/20)+0, 0.139*sin(2*pi*i/20)) for i in range(20)]), (0.09, [(0.147*cos(2*pi*i/20)+0, 0.132*sin(2*pi*i/20)) for i in range(20)])], segs=20) | mat("band", color=(0.85,0.08,0.08), roughness=0.6, metallic=0, emissive=(0.15,0.0,0.0))
+_piuma = tube([(-0.02,0.14,0.07), (-0.08,0.17,0.2), (-0.15,0.16,0.27)], r=0.022) | mat("feather", color=(0.98,0.98,0.95), roughness=0.8, metallic=0, emissive=(0.1,0.1,0.1))
+body = _tesa | add(_cupola) | add(_nastro) | add(_piuma)

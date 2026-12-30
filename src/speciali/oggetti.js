@@ -47,6 +47,13 @@ export const OGGETTI={
     const braccio=gruppo(cyl(.03,.03,.24,blu,0,.12,0,8),sph(.04,bianco,0,.26,0),cyl(.012,.012,.14,bianco,0,.34,0,6),storto(cyl(.085,.085,.02,lucido(0xd81414),0,.46,0,18),Math.PI/2));braccio.position.set(0,.66,.16);braccio.rotation.x=.35;
     g.add(cyl(.1,.12,.34,blu,0,.56,0,12),box(.02,.05,.2,bianco,.1,.64,0),cyl(.122,.122,.04,bianco,0,.41,0,12),sph(.09,pelle,0,.82,0),ovale(sph(.1,bianco),0,.87,0,1.05,.85,1.05),cyl(.115,.115,.015,bianco,.02,.86,0,16),sph(.02,lucido(0xd8a830,.3,.8),.1,.9,0),
       gruppo(cyl(.03,.03,.3,blu,0,.56,-.16,8),sph(.04,bianco,0,.4,-.16)),braccio);return g},
+  // the blue and cream tram of Opicina, small enough for the lanes, with its trolley pole and a lamp in front
+  tram(){const blu=lucido(0x1a4a9a,.4,.2),crema=lucido(0xf2e6c4,.6),vetro=lucido(0x9ac8e8,.15,.4),ferro=lucido(0x2a2a30,.5,.6),g=gruppo(
+      box(1.3,.3,.56,blu,0,.3,0),box(1.26,.26,.54,vetro,0,.58,0),box(1.36,.08,.6,crema,0,.75,0),box(1.1,.08,.44,crema,0,.82,0),box(1.34,.04,.58,crema,0,.46,0),
+      storto(box(.02,.5,.02,ferro,-.22,1.06,0),-.7),sph(.05,new THREE.MeshBasicMaterial({color:0xfff0b0}),.68,.34,0),glowS(0xffd870,1.3));
+    for(const x of[-.62,-.31,0,.31,.62])for(const z of[-.275,.275])g.add(box(.04,.28,.02,crema,x,.59,z));
+    for(const x of[-.4,.4])for(const z of[-.24,.24]){const r=cyl(.1,.1,.06,ferro,x,.1,z,14);r.rotation.x=Math.PI/2;g.add(r)}
+    return g},
   toro(){const manto=lucido(0x3a3440,.55,.4),corno=lucido(0xf4ecd8),toro=bestia(0x3a3440,0x17141c,0);
     toro.scale.set(1.35,1.25,1.5);
     const g=gruppo(toro,ovale(sph(.17,manto),.2,.66,0,1.1,1.1,1.2),ovale(sph(.13,manto),.6,.88,0,1.2,1,1.1),glowS(0xc8a040,.9));

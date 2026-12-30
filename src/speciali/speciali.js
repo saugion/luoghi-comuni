@@ -24,7 +24,8 @@ export const SPECIALI={
   ba:{nome:'Le orecchiette della nonna',tipo:'lancio',cosa:'orecchietta',colori:[0xff88d4f4,0xff248a3a,0xffffffff]},
   ge:{nome:'Ondata di pesto',tipo:'onda',cosa:'basilico',colore:0x4aa81c,colori:[0xff1a9a3a,0xff4ad08a,0xff147a20],effetto:'verde'},
   cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]},
-  bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]}};
+  bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]},
+  tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -161,12 +162,13 @@ const MODI={
       for(const f of L){if(f.dead)continue;f.stordito=0;if(f.m)f.m.rotation.z=0;f.z=0;colpisci(f,s.colori)}
       return t>BALLO+.6}},
 
-  // the bull runs off down the streets and takes them one after the other
+  // the bull, or the runaway tram, runs off down the streets and takes them one after the other
   carica(s,L){
     const m=nuovo(s.cosa),gambe=m.getObjectsByProperty('name','gamba');let t=0,x=P.x+Math.cos(P.a)*.9,y=P.y+Math.sin(P.a)*.9,dir=P.a,via=[],mira=null,passo=0;
     const davanti=f=>{const d=Math.atan2(f.y-y,f.x-x)-dir;return Math.hypot(f.x-x,f.y-y)+Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))*3};
     if(cell(x,y)!=='.'){x=P.x;y=P.y}
     noise(.8,.3,500,80);snd(90,.7,'sawtooth',.14,-35);
+    if(s.campanella)for(let i=0;i<6;i++)snd(1320,.12,'triangle',.12,0,i*.17);   // ding ding: no brakes
     return dt=>{t+=dt;
       if(!mira||mira.dead){mira=L.filter(f=>!f.dead).sort((a,b)=>davanti(a)-davanti(b))[0]||null;via=mira?strada(x,y,mira.x,mira.y):[];
         // behind a wall or out on the water: hit from where it is

@@ -1,6 +1,6 @@
 # How to add a street or a city
 
-Rules and checks learned while building and fixing the 13 cities. It is not a changelog: when a bug teaches
+Rules and checks learned while building and fixing the cities. It is not a changelog: when a bug teaches
 something new, change the rule here. For the layout of the project see [SORGENTI.md](SORGENTI.md).
 
 Game texts are in Italian. Internal guides are in English.
@@ -41,6 +41,10 @@ Rules for a new or changed street:
   the block: add the letter to the city's `backs`. The opposite is also a bug: model cells with no geometry look open
   and cannot be walked.
 - A new walkable cell type must be added to the wall-face test in `buildWorld` (`src/motore/06-render-base.js`).
+- A rectangle of streets or a square can end up closed by houses on every side. `controlli.sh carica` fails when
+  something to collect, or the exit door, cannot be reached on foot.
+- `rect(x0, y0, x1, y1)` includes the last cell: a water plane or anything drawn over it ends at `x1 + 1`, `y1 + 1`,
+  or a strip of sky shows. A kerb on the water's edge reaches below the water.
 - Roads and tram rails that reach the edge of town end in an underpass, never in a house
   (`underpass` in `src/motore/20-monumenti.js`).
 - The ground must not end in the void: set `contorno`. A river needs a visible far bank, or it reads as the sea
@@ -97,6 +101,8 @@ The full rules are in the headers of `src/motore/28-rilievo.js` and `29-case.js`
 - The street never covers a door, window or sign. Porticoes are never too low.
 - People stand upright, vehicles lie on the road, the camera tilts with the street.
 - Keep slopes under about 0.4 per cell and wide monuments on flat ground, or the bases get very tall.
+- A low monument made of many blocks (tiers of a theatre, steps) can climb with the street: give every block its own
+  `aPiede`, so no tall plinth hides it (`suolo()` in `src/citta/trieste/02-3d.js`).
 - Water and far banks stay level while the street climbs.
 - Things added after the build use `appoggia()`; fixed props merged into one mesh set `userData.fermi`.
 - On ice you can still always climb, without jumping: slower but steady.

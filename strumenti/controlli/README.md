@@ -8,7 +8,7 @@ Chrome is needed (`CHROME=/path/to/chrome`), and the software renderer it uses i
 
 | Check | What it finds |
 |---|---|
-| `carica` | cities that do not load, or throw while playing |
+| `carica` | cities that do not load or throw while playing; collectibles or an exit door out of reach |
 | `cielo` | sky below the horizon and faces seen from behind, from every reachable cell (minutes per city) |
 | `piani` | overlapping faces in the same plane, from the geometry |
 | `tremolio` | flicker between two camera positions very close together |
