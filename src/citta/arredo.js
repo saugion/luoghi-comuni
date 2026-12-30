@@ -91,3 +91,15 @@ export function stesi(box,capo,f,largo,v,tinte=TINTE_PANNI){
 export function stesiAllaFinestra(box,capo,f,{u,basso},fuori,tinte=TINTE_PANNI){
   box(u-.05,u+LARGA+.05,basso-.03,basso-.025,fuori-.005,fuori,FERRO);
   for(let k=0;k<3;k++){const q=hsh(f.h+k,11)>>>5,[nome,l,a]=CAPI[1+q%3],s=u-.04+k*.105;capo(f,nome,s,s+l*.5,basso-.025-a*.62,basso-.015,fuori,tinte[(q>>>3)%tinte.length])}}
+
+// ---- a post-and-chain enclosure of any size, made of modules: a post, and a sagging chain to the next one
+function palo(put,ferro,[x,z]){const fusto=new THREE.Mesh(new THREE.CylinderGeometry(.03,.042,.4,8),ferro),pomo=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),ferro);
+  fusto.position.set(x,.2,z);pomo.position.set(x,.42,z);put(fusto);put(pomo)}
+function maglia(put,ferro,p,q){const su=([x,z])=>new THREE.Vector3(x,.36,z),a=su(p),b=su(q),mezzo=a.clone().lerp(b,.5).setY(.19);
+  put(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,mezzo,b),10,.016,5),ferro))}
+// angoli are the corners, as [x,z]: each gets a post, each side is split into equal modules about passo long.
+// To close the ring, give the first corner again at the end.
+export function recinto(put,ferro,angoli,passo=.75){const chiuso=angoli[0].join()===angoli.at(-1).join();
+  if(!chiuso)palo(put,ferro,angoli[0]);
+  for(let i=1;i<angoli.length;i++){const [ax,az]=angoli[i-1],[bx,bz]=angoli[i],n=Math.ceil(Math.hypot(bx-ax,bz-az)/passo);
+    for(let j=1,da=angoli[i-1];j<=n;j++){const a=[ax+(bx-ax)*j/n,az+(bz-az)*j/n];maglia(put,ferro,da,a);palo(put,ferro,a);da=a}}}

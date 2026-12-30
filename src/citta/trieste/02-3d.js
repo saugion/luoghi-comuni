@@ -10,7 +10,7 @@ import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {quota} from '../../motore/28-rilievo.js';
-import {cupola} from '../arredo.js';
+import {cupola, recinto} from '../arredo.js';
 import {avviaBora, muoviBora, disegnaBora, bitte} from './04-bora.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -72,18 +72,6 @@ function spicchio(m,r0,r1,a0,a1,h,x,z){const s=new THREE.Shape();s.absarc(0,0,r1
 function arco(m,x,z){const L=1,l=.62,su=1.35,alto=2.4,s=new THREE.Shape();s.moveTo(-L,0);s.lineTo(-l,0);s.lineTo(-l,su);s.absarc(0,su,l,Math.PI,0,true);s.lineTo(l,0);s.lineTo(L,0);s.lineTo(L,alto);s.lineTo(-L,alto);s.lineTo(-L,0);
   const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});g.translate(0,0,-.25);const o=new THREE.Mesh(g,m);o.position.set(x,0,z);return o}
 
-// posts planted in the ground with one sagging chain from each to the next
-function catena(put,ferro,pali){const su=([x,z],y)=>new THREE.Vector3(x,y,z);
-  for(const [i,p]of pali.entries()){put(cyl(.03,.042,.4,ferro,p[0],.2,p[1],8));put(sph(.045,ferro,p[0],.42,p[1]));
-    const q=pali[i+1];if(!q)continue;const a=su(p,.36),b=su(q,.36),mezzo=a.clone().lerp(b,.5).setY(.19);
-    put(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,mezzo,b),10,.016,5),ferro))}}
-
-// post positions along the four sides of a rectangle, back to the first one, about passo apart
-function giro(x0,z0,x1,z1,passo){const angoli=[[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]],pali=[angoli[0]];
-  for(let i=1;i<angoli.length;i++){const [ax,az]=angoli[i-1],[bx,bz]=angoli[i],n=Math.ceil(Math.hypot(bx-ax,bz-az)/passo);
-    for(let j=1;j<=n;j++)pali.push([ax+(bx-ax)*j/n,az+(bz-az)*j/n])}
-  return pali}
-
 export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const pietra=std(0xe6dcc4,.85),scura=std(0xb0a48c,.9),bianco=std(0xf6f4ee,.7),nero=std(0x22242a,.8),bronzo=std(0x3a4a40,.45,.6),oro=std(0xd8a830,.35,.8),tegola=std(0xa8502e,.75),rame=std(0x5a9a8a,.5,.4),rosso=std(0xc81a20,.7);
   // ---- the Municipio: the clock tower with Micheze and Jacheze striking the hours
@@ -106,10 +94,10 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(box(.07,2.2,.07,nero,48,5.5,30.5));put(box(.04,.7,1.1,rosso,48,6.2,31.1));put(box(.05,.5,.07,bianco,48,6.18,31.1));put(box(.05,.07,.42,bianco,48,6.22,31.1))}
   // ---- the Roman theatre, after its photo: grey stone tiers, the grass of the hill above them inside the old wall,
   // the red earth of the orchestra with two fallen columns, and only the footings left of the stage
-  // drawn a little small round its centre, so that it and its chain stay inside its solid cells
+  // drawn larger round its centre, to fill the enclosure: the chain runs just inside its solid cells
   {const x=34.9,z=33,cunei=4,passo=Math.PI/cunei,arco=[-Math.PI/2,Math.PI/2],
-    stretto=new THREE.Matrix4().makeTranslation(x,0,z).scale(new THREE.Vector3(.87,1,.87)).multiply(new THREE.Matrix4().makeTranslation(-x,0,-z)),
-    metti=m=>{m.updateMatrix();list.push([m,stretto.clone().multiply(m.matrix)])},erba=std(0x5f8a34,.95),terra=std(0xb06a44,.95),chiara=std(0xb4aa96,.9),cupa=std(0x8c8474,.9),antica=std(0x8a7a62,.95);
+    grande=new THREE.Matrix4().makeTranslation(x,0,z).scale(new THREE.Vector3(1.2,1.15,1.2)).multiply(new THREE.Matrix4().makeTranslation(-x,0,-z)),
+    metti=m=>{m.updateMatrix();list.push([m,grande.clone().multiply(m.matrix)])},erba=std(0x5f8a34,.95),terra=std(0xb06a44,.95),chiara=std(0xb4aa96,.9),cupa=std(0x8c8474,.9),antica=std(0x8a7a62,.95);
     metti(spicchio(terra,0,.66,...arco,.03,x,z));
     for(let c=0;c<cunei;c++){const a=-Math.PI/2+c*passo;
       for(let r=0;r<5;r++){const R=.66+r*.18;metti(spicchio(r%2?chiara:cupa,R,R+.18,a+.04,a+passo-.04,.1+r*.1,x,z))}
@@ -119,13 +107,13 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     metti(box(.16,.12,3.6,cupa,34.55,.06,z));for(let i=-4;i<=4;i++)metti(box(.14,.1,.14,chiara,34.3,.05,z+i*.42));
     for(const [dx,dz,g]of[[.14,-.28,.5],[.22,.3,-.9]]){const c=cyl(.07,.07,.4,bianco,x+dx,.1,z+dz,12);c.rotation.set(0,g,Math.PI/2,'YXZ');metti(c)}
     // the chain all round it, the same as the arch's
-    catena(put,std(0x2c2e36,.45,.75),giro(34.05,31.05,36.95,34.95,.75))}
+    recinto(put,std(0x2c2e36,.45,.75),[[34.05,30.05],[37.95,30.05],[37.95,35.95],[34.05,35.95],[34.05,30.05]])}
   // ---- the Arco di Riccardo in its little square: against one house, free on the other side
   {const x=36,z=45.5;put(arco(pietra,x,z));
     for(const [w,h,d,y,m]of[[2.06,.07,.56,1.93,scura],[2.06,.12,.64,2.45,scura],[2,.3,.48,2.66,pietra],[2.08,.1,.62,2.86,scura]])put(box(w,h,d,m,x,y,z));
     for(const d of[-.81,.81])put(box(.42,.14,.6,scura,x+d,.07,z))
     // the chain that keeps people from walking under it: low posts on the three free sides
-    catena(put,std(0x2c2e36,.45,.75),[[35.08,45.03],[35.72,45.03],[36.36,45.03],[37.1,45.03],[37.1,45.97],[36.36,45.97],[35.72,45.97],[35.08,45.97]])}
+    recinto(put,std(0x2c2e36,.45,.75),[[35.08,45.03],[37.1,45.03],[37.1,45.97],[35.08,45.97]],.95)}
   // ---- the Molo Audace and its wind rose; Miramare and the Victory lighthouse far out on the coast
   {const s=box(9,.16,2,scura,7.5,-.09,29);put(s);put(cyl(.22,.26,.5,bianco,3.5,.25,29,8));put(cyl(.3,.3,.05,bronzo,3.5,.53,29,16));for(let i=0;i<4;i++){const m=box(.56,.02,.05,oro,3.5,.57,29);m.rotation.y=i*Math.PI/4;put(m)}
     put(box(3.6,.7,3,scura,-16,.2,4));put(box(2,1.5,1.6,bianco,-16,1.3,4));put(box(.8,2.6,.8,bianco,-14.8,1.85,3.4));for(let i=0;i<4;i++)put(box(.2,.25,.84,bianco,-17+i*.6,2.15,4));
