@@ -78,6 +78,12 @@ function catena(put,ferro,pali){const su=([x,z],y)=>new THREE.Vector3(x,y,z);
     const q=pali[i+1];if(!q)continue;const a=su(p,.36),b=su(q,.36),mezzo=a.clone().lerp(b,.5).setY(.19);
     put(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,mezzo,b),10,.016,5),ferro))}}
 
+// post positions along the four sides of a rectangle, back to the first one, about passo apart
+function giro(x0,z0,x1,z1,passo){const angoli=[[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]],pali=[angoli[0]];
+  for(let i=1;i<angoli.length;i++){const [ax,az]=angoli[i-1],[bx,bz]=angoli[i],n=Math.ceil(Math.hypot(bx-ax,bz-az)/passo);
+    for(let j=1;j<=n;j++)pali.push([ax+(bx-ax)*j/n,az+(bz-az)*j/n])}
+  return pali}
+
 export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const pietra=std(0xe6dcc4,.85),scura=std(0xb0a48c,.9),bianco=std(0xf6f4ee,.7),nero=std(0x22242a,.8),bronzo=std(0x3a4a40,.45,.6),oro=std(0xd8a830,.35,.8),tegola=std(0xa8502e,.75),rame=std(0x5a9a8a,.5,.4),rosso=std(0xc81a20,.7);
   // ---- the Municipio: the clock tower with Micheze and Jacheze striking the hours
@@ -100,15 +106,20 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(box(.07,2.2,.07,nero,48,5.5,30.5));put(box(.04,.7,1.1,rosso,48,6.2,31.1));put(box(.05,.5,.07,bianco,48,6.18,31.1));put(box(.05,.07,.42,bianco,48,6.22,31.1))}
   // ---- the Roman theatre, after its photo: grey stone tiers, the grass of the hill above them inside the old wall,
   // the red earth of the orchestra with two fallen columns, and only the footings left of the stage
-  {const x=34.9,z=33,cunei=4,passo=Math.PI/cunei,arco=[-Math.PI/2,Math.PI/2],erba=std(0x5f8a34,.95),terra=std(0xb06a44,.95),chiara=std(0xb4aa96,.9),cupa=std(0x8c8474,.9),antica=std(0x8a7a62,.95);
-    put(spicchio(terra,0,.66,...arco,.03,x,z));
+  // drawn a little small round its centre, so that it and its chain stay inside its solid cells
+  {const x=34.9,z=33,cunei=4,passo=Math.PI/cunei,arco=[-Math.PI/2,Math.PI/2],
+    stretto=new THREE.Matrix4().makeTranslation(x,0,z).scale(new THREE.Vector3(.87,1,.87)).multiply(new THREE.Matrix4().makeTranslation(-x,0,-z)),
+    metti=m=>{m.updateMatrix();list.push([m,stretto.clone().multiply(m.matrix)])},erba=std(0x5f8a34,.95),terra=std(0xb06a44,.95),chiara=std(0xb4aa96,.9),cupa=std(0x8c8474,.9),antica=std(0x8a7a62,.95);
+    metti(spicchio(terra,0,.66,...arco,.03,x,z));
     for(let c=0;c<cunei;c++){const a=-Math.PI/2+c*passo;
-      for(let r=0;r<5;r++){const R=.66+r*.18;put(spicchio(r%2?chiara:cupa,R,R+.18,a+.04,a+passo-.04,.1+r*.1,x,z))}
-      for(let r=0;r<2;r++){const R=1.56+r*.23;put(spicchio(erba,R,R+.23,a+.05,a+passo-.05,.56+r*.1,x,z))}}
-    put(spicchio(cupa,.66,2,...arco,.07,x,z));                                                // the stairs between the wedges
-    put(spicchio(antica,2.02,2.18,...arco,.8,x,z));put(spicchio(cupa,2,2.22,...arco,.06,x,z).translateY(.8));
-    put(box(.16,.12,3.6,cupa,34.55,.06,z));for(let i=-4;i<=4;i++)put(box(.14,.1,.14,chiara,34.3,.05,z+i*.42));
-    for(const [dx,dz,g]of[[.14,-.28,.5],[.22,.3,-.9]]){const c=cyl(.07,.07,.4,bianco,x+dx,.1,z+dz,12);c.rotation.set(0,g,Math.PI/2,'YXZ');put(c)}}
+      for(let r=0;r<5;r++){const R=.66+r*.18;metti(spicchio(r%2?chiara:cupa,R,R+.18,a+.04,a+passo-.04,.1+r*.1,x,z))}
+      for(let r=0;r<2;r++){const R=1.56+r*.23;metti(spicchio(erba,R,R+.23,a+.05,a+passo-.05,.56+r*.1,x,z))}}
+    metti(spicchio(cupa,.66,2,...arco,.07,x,z));                                                // the stairs between the wedges
+    metti(spicchio(antica,2.02,2.18,...arco,.8,x,z));metti(spicchio(cupa,2,2.22,...arco,.06,x,z).translateY(.8));
+    metti(box(.16,.12,3.6,cupa,34.55,.06,z));for(let i=-4;i<=4;i++)metti(box(.14,.1,.14,chiara,34.3,.05,z+i*.42));
+    for(const [dx,dz,g]of[[.14,-.28,.5],[.22,.3,-.9]]){const c=cyl(.07,.07,.4,bianco,x+dx,.1,z+dz,12);c.rotation.set(0,g,Math.PI/2,'YXZ');metti(c)}
+    // the chain all round it, the same as the arch's
+    catena(put,std(0x2c2e36,.45,.75),giro(34.05,31.05,36.95,34.95,.75))}
   // ---- the Arco di Riccardo in its little square: against one house, free on the other side
   {const x=36,z=45.5;put(arco(pietra,x,z));
     for(const [w,h,d,y,m]of[[2.06,.07,.56,1.93,scura],[2.06,.12,.64,2.45,scura],[2,.3,.48,2.66,pietra],[2.08,.1,.62,2.86,scura]])put(box(w,h,d,m,x,y,z));

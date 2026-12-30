@@ -114,7 +114,7 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     rect(16,30,26,39,'q');rect(27,31,29,38,'M');street([[15,29],[31,29]],2);street([[15,40],[31,40]],2);
     street([[31,26],[31,47]],2);
     // ---- the Roman theatre
-    rect(33,29,39,36,'q');rect(34,31,37,34,'Z');
+    rect(33,29,39,36,'q');rect(34,31,36,34,'Z');
     // ---- Cittavecchia and Cavana
     street([[15,43],[40,43]],1);street([[15,47],[38,47]],2);for(const x of[22,27])street([[x,40],[x,52]],1);street([[36,36],[36,47]],1);
     street([[15,52],[40,52]],2);street([[15,58],[40,58]],2);for(const x of[22,30,38])street([[x,47],[x,58]],x===30?2:1);
