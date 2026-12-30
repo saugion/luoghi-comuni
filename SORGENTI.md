@@ -8,6 +8,8 @@ The `main` branch is the public site. The `sorgenti` branch holds the sources of
 
 **Adding a street or a city?** Read [CITY-GUIDE.md](CITY-GUIDE.md).
 
+Checks on the built cities: `sh strumenti/controlli.sh` (see `strumenti/controlli/README.md`).
+
 ## Layout
 
 - `src/motore/`: the game engine, numbered in start-up order.

@@ -122,8 +122,18 @@ goes with the other `*-strada.js` imports). Order matters.
 | `README.md` | the city and special tables, the sticker count (in Italian) |
 | `sculta/<name>/` | model and voice generators |
 
-Then `sh strumenti/anteprima.sh`: the link preview picture carries the number of cities and the build fails without
-it. The SQL changes must also be applied to the live database when the city is published.
+The SQL changes must also be applied to the live database when the city is published.
+
+### The city counter
+
+The number of cities comes from `PERCORSO` in `src/arcade/percorso.js`.
+
+- **Follows by itself** after a build: the page description and share tags, the Arcade texts and the map.
+- **One command:** `sh strumenti/anteprima.sh` draws `anteprima-<number>.jpg`, the picture shown when the link is
+  shared. The build fails without it. Commit the new picture.
+- **By hand:** the Arcade maximum in `supabase/arcade.sql` and `combo.sql` (and on the live database), the city id
+  list in `classifica.sql`, the tables, the sticker count and the "from Palermo to ..." line in `README.md`, and any
+  launch text or video that states the number.
 
 ## 8. Models and voices
 
@@ -149,7 +159,9 @@ temporary copy of `src/main.js`.
   freezes can appear only later (rain, flood, hazards).
 - Phone speed: add `?fps` to the link and try it on a real phone.
 
-The scripts used for the audit, reachability and flicker checks are not in the repository yet.
+The automatic checks are one command (see [strumenti/controlli/README.md](strumenti/controlli/README.md)):
+
+    sh strumenti/controlli.sh <carica|cielo|piani|tremolio|foto> [city ids...]
 
 ## 10. Showing and publishing
 

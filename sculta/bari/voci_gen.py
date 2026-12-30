@@ -1,9 +1,9 @@
-# Bari voices: espeak-ng + mbrola. Writes voci.json next to this file; merge it into models/voci.json at integration.
+# Bari voices: espeak-ng + mbrola. Writes voci.json next to this file; merge it into modelli-originali/voci.json, then `sh strumenti/comprimi.sh`.
 import subprocess,json,base64,re,os,tempfile
 H=os.path.dirname(os.path.abspath(__file__));T=tempfile.mkdtemp()
-A=open(H+'/partA.js').read();B=open(H+'/partB.js').read()
+C=H+'/../../src/citta/bari/';A=open(C+'01-dati.js').read();B=open(C+'02-3d.js').read()
 Q=r"'((?:[^'\\]|\\.)*)'"
-def arr(src,n): return re.findall(Q,re.search(r'(?<![A-Za-z])'+n+r':\[(.*?)\]',src,re.S).group(1))
+def arr(src,n): return re.findall(Q,re.search(r'(?<![A-Za-z])'+n+r'[:=]\[(.*?)\]',src,re.S).group(1))
 def say(t):
   for a,b in [('Porca puttena','Porca puttèna'),('Incoroneta','Incoronèta'),('...',', '),('’',"'"),('Mo\'','Mò')]: t=t.replace(a,b)
   return t
@@ -12,7 +12,8 @@ V={'si':('mb-it4',165,70,'highpass=f=130,acompressor=threshold=-16dB:ratio=3,vol
    'pa':('mb-it3',180,62,'highpass=f=90,acompressor=threshold=-18dB:ratio=3,volume=2.0'),
    'banfi':('mb-it3',145,45,'highpass=f=70,acompressor=threshold=-18dB:ratio=4,volume=2.1')}
 V['za']=('mb-it3',175,55,'highpass=f=80,acompressor=threshold=-18dB:ratio=3,volume=2.0')
-extra=['Le orecchiette! Porca miseria!']
+# one of these has an apostrophe, so it is written between double quotes
+extra=[a or b for a,b in re.findall(Q+r'|"([^"]*)"',re.search(r'BAORE=\[(.*?)\]',B,re.S).group(1))]
 out={}
 for who,lines in [('si',arr(A,'brag')+extra),('pp',arr(B,'pp')),('pa',arr(B,'pa')),('banfi',arr(B,'banfi')),('za',arr(A,'lines'))]:
   v,s,p,flt=V[who]
