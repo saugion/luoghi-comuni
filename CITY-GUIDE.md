@@ -10,6 +10,7 @@ Game texts are in Italian. Internal guides are in English.
 - **Follow the real city** (Saul's rule): the plan, the monuments and the street furniture match reality as far as the
   game allows. Do not invent things the city does not have, even when the gameplay would like them. Check the plan on
   a real map or aerial view and each monument on photos, and say what could not be checked.
+- Enclose a monument with `recinto()` (`src/citta/arredo.js`): post-and-chain modules, a post on every corner, any size. Keep it just inside the solid cells.
 - **Get the plan approved first.** It lists what you shoot, the foes, the 7 things to collect, the exit monument,
   the typical hazard, the special weapon and the city's *Sfida del giorno* rule.
 - **No bosses.**
