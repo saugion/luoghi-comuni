@@ -3,6 +3,7 @@ import {stato} from '../stato.js';
 import {P, foes, cell, opaque} from '../motore/04-stato-audio-input.js';
 import {CAM} from '../motore/06-render-base.js';
 import {quota} from '../motore/28-rilievo.js';
+import {DISEGNO} from '../citta/venezia/02-3d.js';
 
 // ================= what the player has in front of their eyes: the targets of a special weapon =================
 // cells with no height of their own count as houses, as in the baked light; a city lists in `bassi` the blocks
@@ -31,10 +32,10 @@ function visto(f){
   return[[0,0,h*.55],[0,0,h*.92],[0,0,h*.15],[lx,ly,h*.55],[-lx,-ly,h*.55]].some(([ox,oy,oz])=>
     nelQuadro(f.x+ox,f.y+oy,z+oz)&&scoperto(f.x+ox,f.y+oy,z+oz))}
 
-// every foe in view, at any distance, nearest first; those still in disguise are not in view
+// every foe the player can see, nearest first: not the ones too far to be drawn, nor those still in disguise
 export function inquadrati(){
   CAM.updateMatrixWorld();
-  return foes.filter(f=>!f.dead&&!f.hid&&visto(f)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))}
+  return foes.filter(f=>!f.dead&&!f.hid&&Math.hypot(f.x-P.x,f.y-P.y)<DISEGNO&&visto(f)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))}
 
 // how far the street or square goes on in front of the player
 export function fondo(){

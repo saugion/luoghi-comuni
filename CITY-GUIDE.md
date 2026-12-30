@@ -94,9 +94,9 @@ file lists what `style` may contain. Shared pieces (windows, lanterns, arches, w
 
 ### The special weapon
 
-- It takes every foe in view when it is fired (on screen, at any distance, not behind a wall), and they fall even if
-  they move afterwards. `inquadrati()` in `src/speciali/vista.js` is the list: never cap it by count or distance.
-  Foes out of view, behind the player included, are spared.
+- It takes every foe the player can see when it is fired (on screen, near enough to be drawn, `DISEGNO`, not behind
+  a wall), and they fall even if they move afterwards. `inquadrati()` in `src/speciali/vista.js` is the list: never
+  cap it by count. Foes too far to be seen or out of view, behind the player included, are spared.
 - Its effect is seen travelling to them and to the end of the street or square (`fondo()`): no foe just vanishes.
   A new way of hitting gets the targets and that length, grows or speeds up with them, and ends within a few seconds.
 - A low thing hides nobody that can be seen over it: give any new solid cell its height in `wh`, or, for a low

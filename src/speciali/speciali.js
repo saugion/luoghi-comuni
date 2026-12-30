@@ -9,8 +9,8 @@ import {GLOWT} from '../citta/venezia/02-3d.js';
 import {inquadrati, fondo} from './vista.js';
 
 // ================= one special weapon for each city, fired once for each full bar =================
-// They differ in looks, not in strength: every one takes all the foes the player has in view when it is fired, at
-// any distance, and is seen travelling to them, down to the end of the street or square.
+// They differ in looks, not in strength: every one takes all the foes the player can see when it is fired, and is
+// seen travelling to them, down to the end of the street or square.
 const BALLO=3.6,TETTO=8;   // TETTO: seconds after which any target still standing is taken anyway
 export const SPECIALI={
   bo:{nome:'Ondata di tagliatelle al ragù',tipo:'onda',cosa:'tagliatelle',colore:0xb8340e,colori:[0xff0e28b8,0xff1a5ad8,0xff44c0f2]},
@@ -240,8 +240,6 @@ function spara(){
   if(stato.state!=='play'||attivo||!caricaPiena())return;
   const s=SPECIALI[stato.C.id],L=inquadrati();
   if(!L.length){stato.say('Nessun nemico in vista: tienila da parte',1.6);return}
-  // marked targets stay drawn however far they are (see render3d)
-  for(const f of L)f.mirato=true;
   svuotaCarica();attivo={pezzi:[],colpo:false,bersagli:L,colori:s.colori,t:0};attivo.passo=MODI[s.tipo](s,L,fondo());
   stato.say(s.nome+'!',2.2);addTrauma(.25);[392,523,659,784].forEach((f,i)=>snd(f,.2,'sawtooth',.07,0,i*.07));if(stato.C.id==='na')burp()}
 
