@@ -12,7 +12,7 @@ const INSEGNE=['BUFFET','CAFFÈ','LIBRERIA','DROGHERIA','TABACCHI','OSTERIA','PE
 const FONDI=['#4a1a14','#1a2a44','#14382a','#3a2812'];
 
 function arreda(box,palo,f,insegna){const {cella,n,h,alto,portico}=f,
-    arco=(f.x===35||f.x===37)&&f.y>=42&&f.y<=48;   // the fronts round the Arco di Riccardo stay bare, to see it
+    arco=f.x>=34&&f.x<=39&&f.y>=42&&f.y<=47;   // the fronts round the Arco di Riccardo stay bare, to see it
   if(cella===0)for(let v=.06,k=0;v<alto-.14;v+=.15,k++)box(0,k%2?.08:.12,v,v+.12,0,.022,STUCCO);
   box(0,1,.99,1.05,0,.04,BIANCO);
   // a striped awning over some shops

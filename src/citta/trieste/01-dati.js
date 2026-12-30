@@ -123,9 +123,12 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     rect(42,29,45,35,'q');rect(46,27,52,35,'w');set(46,31,'X');
     rect(43,28,44,28,'q');rect(43,36,44,38,'q');                                             // the two steps up to the castle square
     rect(42,39,52,40,'q');rect(42,40,45,48,'q');rect(46,42,51,47,'C');street([[36,47],[42,47]],1);street([[40,52],[44,49],[45,48]],2);
+    // the little square of the Arco di Riccardo: the arch leans on the western house, nobody walks under it (its
+    // footprint is solid) and the way goes round its free side
+    rect(35,44,38,46,'q');rect(35,45,36,45,'Z');
     return skin(m,3413,'a','b','c','d')},
   signs:[[21,35,['PIAZZA UNITÀ']],[10,28,['MOLO AUDACE']],[23,16,['PONTE ROSSO']],[34,16,["SANT'ANTONIO"]],[35,30,['TEATRO ROMANO']],[43,32,['SAN GIUSTO','CASTELLO']],[43,42,['CATTEDRALE']],[20,26,['CORSO ITALIA']],[14,52,['LE RIVE']],[31,45,['CITTAVECCHIA']]],
-  graf:[[20,9,['NO SE POL']],[31,13,['VIVA L’A','E PO’ BON']],[22,43,['BORA:','TIGNIVE']],[38,47,['CAPO IN B','O NIENTE']],[28,21,['OSMIZA','→ 3 KM']],[30,56,['BARCOLA','365 GIORNI']],[44,24,['XE SOLO','UN REFOLO']],[19,57,['NO SE POL','GNANCA QUA']],[36,45,['MULI, A','BAGNO!']]],
+  graf:[[20,9,['NO SE POL']],[31,13,['VIVA L’A','E PO’ BON']],[22,43,['BORA:','TIGNIVE']],[38,47,['CAPO IN B','O NIENTE']],[28,21,['OSMIZA','→ 3 KM']],[30,56,['BARCOLA','365 GIORNI']],[44,24,['XE SOLO','UN REFOLO']],[19,57,['NO SE POL','GNANCA QUA']],[27,50,['MULI, A','BAGNO!']]],
   tex(){stato.seed=111;const F=b=>[trFacade(b,'buffet'),trFacade(b,'caffe'),trFacade(b,'portone'),trFacade(b,'farmacia'),trFacade(b,'chiuso')],[A,B,C,D]=TRCOL;
     return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[trStone('#a89c86'),trStone('#9c907c'),trStone('#b4a890')],C:[trDuomo(false),trDuomo(true)],M:[trComune(false),trComune(true)],N:[trTempio()],X:[trGate(false),trGate(true)]},
       ARCH:[trArch(A),trArch(B),trArch(C)],SHOPS:['buffet','caffe','farmacia','portone'].map(k=>texOf(64,64,g=>{const c=trFacade(D,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
@@ -151,7 +154,7 @@ CITIES.tr={id:'tr',name:'Trieste',ht:{w:3.2,C:3.6,M:4,N:4,X:3.2},wh:{a:3.2,b:3.2
     lose:(tm,k,t)=>`Ti hanno steso dopo ${tm}, con ${k} nemici eliminati su ${t}. No se pol! Riprova.`}};
 furnish(CITIES.tr,{seed:3413,props:{views:[[18.5,35,0]]},
   coll:[[7,33],[20,3],[41,21],[24,35],[38,52],[18,58],[53,38]],
-  foes:[['tsm',8],['tsv',7],['tsb',7],['tsw',8],['ga',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:30,sgombro:(x,y)=>x>35&&x<38&&y>42&&y<49,   // nothing in front of the Arco di Riccardo
+  foes:[['tsm',8],['tsv',7],['tsb',7],['tsw',8],['ga',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:30,sgombro:(x,y)=>x>34&&x<40&&y>42&&y<48,   // nothing in front of the Arco di Riccardo
   obs(ob){
     ob('trfontana',24.5,34.5,.6,1.3,1.5);ob('trjoyce',22.2,16.5,.16,1.1,.4);
     for(const [x,y]of[[42.3,39.3],[42.3,42.5],[42.3,45.5],[50.5,39.3]])ob('trcolonna',x,y,.16,1.5,.4);

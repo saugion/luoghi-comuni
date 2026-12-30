@@ -68,8 +68,8 @@ function orologio(){const c=document.createElement('canvas');c.width=c.height=12
 function spicchio(m,r0,r1,a0,a1,h,x,z){const s=new THREE.Shape();s.absarc(0,0,r1,a0,a1,false);s.absarc(0,0,r0,a1,a0,true);
   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:8});g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,0,z);return o}
 
-// the Arco di Riccardo: one massive block with a round opening, across a lane one cell wide
-function arco(m,x,z){const L=.5,l=.38,su=1.5,alto=2.35,s=new THREE.Shape();s.moveTo(-L,0);s.lineTo(-l,0);s.lineTo(-l,su);s.absarc(0,su,l,Math.PI,0,true);s.lineTo(l,0);s.lineTo(L,0);s.lineTo(L,alto);s.lineTo(-L,alto);s.lineTo(-L,0);
+// the Arco di Riccardo: one massive block with a round opening, standing on its own two piers
+function arco(m,x,z){const L=1,l=.62,su=1.35,alto=2.4,s=new THREE.Shape();s.moveTo(-L,0);s.lineTo(-l,0);s.lineTo(-l,su);s.absarc(0,su,l,Math.PI,0,true);s.lineTo(l,0);s.lineTo(L,0);s.lineTo(L,alto);s.lineTo(-L,alto);s.lineTo(-L,0);
   const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});g.translate(0,0,-.25);const o=new THREE.Mesh(g,m);o.position.set(x,0,z);return o}
 
 export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
@@ -103,9 +103,10 @@ export function buildTrieste3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(spicchio(antica,2.02,2.18,...arco,.8,x,z));put(spicchio(cupa,2,2.22,...arco,.06,x,z).translateY(.8));
     put(box(.16,.12,3.6,cupa,34.55,.06,z));for(let i=-4;i<=4;i++)put(box(.14,.1,.14,chiara,34.3,.05,z+i*.42));
     for(const [dx,dz,g]of[[.14,-.28,.5],[.22,.3,-.9]]){const c=cyl(.07,.07,.4,bianco,x+dx,.1,z+dz,12);c.rotation.set(0,g,Math.PI/2,'YXZ');put(c)}}
-  // ---- the Arco di Riccardo across the lane that climbs from the old town, built into the houses
-  {const x=36.5,z=45.5;put(arco(pietra,x,z));put(box(1,.12,.64,scura,x,2.4,z));put(box(1,.3,.46,pietra,x,2.6,z));put(box(1,.1,.6,scura,x,2.8,z));
-    put(box(1,.07,.56,scura,x,1.98,z));}
+  // ---- the Arco di Riccardo in its little square: against one house, free on the other side
+  {const x=36,z=45.5;put(arco(pietra,x,z));
+    for(const [w,h,d,y,m]of[[2.06,.07,.56,1.93,scura],[2.06,.12,.64,2.45,scura],[2,.3,.48,2.66,pietra],[2.08,.1,.62,2.86,scura]])put(box(w,h,d,m,x,y,z));
+    for(const d of[-.81,.81])put(box(.42,.14,.6,scura,x+d,.07,z))}
   // ---- the Molo Audace and its wind rose; Miramare and the Victory lighthouse far out on the coast
   {const s=box(9,.16,2,scura,7.5,-.09,29);put(s);put(cyl(.22,.26,.5,bianco,3.5,.25,29,8));put(cyl(.3,.3,.05,bronzo,3.5,.53,29,16));for(let i=0;i<4;i++){const m=box(.56,.02,.05,oro,3.5,.57,29);m.rotation.y=i*Math.PI/4;put(m)}
     put(box(3.6,.7,3,scura,-16,.2,4));put(box(2,1.5,1.6,bianco,-16,1.3,4));put(box(.8,2.6,.8,bianco,-14.8,1.85,3.4));for(let i=0;i<4;i++)put(box(.2,.25,.84,bianco,-17+i*.6,2.15,4));
