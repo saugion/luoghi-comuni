@@ -13,7 +13,7 @@ Checks on the built cities: `sh strumenti/controlli.sh` (see `strumenti/controll
 ## Layout
 
 - `src/motore/`: the game engine, numbered in start-up order.
-- `src/speciali/`: the special weapon of each city and what it throws. The combo is in `src/motore/25-combo.js`.
+- `src/speciali/`: the special weapon of each city, what it throws and what counts as in view (`vista.js`). The combo is in `src/motore/25-combo.js`.
 - `src/figurine/`: the sticker album. List of stickers, the collection saved in the browser, screen and sharing.
 - `src/arcade/`: Arcade mode (map, route, the journey saved in the browser).
 - `src/menu/`: start screen, city cards, the map of Italy, privacy note, sharing.

@@ -36,7 +36,7 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 
 ## Combo e arma speciale
 
-Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempie la barra. Quando è piena parte la specialità della città: vale un colpo, poi si ricarica.
+Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempie la barra. Quando è piena parte la specialità della città: vale un colpo, poi si ricarica. Stende tutti i nemici che hai davanti agli occhi quando la lanci, fino in fondo alla strada o alla piazza; si salva chi sta dietro un muro o alle tue spalle.
 
 | Città | Specialità |
 |---|---|
@@ -51,7 +51,7 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Torino | Il toro di Piazza San Carlo |
 | Bari | Le orecchiette della nonna |
 | Genova | Ondata di pesto |
-| Campobasso | Le campane di Agnone (stordiscono tutti) |
+| Campobasso | Le campane di Agnone |
 | Bolzano | La banda tirolese (ballano e si prendono a sberle) |
 | Trieste | Il tram di Opicina senza freni |
 

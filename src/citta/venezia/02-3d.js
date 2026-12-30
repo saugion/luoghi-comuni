@@ -273,7 +273,7 @@ function render3d(now){if(!RND)return;const t=now/1000;
   MUZ.intensity=P.flash>0&&!OPT.noflash?5:0;MUZ.position.set(P.x+Math.cos(P.a)*.5,.5,P.y+Math.sin(P.a)*.5);
   if(stato.ENTS){
     for(let i=BOOMS.length-1;i>=0;i--){const B=BOOMS[i],e=(t-B.t0)/.6;if(e>=1||!B.b[0].parent){for(const b of B.b){if(b.parent)b.parent.remove(b);b.material.dispose()}BOOMS.splice(i,1);continue}const [a,b]=B.b;a.scale.setScalar(.4+e*2.4);a.material.opacity=1-e;b.scale.setScalar(.2+e*1.2);b.material.opacity=Math.max(0,1-e*2.2)}
-    for(const f of foes){const m=f.m;if(!m)continue;const fd=Math.hypot(f.x-P.x,f.y-P.y);m.visible=fd<24&&!f.hid;if(!m.visible)continue;const cs=fd<9;if(u0(m)!==cs){m.userData.cs=cs;m.traverse(o=>{if(o.isMesh)o.castShadow=cs&&!o.userData.spin})}m.position.set(f.x,f.z+(ground(f.k)&&!f.dead?Math.abs(Math.sin(f.ph))*.015:0),f.y);const u=m.userData;
+    for(const f of foes){const m=f.m;if(!m)continue;const fd=Math.hypot(f.x-P.x,f.y-P.y);m.visible=(fd<24||f.mirato)&&!f.hid;if(!m.visible)continue;const cs=fd<9;if(u0(m)!==cs){m.userData.cs=cs;m.traverse(o=>{if(o.isMesh)o.castShadow=cs&&!o.userData.spin})}m.position.set(f.x,f.z+(ground(f.k)&&!f.dead?Math.abs(Math.sin(f.ph))*.015:0),f.y);const u=m.userData;
       
       if(f.dead){if(!u.dd){u.dd=t;u.s0=m.scale.x;const bm=[glowS(0xffb050,.2),glowS(0xffffff,.2)];for(const b of bm){b.position.set(f.x,f.z+(f.hs||.4)*.5,f.y);stato.ENTS.add(b)}BOOMS.push({b:bm,t0:t});for(const [mt]of u.mats){mt.emissive.setHex(0xfff0c0);mt.emissiveIntensity=2.2}if(u.tg)u.tg.visible=false}
                 const k=(t-u.dd)/.16;if(k>=1){m.visible=false;continue}m.scale.setScalar(u.s0*(1+k*.45));continue}

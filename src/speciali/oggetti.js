@@ -29,7 +29,7 @@ export const OGGETTI={
     for(const [r,y,x]of[[.34,0,0],[.22,.16,.12],[.16,-.13,-.1]]){const a=new THREE.Mesh(new THREE.TorusGeometry(r,.016,5,20,Math.PI*1.15),aria);a.position.set(x,y,0);g.add(a)}
     g.add(ovale(sph(.06,lucido(0x8a9a2a)),.2,-.05,.04,1.6,.25,1),ovale(sph(.05,lucido(0xc89028)),-.22,.12,-.03,1.5,.25,1));return g},
   basilico(){const foglia=lucido(0x2e9a1c,.6),vena=lucido(0x8ad04a,.6);return gruppo(ovale(sph(.14,foglia),0,0,0,1.35,.16,.8),box(.34,.012,.016,vena,0,.026,0),ovale(sph(.09,foglia),-.1,.02,.1,1.3,.18,.75),sph(.03,lucido(0xf0e4b8),.08,.05,-.05))},
-  lapillo(){return gruppo(sph(.17,new THREE.MeshBasicMaterial({color:0xff8a2a})),sph(.09,new THREE.MeshBasicMaterial({color:0xffe060}),.1,.08,0),glowS(0xff5a10,1.4))},
+  lapillo(){return gruppo(sph(.17,new THREE.MeshBasicMaterial({color:0xff8a2a})),sph(.09,new THREE.MeshBasicMaterial({color:0xffe060}),.1,.08,0),glowS(0xff5a10,.8))},
   pecorino(){const pasta=lucido(0xf6e7b4,.7),crosta=lucido(0x1c1a18,.6),g=gruppo(cyl(.17,.17,.13,pasta,0,0,0,20),cyl(.174,.174,.03,crosta,0,.065,0,20),cyl(.174,.174,.03,crosta,0,-.065,0,20),glowS(0xffe8a0,.45));
     for(const [x,z]of[[.06,.04],[-.07,-.02],[.01,-.09]])g.add(sph(.022,lucido(0xd8c078),x,.082,z));return g},
   bistecca(){const carne=lucido(0xa81c14,.6),grasso=lucido(0xf4e0c0,.7),osso=lucido(0xf8f0dc,.5);
