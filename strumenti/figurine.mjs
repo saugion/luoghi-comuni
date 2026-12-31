@@ -4,16 +4,17 @@ import puppeteer from 'puppeteer-core';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
 import {createServer} from 'node:http';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const R=path.resolve(process.argv[2]),CHROME=process.env.CHROME??'/usr/bin/google-chrome';
 const {FIGURE}=await import(path.join(R,'src/figurine/elenco.js'));
 const tutte=process.argv.includes('--tutte'),manca=FIGURE.filter(f=>tutte||!existsSync(path.join(R,'figurine',f.img+'.webp')));
 
 // the page takes its pictures itself: it needs nothing but the models, three.js and the game's model decoder
-const PAGINA=`<!doctype html><meta charset="utf-8"><script type="module">
+const PAGINA=`<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"meshoptimizer/decoder":"./meshopt_decoder.mjs"}}</script><script type="module">
 import * as THREE from './three/three.module.min.js';
 import {GLTFLoader} from './three/GLTFLoader.js';
-import {spacchetta} from './src/motore/03c-modelli.js';
+import {spacchetta,decoderPronto} from './src/motore/03c-modelli.js';
 import {disegnaFaccia} from './src/motore/faccia.js';
 const LATO=640,MAX=400,R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 R.setSize(LATO,LATO);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
@@ -25,6 +26,7 @@ function glb(j){
 // the part called "screen" shows a face, as it does in the game
 const faccia=()=>{const c=tela(128,128);disegnaFaccia(c.getContext('2d'),128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t})};
 window.scatta=async nome=>{
+  await decoderPronto;
   const o=(await L.parseAsync(glb(await (await fetch('models/'+nome+'.json')).json()),'')).scene,S=new THREE.Scene();
   const sole=new THREE.DirectionalLight(0xffffff,2.2);sole.position.set(3,4,2);
   const schermo=o.getObjectByName('screen');
@@ -43,7 +45,7 @@ window.scatta=async nome=>{
 const server=createServer((q,s)=>{
   const u=q.url.split('?')[0];
   if(u==='/'){s.setHeader('content-type','text/html');return s.end(PAGINA)}
-  try{const d=readFileSync(path.join(R,path.normalize(decodeURIComponent(u))));s.setHeader('content-type',u.endsWith('.js')?'text/javascript':'application/json');s.end(d)}
+  try{const d=readFileSync(u==='/meshopt_decoder.mjs'?fileURLToPath(import.meta.resolve('meshoptimizer/decoder')):path.join(R,path.normalize(decodeURIComponent(u))));s.setHeader('content-type',/\.m?js$/.test(u)?'text/javascript':'application/json');s.end(d)}
   catch{s.statusCode=404;s.end()}}).listen(0,'127.0.0.1');
 await new Promise(r=>server.once('listening',r));
 

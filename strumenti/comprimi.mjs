@@ -13,7 +13,9 @@ function pack(j){
   const bin=Buffer.from(j.buffers[0].uri.split(',')[1],'base64');
   const read=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],o=(v.byteOffset||0)+(a.byteOffset||0),c=a.type==='SCALAR'?1:3,T={5126:Float32Array,5123:Uint16Array,5125:Uint32Array}[a.componentType];
     if(v.byteStride)throw new Error('byteStride');return new T(Uint8Array.from(bin.subarray(o,o+a.count*c*T.BYTES_PER_ELEMENT)).buffer)};
-  const prims=j.meshes.flatMap(m=>m.primitives),P=[],N=[],I=[],box=[],seen=new Set();
+  const testo=b=>Buffer.from(b).toString('base64');
+  const vertici=(arr,n)=>testo(E.encodeVertexBufferLevel(new Uint8Array(arr.buffer),n,4*arr.BYTES_PER_ELEMENT,3,1));
+  const prims=j.meshes.flatMap(m=>m.primitives),box=[],data=[],seen=new Set();
   for(const p of prims){
     if(Object.keys(p.attributes).sort().join()!=='NORMAL,POSITION'||p.indices===undefined||p.targets)throw new Error('only positions, normals and indices are supported');
     for(const i of[p.attributes.POSITION,p.attributes.NORMAL,p.indices]){if(seen.has(i))throw new Error('shared accessor');seen.add(i)}
@@ -24,17 +26,16 @@ function pack(j){
     remap.forEach((to,from)=>{if(to===0xffffffff)return;np.set(pos.subarray(from*3,from*3+3),to*3);nn.set(nor.subarray(from*3,from*3+3),to*3)});
     const lo=[1/0,1/0,1/0],hi=[-1/0,-1/0,-1/0];np.forEach((f,i)=>{lo[i%3]=Math.min(lo[i%3],f);hi[i%3]=Math.max(hi[i%3],f)});
     const e=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])||1;box.push([...lo,e]);
-    const pb=Buffer.alloc(n*6),nb=Buffer.alloc(n*2),ib=Buffer.alloc(idx.length*2),last=[0,0,0],was=[0,0];
+    const pq=new Uint16Array(n*4),nq=new Int8Array(n*4);   // 14-bit positions, normals folded onto two bytes
     for(let v=0;v<n;v++){
-      for(let k=0;k<3;k++){const q=Math.round((np[v*3+k]-lo[k])/e*16383),d=q-last[k];last[k]=q;const z=(d<<1)^(d>>31);pb[k*n*2+v]=z&255;pb[k*n*2+n+v]=z>>8}
+      for(let k=0;k<3;k++)pq[v*4+k]=Math.round((np[v*3+k]-lo[k])/e*16383);
       let [x,y,z]=nn.subarray(v*3,v*3+3);const s=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;x/=s;y/=s;z/=s;
-      [z<0?(1-Math.abs(y))*(x>=0?1:-1):x, z<0?(1-Math.abs(x))*(y>=0?1:-1):y].forEach((f,k)=>{const q=Math.round(f*127);nb[v*2+k]=(q-was[k])&255;was[k]=q})}
-    let top=0;idx.forEach((v,i)=>{const d=top-v;if(!d)top++;ib[i]=d&255;ib[idx.length+i]=d>>8});
+      nq[v*4]=Math.round((z<0?(1-Math.abs(y))*(x>=0?1:-1):x)*127);nq[v*4+1]=Math.round((z<0?(1-Math.abs(x))*(y>=0?1:-1):y)*127)}
     Object.assign(j.accessors[p.attributes.POSITION],{count:n});Object.assign(j.accessors[p.attributes.NORMAL],{count:n});j.accessors[p.indices].componentType=5123;
-    P.push(pb);N.push(nb);I.push(ib)}
+    data.push([vertici(pq,n),vertici(nq,n),testo(E.encodeIndexBuffer(new Uint8Array(Uint16Array.from(idx).buffer),idx.length,2))])}
   for(const a of j.accessors){delete a.bufferView;delete a.byteOffset;delete a.min;delete a.max}
   delete j.bufferViews;delete j.buffers;
-  j.lc={box,data:Buffer.concat([...P,...N,...I]).toString('base64')};
+  j.lc={box,data};
   return j}
 
 let done=0;
