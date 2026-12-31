@@ -76,7 +76,12 @@ export const CITTA=[
     f('mula','La mula di Barcola','Al sole dal primo gennaio. Il termometro non è d’accordo.','tsm'),
     f('vecio','Il vecio del «No se pol»','Non sa cosa vuoi fare. Sa che non si può.','tsv'),
     f('barista','Il barista pignolo','Ventisette modi di ordinare un caffè, e tu li sbagli tutti.'),
-    f('cappello','Il cappello volato via','Partito con la bora, ultimo avvistamento a Venezia.'))];
+    f('cappello','Il cappello volato via','Partito con la bora, ultimo avvistamento a Venezia.')),
+  citta('ao','Aosta',
+    f('croupier','Il croupier di Saint-Vincent','Rien ne va plus. Soprattutto il tuo portafoglio.','ycr'),
+    f('landzetta','La landzetta','Cento specchietti e neanche uno per vedere dove va.','ylz'),
+    f('sanbernardo','Il San Bernardo','La botticella è vuota. La lingua invece funziona.'),
+    f('galletto','Il galletto d’oro','Intagliato in un inverno intero. Non toccare.'))];
 
 export const FIGURE=CITTA.flatMap(c=>c.figure.map(x=>Object.assign(x,{citta:c.id,luogo:c.nome})));
 FIGURE.forEach((x,i)=>x.numero=i+1);

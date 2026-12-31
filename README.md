@@ -28,10 +28,11 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Campobasso | Cavatelli | zampognari, nonne che ti ingozzano, turisti che cercano il Molise, impiegati che negano la tua esistenza e la transumanza, tutto in salita | prove che il Molise esiste | Castello Monforte |
 | Bolzano | Canederli | tirolesi che non sono italiani, signore in dirndl col mattarello, contadini che tirano mele, sciatori in discesa libera e ghiaccio, con la neve in salita | speck | Castel Roncolo |
 | Trieste | Chicchi di caffè | mule di Barcola con la ciabatta, veci del «No se pol», baristi pignoli, velisti e cocai, con la bora che ti porta via | cappelli volati | Castello di San Giusto |
+| Aosta | Tegole | croupier del casinò, landzette del carnevale, artigiani della Fiera, stambecchi, gracchi e i san Bernardo che ti fanno le feste | galletti di legno | Cattedrale |
 
 ## Due modi di giocare
 
-- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Bolzano. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
+- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo ad Aosta. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
 - **Modalità libera:** tocchi una città sulla cartina d'Italia, leggi la sua scheda e giochi, con una classifica per ogni città.
 
 ## Combo e arma speciale
@@ -54,10 +55,11 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Campobasso | Le campane di Agnone |
 | Bolzano | La banda tirolese (ballano e si prendono a sberle) |
 | Trieste | Il tram di Opicina senza freni |
+| Aosta | Colata di fonduta |
 
 ## L'album di figurine
 
-56 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
+60 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
 
 ## Come si gioca
 

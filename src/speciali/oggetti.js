@@ -37,6 +37,8 @@ export const OGGETTI={
   orecchietta(){const pasta=lucido(0xf4d488),g=gruppo(ovale(sph(.14,pasta),0,0,0,1,.45,1),new THREE.Mesh(new THREE.TorusGeometry(.13,.028,8,18),lucido(0xfce4a8)),sph(.04,lucido(0x3a8a24),.02,.07,0),glowS(0xffd870,.4));g.children[1].rotation.x=Math.PI/2;return g},
   arancina(){return gruppo(sph(.11,lucido(0xd8821c,.9)),sph(.05,lucido(0xd8821c,.9),0,.09,0),glowS(0xffa030,.45))},
   // one of the bells of Agnone, hanging from its wooden yoke
+  // a cube of toasted bread riding the fondue
+  crostino(){return gruppo(box(.26,.2,.26,lucido(0xb87828,.7),0,0,0),box(.3,.07,.3,lucido(0xffd850,.35),0,.12,0),glowS(0xffd040,.7))},
   campana(){const bronzo=lucido(0xd09a30,.3,.85),legno=lucido(0x6a4218,.8);
     return gruppo(cyl(.2,.36,.46,bronzo,0,-.26,0,20),sph(.2,bronzo,0,-.04,0),cyl(.39,.39,.06,bronzo,0,-.49,0,22),sph(.08,lucido(0x3a3028,.5,.6),0,-.56,0),box(.62,.1,.14,legno,0,.2,0),cyl(.03,.03,.1,bronzo,0,.14,0,8),glowS(0xffd860,.9))},
   // a player of the village band, tuba and all: the sculpted figure, brought down to the size of the others

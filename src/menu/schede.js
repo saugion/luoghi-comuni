@@ -45,7 +45,9 @@ export const SCHEDE=[
   {id:'bz',nome:'Bolzano',obiettivo:'Trova <em>7 speck</em>, poi sali a Castel Roncolo.',occhio:'gli sciatori in discesa libera e le lastre di ghiaccio.',
     vite:[['spt','Spätzle, strudel, vin brulé'],['pad','Padellata di spätzle (tutta la vita)']],colpi:[['cnd','Canederli']]},
   {id:'tr',nome:'Trieste',obiettivo:'Riprendi <em>7 cappelli</em>, poi sali al castello di San Giusto.',occhio:'la bora: ti spinge e devia i colpi. Riparati o aggrappati a una bitta.',
-    vite:[['psn','Presnitz, jota, capo in B'],['por','Porzina col kren (tutta la vita)']],colpi:[['chi','Chicchi di caffè']]}];
+    vite:[['psn','Presnitz, jota, capo in B'],['por','Porzina col kren (tutta la vita)']],colpi:[['chi','Chicchi di caffè']]},
+  {id:'ao',nome:'Aosta',obiettivo:'Trova <em>7 galletti</em> di legno, poi entra in Cattedrale.',occhio:'i San Bernardo affettuosi: saltali o scansati, non si sparano.',
+    vite:[['ypo','Polenta concia'],['yzu','Zuppa alla valpellinentze (tutta la vita)']],colpi:[['ytg','Tegole di Aosta']]}];
 
 export const nomeCitta=id=>SCHEDE.find(c=>c.id===id)?.nome??'Italia';
 
