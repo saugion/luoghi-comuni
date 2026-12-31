@@ -42,20 +42,26 @@ function urFacade(base,lower){const t=texOf(64,128,g=>{urUpper(g,base);
 function urArch(base){const t=texOf(64,128,g=>{urUpper(g,base);g.clearRect(0,64,64,64);mattoni(g,0,64,64,64,base);g.fillStyle='#d8ccb4';g.fillRect(0,64,64,3);
   g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(32,92,25,18,0,Math.PI,0);g.lineTo(57,128);g.lineTo(7,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='ur';return t}
 
-const urMuro=(tone,extra)=>texOf(64,128,g=>{mattoni(g,0,0,64,128,tone);if(extra)extra(g)});
+// Walls of palace, cathedral and bastions are one picture over their whole height, so the picture is as tall as the
+// wall (64 pixels a cell): drawn any shorter, doors and windows come out stretched
+const urMuro=(tone,extra,alto=4.4)=>{const H=Math.round(64*alto);return texOf(64,H,g=>{mattoni(g,0,0,64,H,tone);if(extra)extra(g)})};
 // a window of the palace: white stone frame, cross mullions
 const crociera=(g,x,y,w,h)=>{g.fillStyle='#ece6d6';g.fillRect(x-3,y-4,w+6,h+7);g.fillStyle='#2a2430';g.fillRect(x,y,w,h);g.fillStyle='#ece6d6';g.fillRect(x+w/2-1,y,2,h);g.fillRect(x,y+h*.36,w,2)};
-// Palazzo Ducale: brick, two rows of crossed windows, marble portals
-const urPalazzo=portale=>urMuro('#c08a66',g=>{g.fillStyle='#ece6d6';g.fillRect(0,44,64,3);g.fillRect(0,88,64,3);crociera(g,22,12,20,24);crociera(g,22,56,20,24);
-  if(portale){g.fillStyle='#ece6d6';g.fillRect(12,94,40,34);g.fillRect(10,92,44,5);g.fillStyle='#4a2c1a';g.fillRect(19,101,26,27)}else{g.fillStyle='#ece6d6';g.fillRect(24,100,16,16);g.fillStyle='#2a2430';g.fillRect(26,102,12,12)}});
-// the cathedral: white stone, pilasters and niches
-const urDuomo=porta=>urMuro('#c08a66',g=>{g.fillStyle='#e8e2d2';g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0001','#fff4']);g.fillStyle='#cfc6b0';for(const x of[0,56]){g.fillRect(x,0,8,128)}g.fillStyle='#f8f4e8';g.fillRect(0,56,64,7);g.fillRect(0,4,64,7);
-  if(porta){g.fillStyle='#f8f4e8';g.beginPath();g.moveTo(12,76);g.lineTo(32,66);g.lineTo(52,76);g.fill();g.fillRect(16,76,32,52);g.fillStyle='#3a2416';g.fillRect(21,82,22,46);g.fillStyle='#22303e';g.fillRect(24,22,16,22);g.beginPath();g.arc(32,22,8,Math.PI,0);g.fill()}
-  else{g.fillStyle='#b8ae98';g.fillRect(20,80,24,40);g.beginPath();g.arc(32,80,12,Math.PI,0);g.fill();g.fillStyle='#e8e2d2';g.beginPath();g.arc(32,86,5,0,7);g.fill();g.fillRect(27,90,10,28)}});
+// Palazzo Ducale, from its photographs: white marble below with the portals, tall framed windows above, small ones
+// under the eaves and the rows of scaffold holes in the brick
+const urPalazzo=portale=>urMuro('#c08a66',g=>{g.fillStyle='#4a2e20';for(let y=14;y<180;y+=17)for(let x=4+(y%34?8:0);x<62;x+=24)g.fillRect(x,y,2.5,2.5);
+  crociera(g,26,28,12,14);crociera(g,24,70,16,26);crociera(g,21,128,22,46);
+  g.fillStyle='#e6e0d0';g.fillRect(0,188,64,94);g.fillStyle='#0002';for(let y=204;y<282;y+=16)g.fillRect(0,y,64,1);g.fillStyle='#f6f2e6';g.fillRect(0,186,64,7);
+  if(portale){g.fillStyle='#f6f2e6';g.fillRect(12,204,40,78);g.fillRect(9,198,46,7);g.fillStyle='#4a2c1a';g.fillRect(19,212,26,70);g.fillStyle='#2e1a0e';g.fillRect(31,212,2,70);for(let y=218;y<276;y+=20)for(const x of[22,36])g.fillRect(x,y,6,14)}
+  else{g.fillStyle='#f6f2e6';g.fillRect(22,218,20,26);g.fillStyle='#2a2430';g.fillRect(25,221,14,20);g.fillStyle='#8a8476';for(const x of[29,34])g.fillRect(x,221,1,20)}});
+// the flanks of the cathedral are brick: stone cornices and, every other bay, a tall arched window (the white front
+// is modelled in 02-3d.js)
+const urDuomo=finestra=>urMuro('#b98460',g=>{g.fillStyle='#e0d8c6';g.fillRect(0,12,64,7);g.fillRect(0,150,64,5);
+  if(finestra){g.fillStyle='#e0d8c6';g.fillRect(19,62,26,62);g.beginPath();g.arc(32,62,13,Math.PI,0);g.fill();g.fillStyle='#2a3240';g.fillRect(23,63,18,57);g.beginPath();g.arc(32,63,9,Math.PI,0);g.fill()}});
 
-const urUscita=open=>urMuro('#c08a66',g=>{g.fillStyle='#ece6d6';g.fillRect(8,52,48,76);g.fillRect(5,48,54,8);g.fillStyle=open?'#ffc060':'#3a2414';g.fillRect(15,66,34,62);g.beginPath();g.arc(32,68,17,Math.PI,0);g.fill();
-  if(open){g.fillStyle='#fff0c0';g.fillRect(25,70,14,58);g.fillStyle='#3a2414';g.fillRect(15,66,6,62);g.fillRect(43,66,6,62)}else{g.fillStyle='#1c1008';g.fillRect(31,54,2,74);for(let y=76;y<124;y+=12)for(const x of[20,26,37,43])g.fillRect(x,y,2,2)}
-  txt(g,'FE·DUX',32,28,11,'#ece6d6','900')});
+const urUscita=open=>urMuro('#c08a66',g=>{g.fillStyle='#ece6d6';g.fillRect(8,190,48,92);g.fillRect(5,184,54,9);g.fillStyle=open?'#ffc060':'#3a2414';g.fillRect(15,214,34,68);g.beginPath();g.arc(32,216,17,Math.PI,0);g.fill();
+  if(open){g.fillStyle='#fff0c0';g.fillRect(25,218,14,64);g.fillStyle='#3a2414';g.fillRect(15,214,6,68);g.fillRect(43,214,6,68)}else{g.fillStyle='#1c1008';g.fillRect(31,200,2,82);for(let y=224;y<278;y+=12)for(const x of[20,26,37,43])g.fillRect(x,y,2,2)}
+  crociera(g,22,92,20,40);txt(g,'FE·DUX',32,168,11,'#ece6d6','900')});
 
 const urFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*26-13)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff3'])});
 
@@ -89,7 +95,8 @@ CITIES.ur={id:'ur',name:'Urbino',ht:{a:2.6,b:2.6,c:2.6,d:2.6,w:2.4,M:4.4,N:4,X:4
   fogC:0xdfd8d4,fogN:14,fogF:52,bgC:0x9ec6ec,sunI:2.4,sunE:.6,sunC:0xffe4bc,hemiI:1.45,expo:.9,wet:0,lay:'ur',det:urDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'aquiloni',ammoN:25,drop:.45,w:50,h:62,tr:14,
   // Borgo Mercatale is the low corner; the street climbs north-west to Piazzale Roma and south-east to the cathedral
   rilievo:{verso:[-.6,-.8],da:-48,a:-10,alto:2.6,fianco:{verso:[.6,.8],da:40,a:58},riva:{verso:[.8,-.6],da:-18,a:-6},
-    case:{fianchi:{a:0xc8906a,b:0xbc8262,c:0xd0a078,d:0xb87c5c,w:0xb47e60,M:0xc08a66}}},
+    // the cathedral and Porta Valbona are each one level piece, like the palace
+    case:{piani:[[28,40,35,45],[12,49,15,51]],fianchi:{a:0xc8906a,b:0xbc8262,c:0xd0a078,d:0xb87c5c,w:0xb47e60,M:0xc08a66}}},
   build(){const {m,set,rect,street,portico}=pen();
     // ---- Borgo Mercatale, the gardens under the palace and Porta Valbona
     rect(20,53,25,60,'w');rect(8,50,19,59,'q');
@@ -117,7 +124,7 @@ CITIES.ur={id:'ur',name:'Urbino',ht:{a:2.6,b:2.6,c:2.6,d:2.6,w:2.4,M:4.4,N:4,X:4
   signs:[[11,52,['BORGO','MERCATALE']],[14,48,['PORTA VALBONA']],[22,37,['VIA MAZZINI']],[31,23,['PIAZZA DELLA','REPUBBLICA']],[19,14,['VIA RAFFAELLO','CASA NATALE']],[6,7,['PIAZZALE ROMA']],[6,18,['FORTEZZA','ALBORNOZ']],[39,42,['DUOMO']],[39,55,['PALAZZO DUCALE']],[39,50,['PIAZZA','RINASCIMENTO']]],
   graf:[[17,40,['FUORISEDE','E FUORICORSO']],[25,32,['CERCASI','COINQUILINO']],[34,17,['IL TRENO?','MAI VISTO']],[21,19,['URBINO','CAPOLUOGO!']],[41,36,['28 E LODE','ANZI NO']],[24,45,['SALITA','PURE QUESTA']],[15,9,['ALZA','L’AQUILONE']],[45,44,['LAUREA','O MORTE']],[32,31,['QUI DORMIVA','IL DUCA?']]],
   tex(){stato.seed=77;const F=b=>[urFacade(b,'crescia'),urFacade(b,'copisteria'),urFacade(b,'portone'),urFacade(b,'bar'),urFacade(b,'affitto')],[A,B,C,D]=URCOL;
-    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[urMuro('#b47e60'),urMuro('#a87458')],N:[urDuomo(false),urDuomo(true)],M:[urPalazzo(false),urPalazzo(true)],X:[urUscita(false),urUscita(true)]},
+    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[urMuro('#b47e60',null,2.4),urMuro('#a87458',null,2.4)],N:[urDuomo(false),urDuomo(true)],M:[urPalazzo(false),urPalazzo(true)],X:[urUscita(false),urUscita(true)]},
       ARCH:[urArch(A),urArch(B),urArch(C)],SHOPS:['crescia','bar','copisteria','portone'].map(k=>texOf(64,64,g=>{const c=urFacade(D,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[urFacade(B,'portone')],
       plaque:l=>texOf(64,128,g=>{const t=urFacade(A,'portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4efe2';g.fillRect(4,69,56,l[1]?19:12);g.strokeStyle='#7a5a44';g.strokeRect(5.5,70.5,53,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?75+i*7.5:75,s.length>9?4.6:5.6,'#2a1a14','900'))}),
