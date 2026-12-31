@@ -47,7 +47,7 @@ export const SCHEDE=[
   {id:'tr',nome:'Trieste',obiettivo:'Riprendi <em>7 cappelli</em>, poi sali al castello di San Giusto.',occhio:'la bora: ti spinge e devia i colpi. Riparati o aggrappati a una bitta.',
     vite:[['psn','Presnitz, jota, capo in B'],['por','Porzina col kren (tutta la vita)']],colpi:[['chi','Chicchi di caffè']]},
   {id:'pg',nome:'Perugia',obiettivo:'Trova <em>7 pacchi di sale</em>, poi entra nella Rocca da Porta Marzia.',occhio:'la sassaiola: guarda le ombre, o mettiti sotto un arco.',
-    vite:[['sbt','Torta al testo, porchetta, cioccolata'],['tar','Tagliatelle al tartufo (tutta la vita)']],colpi:[['bac','Baci di cioccolato']]},
+    vite:[['sbt','Torta al testo, porchetta, cioccolata'],['tgl','Tagliatelle al tartufo (tutta la vita)']],colpi:[['bac','Baci di cioccolato']]},
   {id:'ur',nome:'Urbino',obiettivo:'Ritrova i <em>7 pennelli di Raffaello</em>, poi entra a Palazzo Ducale.',occhio:'i fili degli aquiloni, da saltare. E le salite.',
     vite:[['crs','Crescia, vincisgrassi, vino di visciole'],['pas','Passatelli in brodo (tutta la vita)']],colpi:[['cas','Casciotta d’Urbino']]},
   {id:'tp',nome:'Tropea',obiettivo:'Trova <em>7 trecce di cipolla rossa</em>, poi sali a Santa Maria dell\'Isola.',occhio:'u camiuzzu, il cammello di fuoco: levati di mezzo.',

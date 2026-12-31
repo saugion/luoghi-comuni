@@ -87,8 +87,8 @@ Object.assign(DRAW,{
  tfi:g=>{g.fillStyle='#e8e4da';g.beginPath();g.ellipse(32,44,28,14,0,0,7);g.fill();g.strokeStyle='#f0d070';g.lineWidth=5;for(let i=0;i<6;i++){g.beginPath();g.moveTo(14+i*5,46-(i%3)*3);g.quadraticCurveTo(24+i*5,28+(i%2)*6,30+i*4,44);g.stroke()}g.fillStyle='#b81808';for(const [x,y]of[[26,38],[36,36],[31,43],[42,42]]){g.beginPath();g.arc(x,y,3.5,0,7);g.fill()}},
  tgr:g=>{g.fillStyle='#d8ecf4';g.beginPath();g.moveTo(18,20);g.lineTo(46,20);g.lineTo(39,54);g.lineTo(25,54);g.fill();g.fillStyle='#e83868';g.beginPath();g.moveTo(21,26);g.lineTo(43,26);g.lineTo(38,52);g.lineTo(26,52);g.fill();g.fillStyle='#f8a0b8';g.beginPath();g.ellipse(32,22,13,7,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(37,4,4,22)},
  tnd:g=>{g.fillStyle='#c88430';g.beginPath();g.ellipse(32,42,28,15,0,0,7);g.fill();g.fillStyle='#f0d8a0';g.beginPath();g.ellipse(32,38,24,10,0,0,7);g.fill();g.fillStyle='#c8200c';g.beginPath();g.ellipse(30,37,17,7,0,0,7);g.fill();g.strokeStyle='#8a1450';g.lineWidth=3;g.beginPath();g.arc(36,36,8,0,4);g.stroke()},
- cas:g=>{g.fillStyle='#a8703a';g.fillRect(10,32,44,26);g.fillStyle='#6a4420';g.fillRect(10,42,44,3);for(let i=0;i<7;i++){g.fillStyle='#8a1450';g.beginPath();g.arc(15+i*6,30-(i%2)*5,6,0,7);g.fill()}txt(g,'IGP',32,51,9,'#fff','900')}});
-Object.assign(SP,{tps:mk('tps',2),tpv:mk('tpv',2),tpb:mk('tpb',2),tpc:mk('tpc',2),tpm:mk('tpm',2),cip:mk('cip'),san:mk('san'),tfi:mk('tfi'),tgr:mk('tgr'),tnd:mk('tnd'),cas:mk('cas')});
+ cst:g=>{g.fillStyle='#a8703a';g.fillRect(10,32,44,26);g.fillStyle='#6a4420';g.fillRect(10,42,44,3);for(let i=0;i<7;i++){g.fillStyle='#8a1450';g.beginPath();g.arc(15+i*6,30-(i%2)*5,6,0,7);g.fill()}txt(g,'IGP',32,51,9,'#fff','900')}});
+Object.assign(SP,{tps:mk('tps',2),tpv:mk('tpv',2),tpb:mk('tpb',2),tpc:mk('tpc',2),tpm:mk('tpm',2),cip:mk('cip'),san:mk('san'),tfi:mk('tfi'),tgr:mk('tgr'),tnd:mk('tnd'),cst:mk('cst')});
 // three keep their distance and throw ('i'), the SUV comes at you ('m'), the air bed swoops ('c')
 Object.assign(BEH,{tps:'i',tpv:'i',tpb:'i',tpc:'m',tpm:'c'});
 Object.assign(ST,{tps:{hp:3,sp:1.8,dmg:7,z:0,hs:1.04,ws:.66},tpv:{hp:4,sp:1.5,dmg:7,z:0,hs:1.02,ws:.68},tpb:{hp:4,sp:1.4,dmg:8,z:0,hs:1.04,ws:.7},tpc:{hp:4,sp:2.3,dmg:9,z:0,hs:.78,ws:1},tpm:{hp:2,sp:2.2,dmg:6,z:1.3,hs:.45,ws:.8}});
@@ -128,7 +128,7 @@ CITIES.tp={id:'tp',name:'Tropea',ht:{w:3,C:3.8,M:2.6,X:2.6,R:2.4,r:.9,P:.45},wh:
       graffiti:l=>texOf(64,128,g=>{const t=tpFacade(B,'portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4ecd8';g.fillRect(0,67,64,57);speck(g,0,67,64,57,400,['#0002','#fff3']);g.save();g.translate(32,94);g.rotate(-.07);l.forEach((s,i)=>{if(!s)return;const z=s.length>12?5:s.length>9?6:s.length>6?8:11,y=(i-(l.length-1)/2)*13;txt(g,s,0,y,z,'#111','900');txt(g,s,-.8,y-1,z,i?'#a81250':'#1a1a1a','900')});g.restore()})}},
   arch:()=>stato.ARCH[0],floors:[lastre('#b0a494','#776c5e',5),lastre('#c8bca8','#948870',3),lastre('#d8c8a8','#a89878',2),sabbia()],outFloor:0,vault:VAULT,sky:TPSKY,contorno:{},
   start:{x:34.5,y:56.5,a:-Math.PI/2},menu:{x:34.5,y:44,a:-Math.PI/2},exit:{x:24.5,y:2.5,label:'Santuario'},
-  npcs:[],lights:[],shot:'cip',bolt:'san',hpS:'tfi',amS:'cas',icon:'tps',band:['#7a1244','#f4ecd8','#1668c8'],noCorpse:'',
+  npcs:[],lights:[],shot:'cip',bolt:'san',hpS:'tfi',amS:'cst',icon:'tps',band:['#7a1244','#f4ecd8','#1668c8'],noCorpse:'',
   mus:{bpm:126,bass:[45,52,45,52,50,57,52,45],arp:[[69,72,76,81],[68,71,74,77],[69,72,76,81],[68,71,76,80],[74,77,81,86],[69,72,76,81],[68,71,76,80],[69,72,76,81]]},
   mini(mg,s){mg.fillStyle='#e8dcc0';mg.fillRect(21*s,0,7*s,3*s);mg.fillStyle=stato.doorOpen?'#2fd27a':'#7a1244';mg.fillRect(24*s-1,2*s-1,s+3,s+3)},
   legend:[['tps','Tedesco ustionato: sandali volanti'],['tpv','Venditore di "vere" cipolle'],['tpb','Bagnante delle sei: lettini'],['tpc','L’emigrato col SUV'],['tpm','Materassino volante'],['ga','Gabbiano']],
