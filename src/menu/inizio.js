@@ -13,7 +13,6 @@ const css=document.createElement('style');css.textContent=`body:has(#start:not(.
 #start .testa{display:flex;justify-content:space-between;gap:8px;width:100%}
 #start .testa button{font:800 13px Rubik,system-ui,sans-serif;background:#170c12aa;border:2px solid #e3a43c99;border-radius:20px;padding:0 13px;min-height:44px;box-shadow:none;color:#ffe3b0}
 #start .invito{margin:0;font:400 17px Bungee,Impact,sans-serif;text-shadow:0 2px 0 #000}
-#start .mappa{flex:1;width:100%;min-height:290px;container-type:size;display:flex;justify-content:center;align-items:center}
 #sfidaPosto,#start .modi,#condividiBtn{width:100%;flex:none}
 #sfidaBtn{width:100%;font-size:16px;padding:6px;min-height:52px;line-height:1.2}
 #start .modi{display:flex;gap:8px}
@@ -25,11 +24,11 @@ const css=document.createElement('style');css.textContent=`body:has(#start:not(.
 #start .ironia{margin:0;font-size:12px;line-height:1.35;color:#f3dcc4;max-width:52ch;text-wrap:balance}
 #start .ironia button{font-size:inherit;line-height:inherit;min-height:0;padding:8px 4px;margin:-8px 0}
 @media(orientation:portrait) and (max-height:700px){#start .card{gap:5px}#start h1{font-size:30px}#start .invito{font-size:15px}
-#start .testa button{min-height:36px}#start .mappa{min-height:280px}#sfidaBtn,#start .modi>button{min-height:44px}#condividiBtn{min-height:40px}}
+#start .testa button{min-height:36px}#start .mappa{min-height:230px}#sfidaBtn,#start .modi>button{min-height:44px}#condividiBtn{min-height:40px}}
 @media(orientation:landscape) and (max-height:620px){#start .card{gap:4px;max-width:860px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-content:center}
 #start .card>*{grid-column:2;justify-self:center}#start h1{font-size:30px}#start .invito{font-size:14px}#start .testa button{min-height:36px}
 #sfidaBtn,#start .modi>button{min-height:42px}#condividiBtn{min-height:38px}#start .ironia{font-size:11px}
-#start .mappa{grid-column:1;grid-row:1/span 9;width:calc((100dvh - 32px)*.93);min-width:270px;height:calc(100dvh - 32px);min-height:290px}}
+#start .mappa{grid-column:1;grid-row:1/span 9;width:min(48vw,520px);height:calc(100dvh - 32px);min-height:290px}}
 .pannello{width:min(100%,560px);max-width:100%;max-height:100%;margin:auto;padding:0 16px;border:2px solid var(--ochre);border-radius:14px;background:#170c12;color:var(--ink);text-align:center}
 .pannello[open]{display:flex;flex-direction:column}
 .pannello::backdrop{background:#170c12ee}

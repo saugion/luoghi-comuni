@@ -76,9 +76,10 @@ cv.addEventListener('webglcontextrestored',()=>{const d=document.getElementById(
   // listened for on the document, so that screens built later (album, leaderboard) scroll too
   let s=null,id=null,y0=0,top=0,y=0,t=0,v=0,drag=false,raf=0;
   const stop=()=>{cancelAnimationFrame(raf);raf=0},find=l=>[...l].find(q=>q.identifier===id);
-  document.addEventListener('touchstart',e=>{const sotto=e.target.closest('.screen');if(!sotto)return;mhold();const f=e.changedTouches[0],wasMoving=!!raf&&sotto===s;stop();
+  document.addEventListener('touchstart',e=>{const sotto=e.target.closest('.screen');if(!sotto)return;mhold();if(e.target.closest('[data-trascina]')){id=null;return}   // the map drags itself
+    const f=e.changedTouches[0],wasMoving=!!raf&&sotto===s;stop();
     if(e.touches.length>1||f.target.type==='range'){id=null;return}s=sotto;id=f.identifier;y0=y=f.clientY;top=s.scrollTop;t=e.timeStamp;v=0;drag=wasMoving},{passive:true});
-  document.addEventListener('touchmove',e=>{const f=find(e.changedTouches);if(!f)return;mhold();if(!drag&&Math.abs(f.clientY-y0)<8)return;drag=true;if(e.cancelable)e.preventDefault();
+  document.addEventListener('touchmove',e=>{if(e.target.closest?.('[data-trascina]'))return mhold();const f=find(e.changedTouches);if(!f)return;mhold();if(!drag&&Math.abs(f.clientY-y0)<8)return;drag=true;if(e.cancelable)e.preventDefault();
     const dt=Math.max(1,e.timeStamp-t);v=v*.3+(y-f.clientY)/dt*.7;y=f.clientY;t=e.timeStamp;s.scrollTop=top+y0-y},{passive:false});
   const end=e=>{const f=find(e.changedTouches);if(!f)return;mhold();id=null;if(!drag)return;if(e.type==='touchend'&&e.cancelable)e.preventDefault();   // a swipe is not a tap on a card
     if(e.timeStamp-t>90)return;let last=performance.now(),pos=s.scrollTop;const glide=now=>{const dt=Math.min(40,Math.max(0,now-last));last=now;mhold();pos+=v*dt;v*=Math.pow(.996,dt);s.scrollTop=pos;raf=Math.abs(v)>.03&&pos>0&&pos<s.scrollHeight-s.clientHeight?requestAnimationFrame(glide):0};raf=requestAnimationFrame(glide)};
