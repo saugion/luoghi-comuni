@@ -46,7 +46,7 @@ for(const f of readdirSync(M).filter(f=>f.endsWith('.json'))){
 console.log('models compressed:',done);
 
 // voices: a line belongs to the city whose source folder contains it
-const CITY={mt:['matera'],ao:['aosta'],bo:['bologna','bologna-napoli'],na:['napoli','bologna-napoli'],mi:['milano'],rm:['roma'],pa:['palermo'],ve:['venezia'],ca:['cagliari'],fi:['firenze'],to:['torino'],ba:['bari'],ge:['genova'],cb:['campobasso'],bz:['bolzano'],tr:['trieste'],pg:['perugia'],ur:['urbino'],tp:['tropea']};
+const CITY={mt:['matera'],ao:['aosta'],aq:['laquila'],bo:['bologna','bologna-napoli'],na:['napoli','bologna-napoli'],mi:['milano'],rm:['roma'],pa:['palermo'],ve:['venezia'],ca:['cagliari'],fi:['firenze'],to:['torino'],ba:['bari'],ge:['genova'],cb:['campobasso'],bz:['bolzano'],tr:['trieste'],pg:['perugia'],ur:['urbino'],tp:['tropea']};
 const all=path.join(O,'voci.json'),old=path.join(M,'voci.json');
 if(existsSync(old)){writeFileSync(all,readFileSync(old));(await import('node:fs')).unlinkSync(old)}
 const clips=JSON.parse(readFileSync(all,'utf8')),used=new Set();

@@ -25,6 +25,8 @@ export const OGGETTI={
     for(let n=0;n<4;n++){const punti=Array.from({length:7},(_,i)=>new THREE.Vector3(-.3+i*.1,n*.035+Math.sin(i*1.9+n)*.03,(n-1.5)*.07+Math.sin(i*1.4+n*2)*.07));
       const nastro=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti),24,.026,6),sfoglia);nastro.scale.y=.6;g.add(nastro)}
     for(let i=0;i<9;i++)g.add(sph(.026+(i%3)*.012,ragu,((i*5)%9-4)*.045,.09+(i%2)*.02,((i*7)%5-2)*.045));return g},
+  // a torch of the Fuoco del Morrone, carried into the city for the Perdonanza
+  fiaccola(){return gruppo(cyl(.025,.035,.42,lucido(0x6a4218,.8),0,0,0,8),cyl(.08,.04,.08,lucido(0xd09a30,.3,.85),0,.24,0,12),sph(.07,new THREE.MeshBasicMaterial({color:0xff9a2a}),0,.33,0),sph(.04,new THREE.MeshBasicMaterial({color:0xffe060}),0,.39,0),glowS(0xffb840,.6))},
   // what rides the other waves: foam, gusts with their leaves, basil
   spuma(){const bianco=lucido(0xf4fbff,.4);return gruppo(sph(.1,bianco),sph(.07,bianco,.11,-.03,.03),sph(.06,bianco,-.11,-.02,-.02),sph(.035,bianco,.03,.12,0))},
   folata(){const aria=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false}),g=new THREE.Group();

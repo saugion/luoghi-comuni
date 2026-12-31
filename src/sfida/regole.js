@@ -218,5 +218,8 @@ REGOLE.mt={nome:'Il regista perfezionista',testo:'Un ciak dopo l’altro: fermo,
 // ---------- Aosta: the Sant'Orso fair. Wooden stalls close some of the streets, never the same ones ----------
 REGOLE.ao={nome:'La Fiera di Sant’Orso',testo:'Banchi di legno ovunque: ogni giorno chiudono strade diverse. Cerca un altro giro.',inizia:fiera};
 
+// the cold is in citta/laquila/04-freddo.js, which reads that a challenge is on
+REGOLE.aq={nome:'La nevicata',testo:'Nevica: ci si gela il doppio e le braci accese sono poche.'};
+
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur','tp','mt','ao'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur','tp','mt','ao','aq'];

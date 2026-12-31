@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -66,7 +66,7 @@ const AOCOL=['#e2c9a0','#d8a890','#e8e0d0','#9c968a'];
 
 // run once, in the order listed in main.js
 export function avvia(){
-const AOSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a6cc0');gr.addColorStop(.6,'#8fbce8');gr.addColorStop(1,'#e8f0f8');g.fillStyle=gr;g.fillRect(0,0,w,h);
+const AOSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a6cc0');gr.addColorStop(.6,'#8fbce8');gr.addColorStop(1,'#e8f0f8');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<7;i++){const x=rnd()*w,y=8+rnd()*24;g.fillStyle='rgba(255,255,255,.55)';for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+k*9+rnd()*6,y+rnd()*5,9+rnd()*9,3+rnd()*4,0,0,7);g.fill()}}
   // the mountains all round: Grand Combin to the north, Becca di Nona and Emilius to the south, snow on their tops
   const catena=(passo,alto,colore,neve)=>{const punte=[];for(let x=0;x<=w;x+=passo)punte.push([x+rnd()*passo*.5-passo*.25,h-alto*(.45+rnd()*.55)]);

@@ -33,10 +33,11 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Tropea | Cipolle rosse | tedeschi ustionati, venditori di cipolle «vere», bagnanti delle sei, emigrati col SUV, materassini volanti e gabbiani, col cammello di fuoco nei vicoli | trecce di cipolla | Santa Maria dell'Isola |
 | Matera | Peperoni cruschi | turisti col trolley, comparse in tunica, agenti segreti, assistenti di produzione, calessini abusivi e falchi grillai, con il ciak che ti blocca | cucù | Santa Maria de Idris |
 | Aosta | Tegole | croupier del casinò, landzette del carnevale, artigiani della Fiera, stambecchi, gracchi e i san Bernardo che ti fanno le feste | galletti di legno | Cattedrale |
+| L'Aquila | Arrosticini | orsi marsicani, malelingue di Sant'Agnese, freddolosi in piumino ad agosto e aquile in picchiata, col freddo che ti rallenta | bustine di zafferano | Santa Maria di Collemaggio |
 
 ## Due modi di giocare
 
-- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo ad Aosta. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
+- **Arcade:** tutta l'Italia di fila sulla mappa, da Palermo a Bolzano. Il livello si sceglie alla partenza e resta quello; se ti abbattono rifai la città e tieni i punti già fatti. Ha la sua classifica.
 - **Modalità libera:** tocchi una città sulla cartina d'Italia, leggi la sua scheda e giochi, con una classifica per ogni città.
 
 ## Combo e arma speciale
@@ -64,10 +65,11 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Tropea | La treccia di Tropea |
 | Matera | L'assalto al Carro della Bruna |
 | Aosta | Colata di fonduta |
+| L'Aquila | La Perdonanza |
 
 ## L'album di figurine
 
-76 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
+80 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
 
 ## Come si gioca
 

@@ -8,6 +8,7 @@ export const PERCORSO=[
   {id:'mt',nome:'Matera',lon:16.61,lat:40.67,lato:'sotto'},
   {id:'ba',nome:'Bari',lon:16.87,lat:41.12,lato:'sopra'},
   {id:'cb',nome:'Campobasso',lon:14.66,lat:41.56,lato:'sopra'},
+  {id:'aq',nome:'L’Aquila',lon:13.40,lat:42.35,lato:'sopra'},
   {id:'rm',nome:'Roma',lon:12.50,lat:41.90,lato:'sinistra'},
   {id:'pg',nome:'Perugia',lon:12.39,lat:43.11,lato:'destra'},
   {id:'fi',nome:'Firenze',lon:11.26,lat:43.77,lato:'sinistra'},

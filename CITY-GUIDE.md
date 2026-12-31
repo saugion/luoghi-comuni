@@ -84,6 +84,10 @@ The street dressing of a city is one call, `installa(id, style)` from `src/motor
 file lists what `style` may contain. Shared pieces (windows, lanterns, arches, washing, domes, towers) are in
 `src/citta/arredo.js`.
 
+A great front with many doors and windows is better drawn whole, in the measures of a photo, and cut into one
+slice per cell (`facciata` in `src/citta/laquila/01-dati.js`): drawn cell by cell, its doors come out narrow and tall.
+Set the height in `ht` / `wh` from the photo's width to height ratio.
+
 ## 5. Foes, people and objects
 
 - Ground foes are the behaviours listed in `ground()` (`citta/bologna-napoli/01-dati.js`); all others fly.
