@@ -176,5 +176,8 @@ export const REGOLE={
   // the gusts are in citta/trieste/04-bora.js, which reads that a challenge is on
   tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'}};
 
+// the takes are in citta/matera/04-ciak.js, which reads that a challenge is on
+REGOLE.mt={nome:'Il regista perfezionista',testo:'Un ciak dopo l’altro: fermo, zitto, e guai a muoversi.'};
+
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','mt'];
