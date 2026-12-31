@@ -103,6 +103,9 @@ file lists what `style` may contain. Shared pieces (windows, lanterns, arches, w
 - A low thing hides nobody that can be seen over it: give any new solid cell its height in `wh`, or, for a low
   monument standing on `Z` cells (a fountain, a ruin), list its block in the city's `bassi`.
 
+- Model, prop and sprite names are shared by every city: search `models/` and `SP` before naming a new one, or the
+  build overwrites another city's figure.
+
 ## 6. Hills
 
 One set of rules for every city. The city only gives its heights:

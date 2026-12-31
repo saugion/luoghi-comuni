@@ -49,7 +49,9 @@ export const SCHEDE=[
   {id:'pg',nome:'Perugia',obiettivo:'Trova <em>7 pacchi di sale</em>, poi entra nella Rocca da Porta Marzia.',occhio:'la sassaiola: guarda le ombre, o mettiti sotto un arco.',
     vite:[['sbt','Torta al testo, porchetta, cioccolata'],['tar','Tagliatelle al tartufo (tutta la vita)']],colpi:[['bac','Baci di cioccolato']]},
   {id:'ur',nome:'Urbino',obiettivo:'Ritrova i <em>7 pennelli di Raffaello</em>, poi entra a Palazzo Ducale.',occhio:'i fili degli aquiloni, da saltare. E le salite.',
-    vite:[['crs','Crescia, vincisgrassi, vino di visciole'],['pas','Passatelli in brodo (tutta la vita)']],colpi:[['cas','Casciotta d’Urbino']]}];
+    vite:[['crs','Crescia, vincisgrassi, vino di visciole'],['pas','Passatelli in brodo (tutta la vita)']],colpi:[['cas','Casciotta d’Urbino']]},
+  {id:'tp',nome:'Tropea',obiettivo:'Trova <em>7 trecce di cipolla rossa</em>, poi sali a Santa Maria dell\'Isola.',occhio:'u camiuzzu, il cammello di fuoco: levati di mezzo.',
+    vite:[['tfi','Fileja, granita'],['tnd','Pane, ’nduja e cipolla (tutta la vita)']],colpi:[['cip','Cipolle rosse']]}];
 
 export const nomeCitta=id=>SCHEDE.find(c=>c.id===id)?.nome??'Italia';
 

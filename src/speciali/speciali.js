@@ -28,7 +28,8 @@ export const SPECIALI={
   bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]},
   tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true},
   pg:{nome:'Il Grifo e il Leone',tipo:'carica',cosa:'grifoleone',colori:[0xff52483a,0xff4a9ab0,0xffffffff]},
-  ur:{nome:'Il nasone del Duca',tipo:'starnuto',testa:'duca',cosa:'folata',colore:0xf4f0d8,colori:[0xffffffff,0xffd8f0f8,0xffa8e0c0],effetto:'vola'}};
+  ur:{nome:'Il nasone del Duca',tipo:'starnuto',testa:'duca',cosa:'folata',colore:0xf4f0d8,colori:[0xffffffff,0xffd8f0f8,0xffa8e0c0],effetto:'vola'},
+  tp:{nome:'La treccia di Tropea',tipo:'treccia',cosa:'cipolla',colori:[0xff50148a,0xff9060c8,0xffffe0a0]}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -208,6 +209,29 @@ const MODI={
       for(const f of L){if(f.dead)continue;f.stordito=0;if(f.m)f.m.rotation.z=0;f.z=0;colpisci(f,s.colori)}
       return t>durata+.6}},
 
+  // a giant braid unrolls along the streets to each foe and to the far end; where it arrives the onions burst, and
+  // they give up in tears
+  treccia(s,L,meta){
+    const code=[...L.map(f=>({f,d:distanza(f,P)})),{f:null,d:meta,meta:fin(P.a,meta)}].map(c=>{const a=c.f||c.meta,via=strada(P.x,P.y,a.x,a.y)||[[a.x,a.y]];
+      // one onion every third of a cell along the way
+      const punti=[];let x=P.x,y=P.y;for(const [qx,qy]of via){const d=Math.hypot(qx-x,qy-y),n=Math.max(1,Math.round(d/.34));for(let i=1;i<=n;i++)punti.push([x+(qx-x)*i/n,y+(qy-y)*i/n]);x=qx;y=qy}
+      return{...c,punti,fatti:0,m:[],pianto:0,arrivata:false}});
+    const v=Math.max(22,Math.max(...code.map(c=>c.punti.length))/1.6),visti=new Set();let t=0,suono=0;noise(1.2,.25,900,100);
+    return dt=>{t+=dt;const testa=t*v,fade=Math.max(0,1-Math.max(0,t-code.reduce((m,c)=>Math.max(m,c.punti.length),0)/v-.9)/.4);let resta=false;
+      if((suono-=dt)<=0&&fade===1){suono=.16;snd(220+Math.random()*200,.09,'triangle',.07,-90)}
+      for(const c of code){
+        while(c.fatti<Math.min(c.punti.length,testa)){const [x,y]=c.punti[c.fatti],i=c.fatti++,k=(x*3|0)+','+(y*3|0);if(visti.has(k))continue;visti.add(k);   // the shared stretch is drawn once
+          const m=nuovo(s.cosa);if(Math.hypot(x-P.x,y-P.y)<1.1)continue;   // none in the player's face
+          m.position.set(x+(i%2?.09:-.09),.12,y+(i%2?-.09:.09));m.userData.i=i;c.m.push(m)}
+        for(const m of c.m)m.scale.setScalar(Math.max(.01,fade*.6*(1+.25*Math.sin(t*12-m.userData.i*.7))));
+        if(c.fatti<c.punti.length){resta=true;continue}
+        if(!c.arrivata){c.arrivata=true;const [x,y]=c.punti.at(-1);burst(x,y,.3,20,s.colori,2.4,.6);noise(.18,.14,2200,300);if(c.f&&!c.f.dead){c.f.awake=false;c.f.hid=false}}
+        const f=c.f;if(!f||f.dead)continue;resta=true;c.pianto+=dt;f.wind=0;f.cd=9;f.hurt=0;
+        // tears
+        burst(f.x,f.y,f.z+f.hs*.8,2,[0xffffd890,0xfffff0d0],1.1,.35,3);if(f.m)f.m.rotation.z=Math.sin(c.pianto*20)*.18;
+        if(c.pianto>.55)colpisci(f,s.colori)}
+      return fade===0&&!resta}},
+
   // the bulls, or the runaway trams, run off down the streets and take them one after the other, to the far end
   carica(s,L,meta){
     const quanti=Math.min(3,Math.ceil(L.length/4)),fianco=[...L].sort((a,b)=>scarto(a)-scarto(b)),testa=fin(P.a,meta);
@@ -243,7 +267,7 @@ function corsa(s,mie,meta){
     return false}}
 
 // the streets between two points, as cell centres; null when the far one cannot be reached on foot
-function strada(x0,y0,x1,y1){
+export function strada(x0,y0,x1,y1){
   const W=stato.MW,da=(y0|0)*W+(x0|0),a=(y1|0)*W+(x1|0),prima=new Int32Array(W*stato.MH).fill(-1),q=[da];prima[da]=da;
   for(let h=0;h<q.length&&prima[a]<0;h++){const c=q[h];for(const n of[c-1,c+1,c-W,c+W]){if(n<0||n>=prima.length||prima[n]>=0||stato.FT[n]===9||stato.FT[n]===4)continue;prima[n]=c;q.push(n)}}
   if(prima[a]<0)return null;

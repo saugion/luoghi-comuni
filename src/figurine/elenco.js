@@ -86,7 +86,12 @@ export const CITTA=[
     f('fuorisede','Il fuorisede col trolley','Parte venerdì. Torna martedì. L’affitto lo paga tutto.','uft'),
     f('pesarese','Il pesarese','Passava di lì per ricordare chi è il capoluogo.','ups'),
     f('critico','Il critico d’arte','Ti spiega un quadro. Sono passate tre ore.','ucr'),
-    f('pennello','Il pennello di Raffaello','Ne esistono sette. In città ne vendono settemila.'))];
+    f('pennello','Il pennello di Raffaello','Ne esistono sette. In città ne vendono settemila.')),
+  citta('tp','Tropea',
+    f('tedesco','Il tedesco ustionato','Calzini, sandali e il colore di un peperoncino.','tps'),
+    f('venditore','Il venditore di cipolle vere','Vengono da Tropea. Di passaggio.','tpv'),
+    f('bagnante','Il bagnante delle sei','L’asciugamano è lì da giugno.','tpb'),
+    f('treccia','La treccia di cipolle','Dolce, rossa e appesa ovunque.'))];
 
 export const FIGURE=CITTA.flatMap(c=>c.figure.map(x=>Object.assign(x,{citta:c.id,luogo:c.nome})));
 FIGURE.forEach((x,i)=>x.numero=i+1);

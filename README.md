@@ -30,6 +30,7 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Trieste | Chicchi di caffè | mule di Barcola con la ciabatta, veci del «No se pol», baristi pignoli, velisti e cocai, con la bora che ti porta via | cappelli volati | Castello di San Giusto |
 | Perugia | Baci di cioccolato | ternani in trasferta, jazzisti, turisti di Eurochocolate, droni lanciacioccolatini e la sassaiola dai palazzi, in salita | pacchi di sale | Porta Marzia e la Rocca Paolina |
 | Urbino | Casciotta | fuorisede col trolley, pesaresi che vogliono il capoluogo, critici d'arte logorroici, pagine di tesi volanti e i fili degli aquiloni, da saltare | pennelli di Raffaello | Palazzo Ducale |
+| Tropea | Cipolle rosse | tedeschi ustionati, venditori di cipolle «vere», bagnanti delle sei, emigrati col SUV, materassini volanti e gabbiani, col cammello di fuoco nei vicoli | trecce di cipolla | Santa Maria dell'Isola |
 
 ## Due modi di giocare
 
@@ -58,6 +59,7 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Trieste | Il tram di Opicina senza freni |
 | Perugia | Il Grifo e il Leone del Palazzo dei Priori |
 | Urbino | Il nasone del Duca |
+| Tropea | La treccia di Tropea |
 
 ## L'album di figurine
 
