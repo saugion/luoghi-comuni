@@ -55,14 +55,14 @@ const mtRoccia=(tone,extra)=>texOf(64,128,g=>{g.fillStyle=hex(tone,0);g.fillRect
   g.fillStyle='#4a361e88';for(let i=0;i<14;i++){g.beginPath();g.ellipse(rnd()*64,rnd()*128,1+rnd()*3.5,.8+rnd()*2,0,0,7);g.fill()}
   speck(g,0,0,64,128,1100,['#3a2a1a44','#fff2c033','#4a5a2a33']);if(extra)extra(g)});
 
-// the cathedral flank on the square: blind arches all along (0), its two portals (1) and the rose window (2)
+// the cathedral flank on the square, after its photos: the windows of the nave above a cornice, the blind arches
+// hanging on thin pilasters (0), and the two portals (1)
 const mtDuomo=k=>texOf(64,128,g=>{tufo(g,0,0,64,128,'#d9c295');
-  g.fillStyle='#efe2c0';for(const x of[0,32,64])g.fillRect(x-2,44,4,k===1?30:84);
-  g.strokeStyle='#efe2c0';g.lineWidth=3.5;for(const x of[8,24,40,56]){g.beginPath();g.arc(x,46,8,Math.PI,0);g.stroke()}
-  if(k===1){arcata(g,32,98,21,128,'#efe2c0');arcata(g,32,98,16,128,'#c8ae80');arcata(g,32,100,12,128,'#3a2414');g.fillStyle='#1c100a';g.fillRect(31,90,2,38)}
-  if(k===2){g.fillStyle='#efe2c0';g.beginPath();g.arc(32,76,19,0,7);g.fill();g.fillStyle='#2a3040';g.beginPath();g.arc(32,76,14,0,7);g.fill();g.strokeStyle='#efe2c0';g.lineWidth=2;
-    for(let i=0;i<8;i++){const a=i*Math.PI/8;g.beginPath();g.moveTo(32-Math.cos(a)*14,76-Math.sin(a)*14);g.lineTo(32+Math.cos(a)*14,76+Math.sin(a)*14);g.stroke()}g.beginPath();g.arc(32,76,5,0,7);g.stroke()}
-  g.fillStyle='#efe2c0';g.fillRect(0,0,64,5);g.fillRect(0,123,64,5)});
+  arcata(g,32,16,9,36,'#efe2c0');arcata(g,32,18,6,34,'#2a3a50');g.fillStyle='#efe2c0';g.fillRect(31.3,13,1.4,21);
+  g.fillRect(0,0,64,4);g.fillRect(0,42,64,5);g.fillRect(0,123,64,5);
+  g.strokeStyle='#efe2c0';g.lineWidth=2.6;for(const x of[8,24,40,56]){g.beginPath();g.arc(x,58,8,Math.PI,0);g.stroke();g.fillRect(x-9.5,57,3,4)}
+  for(const x of[0,64])g.fillRect(x-1.5,58,3,66);
+  if(k){arcata(g,32,88,19,128,'#efe2c0');arcata(g,32,88,15,128,'#c8ae80');arcata(g,32,91,11,128,'#3a2414');g.fillStyle='#1c100a';g.fillRect(31,82,2,46)}});
 
 // the Palazzo del Sedile: a great arch between niches with their statues
 const mtSedile=k=>texOf(64,128,g=>{tufo(g,0,0,64,128,'#e2cfa4');g.fillStyle='#f4ead0';for(const y of[0,44,62])g.fillRect(0,y,64,4);
@@ -76,10 +76,9 @@ const mtChiesa=k=>texOf(64,128,g=>{tufo(g,0,0,64,128,'#ddc596');g.fillStyle='#f2
   else{arcata(g,32,86,9,112,'#f2e6c8');g.fillStyle='#22303e';g.fillRect(27,86,10,22);arcata(g,32,30,8,48,'#8a744c')}});
 
 // the front of Santa Maria de Idris, cut out of the rock; the door is the way out
-const mtIdris=aperta=>mtRoccia('#b89a6c',g=>{g.fillStyle='#e4d4ac';g.beginPath();g.moveTo(6,128);g.lineTo(6,58);g.lineTo(32,38);g.lineTo(58,58);g.lineTo(58,128);g.fill();
+const mtIdris=aperta=>mtRoccia('#b89a6c',g=>{g.save();g.beginPath();g.moveTo(6,128);g.lineTo(6,58);g.lineTo(32,38);g.lineTo(58,58);g.lineTo(58,128);g.clip();tufo(g,6,38,52,90,'#e4d4ac');g.restore();
   arcata(g,32,88,17,128,'#f4ead0');arcata(g,32,88,13,128,aperta?'#ffc060':'#3a2410');
-  if(aperta){g.fillStyle='#fff0c0';g.fillRect(27,88,10,40);g.fillStyle='#3a2410';g.fillRect(19,88,5,40);g.fillRect(40,88,5,40)}else{g.fillStyle='#1a1008';for(let x=22;x<44;x+=5)g.fillRect(x,82,1,46);g.fillStyle='#c8a860';g.fillRect(35,108,3,3)}
-  g.fillStyle='#3a2a1a';g.fillRect(30.5,50,3,18);g.fillRect(25,55,14,3)});
+  if(aperta){g.fillStyle='#fff0c0';g.fillRect(27,88,10,40);g.fillStyle='#3a2410';g.fillRect(19,88,5,40);g.fillRect(40,88,5,40)}else{g.fillStyle='#1a1008';for(let x=22;x<44;x+=5)g.fillRect(x,82,1,46);g.fillStyle='#c8a860';g.fillRect(35,108,3,3)}});
 
 // the big pale slabs of the streets, and the darker paving of the squares
 const mtFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*26-13)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,700,['#0002','#fff3'])});
@@ -110,8 +109,8 @@ Object.assign(SP,{mts:mk('mts',2),mco:mk('mco',2),mag:mk('mag',2),map:mk('map',2
 Object.assign(BEH,{mts:'m',mco:'i',mag:'i',map:'i',mcl:'m',fgr:'c'});
 Object.assign(ST,{mts:{hp:3,sp:2.0,dmg:7,z:0,hs:1,ws:.68},mco:{hp:4,sp:1.5,dmg:7,z:0,hs:1.04,ws:.66},mag:{hp:3,sp:1.9,dmg:8,z:0,hs:1.04,ws:.66},map:{hp:3,sp:1.6,dmg:7,z:0,hs:1.04,ws:.66},mcl:{hp:5,sp:2.3,dmg:9,z:0,hs:.86,ws:.95},fgr:{hp:2,sp:2.3,dmg:6,z:1.3,hs:.55,ws:.65}});
 Object.assign(COLS,{mts:[0xff2a60e8,0xffc87a1a,0xfff4f8fa,0xff88a8e8],mco:[0xff78a0b8,0xff1a2a8a,0xff507890,0xffd8e0e8],mag:[0xff100c0c,0xfff4f8fa,0xff88a8e8,0xff302020],map:[0xff2020c8,0xff2a2a2a,0xff3ad2ff,0xfff4f8fa],
-  mcl:[0xff1410c0,0xfff0f4f4,0xff222222,0xffe8c89a],fgr:[0xff2a62b8,0xff9a8a7a,0xff30c0e8,0xff1a3a6a]});
-CITIES.mt={id:'mt',name:'Matera',ht:{w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},wh:{a:3,b:3,c:3,d:3,w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},full:'wCMNX',noShop:'wCMNX',colCol:0xdcc89a,day:true,fog:[240,230,208],fogD:38,sunA:2.1,
+  mcl:[0xff1410c0,0xfff0f4f4,0xff222222,0xffe8c89a],fgr:[0xff2a62b8,0xff9a8a7a,0xff30c0e8,0xff1a3a6a],pcr:[0xff1a20c8,0xff2040e8,0xff2a8a3a],oli:[0xff2a7a5a,0xff3a9a7a,0xffc8a878]});
+CITIES.mt={id:'mt',name:'Matera',ht:{w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},balconi:1,wh:{a:2,b:2,c:2,d:2,w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},full:'wCMNX',noShop:'wCMNX',colCol:0xdcc89a,day:true,fog:[240,230,208],fogD:38,sunA:2.1,
   fogC:0xe6dcc4,fogN:15,fogF:52,bgC:0x9cc4e6,sunI:2.45,sunE:.8,sunC:0xffe4b8,hemiI:1.45,expo:.88,wet:0,lay:'mt',det:mtDet,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'ciak',ammoN:25,drop:.45,w:60,h:44,tr:14,
   // the Civita and the cathedral stand high in the north; the Caveoso is down below. Only the street slopes
   rilievo:{verso:[0,-1],da:-30,a:-9,alto:3.4,case:{fianchi:{a:0xd9bd8a,b:0xe3cb9c,c:0xcdb080,d:0xe8d8b2,w:0xb89a6c},zoccolo:{muro:0xb4a078,filo:0x8a764e}}},
@@ -147,9 +146,9 @@ CITIES.mt={id:'mt',name:'Matera',ht:{w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},wh:{a:3,b:3,
     for(let y=0;y<stato.MH;y++){let ultimo=-1;for(let x=0;x<stato.MW;x++)if(m[y][x]!=='#'&&m[y][x]!=='w')ultimo=x;
       const da=y>=9&&y<=33?ultimo+1:y<9?58:47;BORDO[y]=da;for(let x=da;x<stato.MW;x++)if(m[y][x]==='#')m[y][x]='W'}
     return skin(m,1663,'a','b','c','d')},
-  // portals, rose window and main doorways sit in one place each, not wherever chance puts them
+  // portals and main doorways sit in one place each, not wherever chance puts them
   extraTex(ct){const metti=(x,y,t)=>ct.set(y*stato.MW+x,t),porta=mtDuomo(1),facciata=mtChiesa(1);
-    metti(42,6,porta);metti(46,6,porta);metti(44,6,mtDuomo(2));metti(32,16,mtSedile(1));
+    metti(42,6,porta);metti(46,6,porta);metti(32,16,mtSedile(1));
     for(const [x,y]of[[5,1],[23,26],[44,36]])metti(x,y,facciata)},
   signs:[[6,9,['PIAZZA','VITTORIO VENETO']],[16,19,['VIA DEL CORSO']],[32,13,['SEDILE']],[37,10,['CIVITA']],[43,10,['CATTEDRALE']],[18,10,['SASSO','BARISANO']],[32,28,['SASSO','CAVEOSO']],[38,34,['SANTA MARIA','DE IDRIS']],[23,23,['SAN FRANCESCO']]],
   graf:[[13,4,['CIAK!','SI GIRA']],[20,14,['BOND','GO HOME']],[27,36,['AFFITTASI','GROTTA VISTA','GROTTA']],[33,23,['QUI HANNO','GIRATO','TUTTO']],[44,27,['COMPARSE','CERCASI']],[12,17,['CRUSCHI','O NIENTE']],[31,32,['VIVA LA','BRUNA']],[20,7,['NON È','UN PRESEPE']]],
@@ -180,8 +179,8 @@ furnish(CITIES.mt,{seed:1663,props:{views:[[43.5,9.6,-1.5708]]},
   coll:[[5,3],[16,20],[30,15],[44,8],[53,17],[25,34],[41,36]],
   foes:[['mts',8],['mco',7],['mag',6],['map',6],['mcl',4],['fgr',7]],pick:[['h',5],['f',4],['s',3],['r',2],['a',22]],lamps:26,sgombro:(x,y)=>x>34&&x<46&&y>33,   // no lamps in front of the rock church
   obs(ob){
-    ob('mtfontana',5.5,2.45,.55,.9,1.3);
+    ob('mtfontana',5.5,2.45,.55,2.4,1.3);
     for(const [x,y]of[[9.6,3.2],[29.4,14.6],[39,7.6],[26.6,26.4]])ob('mtcuchi',x,y,.3,1.1,.8);
     for(const [x,y]of[[2.6,7.4],[10.4,7.4]])ob('mttavolo',x,y,.25,.7,.7);
-    ob('mtmacchina',47.3,9.4,.3,1.4,.8);ob('mtsedia',37.2,36.2,.22,.9,.6)}});
+    ob('mtmacchina',47.4,7.4,.3,1.4,.8);ob('mtsedia',37.2,36.2,.22,.9,.6)}});
 }

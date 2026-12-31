@@ -3,7 +3,7 @@ import {texOf, hex, speck, rnd} from '../../motore/01-opzioni.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 import {lanterna, coppi} from '../arredo.js';
 
-// Matera's street: low houses of tufa in the colours of the rock, outside stairs, little iron balconies, clay pots,
+// Matera's street: low houses of tufa in the colours of the rock, outside stairs, a few small iron balconies, clay pots,
 // and big pale slabs underfoot. Everything stays on the wall, because the street climbs.
 
 const TINTE=[[1.1,1.02,.86],[1.02,.94,.8],[1.18,1.1,.94],[.94,.88,.76],[1.12,1.06,.98],[1.06,.96,.78]];
@@ -26,9 +26,9 @@ function arreda(box,palo,f,insegna){const {cella,n,h,alto,portico}=f;
   // a little arched niche with its lamp
   if(h%9===4){box(.4,.6,1.02,1.2,0,.015,VETRO);box(.37,.63,1.2,1.25,0,.05,PIETRA)}
   if(cella===1&&n%3!==1){box(.49,.51,1.465,1.48,0,.45,FERRO);insegna(f,(h>>>5)%INSEGNE.length)}
-  if(!portico&&cella===1&&h%8===5){box(.12,.88,.94,1,0,.12,LEGNO)}}
+  if(!portico&&cella===1&&h%24===5){box(.12,.88,.94,1,0,.12,LEGNO)}}
 
 // run once, in the order listed in main.js
 export function avvia(){
-  installa('mt',{muri:'abcd',piani:[2,3,2,3,2,3],tinte:TINTE,pavimento:lastroni,insegne:INSEGNE,fondi:FONDI,targa:['#8a6a34','#f0e0b8','Georgia,serif'],quota:1.22,arreda});
+  installa('mt',{muri:'abcd',piani:[2,2,2,2,2,2],tinte:TINTE,pavimento:lastroni,insegne:INSEGNE,fondi:FONDI,targa:['#8a6a34','#f0e0b8','Georgia,serif'],quota:1.22,arreda});
 }

@@ -15,7 +15,7 @@ const pausa=()=>stato.sfida?3+Math.random()*2:16+Math.random()*9;
 
 function scritta(testo){
   if(!cartello){cartello=document.createElement('div');cartello.id='ciak';cartello.setAttribute('role','status');
-    cartello.style.cssText='position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;padding:8px 18px;border:3px solid #f4f0e8;border-radius:8px;background:#16161ae6;color:#f4f0e8;font:400 26px/1.2 Bungee,Impact,sans-serif;text-align:center;white-space:pre-line';
+    cartello.style.cssText='position:fixed;left:50%;top:43%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;padding:8px 18px;border:3px solid #f4f0e8;border-radius:8px;background:#16161ae6;color:#f4f0e8;font:400 26px/1.2 Bungee,Impact,sans-serif;text-align:center;white-space:pre-line';
     document.body.appendChild(cartello)}
   cartello.hidden=!testo;if(testo&&cartello.textContent!==testo)cartello.textContent=testo}
 

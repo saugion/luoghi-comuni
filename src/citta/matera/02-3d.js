@@ -72,7 +72,8 @@ export function buildMatera3d(){const list=[],put=m=>{m.updateMatrix();list.push
   {for(const [x,y,z,r,sx,sy,sz]of[[37.9,3.1,42,1.1,1.1,1.1,.8],[40.5,3.7,42.2,1.5,1.3,1.1,.9],[43,3,42,1.1,1,1.1,.8],[39.2,4.2,42.6,1,1,1.4,.8],[41.9,4.5,42.6,.9,1,1.5,.8],[36.9,1.2,42.4,1.2,1,1.4,1],[44,1.2,42.4,1.1,1,1.4,1]])put(masso(roccia,r,x,y,z,sx,sy,sz,x));
     for(let i=0;i<14;i++)put(masso(verde,.16+(i%3)*.05,37.4+i*.47,3.3+Math.sin(i*2.3)*.5+(i>4&&i<10?1.6:0),41.2+(i%2)*.4,1.2,.7,1,i));
     put(box(1.1,.8,.3,chiaro,40.5,3.6,40.2));put(box(.34,.42,.04,buio,40.5,3.6,40.04));put(sph(.11,ferro,40.5,3.58,40.02));put(tetto(chiaro,.34,.35,1.2,40.5,4,40.2).rotateY(Math.PI/2));
-    put(box(.07,1.3,.07,ferro,40.5,5,40.3));put(box(.6,.07,.07,ferro,40.5,5.3,40.3))}
+    // the tall iron cross of 1937 on top of the rock
+    put(box(.11,2.6,.11,ferro,40.5,6.1,42.2));put(box(1,.11,.11,ferro,40.5,6.8,42.2))}
   for(const m of mergeByMat(list))WORLD.add(m);
   gravina();
   // ---- the open door of the church: glow, arrow and sign
@@ -88,8 +89,15 @@ CGLB.mt=['trolley','comparsa','agente','assistente','calessino','grillaio','cucu
 const C=CITIES.mt;C.vl=GRIDA;C.mkShot=mkShot;C.mkBolt=mkBolt;
 // ---- props: the fountain of Piazza Vittorio Veneto, the stall of the cucù, café tables, the film camera and the director's chair
 Object.assign(PROPS,{
-  mtfontana(){const g=new THREE.Group(),st=std(0xd9c295,.85),sc=std(0xa89066,.95),w=std(0x4aa8d8,.15,.1,glow(0x0a4a70,.5));g.add(box(1.1,.3,.6,st,0,.15,.12),box(1,.02,.5,w,0,.31,.12),box(1.15,1.05,.16,st,0,.6,-.24),box(1.25,.1,.2,sc,0,1.15,-.24));
-    for(const x of[-.34,0,.34])g.add(sph(.07,sc,x,.62,-.15),cyl(.012,.012,.2,w,x,.52,-.08,6));g.add(sph(.11,st,0,1.3,-.24));return bake(g)},
+  // the Fontana Ferdinandea: a rusticated stone arch with its crest, the round basin and the bowl inside it
+  mtfontana(){const g=new THREE.Group(),st=std(0xe6dcc0,.85),sc=std(0xc4b490,.95),ferro=std(0x2a2824,.5,.7),w=std(0x4aa8d8,.15,.1,glow(0x0a4a70,.5));
+    for(const x of[-.46,.46]){for(let i=0;i<7;i++)g.add(box(i%2?.2:.24,.19,i%2?.18:.22,st,x,.095+i*.2,-.16));g.add(box(.3,.06,.28,sc,x,1.43,-.16))}
+    const arco=new THREE.Mesh(new THREE.TorusGeometry(.45,.1,4,20,Math.PI),st);arco.position.set(0,1.44,-.16);g.add(arco);
+    g.add(box(1.24,.14,.26,sc,0,2.06,-.16),box(.24,.2,.1,st,0,2.23,-.16));
+    const ruota=new THREE.Mesh(new THREE.TorusGeometry(.08,.022,6,14),sc);ruota.position.set(0,2.4,-.16);g.add(ruota);
+    g.add(cyl(.4,.38,.42,st,0,.21,.04,24),cyl(.43,.43,.05,sc,0,.43,.04,24),cyl(.36,.36,.02,w,0,.455,.04,24),cyl(.04,.07,.34,sc,0,.62,.04,10),cyl(.24,.08,.1,st,0,.82,.04,18),cyl(.2,.2,.015,w,0,.875,.04,18));
+    for(const a of[-.8,0,.8])g.add(sph(.05,sc,Math.sin(a)*.4,.24,.04+Math.cos(a)*.4));
+    for(let x=-.3;x<.31;x+=.1)g.add(box(.012,.62,.012,ferro,x,.72,-.32));return bake(g)},
   mtcuchi(){const g=new THREE.Group(),legno=std(0x7a5030,.85),terra=std(0xf4ead0,.6),col=[std(0xc81a20,.6),std(0x1a6ab8,.6),std(0xe8a818,.6),std(0x2a8a3a,.6)];
     g.add(box(.56,.04,.36,legno,0,.42,0),box(.56,.04,.2,legno,0,.62,-.09));for(const x of[-.26,.26])g.add(box(.04,.62,.04,legno,x,.31,-.15),box(.04,.42,.04,legno,x,.21,.15));
     for(let i=0;i<7;i++){const x=-.21+(i%4)*.14,y=i<4?.44:.64,z=i<4?.04:-.09;g.add(cyl(.028,.048,.09,terra,x,y+.045,z,10),sph(.034,col[i%4],x,y+.11,z),sph(.012,col[(i+1)%4],x,y+.15,z),box(.04,.014,.014,col[(i+2)%4],x+.03,y+.11,z))}return bake(g)},
@@ -100,7 +108,7 @@ Object.assign(PROPS,{
     g.add(box(.3,.025,.36,tela,0,.5,0),box(.025,.14,.38,tela,-.15,.82,0));for(const z of[-.18,.18])g.add(box(.025,.44,.025,legno,-.15,.71,z),box(.32,.025,.04,legno,0,.62,z));
     const s=tela_('REGISTA');s.position.set(-.168,.82,0);s.rotation.y=-Math.PI/2;g.add(s);return g}});
 const tela_=t=>tela(t,.34,.12,'#1a1a22','#f4ead0',17);
-Object.assign(WAKE,{mts:()=>{snd(520,.14,'triangle',.07,200);grido('mts')},mco:()=>{snd(300,.16,'square',.05,-60);grido('mco')},mag:()=>{snd(180,.2,'sawtooth',.05,40);grido('mag')},map:()=>{noise(.2,.14,2400,900);grido('map')},mcl:()=>{snd(440,.1,'square',.07);snd(440,.1,'square',.07,0,.16)}});
+Object.assign(WAKE,{mts:()=>{snd(520,.14,'triangle',.07,200);grido('mts')},mco:()=>{snd(300,.16,'square',.05,-60);grido('mco')},mag:()=>{snd(180,.2,'sawtooth',.05,40);grido('mag')},map:()=>{noise(.2,.14,2400,900);grido('map')},mcl:()=>{snd(440,.1,'square',.07);snd(440,.1,'square',.07,0,.16)},fgr:()=>snd(1500,.22,'sawtooth',.05,-500)});
 {const sy=stato.say;stato.say=function(t,d){sy(t,d);if(stato.C&&stato.C.id==='mt'){const q=C.col.lines.find(l=>t.includes('«'+l+'»'));if(q)talk(q)}}}
 {const mi=stato.mkItem3;stato.mkItem3=function(it){if(stato.C.id!=='mt'||it.k==='q')return mi(it);it.m=(CIBI[it.k]||pane)();it.m.traverse(o=>{if(o.isMesh)o.castShadow=false});const gs=glowS(it.k==='a'?0xffc060:0xff90a0,.6);gs.position.y=.15;it.m.add(gs);stato.ENTS.add(it.m)}}
 C.pickUp=function(it){if(it.k!=='r'||P.hp>=100)return false;P.hp=100;it.got=true;stato.say(C.txt.full,2);[660,880,1175].forEach((f,i)=>snd(f,.12,'triangle',.12,0,i*.07));updHud();return true};
