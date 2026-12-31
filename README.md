@@ -29,6 +29,7 @@ In ogni città devi recuperare 7 cose per aprire il monumento che fa da uscita.
 | Bolzano | Canederli | tirolesi che non sono italiani, signore in dirndl col mattarello, contadini che tirano mele, sciatori in discesa libera e ghiaccio, con la neve in salita | speck | Castel Roncolo |
 | Trieste | Chicchi di caffè | mule di Barcola con la ciabatta, veci del «No se pol», baristi pignoli, velisti e cocai, con la bora che ti porta via | cappelli volati | Castello di San Giusto |
 | Perugia | Baci di cioccolato | ternani in trasferta, jazzisti, turisti di Eurochocolate, droni lanciacioccolatini e la sassaiola dai palazzi, in salita | pacchi di sale | Porta Marzia e la Rocca Paolina |
+| Urbino | Casciotta | fuorisede col trolley, pesaresi che vogliono il capoluogo, critici d'arte logorroici, pagine di tesi volanti e i fili degli aquiloni, da saltare | pennelli di Raffaello | Palazzo Ducale |
 
 ## Due modi di giocare
 
@@ -56,6 +57,7 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 | Bolzano | La banda tirolese (ballano e si prendono a sberle) |
 | Trieste | Il tram di Opicina senza freni |
 | Perugia | Il Grifo e il Leone del Palazzo dei Priori |
+| Urbino | Il nasone del Duca |
 
 ## L'album di figurine
 

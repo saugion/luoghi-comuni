@@ -11,6 +11,8 @@ import {ABBIOCCO} from '../citta/bologna/sfida.js';
 import {eurochocolate, passoEuro, dopoEuro} from '../citta/perugia/sfida.js';
 import {strada, strettoia, tifoso, bucato, allagamento} from './arredi.js';
 import {velo} from './velo.js';
+import {quota} from '../motore/28-rilievo.js';
+import {CORI_UR} from '../citta/urbino/sfida.js';
 
 // ================= the challenges, one for each city: its own trouble, on top of the normal game =================
 // inizia(caso) dresses the city once it is built; caso() is the same for everybody on the same day.
@@ -138,6 +140,26 @@ function buttafuori(dt){
     n.scappa=false;
     if(mosso&&n.urtato<=0&&Math.hypot(n.x-P.x,n.y-P.y)<.55){n.urtato=3;multa(MULTA.urto,'Sorry! Scusi!')}}}
 
+// ---------- Urbino: Thursday night. The streets are full of students and you have had a few: the view sways and drifts,
+// more still going uphill ----------
+let serata;
+function giovedi(caso){
+  serata={t:0,coro:3};
+  let n=0;
+  for(const [x,y]of mescola(lontane(3).slice(),caso)){
+    if(n>=40)break;
+    const [dx,dy]=caso()<.5?[1,0]:[0,1];let k=0;while(k<3&&strada(x+dx*(k+1),y+dy*(k+1)))k++;
+    if(k<1)continue;
+    const x0=x+.5,y0=y+.5,x1=x0+dx*k,y1=y0+dy*k,u=caso();
+    stato.NPCS.push({x0,y0,x1,y1,u,dir:caso()<.5?1:-1,pause:0,x:x0+(x1-x0)*u,y:y0+(y1-y0)*u});n++}
+  SCN.fog.near=4;SCN.fog.far=24;velo('#0c0e3a',.52)}
+function brindisi(dt){
+  const s=serata,t=s.t+=dt;
+  P.a+=(Math.sin(t*1.6)*.3+Math.sin(t*.7)*.18)*dt;
+  const dx=Math.cos(P.a),dy=Math.sin(P.a),salita=quota(P.x+dx*.6,P.y+dy*.6)>quota(P.x,P.y)+.01?2:1,lato=Math.sin(t*1.1)*.45*salita*dt;
+  stato.tryMove(P,-dy*lato,dx*lato,.22,false);
+  if((s.coro-=dt)<=0){s.coro=7+Math.random()*6;if(stato.msgT<=0){const q=frase(CORI_UR);talk(q);stato.say('«'+q+'»',1.6)}}}
+
 // ---------- Torino: they stand there, all politeness, until you are close ----------
 function cortesi(){
   for(const f of foes){
@@ -176,7 +198,8 @@ export const REGOLE={
   bz:{nome:'La gelata',testo:'Tutta la città è una lastra di ghiaccio e gli sciatori arrivano a raffica.'},
   // the gusts are in citta/trieste/04-bora.js, which reads that a challenge is on
   tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'},
-  pg:{nome:'Eurochocolate',testo:'Stand e folla nelle vie, e cioccolato fuso per terra: saltalo o ti incolli.',inizia:caso=>eurochocolate(caso,mescola,lontane),passo:passoEuro,dopo:dopoEuro}};
+  pg:{nome:'Eurochocolate',testo:'Stand e folla nelle vie, e cioccolato fuso per terra: saltalo o ti incolli.',inizia:caso=>eurochocolate(caso,mescola,lontane),passo:passoEuro,dopo:dopoEuro},
+  ur:{nome:'Giovedì universitario',testo:'È sera, le vie sono piene di fuorisede e tu sei brillo: la mira ondeggia e in salita sbandi.',inizia:giovedi,passo:brindisi}};
 
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur'];

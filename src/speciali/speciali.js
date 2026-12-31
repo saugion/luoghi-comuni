@@ -27,7 +27,8 @@ export const SPECIALI={
   cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]},
   bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]},
   tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true},
-  pg:{nome:'Il Grifo e il Leone',tipo:'carica',cosa:'grifoleone',colori:[0xff52483a,0xff4a9ab0,0xffffffff]}};
+  pg:{nome:'Il Grifo e il Leone',tipo:'carica',cosa:'grifoleone',colori:[0xff52483a,0xff4a9ab0,0xffffffff]},
+  ur:{nome:'Il nasone del Duca',tipo:'starnuto',testa:'duca',cosa:'folata',colore:0xf4f0d8,colori:[0xffffffff,0xffd8f0f8,0xffa8e0c0],effetto:'vola'}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -151,6 +152,17 @@ const MODI={
         if(s.effetto==='vola'){f.z+=dt*4.5;const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1;f.x+=dx/d*dt*3;f.y+=dy/d*dt*3;if(f.m)f.m.rotation.z=a.t*14}
         if(a.t>(s.effetto==='vola'?.55:.3))colpisci(f,s.colori)}
       return fade===0&&!resta}},
+
+  // the Duke of Montefeltro, in profile as in his portrait: he draws breath, turns to the street and sneezes it away
+  starnuto(s,L,meta){
+    const x=P.x+Math.cos(P.a)*3,y=P.y+Math.sin(P.a)*3,m=nuovo(s.testa),profilo=-P.a+Math.PI/2,avanti=-P.a;
+    m.position.set(x,.75,y);let t=0,scoppio=null;snd(220,.8,'sine',.12,420);
+    return dt=>{t+=dt;
+      const fiato=Math.min(1,t/.8),gira=Math.max(0,Math.min(1,(t-.75)/.25)),via=Math.max(0,(t-1.5)/.4);
+      m.rotation.set(0,profilo+(avanti-profilo)*gira,t<.9?fiato*.28:-.3,'YXZ');
+      m.scale.setScalar(Math.max(.01,Math.min(1,t*5)*(1+.18*fiato-.3*gira)*(1-via)));m.position.y=.75+1.2*gira;
+      if(t>=1&&!scoppio){scoppio=MODI.onda(s,L,meta);noise(.5,.4,3200,300);addTrauma(.7)}
+      return scoppio?scoppio(dt)&&via>=1:false}},
 
   // three strokes of the great bells: the sound runs down the street, those it reaches reel, and down they go
   campane(s,L,meta){

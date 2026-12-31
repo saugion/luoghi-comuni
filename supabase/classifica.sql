@@ -11,7 +11,7 @@ create unique index giocatori_nickname on public.giocatori (lower(nickname));
 
 create table public.punteggi (
   giocatore uuid not null references public.giocatori(id) on delete cascade,
-  citta text not null check (citta in ('bo','na','mi','rm','pa','ve','ca','fi','to','ba','ge','cb','bz','tr','pg')),
+  citta text not null check (citta in ('bo','na','mi','rm','pa','ve','ca','fi','to','ba','ge','cb','bz','tr','pg','ur')),
   livello text not null check (livello in ('Facile','Medio','Difficile')),
   punti int not null,
   secondi int not null,
