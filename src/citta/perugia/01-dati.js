@@ -64,8 +64,10 @@ const ogiva=(g,x,apice,imposta,piede,l,c)=>{g.fillStyle=c;g.beginPath();g.moveTo
 const trifora=(g,x)=>{g.fillStyle=CHIARO;g.beginPath();g.moveTo(x-30,322);g.lineTo(x-30,270);g.lineTo(x,242);g.lineTo(x+30,270);g.lineTo(x+30,322);g.fill();
   for(const d of[-15,0,15])ogiva(g,x+d,274,283,318,11,VETRO);g.fillStyle=VETRO;g.beginPath();g.arc(x,264,7,0,7);g.fill()};
 const triforetta=(g,x)=>{g.fillStyle=CHIARO;g.fillRect(x-25,461,50,62);for(const d of[-15,0,15])ogiva(g,x+d,466,475,519,12,VETRO)};
-const fasce=(g,x0,w)=>{for(const y of[321,448]){g.fillStyle=CHIARO;g.fillRect(x0,y,w,5);g.fillStyle=SCURO;g.fillRect(x0,y+5,w,2)}
-  g.fillStyle=CHIARO;g.fillRect(x0,163,w,8);for(let x=x0+2;x<x0+w;x+=20){g.fillStyle=SCURO;g.beginPath();g.arc(x+8,184,8,Math.PI,0);g.fill();g.fillStyle=PIETRA;g.beginPath();g.arc(x+8,185,5.4,Math.PI,0);g.fill()}};
+// as in the photograph the stone is one pale colour: only the little arches and the teeth under the courses are pink
+const ROSA='#b0887a';
+const fasce=(g,x0,w)=>{for(const y of[321,448]){g.fillStyle=CHIARO;g.fillRect(x0,y,w,5);g.fillStyle=ROSA;for(let x=x0;x<x0+w;x+=8)g.fillRect(x,y+5,4,4)}
+  g.fillStyle=CHIARO;g.fillRect(x0,163,w,8);for(let x=x0+2;x<x0+w;x+=20){g.fillStyle=ROSA;g.beginPath();g.arc(x+8,184,8,Math.PI,0);g.fill();g.fillStyle=PIETRA;g.beginPath();g.arc(x+8,185,5.4,Math.PI,0);g.fill()}};
 const foto=(g,w,h,x0,largo)=>{concio(g,0,0,w,h,PIETRA,8,18);speck(g,0,0,w,h,w*h/44,['#0002','#fff2']);g.scale(w/largo,h/495);g.translate(-x0,-155)};
 export const pgFacciataPriori=()=>texOf(512,Math.round(64*PRIORI_ALTO),(g,w,h)=>{foto(g,w,h,230,600);fasce(g,230,600);
   for(const x of[585,770]){ogiva(g,x,206,222,252,32,CHIARO);ogiva(g,x,211,224,249,23,VETRO)}
@@ -78,7 +80,7 @@ export const pgFacciataPriori=()=>texOf(512,Math.round(64*PRIORI_ALTO),(g,w,h)=>
   ogiva(g,401,457,494,581,67,LEGNO);g.fillStyle='#160c06';g.fillRect(400,460,2,66);g.fillRect(389,526,25,55)});
 // the sides, a cell at a time: the same floors, and here and there a door of the same measures as a man's
 const pgPriori=porta=>texOf(64,Math.round(64*PRIORI_ALTO),(g,w,h)=>{foto(g,w,h,0,75);fasce(g,0,80);trifora(g,37.5);triforetta(g,37.5);
-  if(porta){ogiva(g,37.5,509,552,650,66,CHIARO);ogiva(g,37.5,520,556,650,52,LEGNO);g.fillStyle='#160c06';g.fillRect(36.5,524,2,126)}});
+  if(porta){ogiva(g,37.5,532,568,650,62,CHIARO);ogiva(g,37.5,541,572,650,50,LEGNO);g.fillStyle='#160c06';g.fillRect(36.5,546,2,104)}});
 
 // the unfinished side of the cathedral: pink and white marble lozenges below, bare stone above, tall pointed windows
 // and round ones by turns
@@ -94,7 +96,8 @@ const pgGallenga=porta=>texOf(64,256,g=>{concio(g,0,0,64,256,'#b8684a',4,10);g.f
 const pgPalazzo=k=>texOf(64,230,g=>{g.fillStyle='#e0d0b4';g.fillRect(0,0,64,230);speck(g,0,0,64,230,1300,['#0001','#fff3']);g.fillStyle='#f4ecdc';for(const y of[0,66,136])g.fillRect(0,y,64,5);
   for(const y of[18,86]){g.fillStyle='#f4ecdc';g.fillRect(17,y,30,40);g.fillStyle='#2a3038';g.fillRect(21,y+4,22,36);g.fillStyle='#f4ecdc';g.fillRect(31,y+4,2,36)}
   concio(g,0,141,64,89,'#c4b498',11,22);const r=k?23:17;g.fillStyle='#2a2420';g.beginPath();g.arc(32,172,r,Math.PI,0);g.fill();g.fillRect(32-r,172,r*2,58)});
-// the brick bastions of the Rocca
+// the brick bastions of the Rocca, and the same bricks for their foot where the street falls away below them
+export const pgPiedeRocca=()=>pgStone('#9e745c',null,5,12,32);
 const pgRocca=()=>pgStone('#9e745c',g=>{g.fillStyle=TRAVERTINO;g.fillRect(0,156,64,5)},5,12,166);
 // The little door in the bastion under Porta Marzia, closed, or open on the light inside the Rocca; the Etruscan
 // gate itself is built above it
@@ -138,7 +141,7 @@ Object.assign(COLS,{ptr:[0xff1818b0,0xff307a1a,0xff88a8e8,0xff3c3026],pjz:[0xff5
 CITIES.pg={id:'pg',name:'Perugia',ht:{w:3.2,C:4.2,P:PRIORI_ALTO,H:4,V:3.6,R:2.6,X:2.6},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:3.2,C:4.2,P:PRIORI_ALTO,H:4,V:3.6,R:2.6,X:2.6},full:'wCPHVRX',noShop:'wCPHVRX',colCol:0xd8ccb0,day:true,fog:[222,224,230],fogD:34,sunA:.9,
   fogC:0xdcdee4,fogN:14,fogF:50,bgC:0x9ac0e0,sunI:2.5,sunE:.72,hemiI:1.45,expo:.9,wet:0,lay:'pg',det:pgDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'sassi',ammoN:25,drop:.45,w:44,h:78,tr:14,
   // the old town sits on its ridge: the ground climbs from the Arco Etrusco to the square, and drops again to Via Marzia
-  rilievo:{verso:[0,1],da:13,a:34,alto:2.4,riva:{verso:[0,-1],da:-77,a:-56},case:{piani:[[17,28,27,34],[12,42,20,54],[16,65,30,69],[34,70,36,73]],fianchi:{a:0xb4a284,b:0xc09a74,c:0xb0704c,d:0xa89c88,w:0x948468,R:0xa86a48,volta:0x7a4026}}},
+  rilievo:{verso:[0,1],da:13,a:34,alto:2.4,riva:{verso:[0,-1],da:-77,a:-56},case:{zoccolo:{muro:0xa08a70,filo:0x7a6450},piani:[[17,28,27,34],[12,42,20,54],[16,65,30,69],[34,70,36,73]],fianchi:{a:0xb4a284,b:0xc09a74,c:0xb0704c,d:0xa89c88,w:0x948468,R:0xa86a48,volta:0x7a4026}}},
   build(){const {m,set,rect}=pen();
     // ---- Piazza Fortebraccio, with Palazzo Gallenga behind it
     rect(16,4,33,10,'q');rect(17,1,32,3,'H');
