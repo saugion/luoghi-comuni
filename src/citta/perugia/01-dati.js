@@ -80,7 +80,7 @@ export const pgFacciataPriori=()=>texOf(512,Math.round(64*PRIORI_ALTO),(g,w,h)=>
   ogiva(g,401,418,490,581,122,SCURO);[[114,CHIARO],[100,'#a89880'],[90,CHIARO],[78,SCURO]].forEach(([l,c],i)=>ogiva(g,401,426+i*7,494,581,l,c));
   ogiva(g,401,457,494,581,67,LEGNO);g.fillStyle='#160c06';g.fillRect(400,460,2,66);g.fillRect(389,526,25,55)});
 // the sides, a cell at a time: the same floors, and here and there a door of the same measures as a man's
-const pgPriori=porta=>texOf(64,Math.round(64*PRIORI_ALTO),(g,w,h)=>{foto(g,w,h,0,75);fasce(g,0,80);trifora(g,37.5);triforetta(g,37.5);
+export const pgPriori=porta=>texOf(64,Math.round(64*PRIORI_ALTO),(g,w,h)=>{foto(g,w,h,0,75);fasce(g,0,80);trifora(g,37.5);triforetta(g,37.5);
   if(porta){ogiva(g,37.5,532,568,650,62,CHIARO);ogiva(g,37.5,541,572,650,50,LEGNO);g.fillStyle='#160c06';g.fillRect(36.5,546,2,104)}});
 
 // the unfinished side of the cathedral: pink and white marble lozenges below, bare stone above, tall pointed windows

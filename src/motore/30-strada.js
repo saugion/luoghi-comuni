@@ -94,7 +94,9 @@ function vesti(stile){
       s0=px/256,s1=(px+w)/256,t0=1-(py+h)/320,t1=1-py/320,l=warm(lmAt(cx+dx*.3,cz+dy*.3)),c=colore.map((q,i)=>q*l[i]),
       Q=(s,h)=>traverso?P(p,h,s):P(s,h,p);
     bucato.quad(Q(a,v0),Q(b,v0),Q(b,v1),Q(a,v1),[[s0,t0],[s1,t0],[s1,t1],[s0,t1]],[c,c,c,c])};
-  for(const f of fronti(stile.muri)){const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());
+  for(const f of fronti(stile.muri)){
+    // nothing hangs on the front of a tall portico: signs and string courses would cross its openings in mid air
+    if(f.portico&&stato.C.portici)continue;const k=(f.y/LATO|0)*16+(f.x/LATO|0);let b=quadrati.get(k);if(!b)quadrati.set(k,b=new GB());
     const su=g=>{const box=(...a)=>fBox(g,f.x,f.y,f.dx,f.dy,...a);box.cuneo=(...a)=>fCuneo(g,f.x,f.y,f.dx,f.dy,...a);box.retro=(...a)=>fRetro(g,f.x,f.y,f.dx,f.dy,...a);return box};stile.arreda(su(b),su(pali),f,insegna,pittura,capo);
     if(stato.C.rilievo)appendi([b,pali,segni,fiori,bucato],f)}
   const tinta=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});

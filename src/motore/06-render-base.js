@@ -168,7 +168,7 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
     for(let j=0;j<S;j++)for(let i=0;i<S;i++){const x0=x+i/S,x1=x+(i+1)/S,z0=y+j/S,z1=y+(j+1)/S,cl=(a,b)=>{const k=floorAO(a,b);return warm(lmAt(a,b)*(ch==='p'?1.25:1)).map(c=>c*k)};ft.quad([x0,0,z1],[x1,0,z1],[x1,0,z0],[x0,0,z0],[[x0,-z1],[x1,-z1],[x1,-z0],[x0,-z0]],[cl(x0,z1),cl(x1,z1),cl(x1,z0),cl(x0,z0)])}
     if(ch==='p'){const vh=vH(x,y),gl=!!stato.C.vaultH&&vh>1,vb=grp(gl?'glass':stato.C.vault,gl?{glass:1}:{}),vc=gl?[1,1,1]:stato.DAY?[.9,.88,.85]:[1.25,1.05,.85];vb.quad([x,vh,y],[x+1,vh,y],[x+1,vh,y+1],[x,vh,y+1],[[0,0],[1,0],[1,1],[0,1]],[vc,vc,vc,vc]);
       for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(n==='p'||!open(n))continue;const raw=stato.C.arch(x,y),nt=raw.noTall,at=nt?raw:tall(raw),ab=grp(at,{arch:true}),l=lmAt(x+.5,y+.5),cA=warm(l*.8+.15),cB=warm(.1);
-        if(nt)face(ab,x,y,dx,dy,0,2,2,cA,cA,0);else{face(ab,x,y,dx,dy,0,3,3,cA,cB,0);if(raw.lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,3,raw.lay,l,true);face(ab,x,y,dx,dy,0,stato.C.portici?stato.C.portici+.12:1.62,3,cA,cA,-.18)}
+        if(nt)face(ab,x,y,dx,dy,0,2,2,cA,cA,0);else{face(ab,x,y,dx,dy,0,3,3,cA,cB,0);if(raw.lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,3,raw.lay,l,true);if(!stato.C.portici)face(ab,x,y,dx,dy,0,1.62,3,cA,cA,-.18)}
         const rx=dy*.5,rz=-dx*.5,cx=x+.5+dx*.41,cz=y+.5+dy*.41;cols.push([cx-rx,cz-rz],[cx+rx,cz+rz])}}}
   CK=-1;contorno(WORLD,t=>grp(stato.C.floors[t]||stato.C.floors[0]));   // the ground beyond the map
   for(const [k,by]of groups)for(const e of by.values()){let m;

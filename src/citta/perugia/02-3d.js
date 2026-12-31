@@ -8,7 +8,7 @@ import {WORLD, LBL, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../
 import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
-import {pgFacciataPriori, pgPiedeRocca, PRIORI_ALTO} from './01-dati.js';
+import {pgFacciataPriori, pgPriori, pgPiedeRocca, PRIORI_ALTO} from './01-dati.js';
 import {piede} from '../../motore/29-case.js';
 import {avviaSassi, muoviSassi, disegnaSassi} from './04-sassaiola.js';
 
@@ -101,6 +101,11 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(cyl(.09,.14,.3,bianco,x,1.45,z,10));put(cyl(.34,.14,.16,bronzo,x,1.66,z,20));
     for(let i=0;i<3;i++){const a=i*2.094,px=x+Math.cos(a)*.1,pz=z+Math.sin(a)*.1;put(cyl(.035,.07,.34,bronzo,px,1.9,pz,8));put(sph(.047,bronzo,px,2.11,pz))}put(cyl(.06,.04,.09,bronzo,x,2.2,z,10))}
   // ---- Palazzo dei Priori: merlons, the tower, and over the portal the griffin and the lion with their chains
+  // the palace stands above the houses round it and goes on over Via dei Priori: the plan only draws walls along
+  // streets, so without these the merlons hang on nothing
+  {const alto=PRIORI_ALTO-3,m=largo=>{const t=new THREE.CanvasTexture(pgPriori(false).c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.repeat.set(largo,alto/PRIORI_ALTO);t.offset.y=3/PRIORI_ALTO;
+      return new THREE.MeshStandardMaterial({map:t,roughness:.92,side:THREE.DoubleSide,emissive:0x1c1a16})};
+    for(const [x,z,largo,giro]of[[12.01,48,12,Math.PI/2],[19.99,48,12,Math.PI/2],[16,53.99,8,0]]){const o=new THREE.Mesh(new THREE.PlaneGeometry(largo,alto),m(largo));o.position.set(x,3+alto/2,z);o.rotation.y=giro;WORLD.add(o)}}
   {for(let x=12.2;x<20;x+=.57)for(const z of[42.12,53.88])put(box(.32,.4,.22,travertino,x,PRIORI_ALTO+.2,z));
     for(let z=42.6;z<54;z+=.57)for(const x of[12.12,19.88])put(box(.22,.4,.32,travertino,x,PRIORI_ALTO+.2,z));
     put(box(2,2.4,2,std(0xcabca4,.95),14,PRIORI_ALTO+1.2,44));put(box(2.2,.16,2.2,travertino,14,PRIORI_ALTO+2.46,44));for(const a of[-.8,0,.8])for(const s of[-1,1]){put(box(.3,.34,.2,travertino,14+a,PRIORI_ALTO+2.7,44+s));put(box(.2,.34,.3,travertino,14+s,PRIORI_ALTO+2.7,44+a))}
