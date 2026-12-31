@@ -11,12 +11,15 @@ const crea=(tag,testo,classe)=>{const e=document.createElement(tag);if(testo)e.t
 
 function fonte([nome,url]){const a=crea('a',nome);a.href=url;a.target='_blank';a.rel='noopener';return a}
 
+function voce(v){
+  const s=crea('section'),p=crea('p',null,'fonti');
+  p.append('Fonti: ',...v.fonti.flatMap((f,i)=>i?[' · ',fonte(f)]:[fonte(f)]));
+  s.append(crea('h3',v.titolo),crea('p',v.testo),p);return s}
+
 function apri(id){
-  const testo=dlg.querySelector('.testo');
-  testo.replaceChildren(crea('h2',nomeCitta(id)),...CULTURA[id].voci.map(v=>{
-    const s=crea('section'),p=crea('p',null,'fonti');
-    p.append('Fonti: ',...v.fonti.flatMap((f,i)=>i?[' · ',fonte(f)]:[fonte(f)]));
-    s.append(crea('h3',v.titolo),crea('p',v.testo),p);return s}));
+  const testo=dlg.querySelector('.testo'),{voci,regione}=CULTURA[id];
+  testo.replaceChildren(crea('h2',nomeCitta(id)),...voci.map(voce),
+    ...(regione?[crea('h2',regione.nome,'regione'),...regione.voci.map(voce)]:[]));
   dlg.showModal();testo.scrollTop=0}
 
 function bottone(testo,quando){const b=crea('button',testo,'conosci');b.type='button';b.addEventListener('click',quando);return b}
@@ -32,6 +35,7 @@ const css=document.createElement('style');css.textContent=`button.conosci{font:8
 #conosci::backdrop{background:#170c12ee}
 #conosci .testo{flex:1;min-height:0;overflow:auto;padding:16px 0;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 #conosci h2{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:30px;line-height:1.1;margin:0 0 4px;color:#8a2a16;text-align:center}
+#conosci h2.regione{font-size:22px;margin:28px 0 0}
 #conosci section{border-top:2px solid #e3a43c88;margin-top:14px;padding-top:10px}
 #conosci h3{font-size:17px;margin:0 0 4px;color:#8a2a16}
 #conosci p{margin:0;font-size:16px;line-height:1.5}
