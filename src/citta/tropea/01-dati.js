@@ -58,11 +58,13 @@ const rupe=(tone,verde)=>texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128
 // Santa Maria dell'Isola: walls striped in cream and tan (its front is drawn whole in 02-3d.js)
 const santuario=()=>texOf(64,128,g=>{g.fillStyle='#efe2c4';g.fillRect(0,0,64,128);g.fillStyle='#d2b484';for(let y=6;y<128;y+=12)g.fillRect(0,y,64,5);speck(g,0,0,64,128,700,['#0001','#fff4'])});
 
-// the cathedral: blocks of yellow tufa banded with dark lava stone, and the rose window
-const duomo=rosone=>texOf(64,128,g=>{g.fillStyle='#8a6a40';g.fillRect(0,0,64,128);for(let y=0;y<128;y+=8)for(let x=((y/8)%2)*-8;x<64;x+=16){g.fillStyle=hex(y%32===24?'#5a504a':'#d0a860',(rnd()*26-13)|0);g.fillRect(x+.5,y+.5,15,7)}speck(g,0,0,64,128,900,['#0002','#fff2']);
-  if(rosone){g.fillStyle='#e8d8b0';g.beginPath();g.arc(32,52,21,0,7);g.fill();g.fillStyle='#2a3448';g.beginPath();g.arc(32,52,17,0,7);g.fill();g.strokeStyle='#e8d8b0';g.lineWidth=2;for(let i=0;i<10;i++){const a=i*Math.PI/5;g.beginPath();g.moveTo(32,52);g.lineTo(32+Math.cos(a)*17,52+Math.sin(a)*17);g.stroke()}
-    g.fillStyle='#e8d8b0';g.fillRect(16,92,32,36);g.beginPath();g.arc(32,94,16,Math.PI,0);g.fill();g.fillStyle='#3a2414';g.fillRect(21,98,22,30);g.beginPath();g.arc(32,98,11,Math.PI,0);g.fill()}
-  else{g.fillStyle='#2a2420';g.fillRect(27,42,10,28);g.beginPath();g.arc(32,42,5,Math.PI,0);g.fill()}});
+// the cathedral: blocks of yellow tufa banded with dark lava stone, and the rose window.
+// Its wall shows one picture from the ground to the roof (3.8 high): 64 pixels to the unit both ways.
+const duomo=rosone=>texOf(64,243,g=>{g.fillStyle='#8a6a40';g.fillRect(0,0,64,243);for(let y=0;y<243;y+=8)for(let x=((y/8)%2)*-8;x<64;x+=16){g.fillStyle=hex(y%40===24?'#5a504a':'#d0a860',(rnd()*26-13)|0);g.fillRect(x+.5,y+.5,15,7)}speck(g,0,0,64,243,1700,['#0002','#fff2']);
+  const arco=(x,y,r,colore)=>{g.fillStyle=colore;g.fillRect(x-r,y,r*2,243-y);g.beginPath();g.arc(x,y,r,Math.PI,0);g.fill()};
+  if(rosone){g.fillStyle='#e8d8b0';g.beginPath();g.arc(32,78,22,0,7);g.fill();g.fillStyle='#2a3448';g.beginPath();g.arc(32,78,18,0,7);g.fill();g.strokeStyle='#e8d8b0';g.lineWidth=2;for(let i=0;i<10;i++){const a=i*Math.PI/5;g.beginPath();g.moveTo(32,78);g.lineTo(32+Math.cos(a)*18,78+Math.sin(a)*18);g.stroke()}
+    arco(32,172,25,'#e8d8b0');arco(32,174,19,'#3a2414')}
+  else{g.fillStyle='#2a2420';g.fillRect(25,104,14,46);g.beginPath();g.arc(32,104,7,Math.PI,0);g.fill()}});
 
 const basso=()=>texOf(64,64,g=>{g.fillStyle='#d8c498';g.fillRect(0,0,64,64);speck(g,0,0,64,64,500,['#0002','#fff3']);g.fillStyle='#ecdcb4';g.fillRect(0,0,64,10);g.fillStyle='#8a704844';g.fillRect(0,10,64,3);g.fillRect(0,34,64,1.5);for(const [x,y]of[[20,13],[52,13],[4,35],[36,35]])g.fillRect(x,y,1.5,21);g.fillStyle='#b8945c';g.fillRect(0,56,64,8)});
 
