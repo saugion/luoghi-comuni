@@ -103,3 +103,12 @@ export function recinto(put,ferro,angoli,passo=.75){const chiuso=angoli[0].join(
   if(!chiuso)palo(put,ferro,angoli[0]);
   for(let i=1;i<angoli.length;i++){const [ax,az]=angoli[i-1],[bx,bz]=angoli[i],n=Math.ceil(Math.hypot(bx-ax,bz-az)/passo);
     for(let j=1,da=angoli[i-1];j<=n;j++){const a=[ax+(bx-ax)*j/n,az+(bz-az)*j/n];maglia(put,ferro,da,a);palo(put,ferro,a);da=a}}}
+
+// The arch of a taller portico (a city with `portici`, the height of its ceiling): three floors in one picture, the
+// opening up to just under the ceiling so that people walk in with their heads clear. su(g) paints the windows of the
+// upper floor (64 x 64), muro(g,y,h) the wall below them; `ghiera` and `fascia` are the stone round the arch and above it
+export function arcoPortico(portici,su,muro,ghiera,fascia){return texOf(64,192,g=>{su(g);muro(g,64,128);
+  const imposta=(3-portici+.5)*64,freccia=28,arco=(rx,ry)=>{g.beginPath();g.ellipse(32,imposta,rx,ry,0,Math.PI,0);g.lineTo(32+rx,192);g.lineTo(32-rx,192);g.fill()};
+  g.fillStyle=fascia;g.fillRect(0,imposta-freccia-12,64,4);g.fillStyle=ghiera;g.beginPath();g.ellipse(32,imposta,29,freccia+5,0,Math.PI,0);g.fill();
+  g.fillRect(3,imposta,4,192-imposta);g.fillRect(57,imposta,4,192-imposta);
+  g.globalCompositeOperation='destination-out';arco(25,freccia);g.globalCompositeOperation='source-over'})}

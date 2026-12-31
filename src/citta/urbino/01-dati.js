@@ -4,10 +4,12 @@ import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
 import {COLS} from '../../motore/05-logica.js';
+import {arcoPortico} from '../arredo.js';
 import {pen, skin, furnish} from '../piante/01-comune.js';
 import {fBox, mulC, warm} from '../../motore/06-render-base.js';
 
 let URSKY;
+const PORTICI=1.5;   // the ceiling of the loggia, in cells
 // ================= Urbino: textures, sprites and the city =================
 // Plan after the street map (ArcGIS World_Street_Map), simplified, north up. Borgo Mercatale in the south-west under
 // the two little towers of the Palazzo Ducale; Via Mazzini climbs to Piazza della Repubblica; from there Via Raffaello
@@ -39,8 +41,8 @@ function urFacade(base,lower){const t=texOf(64,128,g=>{urUpper(g,base);
   else{g.fillStyle='#e0d6c0';g.fillRect(16,86,32,42);g.beginPath();g.arc(32,90,16,Math.PI,0);g.fill();g.fillStyle='#4a2c1a';g.fillRect(20,90,24,38);g.beginPath();g.arc(32,90,12,Math.PI,0);g.fill();g.fillStyle='#1c100a';g.fillRect(31,80,2,48);g.fillStyle='#c89830';g.fillRect(27,108,2,4);g.fillRect(35,108,2,4)}
   g.fillStyle='#9a8474';g.fillRect(0,123,64,5)});t.lay='ur';return t}
 
-function urArch(base){const t=texOf(64,128,g=>{urUpper(g,base);g.clearRect(0,64,64,64);mattoni(g,0,64,64,64,base);g.fillStyle='#d8ccb4';g.fillRect(0,64,64,3);
-  g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(32,92,25,18,0,Math.PI,0);g.lineTo(57,128);g.lineTo(7,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='ur';return t}
+// the loggia: brick round a high opening
+const urArch=base=>arcoPortico(PORTICI,g=>urUpper(g,base),(g,y,h)=>mattoni(g,0,y,64,h,base),'#d8ccb4','#d8ccb4');
 
 // Walls of palace, cathedral and bastions are one picture over their whole height, so the picture is as tall as the
 // wall (64 pixels a cell): drawn any shorter, doors and windows come out stretched
@@ -92,7 +94,7 @@ Object.assign(ST,{uft:{hp:3,sp:2.2,dmg:8,z:0,hs:1.04,ws:.66},ups:{hp:4,sp:1.5,dm
 Object.assign(COLS,{uft:[0xff1a34c8,0xff8a4a2a,0xff7a8016,0xff88a8e8],ups:[0xff141ac8,0xffdce4e8,0xff3a3438,0xff7898d8],ucr:[0xff20a8c8,0xff3c3434,0xff1a1a7a,0xff88a8e8],utz:[0xffeef8fb,0xffffffff,0xff776666],
   cas:[0xff68c4e8,0xffa8e8f8,0xff2a7ab0],par:[0xffffffff,0xff1a1a7a,0xffcccccc]});
 CITIES.ur={id:'ur',name:'Urbino',ht:{a:2.6,b:2.6,c:2.6,d:2.6,w:2.4,M:4.4,N:4,X:4.4},wh:{a:2.6,b:2.6,c:2.6,d:2.6,w:1.2,M:4.4,N:4,X:4.4,Z:1},full:'wMNX',noShop:'wMNX',colCol:0xd8b098,day:true,fog:[232,224,214],fogD:36,sunA:.8,
-  fogC:0xdfd8d4,fogN:14,fogF:52,bgC:0x9ec6ec,sunI:2.4,sunE:.6,sunC:0xffe4bc,hemiI:1.45,expo:.9,wet:0,lay:'ur',det:urDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'aquiloni',ammoN:25,drop:.45,w:50,h:62,tr:14,
+  fogC:0xdfd8d4,fogN:14,fogF:52,bgC:0x9ec6ec,sunI:2.4,sunE:.6,sunC:0xffe4bc,hemiI:1.45,expo:.9,wet:0,lay:'ur',portici:PORTICI,det:urDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'aquiloni',ammoN:25,drop:.45,w:50,h:62,tr:14,
   // Borgo Mercatale is the low corner; the street climbs north-west to Piazzale Roma and south-east to the cathedral
   rilievo:{verso:[-.6,-.8],da:-48,a:-10,alto:2.6,fianco:{verso:[.6,.8],da:40,a:58},riva:{verso:[.8,-.6],da:-18,a:-6},
     // the cathedral and Porta Valbona are each one level piece, like the palace

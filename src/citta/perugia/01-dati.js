@@ -4,10 +4,12 @@ import {SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
 import {COLS} from '../../motore/05-logica.js';
+import {arcoPortico} from '../arredo.js';
 import {pen, skin, furnish} from '../piante/01-comune.js';
 import {fBox, mulC, warm} from '../../motore/06-render-base.js';
 
 let PGSKY;
+const PORTICI=1.5;   // the ceiling of the covered ways, in cells
 // ================= Perugia: textures, sprites and the city =================
 // Plan after the street map and the aerial view (ArcGIS World_Street_Map and World_Imagery,
 // 12.383-12.395 E, 43.1045-43.1165 N), simplified, north up. Piazza Fortebraccio with the Arco Etrusco and
@@ -45,9 +47,8 @@ function pgFacade(base,lower,mattoni){const t=texOf(64,128,g=>{pgUpper(g,base,ma
   else{g.fillStyle=TRAVERTINO;g.beginPath();g.moveTo(14,128);g.lineTo(14,92);g.quadraticCurveTo(20,74,32,70);g.quadraticCurveTo(44,74,50,92);g.lineTo(50,128);g.fill();g.fillStyle='#34261c';g.beginPath();g.moveTo(19,128);g.lineTo(19,93);g.quadraticCurveTo(24,80,32,77);g.quadraticCurveTo(40,80,45,93);g.lineTo(45,128);g.fill();g.fillStyle='#140c08';g.fillRect(31,82,2,46);g.fillStyle='#d8a830';g.fillRect(27,108,2,4);g.fillRect(35,108,2,4)}
   g.fillStyle='#6a6258';g.fillRect(0,123,64,5)});t.lay='pg';return t}
 
-function pgArch(base,mattoni){const t=texOf(64,128,g=>{pgUpper(g,base,mattoni);g.clearRect(0,64,64,64);concio(g,0,64,64,64,'#a8987c',8,15);g.fillStyle=TRAVERTINO;g.fillRect(0,64,64,3);
-  g.fillStyle='#8a4a30';g.beginPath();g.ellipse(32,92,28,23,0,Math.PI,0);g.fill();g.fillRect(4,92,3,36);g.fillRect(57,92,3,36);
-  g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(32,92,25,20,0,Math.PI,0);g.lineTo(57,128);g.lineTo(7,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='pg';return t}
+// the arches of the covered ways: brick round a high opening
+const pgArch=(base,mattoni)=>arcoPortico(PORTICI,g=>pgUpper(g,base,mattoni),(g,y,h)=>{concio(g,0,y,64,h,base,mattoni?4:8,mattoni?10:14);concio(g,0,96,64,96,'#a8987c',8,15)},'#8a4a30',TRAVERTINO);
 
 // a wall drawn from the ground to its top has 64 units a metre of the map both ways, so that doors and round windows
 // keep their shape however tall it is
@@ -139,7 +140,7 @@ BEH.pdc='i';
 Object.assign(COLS,{ptr:[0xff1818b0,0xff307a1a,0xff88a8e8,0xff3c3026],pjz:[0xff5a1a3a,0xff40c0f0,0xff181414,0xff3a5a8a],ptu:[0xff10c0e8,0xfff4f8fa,0xff0c2a5a,0xff88a8e8],pdc:[0xff0c2a5a,0xff60c8f0,0xffd8d0c8,0xff404040],
   bac:[0xffd8ccc8,0xff9a3a1a,0xffffffff],cio:[0xff08224a,0xff1a4a8a,0xff60c8f0],not:[0xff9a2a6a,0xffff80c0,0xffffffff]});
 CITIES.pg={id:'pg',name:'Perugia',ht:{w:3.2,C:4.2,P:PRIORI_ALTO,H:4,V:3.6,R:2.6,X:2.6},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:3.2,C:4.2,P:PRIORI_ALTO,H:4,V:3.6,R:2.6,X:2.6},full:'wCPHVRX',noShop:'wCPHVRX',colCol:0xd8ccb0,day:true,fog:[222,224,230],fogD:34,sunA:.9,
-  fogC:0xdcdee4,fogN:14,fogF:50,bgC:0x9ac0e0,sunI:2.5,sunE:.72,hemiI:1.45,expo:.9,wet:0,lay:'pg',det:pgDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'sassi',ammoN:25,drop:.45,w:44,h:78,tr:14,
+  fogC:0xdcdee4,fogN:14,fogF:50,bgC:0x9ac0e0,sunI:2.5,sunE:.72,hemiI:1.45,expo:.9,wet:0,lay:'pg',portici:PORTICI,det:pgDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'sassi',ammoN:25,drop:.45,w:44,h:78,tr:14,
   // the old town sits on its ridge: the ground climbs from the Arco Etrusco to the square, and drops again to Via Marzia
   rilievo:{verso:[0,1],da:13,a:34,alto:2.4,riva:{verso:[0,-1],da:-77,a:-56},case:{zoccolo:{muro:0xa08a70,filo:0x7a6450},piani:[[17,28,27,34],[12,42,20,54],[16,65,30,69],[34,70,36,73]],fianchi:{a:0xb4a284,b:0xc09a74,c:0xb0704c,d:0xa89c88,w:0x948468,R:0xa86a48,volta:0x7a4026}}},
   build(){const {m,set,rect}=pen();

@@ -101,7 +101,7 @@ function update(dt){
     for(const g of foes){if(g===f||g.dead)continue;const ex=f.x-g.x,ey=f.y-g.y,e=Math.hypot(ex,ey);if(e<.45&&e>0)stato.tryMove(f,ex/e*.02,ey/e*.02,.25,fly)}
   }
   for(const s of stato.shots){for(let i=0;i<3&&!s.dead;i++){s.x+=s.vx*dt/3;s.y+=s.vy*dt/3;s.z+=s.vz*dt/3;
-      const ch=cell(s.x,s.y);if((isSolid(ch)&&!(ch==='W'&&s.z>(stato.C.wz||.45)))||(ch==='p'&&s.z>(stato.C.vaultH?.(s.x|0,s.y|0)??1))||s.z<0){s.dead=true;burst(s.x-s.vx*.01,s.y-s.vy*.01,Math.max(.05,s.z),8,COLS[stato.C.shot],1.5,.4);snd(300,.05,'triangle',.04);break}
+      const ch=cell(s.x,s.y);if((isSolid(ch)&&!(ch==='W'&&s.z>(stato.C.wz||.45)))||(ch==='p'&&s.z>(stato.C.vaultH?.(s.x|0,s.y|0)??stato.C.portici??1))||s.z<0){s.dead=true;burst(s.x-s.vx*.01,s.y-s.vy*.01,Math.max(.05,s.z),8,COLS[stato.C.shot],1.5,.4);snd(300,.05,'triangle',.04);break}
       for(const f of foes){if(f.dead||f.hid)continue;if(Math.hypot(f.x-s.x,f.y-s.y)<.4&&Math.abs(s.z-(f.z+f.hs/2))<f.hs*.6+.12){s.dead=true;f.hp-=s.dmg||1;f.hurt=.15;f.awake=true;burst(s.x,s.y,s.z,8,COLS[stato.C.shot],1.8,.4);stato.tryMove(f,s.vx*.012,s.vy*.012,.25,!ground(f.k));
           if(f.hp<=0)killFoe(f);else snd(700,.06,'square',.07);break}}}
     s.f+=dt*14;s.life-=dt;if(s.life<0)s.dead=true}

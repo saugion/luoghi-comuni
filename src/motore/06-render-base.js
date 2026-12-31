@@ -137,7 +137,8 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
   RND.toneMappingExposure=stato.C.expo||(day?1.02:1.25);PLIGHT.intensity=day?0:1.6;SKYM.material.map=stato.skyTex(stato.C.sky);SKYM.material.needsUpdate=true;SCN.environment=envFor(day);SCN.environmentIntensity=day?.9:.55;if(stato.WATER3){SCN.remove(stato.WATER3);stato.WATER3=null}
   const groups=new Map(),mats=new Map();let CK=0;const grp=(t,opt={})=>{const k=t.c?t.c:t;let by=groups.get(k);if(!by){by=new Map();groups.set(k,by)}let e=by.get(CK);if(!e){e={t,b:new GB(),opt};by.set(CK,e)}return e.b};
   const floorC=new Set(stato.C.floors.map(f=>f.c));
-  const open=c=>c==='.'||c==='q'||c==='='||c==='p',vH=(x,y)=>stato.C.vaultH?stato.C.vaultH(x,y):1;
+  const open=c=>c==='.'||c==='q'||c==='='||c==='p',vH=(x,y)=>stato.C.vaultH?stato.C.vaultH(x,y):stato.C.portici||1;
+  const CIME=stato.CIME=new Map();   // how high each house or wall really came out, for whatever is built beside it
   const face=(b,x,y,dx,dy,y0,y1,U,col0,col1,off=0,u0=0,u1=1,giu=0)=>{const cx=x+.5+dx*(.5+off),cz=y+.5+dy*(.5+off),rx=dy,rz=-dx;
     const bl=[cx-rx*.5,y0,cz-rz*.5],br=[cx+rx*.5,y0,cz+rz*.5],tr=[cx+rx*.5,y1,cz+rz*.5],tl=[cx-rx*.5,y1,cz-rz*.5];b.quad(bl,br,tr,tl,[[u0,(y0-giu)/U],[u1,(y0-giu)/U],[u1,(y1-giu)/U],[u0,(y1-giu)/U]],[col0,col0,col1,col1])};
   const cols=[],CHK=new Map(),chunk=()=>{let c=CHK.get(CK);if(!c){c=[new GB(),new GB(),new GB(),new GB()];CHK.set(CK,c)}return c};let eave,DET,RAIL,ROOF;
@@ -145,13 +146,14 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
     if(!open(ch)){if(ch==='A'||ch==='G'||ch==='W'||ch==='B')continue;if((ch==='Z'||stato.C.mdl&&stato.C.mdl[ch])&&ch!=='C'){const ft=grp(stato.C.floors[0]),c=warm(lmAt(x+.5,y+.5)*.9);ft.quad([x,0,y+1],[x+1,0,y+1],[x+1,0,y],[x,0,y],[[x,-y-1],[x+1,-y-1],[x+1,-y],[x,-y]],[c,c,c,c])}
       for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(!(open(n)||n==='W'||n==='B'||(n==='Z'&&ch!=='Z')||(stato.C.backs&&stato.C.backs.includes(n)&&ch!==n))||x+dx<0||y+dy<0||x+dx>=stato.MW||y+dy>=stato.MH)continue;
         const l=lmAt(x+.5+dx*.62,y+.5+dy*.62),c0=warm(l),c1=warm(l,.12);
-        if(ch==='Z')continue;if(n==='p'&&!(stato.C.noShop||'').includes(ch)){const t=stato.SHOPS[hsh(x,y)%stato.SHOPS.length];face(grp(t),x,y,dx,dy,0,1,1,warm(l*1.2+.25),warm(l*1.2+.25));const vh=vH(x+dx,y+dy);if(vh>1){let tu=stato.CELLTEX.get(y*stato.MW+x)||stato.WT[ch][hsh(x,y)%stato.WT[ch].length];face(grp(tall(tu)),x,y,dx,dy,1,vh,3,warm(.5),warm(.6))}continue}
+        if(ch==='Z')continue;if(n==='p'&&!(stato.C.noShop||'').includes(ch)){const t=stato.SHOPS[hsh(x,y)%stato.SHOPS.length];face(grp(t),x,y,dx,dy,0,1,1,warm(l*1.2+.25),warm(l*1.2+.25));const vh=vH(x+dx,y+dy);if(vh>1&&!stato.C.vaultH){face(grp(stato.C.vault),x,y,dx,dy,1,vh,1,warm(l),warm(l,.3))}else if(vh>1){let tu=stato.CELLTEX.get(y*stato.MW+x)||stato.WT[ch][hsh(x,y)%stato.WT[ch].length];face(grp(tall(tu)),x,y,dx,dy,1,vh,3,warm(.5),warm(.6))}continue}
         let t=stato.CELLTEX.get(y*stato.MW+x);if(!t){const arr=stato.WT[ch];t=ch==='X'?arr[0]:arr[hsh(x,y)%arr.length]}
-        const h=(stato.C.ht&&stato.C.ht[ch])||3;if(stato.C.mdl&&stato.C.mdl[ch]&&GLB[stato.C.mdl[ch]])continue;if(stato.C.full.includes(ch)){const cf=stato.DAY?[1.3,1.28,1.25]:c0;face(grp(ch==='X'?'X':t,{x:ch==='X'}),x,y,dx,dy,0,h,h,cf,stato.DAY?cf:c1);continue}
+        const h=(stato.C.ht&&stato.C.ht[ch])||3;if(stato.C.mdl&&stato.C.mdl[ch]&&GLB[stato.C.mdl[ch]])continue;if(stato.C.full.includes(ch)){CIME.set(y*stato.MW+x,h);const cf=stato.DAY?[1.3,1.28,1.25]:c0;face(grp(ch==='X'?'X':t,{x:ch==='X'}),x,y,dx,dy,0,h,h,cf,stato.DAY?cf:c1);continue}
         const lay=t.lay,low=t.low;if(low)groundDetail(DET,x,y,dx,dy,low,h,l);t=tall(t);
         // a picture that is not a house front (a street plaque) on a tall house: the floors above it get the windows of one that is
         let su=lay?t:null,alto=lay&&stato.C.piani?stato.C.piani(x,y):h;
         if(!su&&stato.C.alti?.includes(ch)&&stato.C.piani(x,y)>h){const case_=stato.WT[ch].filter(c=>c.lay);if(case_.length){su=case_[hsh(x,y)%case_.length];alto=stato.C.piani(x,y)}}
+        CIME.set(y*stato.MW+x,alto);
         face(grp(t),x,y,dx,dy,0,Math.min(alto,h),3,c0,c1);
         if(su)for(let k=h;k<alto;k++)face(grp(tall(su)),x,y,dx,dy,k,k+1,3,c1,c1,0,0,1,k-2);   // one more floor: the same row of windows again
         if(su){stato.primoPiano=lay?0:h;facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,alto,su.lay,l,true);stato.primoPiano=0}
@@ -164,9 +166,9 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
     // floor, finely split so the baked lamp light reads as soft pools
     const t=stato.FT[y*stato.MW+x],ft=grp(stato.C.floors[t]||stato.C.floors[0]),S=4;
     for(let j=0;j<S;j++)for(let i=0;i<S;i++){const x0=x+i/S,x1=x+(i+1)/S,z0=y+j/S,z1=y+(j+1)/S,cl=(a,b)=>{const k=floorAO(a,b);return warm(lmAt(a,b)*(ch==='p'?1.25:1)).map(c=>c*k)};ft.quad([x0,0,z1],[x1,0,z1],[x1,0,z0],[x0,0,z0],[[x0,-z1],[x1,-z1],[x1,-z0],[x0,-z0]],[cl(x0,z1),cl(x1,z1),cl(x1,z0),cl(x0,z0)])}
-    if(ch==='p'){const vh=vH(x,y),gl=vh>1,vb=grp(gl?'glass':stato.C.vault,gl?{glass:1}:{}),vc=gl?[1,1,1]:stato.DAY?[.9,.88,.85]:[1.25,1.05,.85];vb.quad([x,vh,y],[x+1,vh,y],[x+1,vh,y+1],[x,vh,y+1],[[0,0],[1,0],[1,1],[0,1]],[vc,vc,vc,vc]);
+    if(ch==='p'){const vh=vH(x,y),gl=!!stato.C.vaultH&&vh>1,vb=grp(gl?'glass':stato.C.vault,gl?{glass:1}:{}),vc=gl?[1,1,1]:stato.DAY?[.9,.88,.85]:[1.25,1.05,.85];vb.quad([x,vh,y],[x+1,vh,y],[x+1,vh,y+1],[x,vh,y+1],[[0,0],[1,0],[1,1],[0,1]],[vc,vc,vc,vc]);
       for(const [dx,dy]of N4){const n=cell(x+dx,y+dy);if(n==='p'||!open(n))continue;const raw=stato.C.arch(x,y),nt=raw.noTall,at=nt?raw:tall(raw),ab=grp(at,{arch:true}),l=lmAt(x+.5,y+.5),cA=warm(l*.8+.15),cB=warm(.1);
-        if(nt)face(ab,x,y,dx,dy,0,2,2,cA,cA,0);else{face(ab,x,y,dx,dy,0,3,3,cA,cB,0);if(raw.lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,3,raw.lay,l,true);face(ab,x,y,dx,dy,0,1.62,3,cA,cA,-.18)}
+        if(nt)face(ab,x,y,dx,dy,0,2,2,cA,cA,0);else{face(ab,x,y,dx,dy,0,3,3,cA,cB,0);if(raw.lay)facadeDetail(DET,RAIL,ROOF,x,y,dx,dy,3,raw.lay,l,true);face(ab,x,y,dx,dy,0,stato.C.portici?stato.C.portici+.12:1.62,3,cA,cA,-.18)}
         const rx=dy*.5,rz=-dx*.5,cx=x+.5+dx*.41,cz=y+.5+dy*.41;cols.push([cx-rx,cz-rz],[cx+rx,cz+rz])}}}
   CK=-1;contorno(WORLD,t=>grp(stato.C.floors[t]||stato.C.floors[0]));   // the ground beyond the map
   for(const [k,by]of groups)for(const e of by.values()){let m;
@@ -184,7 +186,8 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
   // columns of the porticoes, one per joint between arches
   const seen=new Set(),pts=cols.filter(([a,b])=>{const k=Math.round(a*20)+','+Math.round(b*20);if(seen.has(k))return false;seen.add(k);return true});
   const shaft=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,1,.2),lam(stato.C.colCol||0xd8a868),pts.length),cap=new THREE.InstancedMesh(new THREE.BoxGeometry(.27,.07,.27),lam(0xe9dcc4),pts.length*2),M4=new THREE.Matrix4();
-  pts.forEach(([a,b],i)=>{shaft.setMatrixAt(i,M4.makeTranslation(a,.5,b));cap.setMatrixAt(i*2,M4.makeTranslation(a,.035,b));cap.setMatrixAt(i*2+1,M4.makeTranslation(a,.82,b))});
+  // taller porticoes have taller columns, the capital at the spring of the arch
+  const su=(stato.C.portici||1)-1;pts.forEach(([a,b],i)=>{shaft.setMatrixAt(i,M4.makeScale(1,1+su,1).setPosition(a,(1+su)/2,b));cap.setMatrixAt(i*2,M4.makeTranslation(a,.035,b));cap.setMatrixAt(i*2+1,M4.makeTranslation(a,.82+su,b))});
   for(const m of[shaft,cap]){m.castShadow=m.receiveShadow=true;WORLD.add(m)}
   if(stato.C.id==='bo')buildBologna3d();if(stato.C.id==='na')stato.buildNapoli3d();if(stato.C.id==='mi')stato.buildMilano3d();if(stato.C.id==='rm')stato.buildRoma3d();if(stato.C.id==='pa')stato.buildPalermo3d();if(stato.C.id==='ba')buildBari3d();if(stato.C.id==='ge')buildGenova3d();if(stato.C.id==='cb')buildCampobasso3d();if(stato.C.id==='bz')buildBolzano3d();if(stato.C.id==='tr')buildTrieste3d();if(stato.C.id==='pg')buildPerugia3d();if(stato.C.id==='ur')buildUrbino3d();if(stato.C.id==='tp')buildTropea3d();if(stato.C.id==='mt')buildMatera3d();if(stato.C.id==='ao')buildAosta3d();if(stato.C.id==='aq')buildLAquila3d();if(stato.C.id==='ve')stato.buildVenezia3d();if(stato.C.id==='ca')buildCagliari3d();if(stato.C.id==='na')buildMaradona();if(stato.C.id==='fi')buildFirenze3d()}
 

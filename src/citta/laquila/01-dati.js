@@ -4,11 +4,13 @@ import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
 import {COLS} from '../../motore/05-logica.js';
+import {arcoPortico} from '../arredo.js';
 import {pen, skin, furnish} from '../piante/01-comune.js';
 import {fBox, mulC, warm} from '../../motore/06-render-base.js';
 import {accese} from './04-freddo.js';
 
 let AQSKY;
+const PORTICI=1.5;   // the ceiling of the porticoes, in cells
 // ================= L'Aquila: textures, sprites and the city =================
 // Plan after the street map (ArcGIS World_Street_Map, 13.387-13.409 E, 42.342-42.357 N), simplified, north up:
 // the Fontana delle 99 Cannelle down in Borgo Rivera in the west, up through Fontesecco to piazza Duomo, the porticoes
@@ -49,6 +51,9 @@ function aqFacade(base,lower){const t=texOf(64,128,g=>{aqUpper(g,base);conci(g,0
   else if(lower==='finestra'){porta('#e4ded0',18);g.fillStyle='#22282e';g.fillRect(21,90,22,24);g.fillStyle='#55504a';for(let x=24;x<43;x+=6)g.fillRect(x,90,1.4,24);g.fillRect(21,101,22,1.4);g.fillStyle='#f0eadc';g.fillRect(18,114,28,4)}
   else{porta(pick2(['#5a3418','#3a4a3a','#6a2c18']),19);g.fillStyle='#0004';for(let x=18;x<48;x+=7)g.fillRect(x,82,1,46);g.fillStyle='#1c140c';g.fillRect(31,80,2,48);g.fillStyle='#d8a830';g.fillRect(27,108,3,3);g.fillRect(35,108,3,3)}
   g.fillStyle='#8a847a';g.fillRect(0,123,64,5)});t.lay='aq';return t}
+
+// the porticoes of the Corso: an open arch in white stone
+const aqArco=base=>arcoPortico(PORTICI,g=>aqUpper(g,base),(g,y,h)=>{intonaco(g,0,y,64,h,base);conci(g,0,96,64,96,'#d8d0c0')},'#f0eadc','#f4eee0');
 
 // the chequered wall of white and pink stone that the city is famous for: the Fountain and Collemaggio are built of it
 const scacchi=(g,x0,y0,w,h)=>{const s=5.34;g.fillStyle='#f2e6da';g.fillRect(x0,y0,w,h);
@@ -169,7 +174,7 @@ Object.assign(ST,{aqo:{hp:5,sp:1.8,dmg:9,z:0,hs:1.06,ws:.8},aqm:{hp:3,sp:1.7,dmg
 Object.assign(COLS,{aqo:[0xff20426a,0xff183050,0xff70a0c8,0xff101820],aqm:[0xff6a2a7a,0xff5a6a1a,0xff88a8e8,0xfff4f8fa],aqf:[0xff1a4ae8,0xffc86a1a,0xff88a8e8,0xfff4f8fa],aqa:[0xff14345a,0xff2a5a8a,0xff30a8d8,0xff101820],
   aqr:[0xff14348a,0xff1a5ab0,0xffa8d8e8],aqb:[0xfff4f8fa,0xff8a2a5a,0xffd8d8d8]});
 CITIES.aq={id:'aq',name:"L'Aquila",ht:{w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},wh:{a:3,b:3,c:3,d:3,w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},full:'wCNEMX',noShop:'wCNEMX',colCol:0xe8e0cc,day:true,fog:[218,234,250],fogD:38,sunA:.9,
-  fogC:0xd8e8f8,fogN:16,fogF:54,bgC:0x8cc4ee,sunI:2.5,sunE:.75,sunC:0xfff0d8,hemiI:1.5,expo:.9,wet:0,lay:'aq',det:aqDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'freddo',ammoN:25,drop:.45,w:62,h:52,tr:14,
+  fogC:0xd8e8f8,fogN:16,fogF:54,bgC:0x8cc4ee,sunI:2.5,sunE:.75,sunC:0xfff0d8,hemiI:1.5,expo:.9,wet:0,lay:'aq',portici:PORTICI,det:aqDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'freddo',ammoN:25,drop:.45,w:62,h:52,tr:14,
   // Borgo Rivera lies low by the river; the climb ends before piazza Duomo, the rest of the city is up on the hill
   rilievo:{verso:[1,0],da:13,a:29,alto:3.4,case:{fianchi:{a:0xecd9a8,b:0xe8c0a8,c:0xe6e0d0,d:0xd8b074,w:0xd8ccb4},zoccolo:{muro:0xd0c8b8,filo:0x9a9284}}},
   build(){const {m,set,rect,street,portico}=pen();
@@ -212,7 +217,7 @@ CITIES.aq={id:'aq',name:"L'Aquila",ht:{w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},wh
     aqSuffragio=disegnaSuffragio();
     aqFronti={duomo:aqCattedrale(),collemaggio:aqCollemaggio(false),bernardino:aqBernardino()};
     return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[aqFontana(),aqFontana(),aqFontana()],C:[aqDuomo()],N:[aqAnime()],E:[aqFronti.bernardino[0]],M:[aqFronti.collemaggio[0]],X:[aqFronti.collemaggio[3],aqCollemaggio(true)[3]]},
-      ARCH:[aqFacade(A,'portone'),aqFacade(B,'portone'),aqFacade(C,'portone')],SHOPS:['torrone','caffe','zafferano','arrosticini'].map(k=>texOf(64,64,g=>{const c=aqFacade(C,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
+      ARCH:[aqArco(A),aqArco(B),aqArco(C)],SHOPS:['torrone','caffe','zafferano','arrosticini'].map(k=>texOf(64,64,g=>{const c=aqFacade(C,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[aqFacade(B,'portone')],
       plaque:l=>texOf(64,128,g=>{const t=aqFacade(C,'finestra');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f6f0e2';g.fillRect(4,67,56,l[1]?19:12);g.strokeStyle='#4a3a2a';g.strokeRect(5.5,68.5,53,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?73+i*7.5:73,s.length>9?4.6:5.6,'#2a1e14','900'))}),
       graffiti:l=>texOf(64,128,g=>{const t=aqFacade(A,'portone');g.drawImage(t.c,0,0,64,128);conci(g,0,66,64,58,'#e6e0d0');g.save();g.translate(32,95);g.rotate(-.07);l.forEach((s,i)=>{if(!s)return;const z=s.length>12?5:s.length>9?6:s.length>6?8:11,y=(i-(l.length-1)/2)*13;txt(g,s,.8,y+1,z,'#fff','900');txt(g,s,0,y,z,i?'#a8201a':'#22243a','900')});g.restore()})}},
