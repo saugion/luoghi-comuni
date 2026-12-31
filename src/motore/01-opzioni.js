@@ -23,7 +23,7 @@ export const texOf=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w
 // The painter runs once straight away on a throwaway 1x1 canvas, so it uses up the same random numbers as
 // before and every picture, this one and the later ones, comes out as if it had been painted at start-up.
 export function texLater(w,h,fn){const seed=stato.seed,scrap=document.createElement('canvas');scrap.width=scrap.height=1;fn(scrap.getContext('2d'),w,h);
-  let tex;return{w,h,get c(){if(!tex){const now=stato.seed;stato.seed=seed;tex=texOf(w,h,fn);stato.seed=now}return tex.c}}}
+  let tex;return{w,h,get c(){if(!tex){const now=stato.seed;stato.seed=seed;tex=texOf(w,h,fn);stato.seed=now}return tex.c},libera(){tex=null}}}
 export const hex=(h,v=0)=>{const n=parseInt(h.slice(1),16),c=s=>Math.max(0,Math.min(255,((n>>s)&255)+v));return`rgb(${c(16)},${c(8)},${c(0)})`};
 
 export function speck(g,x,y,w,h,n,cols,a=1){g.globalAlpha=a;for(let i=0;i<n;i++){g.fillStyle=cols[(rnd()*cols.length)|0];const px=x+rnd()*w,py=y+rnd()*h,z=.22+(i%5)*.1;g.fillRect(px,py,z*1.3,z);g.fillRect(x+(px*7.13-x+w)%w,y+(py*5.37-y+h)%h,z,z)}g.globalAlpha=1}

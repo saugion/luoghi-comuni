@@ -54,7 +54,8 @@ const mhold=()=>{MHOLD=performance.now()+900};
 // run once, in the order listed in main.js
 export function avvia(){
 // figures made when a game starts; the old ones give their memory back
-{const be=stato.buildEnts;stato.buildEnts=function(){if(stato.ENTS)bkFree(stato.ENTS);be();
+// (emptied too: what a city module still holds of them would keep all the others)
+{const be=stato.buildEnts;stato.buildEnts=function(){if(stato.ENTS){bkFree(stato.ENTS);stato.ENTS.clear()}be();
   for(const f of foes){compact(f.m);const mats=[];f.m.traverse(o=>{if(o.isMesh){o.userData.own=true;for(const x of[].concat(o.material))if(x.emissive)mats.push([x,x.emissive.clone(),x.emissiveIntensity])}});f.m.userData.mats=mats}
   for(const it of items)if(it.k!=='q'&&it.m)compact(it.m)}}
 // ...and the ones that appear later: walkers, tourists, gondolas, cars
