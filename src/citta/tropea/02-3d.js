@@ -5,11 +5,12 @@ import {CITIES} from '../bologna-napoli/01-dati.js';
 import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
-import {WORLD, box, cyl, sph, mergeByMat, bake, LBL, MODELS, PROPS} from '../../motore/06-render-base.js';
+import {WORLD, T3, box, cyl, sph, mergeByMat, bake, LBL, MODELS, PROPS} from '../../motore/06-render-base.js';
 import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {quota} from '../../motore/28-rilievo.js';
+import {piede} from '../../motore/29-case.js';
 import {avviaCammello, muoviCammello, disegnaCammello} from './04-cammello.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -104,11 +105,12 @@ export function buildTropea3d(){const list=[],put=m=>{m.updateMatrix();list.push
   for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(stato.map[y][x]!=='=')continue;
     for(const [dx,dy]of[[1,0],[-1,0],[0,-1]])if(stato.map[y+dy][x+dx]==='W')put(box(dx?.16:1,.02,dy?.16:1,schiuma,x+.5+dx*.52,.012,y+.5+dy*.52))}
   for(const m of mergeByMat(list))WORLD.add(m);
-  // ---- where the rock stands in the water, stone goes on down to it: told it stands out at sea, it never rises
-  {const piede=[];for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(!'rM'.includes(stato.map[y][x]))continue;
-    for(const [dx,dy]of[[1,0],[-1,0],[0,-1]])if(stato.map[y+dy][x+dx]==='W'){const h=quota(x+.5+dx*.5,y+.5+dy*.5);if(h<.05)continue;
-      const b=box(dx?.06:1,h+.15,dy?.06:1,std(0xbea67e,.95),x+.5+dx*.49,(h-.15)/2,y+.5+dy*.49);b.updateMatrix();piede.push([b,b.matrix.clone()])}}
-    for(const m of mergeByMat(piede)){const n=m.geometry.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([0,-10,1],i*3);m.geometry.setAttribute('aPiede',new THREE.BufferAttribute(a,3));WORLD.add(m)}}
+  // ---- the rock is solid down to the sea. Each cell of it stands level at the height of the highest street beside
+  // it, so under its foot there is nothing: stone fills it, told it stands where the beach is level (row 9.5), so that it never rises
+  {const pietra=new THREE.MeshStandardMaterial({color:0xd8c4a0,map:T3(stato.WT.R[1]),roughness:.95}),sotto=[];
+    for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){if(!'rRMXP'.includes(stato.map[y][x]))continue;const h=quota(...piede(x,y));if(h<.05)continue;
+      const b=box(.98,h+.15,.98,pietra,x+.5,(h-.15)/2,y+.5);b.updateMatrix();sotto.push([b,b.matrix.clone()])}
+    for(const m of mergeByMat(sotto)){const n=m.geometry.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([0,9.5,1],i*3);m.geometry.setAttribute('aPiede',new THREE.BufferAttribute(a,3));WORLD.add(m)}}
   // ---- the Tyrrhenian: north, west and east of the beach. It lies level, outside the houses
   const acqua=mare(0x12b0bc,0x0a5a98,[.3,-1]),onde=[];
   for(const [x0,z0,x1,z1]of[[-120,-120,180,10],[-120,10,6,18],[56,10,180,18]]){const g=new THREE.PlaneGeometry(x1-x0,z1-z0),m=new THREE.Mesh(g,acqua);
