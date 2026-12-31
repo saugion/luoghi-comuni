@@ -18,7 +18,10 @@ export const CULTURA={
     {titolo:'La festa della Bruna',
       testo:'Da oltre 600 anni, il 2 luglio, Matera festeggia la sua Madonna. Un carro di cartapesta trainato dai muli attraversa la città e la sera viene assaltato e fatto a pezzi: è lo “strazzo”, e ognuno cerca di portarne a casa un frammento.',
       fonti:[['Matera 2019','https://www.matera-basilicata2019.it/en/news/176-il-giorno-piu-lungo.html'],['Catalogo dei Beni Culturali','https://sigecweb.beniculturali.it/sigec/item/print/ICCD14954836']]},
-  ]},
+  ],regione:{nome:'La regione: Basilicata',voci:[
+    {titolo:'Il pino loricato',testo:'È l’emblema del Parco del Pollino, che la Basilicata divide con la Calabria: cresce oltre i 1.000 metri, dove pochi altri alberi resistono, e lo chiamano “fossile vivente”.',
+      fonti:[['Italia.it','https://www.italia.it/it/italia/cosa-fare/parco-nazionale-pollino']]},
+  ]}},
   bo:{voci:[
     {titolo:'I portici',testo:'Sono circa 62 chilometri, costruiti a partire dal XII secolo; uno statuto del 1288 ne regolò la costruzione. Sono privati ma aperti a tutti, e dal 2021 sono Patrimonio dell’Umanità UNESCO.',
       fonti:[['UNESCO','https://whc.unesco.org/en/list/1650/']]},
@@ -201,5 +204,55 @@ export const CULTURA={
   ],regione:{nome:'La regione: Umbria',voci:[
     {titolo:'Assisi',testo:'È la città natale di San Francesco (1182-1226). La Basilica, con le pitture di Giotto e Cimabue, e gli altri luoghi francescani sono Patrimonio UNESCO dal 2000.',
       fonti:[['UNESCO','https://whc.unesco.org/en/list/990/']]},
+  ]}},
+  ur:{voci:[
+    {titolo:'La città di Federico',testo:'Federico da Montefeltro la governò dal 1444 al 1482 e ne fece una corte del Rinascimento, frequentata da Piero della Francesca, Luciano Laurana e Leon Battista Alberti. Il centro storico è Patrimonio UNESCO dal 1998.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/828/'],['Italia.it','https://www.italia.it/it/marche/urbino/cosa-fare/urbino-centro-storico']]},
+    {titolo:'Il Palazzo Ducale',testo:'Il capolavoro voluto dal duca oggi ospita la Galleria Nazionale delle Marche.',
+      fonti:[['Italia.it','https://www.italia.it/it/marche/urbino/cosa-fare/urbino-centro-storico']]},
+    {titolo:'La casa di Raffaello',testo:'Secondo la tradizione Raffaello nacque qui il 28 marzo 1483, nella casa del padre Giovanni Santi, pittore e poeta. Dentro c’è un affresco della Madonna col Bambino che molti ritengono una delle sue prime opere.',
+      fonti:[['Italia.it','https://www.italia.it/it/marche/pesaro-urbino/casa-natale-di-raffaello']]},
+  ],regione:{nome:'La regione: Marche',voci:[
+    {titolo:'Le Grotte di Frasassi',testo:'La Grotta Grande del Vento fu scoperta nel 1971 dagli speleologi di Ancona. La prima sala, con le sue grandi stalagmiti, è alta circa 100 metri.',
+      fonti:[['Italia.it','https://www.italia.it/it/marche/ancona/grotte-di-frasassi']]},
+  ]}},
+  tp:{voci:[
+    {titolo:'Santa Maria dell’Isola',testo:'Il santuario benedettino sta su uno scoglio davanti alla città, sopra un mare limpidissimo: è l’immagine di Tropea.',
+      fonti:[['Italia.it','https://www.italia.it/it/calabria/cosa-fare/tropea']]},
+    {titolo:'La città vecchia',testo:'Sede vescovile dall’VIII secolo, ha una cattedrale fondata dai Normanni e, tra vicoli e piazzette, palazzi nobiliari del Seicento e del Settecento.',
+      fonti:[['Italia.it','https://www.italia.it/it/calabria/cosa-fare/tropea']]},
+    {titolo:'La cipolla rossa',testo:'La Cipolla Rossa di Tropea Calabria ha il marchio IGP. La sua dolcezza nasce dagli inverni miti della costa tirrenica, e a luglio la città le dedica una sagra insieme al pesce azzurro.',
+      fonti:[['Ministero delle Politiche agricole','https://artsandculture.google.com/story/cipolla-rossa-di-tropea-calabria-ministero-delle-politiche-agricole-alimentari-e-forestale/mgXhARcaagsA8A'],['Italia.it','https://www.italia.it/it/calabria/cosa-fare/tropea']]},
+  ],regione:{nome:'La regione: Calabria',voci:[
+    {titolo:'I Bronzi di Riace',testo:'Due guerrieri greci del V secolo a.C., alti quasi due metri, ritrovati nel 1972 sul fondo del mare di Riace. Sono al Museo Archeologico di Reggio Calabria.',
+      fonti:[['Ministero della Cultura','https://cultura.gov.it/luogo/museo-archeologico-nazionale-di-reggio-calabria-bronzi-di-riace']]},
+  ]}},
+  ao:{voci:[
+    {titolo:'La città di Augusto',testo:'I Romani la fondarono nel 25 a.C. col nome di Augusta Praetoria, in onore dell’imperatore.',
+      fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/aosta/aosta-romana']]},
+    {titolo:'L’Arco di Augusto',testo:'Ricorda la vittoria sui Salassi e accoglieva chi arrivava da Ivrea. Sotto pende un crocifisso di legno: per la tradizione fu messo nel Quattrocento dopo un’alluvione del torrente Buthier.',
+      fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/aosta/arco-di-augusto']]},
+    {titolo:'Il Teatro Romano',testo:'La sua facciata, ancora in piedi, è alta 22 metri.',
+      fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/aosta/aosta-romana']]},
+    {titolo:'La Fiera di Sant’Orso',testo:'Da secoli, alla fine di gennaio, Aosta si riempie degli artigiani valdostani. C’è anche un’edizione estiva, ai primi di agosto.',
+      fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/guida-storia-curiosita']]},
+  ],regione:{nome:'La regione: Valle d’Aosta',voci:[
+    {titolo:'Il Gran Paradiso',testo:'Parco nazionale dal 1922, ha come simbolo lo stambecco: il divieto di caccia nato con il parco fu decisivo per salvarlo dall’estinzione.',
+      fonti:[['Italia.it','https://www.italia.it/it/italia/cosa-fare/il-parco-nazionale-del-gran-paradiso']]},
+    {titolo:'Il Monte Bianco',testo:'Con i suoi 4.807 metri domina la regione al confine con la Francia.',
+      fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/guida-storia-curiosita']]},
+  ]}},
+  aq:{voci:[
+    {titolo:'La città dei castelli',testo:'Fu fondata nel 1254. La Fontana delle 99 Cannelle ricorda i novantanove castelli che, secondo la tradizione, contribuirono a farla nascere.',
+      fonti:[['Italia.it','https://www.italia.it/it/abruzzo/l-aquila']]},
+    {titolo:'Collemaggio',testo:'La basilica di Santa Maria di Collemaggio ha una facciata romanica e una Porta Santa che si apre ogni anno.',
+      fonti:[['Italia.it','https://www.italia.it/it/abruzzo/l-aquila']]},
+    {titolo:'La Perdonanza',testo:'Si celebra senza interruzioni dal 1294, per la bolla di papa Celestino V che invitava la gente alla concordia. In agosto coinvolge tutta la città ed è Patrimonio immateriale UNESCO dal 2019.',
+      fonti:[['UNESCO Italia','https://unesco.cultura.gov.it/en/projects/perdonanza/']]},
+    {titolo:'Lo zafferano',testo:'Quello dell’Aquila è DOP e cresce soprattutto sull’altopiano di Navelli. In autunno i fiori si raccolgono a mano nelle ultime ore della notte e gli stimmi si essiccano in giornata.',
+      fonti:[['Italia.it','https://www.italia.it/it/abruzzo/cosa-fare/zafferano-abruzzese']]},
+  ],regione:{nome:'La regione: Abruzzo',voci:[
+    {titolo:'Il Parco d’Abruzzo',testo:'Nato nel 1923, il Parco Nazionale d’Abruzzo, Lazio e Molise protegge tra gli altri l’orso bruno marsicano e il camoscio.',
+      fonti:[['Italia.it','https://www.italia.it/it/italia/cosa-fare/parco-nazionale-abruzzo-lazio-molise']]},
   ]}},
 };
