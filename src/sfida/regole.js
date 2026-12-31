@@ -176,5 +176,8 @@ export const REGOLE={
   // the gusts are in citta/trieste/04-bora.js, which reads that a challenge is on
   tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'}};
 
+// the cold is in citta/laquila/04-freddo.js, which reads that a challenge is on
+REGOLE.aq={nome:'La nevicata',testo:'Nevica: ci si gela il doppio e le braci accese sono poche.'};
+
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','aq'];

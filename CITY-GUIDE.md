@@ -81,6 +81,10 @@ The street dressing of a city is one call, `installa(id, style)` from `src/motor
 file lists what `style` may contain. Shared pieces (windows, lanterns, arches, washing, domes, towers) are in
 `src/citta/arredo.js`.
 
+A great front with many doors and windows is better drawn whole, in the measures of a photo, and cut into one
+slice per cell (`facciata` in `src/citta/laquila/01-dati.js`): drawn cell by cell, its doors come out narrow and tall.
+Set the height in `ht` / `wh` from the photo's width to height ratio.
+
 ## 5. Foes, people and objects
 
 - Ground foes are the behaviours listed in `ground()` (`citta/bologna-napoli/01-dati.js`); all others fly.
@@ -131,6 +135,7 @@ goes with the other `*-strada.js` imports). Order matters.
 | Where | What |
 |---|---|
 | `src/citta/<name>/` | data and plan, `CGLB.<id>` (the models it loads), `SCRITTE`, `INK`, `SKYF`, `ENVG`, street style |
+| `src/citta/<name>/` | a `COLS` entry for every foe, the shot and the bolt, a `WAKE` sound for every foe: a missing one stops the game mid-play, and `carica` does not see it |
 | `src/motore/13-casualita.js` | `FULL`, if the full-health pickup is not `sp` |
 | `src/motore/21-cartolina.js` | the line on the postcard and, if needed, `VEDUTE` |
 | `src/speciali/speciali.js` | the special weapon |

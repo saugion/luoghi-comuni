@@ -6,6 +6,7 @@ export const PERCORSO=[
   {id:'na',nome:'Napoli',lon:14.27,lat:40.85,lato:'sotto'},
   {id:'ba',nome:'Bari',lon:16.87,lat:41.12,lato:'sopra'},
   {id:'cb',nome:'Campobasso',lon:14.66,lat:41.56,lato:'sopra'},
+  {id:'aq',nome:'L’Aquila',lon:13.40,lat:42.35,lato:'sopra'},
   {id:'rm',nome:'Roma',lon:12.50,lat:41.90,lato:'sinistra'},
   {id:'fi',nome:'Firenze',lon:11.26,lat:43.77,lato:'sinistra'},
   {id:'bo',nome:'Bologna',lon:11.34,lat:44.49,lato:'destra'},

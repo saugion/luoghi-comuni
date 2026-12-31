@@ -26,7 +26,8 @@ export const SPECIALI={
   ge:{nome:'Ondata di pesto',tipo:'onda',cosa:'basilico',colore:0x4aa81c,colori:[0xff1a9a3a,0xff4ad08a,0xff147a20],effetto:'verde'},
   cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]},
   bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]},
-  tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true}};
+  tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true},
+  aq:{nome:'La Perdonanza',tipo:'onda',cosa:'fiaccola',colore:0xf0c860,colori:[0xff60d8ff,0xffffffff,0xff30a0f0],effetto:'perdono'}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -128,7 +129,7 @@ const MODI={
     const nubi=s.effetto==='soffoca'?Array.from({length:60},(_,i)=>{const m=metti(new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT(),color:i%2?0x8a8270:0x5c5a50,transparent:true,depthWrite:false}))),taglia=1+Math.random()*1.4;m.userData.usaEGetta=true;
       return{m,taglia,a:i%3?P.a+(Math.random()-.5)*1.4:Math.random()*6.28,d:.25+Math.random()*.75,z:.25+Math.random()*.8}}):[];
     // water, sauce and pesto stay on the street behind the front, then go; rings every few cells follow the slopes
-    const lago=s.effetto==='vola'||s.effetto==='soffoca'?null:usaEGetta(new THREE.RingGeometry(.01,1,64,24),s.colore,.4,THREE.DoubleSide);
+    const lago=['vola','soffoca','perdono'].includes(s.effetto)?null:usaEGetta(new THREE.RingGeometry(.01,1,64,24),s.colore,.4,THREE.DoubleSide);
     if(lago)lago.rotation.x=-Math.PI/2;
     // what rides the crest of the wave: most of it where the player is looking
     const cresta=s.cosa?Array.from({length:44},(_,i)=>({m:nuovo(s.cosa),a:i<30?P.a+(i/29-.5)*1.4:P.a+.7+(i-29.5)/14*(6.28-1.4)})):[];
@@ -148,7 +149,11 @@ const MODI={
           const tinta={verde:0x4aa81c,soffoca:0x3a3a36}[s.effetto];if(tinta)f.m?.traverse(o=>{if(o.isMesh)for(const mt of[].concat(o.material)){mt.color?.setHex(tinta)}})}
         a.t+=dt;f.wind=0;f.cd=9;f.hurt=0;
         if(s.effetto==='vola'){f.z+=dt*4.5;const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1;f.x+=dx/d*dt*3;f.y+=dy/d*dt*3;if(f.m)f.m.rotation.z=a.t*14}
-        if(a.t>(s.effetto==='vola'?.55:.3))colpisci(f,s.colori)}
+        // the pardoned turn round and go home, bowing and mending their ways
+        if(s.effetto==='perdono'){const dx=f.x-x,dy=f.y-y,d=Math.hypot(dx,dy)||1;stato.tryMove(f,dx/d*dt*1.4,dy/d*dt*1.4,.2,false);
+          if(f.m){f.m.rotation.y=-Math.atan2(dy,dx);f.m.rotation.z=-.3*Math.min(1,a.t*3)}
+          burst(f.x,f.y,f.z+f.hs*1.1,1,s.colori,.4,.5,1)}
+        if(a.t>({vola:.55,perdono:1.2}[s.effetto]??.3))colpisci(f,s.colori)}
       return fade===0&&!resta}},
 
   // three strokes of the great bells: the sound runs down the street, those it reaches reel, and down they go
