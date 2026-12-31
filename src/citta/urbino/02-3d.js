@@ -67,7 +67,8 @@ export function buildUrbino3d(){const list=[],put=m=>{m.updateMatrix();list.push
     put(box(.5,4.2,3,mattone,26.15,6.4,55));}
   // ---- the cathedral: the pediment with its statues, the dome with the lantern and the bell tower
   {tetto(tegola,6,1.3,5,31.5,4,42.5);tetto(pietra,.5,1.5,5.2,34.8,4,42.5);
-    for(const z of[40.3,42.5,44.7]){const y=z===42.5?5.6:4.1;put(cyl(.07,.13,.55,marmo,35,y+.3,z,8));put(sph(.1,marmo,35,y+.66,z))}
+    // on the front the three theological virtues, with Saint Augustine and Saint John Chrysostom at the two ends
+    for(const z of[40.2,41.3,42.5,43.7,44.8]){const y=4.1+1.5*Math.max(0,1-Math.abs(z-42.5)/2.6);put(cyl(.07,.13,.55,marmo,35,y+.3,z,8));put(sph(.1,marmo,35,y+.66,z))}
     put(cyl(1.7,1.7,1.6,mattone,30.5,5,42.5,8));put(cyl(1.85,1.85,.16,pietra,30.5,5.85,42.5,8));
     const cup=new THREE.Mesh(new THREE.SphereGeometry(1.65,20,10,0,Math.PI*2,0,Math.PI/2),piombo);cup.position.set(30.5,5.9,42.5);cup.scale.y=1.15;put(cup);
     put(cyl(.28,.28,.7,pietra,30.5,8.1,42.5,10));put(cyl(.02,.36,.45,piombo,30.5,8.65,42.5,10));put(sph(.09,nero,30.5,8.95,42.5));
@@ -82,12 +83,21 @@ export function buildUrbino3d(){const list=[],put=m=>{m.updateMatrix();list.push
   // ---- the Fortezza Albornoz: low brick bastions beyond the park, with their battlements
   {put(box(3,1.7,7,scuro,2.5,.85,14.5));put(box(3.15,.12,7.15,pietra,2.5,1.72,14.5));merli(1,11,4,18,1.95,scuro);
     for(const z of[11.4,17.6]){put(cyl(.8,1.05,2.3,mattone,3.3,1.15,z,18));put(cyl(.9,.9,.12,pietra,3.3,2.32,z,18));for(let i=0;i<8;i++)put(box(.24,.32,.24,mattone,3.3+Math.cos(i*.785)*.68,2.53,z+Math.sin(i*.785)*.68))}}
-  // ---- the monument to Raffaello in Piazzale Roma: stepped base, tall plinth with bronze reliefs, the painter on top
-  {const x=9,z=4;put(box(1.9,.25,1.9,pietra,x,.12,z));put(box(1.5,.25,1.5,pietra,x,.37,z));put(box(1,1.5,1,marmo,x,1.25,z));put(box(1.2,.16,1.2,pietra,x,2.08,z));
-    for(const [dx,dz,w,d]of[[0,.52,.7,.05],[0,-.52,.7,.05],[.52,0,.05,.7],[-.52,0,.05,.7]])put(box(w,.8,d,bronzo,x+dx,1.3,z+dz));
-    // the painter in his long gown and cap, a brush in the raised hand
-    put(cyl(.17,.3,.7,bronzo,x,2.51,z,12));put(box(.46,.38,.26,bronzo,x,3.03,z));put(cyl(.06,.06,.1,bronzo,x,3.27,z,8));put(sph(.15,bronzo,x,3.43,z));put(cyl(.2,.19,.08,bronzo,x,3.58,z,14));
-    for(const [dx,rz,y]of[[-.29,-.18,2.98],[.34,-.9,3.05]]){const braccio=box(.1,.44,.12,bronzo,x+dx,y,z);braccio.rotation.z=-rz*(dx<0?1:-1);put(braccio)}put(box(.03,.34,.03,pietra,x+.53,3.22,z))}
+  // ---- the monument to Raffaello in Piazzale Roma (Luigi Belli, 1897): five steps, a tall marble pedestal with a bronze
+  // relief and medallions, the painter with brush and palette, two bronze figures against the sides, three white boys in front
+  {const x=9,z=4;
+    for(let i=0;i<5;i++)put(box(1.95-i*.13,.08,1.95-i*.13,pietra,x,.04+i*.08,z));
+    put(box(1.05,.42,1.05,marmo,x,.61,z));put(box(1.16,.1,1.16,pietra,x,.87,z));put(box(.82,1.15,.82,marmo,x,1.49,z));put(box(.98,.14,.98,pietra,x,2.13,z));put(box(.66,.22,.66,marmo,x,2.31,z));
+    put(box(.62,.5,.04,bronzo,x,1.36,z+.42));for(const dx of[-.27,-.09,.09,.27]){const m=cyl(.07,.07,.03,bronzo,x+dx,1.86,z+.42,12);m.rotation.x=Math.PI/2;put(m)}
+    for(const d of[-.42,.42])put(box(.04,.5,.5,bronzo,x+d,1.45,z));
+    // the painter: long cloak and cap, the brush in his right hand and the palette in his left
+    put(cyl(.17,.31,.68,bronzo,x,2.76,z,12));put(box(.42,.34,.25,bronzo,x,3.25,z));put(cyl(.06,.06,.1,bronzo,x,3.45,z,8));put(sph(.14,bronzo,x,3.6,z));put(cyl(.2,.17,.08,bronzo,x,3.74,z,14));
+    for(const d of[-1,1]){const braccio=box(.1,.42,.12,bronzo,x+d*.27,3.2,z+.05);braccio.rotation.z=d*.35;put(braccio)}
+    const pennello=box(.025,.3,.025,bronzo,x-.36,3.1,z+.16);pennello.rotation.z=.9;put(pennello);const tavolozza=cyl(.15,.15,.03,bronzo,x+.33,3.02,z+.17,14);tavolozza.rotation.x=Math.PI/2;put(tavolozza);
+    // the two bronze figures leaning on the sides
+    for(const d of[-1,1]){const gambe=box(.16,.55,.2,bronzo,x+d*.72,.72,z+.12);gambe.rotation.z=d*.75;put(gambe);const busto=box(.22,.5,.2,bronzo,x+d*.55,1.12,z);busto.rotation.z=d*.2;put(busto);put(sph(.11,bronzo,x+d*.51,1.48,z))}
+    // the three boys of white marble, and the tablet with his name
+    for(const dx of[-.48,0,.48]){put(cyl(.07,.11,.3,marmo,x+dx,.55,z+.76,8));put(sph(.09,marmo,x+dx,.79,z+.76))}put(box(.3,.16,.03,pietra,x,.56,z+.9))}
   // ---- a great dome and a tower seen over the roofs, so that the palace hill is found from afar
   WORLD.add(cupola(30.5,70,.34,{pietra:0xc89a74,ombra:0x9a6a4c,calotta:0x4a4c58,costoloni:0x30323a}).translateY(.5));
   for(const m of mergeByMat(list))WORLD.add(m);
