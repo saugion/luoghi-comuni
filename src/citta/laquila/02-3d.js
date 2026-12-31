@@ -5,6 +5,7 @@ import {talk, frase} from '../../motore/03-voci.js';
 import {WAKE} from '../../motore/03b-carica-mappa.js';
 import {P, snd, noise, updHud} from '../../motore/04-stato-audio-input.js';
 import {WORLD, LBL, XMAT, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../motore/06-render-base.js';
+import {aqSuffragio} from './01-dati.js';
 import {std} from '../../motore/07-nemici-3d.js';
 import {hitScan} from '../../motore/12-collisioni.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
@@ -46,22 +47,82 @@ function cupola(put,x,y,z,r,tamburo,piombo,pietra,buio){
   const c=new THREE.Mesh(new THREE.SphereGeometry(r*.98,16,8,0,Math.PI*2,0,Math.PI/2),piombo);c.position.set(x,y+tamburo,z);c.scale.y=1.15;put(c);
   put(cyl(r*.2,r*.22,.4,pietra,x,y+tamburo+r*1.2,z,8));put(guglia(piombo,r*.24,.4,x,y+tamburo+r*1.2+.2,z,8));put(box(.04,.34,.04,buio,x,y+tamburo+r*1.2+.72,z));put(box(.2,.04,.04,buio,x,y+tamburo+r*1.2+.76,z))}
 
+// the cathedral stands out from its flat front as in its photo: four Ionic columns under the pediment, the cornices,
+// the balustrade and the two belfries with their little domes. (u,v) are the photo's measures, the front faces +x
+function duomo(put,{bianco,pietra,buio,ferro,piombo}){
+  const Z=u=>18.5+(440-u)/110,Y=v=>(960-v)/110,X=29,fascia=(u0,u1,v0,v1,sporge,m)=>put(box(sporge,Y(v0)-Y(v1),(u1-u0)/110,m,X+sporge/2,(Y(v0)+Y(v1))/2,Z((u0+u1)/2)));
+  for(const u of[240,358,560,665]){put(cyl(.17,.2,Y(615)-Y(935),bianco,X+.2,(Y(615)+Y(935))/2,Z(u),14));fascia(u-30,u+30,935,960,.44,pietra);fascia(u-32,u+32,600,618,.44,bianco);
+    for(const l of[-24,24]){const v=cyl(.07,.07,.42,bianco,X+.2,Y(622),Z(u+l),10);v.rotation.z=Math.PI/2;put(v)}}
+  for(const u of[88,792])fascia(u-24,u+24,600,960,.1,bianco);
+  fascia(55,825,575,600,.34,bianco);fascia(55,825,540,575,.26,pietra);fascia(45,835,515,540,.46,bianco);
+  const t=new THREE.Shape(),mezzo=(710-205)/220,alto=Y(422)-Y(515);t.moveTo(-mezzo,0);t.lineTo(mezzo,0);t.lineTo(0,alto);t.lineTo(-mezzo,0);
+  const timpano=new THREE.Mesh(new THREE.ExtrudeGeometry(t,{depth:.24,bevelEnabled:false}),pietra);timpano.rotation.y=Math.PI/2;timpano.position.set(X,Y(515),Z(457));put(timpano);
+  for(const s of[-1,1]){const lato=box(.36,.09,Math.hypot(mezzo,alto),bianco,X+.18,Y(515)+alto/2,Z(457)+s*mezzo/2);lato.rotation.x=s*Math.atan2(alto,mezzo);put(lato)}
+  fascia(55,825,268,290,.28,bianco);fascia(394,522,720,735,.22,bianco);
+  // the balustrade between the belfries, with the stone of 1928 in the middle
+  for(let u=262;u<=626;u+=17)put(cyl(.035,.045,.3,bianco,X-.1,6.62,Z(u),8));put(box(.18,.07,3.4,bianco,X-.1,6.81,Z(440)));put(box(.2,.36,1,pietra,X-.1,6.66,Z(445)));
+  for(const u of[157,723]){const z=Z(u),x=X-.85,base=6.45,l=1.6;
+    put(box(l+.16,.14,l+.16,bianco,x,base+.07,z));for(const dx of[-1,1])for(const dz of[-1,1])put(box(.42,1.3,.42,pietra,x+dx*(l/2-.21),base+.75,z+dz*(l/2-.21)));
+    put(box(l-.1,.34,l-.1,pietra,x,base+1.42,z));put(box(l+.24,.12,l+.24,bianco,x,base+1.65,z));put(cyl(.2,.3,.36,ferro,x,base+1,z,10));
+    for(const dz of[-.24,0,.24])put(cyl(.035,.045,.26,bianco,X-.08,base+.27,z+dz,8));put(box(.12,.06,l-.8,bianco,X-.08,base+.42,z));
+    const c=new THREE.Mesh(new THREE.SphereGeometry(.56,16,8,0,Math.PI*2,0,Math.PI/2),piombo);c.position.set(x,base+1.71,z);c.scale.y=.75;put(c);
+    put(box(.04,.4,.04,buio,x,base+2.32,z));put(box(.04,.04,.22,buio,x,base+2.38,z))}}
+
+// the Fontana delle 99 Cannelle: 99 heads on three walls, each in its own panel and spouting into the basin below
+function fontana(put,{bianco,pietra,buio}){
+  const acqua=std(0x1f8ac8,.15,.3,glow(0x0a4a70,.8)),getto=std(0x7ad0ff,.1,0,glow(0x2a90d0,.8)),testa=std(0xa8987a,.9),scuro=std(0x6a5c48,.9),vasca=std(0xb8aa90,.9);
+  // each wall: where it starts, the way it runs, the way into the court, its length, how many spouts
+  for(const [x0,z0,ax,az,nx,nz,L,n]of[[3,8,0,1,1,0,8,31],[3,8,1,0,0,1,9,34],[3,16,1,0,0,-1,9,34]]){
+    const metti=(u,fuori,y,largo,alto,prof,m)=>put(box(ax?largo:prof,alto,ax?prof:largo,m,x0+ax*u+nx*fuori,y,z0+az*u+nz*fuori)),
+      palla=(u,fuori,y,r,m,sy=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),m);o.position.set(x0+ax*u+nx*fuori,y,z0+az*u+nz*fuori);o.scale.y=sy;put(o)};
+    metti(L/2,.08,2.36,L,.16,.3,bianco);metti(L/2,.04,1.19,L,.1,.12,bianco);metti(L/2,.04,1.03,L,.06,.08,pietra);
+    for(let u=0;u<=L+.01;u+=L/4)metti(u,.05,1.75,.14,1.05,.12,bianco);
+    // the basin, its rim and the step in front of it
+    metti(L/2,.13,.2,L,.26,.4,vasca);metti(L/2,.43,.15,L,.3,.07,vasca);metti(L/2,.2,.29,L,.02,.4,acqua);metti(L/2,.55,.035,L,.07,.16,pietra);
+    const passo=(L-.3)/n;
+    for(let i=0;i<=n;i++)metti(.15+i*passo,.025,.74,.035,.46,.07,bianco);
+    for(let i=0;i<n;i++){const u=.15+(i+.5)*passo,k=(i*7)%3;
+      palla(u,.03,.76,.072,testa,1.15);palla(u,.095,.75,.022,scuro);
+      for(const s of[-1,1]){palla(u+s*.028,.092,.79,.012,buio);if(k)palla(u+s*.056,.04,.84,k===1?.028:.02,testa,k===1?1:2)}
+      palla(u,.09,.71,.018,buio);metti(u,.12,.64,.028,.14,.028,getto);metti(u,.17,.45,.028,.3,.028,getto)}}
+  // the coat of arms of the city over the middle of the end wall: the crowned eagle
+  put(box(.1,.82,.7,bianco,3.05,1.75,12));put(box(.04,.34,.14,buio,3.12,1.72,12));put(box(.04,.1,.1,buio,3.12,1.95,12));
+  for(const s of[-1,1]){const a=box(.04,.12,.26,buio,3.12,1.8,12+s*.17);a.rotation.x=-s*.5;put(a)}
+  put(box(.04,.07,.2,std(0xd8a830,.4,.6),3.12,2.06,12))}
+
+// the Anime Sante: a concave front in two orders of columns, its ends coming forward into the square
+function suffragio(put,{bianco,pietra}){
+  const curva=x=>22.96-.55*((x-34.5)/2.5)**2;
+  const velo=new THREE.PlaneGeometry(5,4.75,20,1),p=velo.attributes.position;
+  for(let i=0;i<p.count;i++)p.setZ(i,22.96-curva(34.5-p.getX(i)));
+  velo.computeVertexNormals();const map=new THREE.CanvasTexture(aqSuffragio.c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+  const muro=new THREE.Mesh(velo,new THREE.MeshStandardMaterial({map,roughness:.92}));muro.rotation.y=Math.PI;muro.position.set(34.5,2.375,22.96);muro.receiveShadow=true;WORLD.add(muro);
+  for(const x of[32.05,36.95])put(box(.12,4.75,23-curva(x),pietra,x,2.375,(23+curva(x))/2));
+  // a moulding that follows the curve
+  const cornice=(y,alto,sporge,m,mezzo=2.55)=>{for(let i=0;i<12;i++){const a=34.5-mezzo+i*mezzo/6,b=a+mezzo/6,za=curva(a),zb=curva(b),o=box(Math.hypot(b-a,zb-za)+.02,alto,sporge,m,(a+b)/2,y,(za+zb)/2-sporge/2);o.rotation.y=-Math.atan2(zb-za,b-a);put(o)}};
+  const colonna=(dx,y0,y1,r)=>{const x=34.5+dx,z=curva(x)-r-.03;put(cyl(r*.86,r,y1-y0-.2,bianco,x,(y0+y1)/2,z,12));put(box(r*2.6,.1,r*2.6,pietra,x,y0+.05,z));put(box(r*2.7,.11,r*2.7,bianco,x,y1-.055,z))};
+  for(const s of[-1,1]){for(const d of[.72,1.82,2.3])colonna(s*d,.2,2.6,.12);for(const d of[.66,1.6])colonna(s*d,3.05,4.4,.095)}
+  cornice(.1,.2,.3,pietra);cornice(2.7,.2,.34,bianco);cornice(2.88,.16,.22,pietra);cornice(2.99,.09,.38,bianco);cornice(4.5,.18,.28,bianco);cornice(4.69,.13,.36,bianco);
+  // the curved gable over the door, and the triangular one on top
+  const arco=new THREE.Mesh(new THREE.TorusGeometry(.62,.075,6,16,Math.PI*.7),bianco);arco.rotation.z=Math.PI*.15;arco.position.set(34.5,1.3,curva(34.5)-.12);put(arco);
+  for(const s of[-1,1])put(box(.11,1.3,.14,bianco,34.5+s*.55,.85,curva(34.5)-.09));
+  const t=new THREE.Shape();t.moveTo(-1.2,0);t.lineTo(1.2,0);t.lineTo(0,.7);t.lineTo(-1.2,0);const f=new THREE.Mesh(new THREE.ExtrudeGeometry(t,{depth:.2,bevelEnabled:false}),pietra);f.position.set(34.5,4.75,curva(34.5)-.2);put(f);
+  for(const s of[-1,1]){const lato=box(Math.hypot(1.2,.7),.08,.3,bianco,34.5+s*.6,5.11,curva(34.5)-.13);lato.rotation.z=-s*Math.atan2(.7,1.2);put(lato)}
+  for(const s of[-1,1]){const voluta=new THREE.Mesh(new THREE.TorusGeometry(.55,.08,6,12,Math.PI/2),bianco);voluta.position.set(34.5+s*2.4,3.62,curva(34.5+s*2.1)-.06);voluta.rotation.z=s>0?Math.PI/2:0;put(voluta)}}
+
 export function buildLAquila3d(){XMAT.color.setRGB(2.5,2.7,3.4);   // the door cell is lit a shade darker than the front around it
   const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const bianco=std(0xf2ecde,.85),pietra=std(0xe2d8c0,.9),rosa=std(0xd8968c,.85),piombo=std(0x6a727c,.55,.5),buio=std(0x2a2420,.95),coppo=std(0xa8603a,.8),ferro=std(0x2a2824,.5,.7),verde=std(0x2a5a34,.95),neve=std(0xfafcff,.6);
-  // ---- the Duomo: a pediment over the front on the square, two square bell towers
-  {const x=28.6;for(const z of[15.7,20.3]){put(box(1.2,2,1.3,pietra,x-.7,5.1,z));for(const y of[4.3,6.1])put(box(1.36,.12,1.46,bianco,x-.7,y,z));put(box(.04,.8,.5,buio,x-.08,5.2,z));put(guglia(piombo,.85,.7,x-.7,6.16,z))}
-    put(box(.3,.35,3.3,bianco,28.9,4.35,18));const t=new THREE.Shape();t.moveTo(-1.7,0);t.lineTo(1.7,0);t.lineTo(0,.95);t.lineTo(-1.7,0);const f=new THREE.Mesh(new THREE.ExtrudeGeometry(t,{depth:.24,bevelEnabled:false}),bianco);f.rotation.y=Math.PI/2;f.position.set(28.8,4.5,18);put(f)}
+  duomo(put,{bianco,pietra,buio,ferro,piombo});
   // ---- the Anime Sante: the great round dome
-  cupola(put,34.5,4.2,24.6,1.35,1.3,piombo,bianco,buio);put(box(3.4,.5,.3,bianco,34.5,4.4,23.1));
+  cupola(put,34.5,4.75,24.6,1.35,1.3,piombo,bianco,buio);suffragio(put,{bianco,pietra});
   // ---- San Bernardino: its dome behind the flat front
   cupola(put,58.6,6.5,14.5,1.2,.9,std(0x4a4c52,.6,.4),pietra,buio);
   // ---- Collemaggio: the cross on the flat top, the squat eight-sided tower at the right end of the front
   {put(box(.07,.7,.07,ferro,56.1,5.25,44.5));put(box(.07,.07,.34,ferro,56.1,5.38,44.5));
     put(cyl(1.05,1.05,2.5,pietra,56.6,1.25,49,8));put(cyl(1.2,1.2,.24,bianco,56.6,2.6,49,8));put(cyl(1.14,1.14,.3,pietra,56.6,2.85,49,8));
     for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,f=box(.05,.3,.26,buio,56.6+Math.cos(a)*1.02,2.3,49+Math.sin(a)*1.02);f.rotation.y=-a;put(f)}}
-  // ---- the Fontana: the stone coping of its three walls
-  for(const [w,d,x,z]of[[10.4,.3,7.5,7.9],[10.4,.3,7.5,16.1],[.3,8.4,2.9,12]])put(box(w,.16,d,bianco,x,2.36,z));
+  fontana(put,{bianco,pietra,buio});
   for(const m of mergeByMat(list))WORLD.add(m);
   // ---- the braziers: a long trough of embers, the skewers lined up over them
   {const g=new THREE.Group(),brace=std(0xff6a14,.6,0,glow(0xd83a04,1.4)),carne=std(0x8a3414,.55,0,glow(0x3a1004,.5)),legno=std(0xe8d8a8,.8),cenere=std(0x3a3430,.9);

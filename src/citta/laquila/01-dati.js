@@ -55,17 +55,9 @@ const scacchi=(g,x0,y0,w,h)=>{const s=5.34;g.fillStyle='#f2e6da';g.fillRect(x0,y
   for(let j=0;j*s<h;j++)for(let i=0;i*s<w;i++){if((i+j)%2)continue;g.fillStyle=hex('#cd8c84',(rnd()*22-11)|0);const cx=x0+i*s+s/2,cy=y0+j*s+s/2;g.beginPath();g.moveTo(cx,cy-s*.72);g.lineTo(cx+s*.72,cy);g.lineTo(cx,cy+s*.72);g.lineTo(cx-s*.72,cy);g.fill()}
   speck(g,x0,y0,w,h,w*h/12,['#7a5a4a22','#fff6'])};
 
-// one mask of the 99, each with its own face, and the water from its mouth
-function mascherone(g,x,y){g.fillStyle='#e8dcc8';g.fillRect(x-9,y-11,18,22);g.fillStyle='#b8a892';g.beginPath();g.ellipse(x,y,7,8,0,0,7);g.fill();
-  g.fillStyle='#4a3e32';g.fillRect(x-4,y-3,2.5,2);g.fillRect(x+1.5,y-3,2.5,2);const m=rnd();
-  if(m<.33){g.fillRect(x-4,y+3,8,1.6)}else if(m<.66){g.beginPath();g.ellipse(x,y+3.5,2.6,2.6,0,0,7);g.fill()}else{g.beginPath();g.moveTo(x-6,y+2);g.quadraticCurveTo(x,y+8,x+6,y+2);g.fill()}
-  if(rnd()<.5){g.fillStyle='#9a8a74';g.beginPath();g.moveTo(x-7,y-6);g.lineTo(x-10,y-11);g.lineTo(x-3,y-8);g.fill();g.beginPath();g.moveTo(x+7,y-6);g.lineTo(x+10,y-11);g.lineTo(x+3,y-8);g.fill()}
-  g.strokeStyle='#bfe8fae0';g.lineWidth=2.2;g.beginPath();g.moveTo(x,y+4);g.quadraticCurveTo(x+1,y+10,x+1,y+22);g.stroke()}
+// the three walls of the Fountain: chequers above, white stone below; masks, spouts and basin are built in 02-3d.js
 const aqFontana=()=>texOf(64,128,g=>{scacchi(g,0,0,64,66);g.fillStyle='#f0e8d8';g.fillRect(0,0,64,5);g.fillRect(0,62,64,7);
-  conci(g,0,69,64,59,'#ded2bc');for(const x of[0,32,64]){g.fillStyle='#f0e8d8';g.fillRect(x-3,69,6,40)}
-  for(const x of[16,48])mascherone(g,x,86);
-  g.fillStyle='#e8dcc8';g.fillRect(0,106,64,6);g.fillStyle='#3a9ac8';g.fillRect(0,112,64,10);g.strokeStyle='#e8ffffaa';g.lineWidth=1;for(let x=3;x<64;x+=11){g.beginPath();g.moveTo(x,115);g.lineTo(x+5,115);g.stroke()}
-  g.fillStyle='#c8bca6';g.fillRect(0,122,64,6)});
+  conci(g,0,69,64,59,'#ded2bc');g.fillStyle='#f0e8d8';g.fillRect(0,0,5,128);g.fillStyle='#c8bca6';g.fillRect(0,122,64,6)});
 
 // The two great fronts are drawn whole, in the measures of their photos, then cut into one slice per cell of seven:
 // this keeps doors and windows in proportion. (x0,y0,w) is the front in the photo, `alto` its height on the wall.
@@ -109,15 +101,35 @@ const aqBernardino=()=>facciata(645,252,802,6.5,(g,w,h)=>conci(g,0,0,w,h,'#e6d6b
   for(const x of[804,1282]){riga(g,'#faf6ea',x-52,848,104,152);g.fillStyle='#faf6ea';g.beginPath();g.moveTo(x-62,850);g.lineTo(x,812);g.lineTo(x+62,850);g.fill();riga(g,'#a8987c',x-62,848,124,6);riga(g,'#6a4424',x-30,878,60,122);riga(g,'#2a1a0c',x-1,878,2,122)}
   riga(g,'#faf6ea',958,765,172,235);riga(g,'#a8987c',958,796,172,6);arcata(g,1044,866,52,880,'#c8b898');arcata(g,1044,867,42,878,'#e0d0b0');riga(g,'#6a4424',1002,880,84,120);riga(g,'#2a1a0c',1043,880,2,120)});
 
-// the flank of the Duomo on the square (0), and its neoclassical front with columns and the two towers above (1)
-const aqDuomo=k=>texOf(64,128,g=>{conci(g,0,0,64,128,'#e6dcc6');g.fillStyle='#f6f0e2';g.fillRect(0,0,64,6);g.fillRect(0,50,64,7);g.fillRect(0,122,64,6);
-  if(k){for(const x of[3,19,39,55]){g.fillStyle='#f6f0e2';g.fillRect(x,57,6,65);g.fillRect(x-2,57,10,4);g.fillRect(x-2,118,10,4);g.fillRect(x,12,6,38)}arcata(g,32,96,22,122,'#4a2a14');g.fillStyle='#22282e';g.beginPath();g.arc(32,30,8,0,7);g.fill()}
-  else{arcata(g,32,26,9,44,'#f6f0e2');arcata(g,32,27,6,42,'#22303e');for(const x of[2,56]){g.fillStyle='#f6f0e2';g.fillRect(x,6,6,116)}g.fillStyle='#d0c4ac';g.fillRect(20,70,24,40)}});
+// the flank of the Duomo
+const aqDuomo=()=>texOf(64,128,g=>{conci(g,0,0,64,128,'#e6dcc6');g.fillStyle='#f6f0e2';g.fillRect(0,0,64,6);g.fillRect(0,50,64,7);g.fillRect(0,122,64,6);
+  for(const x of[2,56])g.fillRect(x,6,6,116);arcata(g,32,26,9,44,'#f6f0e2');arcata(g,32,27,6,42,'#22303e');g.fillStyle='#d0c4ac';g.fillRect(20,70,24,40)});
 
-// the Anime Sante, on the square: a curving baroque front of pale stone; its dome stands behind
-const aqAnime=k=>texOf(64,128,g=>{conci(g,0,0,64,128,'#e8d8bc');g.fillStyle='#f8f2e4';for(const y of[0,56])g.fillRect(0,y,64,7);for(const x of[1,55]){g.fillRect(x,7,8,121)}
-  if(k){arcata(g,32,104,27,128,'#f8f2e4');arcata(g,32,105,22,128,'#3a2414');g.beginPath();g.moveTo(3,78);g.lineTo(32,62);g.lineTo(61,78);g.fillStyle='#f8f2e4';g.fill();arcata(g,32,28,11,48,'#f8f2e4');arcata(g,32,29,8,46,'#22303e')}
-  else{arcata(g,32,86,9,110,'#f8f2e4');arcata(g,32,87,6,108,'#8a7858');g.fillStyle='#e8e0cc';g.fillRect(29,92,6,16);g.beginPath();g.arc(32,89,3.5,0,7);g.fill()}});
+// the cathedral on the square, in the measures of its photo: the flat stone behind the columns, the niches, the door
+// in its frame, the half-moon window and the two clocks; what stands out is built in 02-3d.js
+const aqCattedrale=()=>facciata(55,250,770,6.45,(g,w,h)=>conci(g,0,0,w,h,'#ddd6c6'),g=>{
+  riga(g,'#e8e2d4',55,250,770,265);for(const x of[258,640])riga(g,'#c4bcaa',x,265,5,250);
+  riga(g,'#c4bcaa',55,930,770,30);riga(g,'#c4bcaa',55,868,770,8);
+  for(const x of[120,400,676])riga(g,'#c4bcaa',x,645,x===400?142:106,46),riga(g,'#e6e0d0',x+5,650,x===400?132:96,36);
+  for(const x of[130,697]){riga(g,'#c4bcaa',x,726,74,124);riga(g,'#e2dccc',x+6,732,62,112)}
+  for(const x of[132,694]){riga(g,'#c4bcaa',x,650,56,34);disco(g,'#a89e8a',x+28,667,11)}
+  for(const x of[268,582]){arcata(g,x+28,755,30,852,'#f0eadc');arcata(g,x+28,756,24,848,'#b4aa96')}
+  riga(g,'#f0eadc',394,730,128,230);riga(g,'#c4bcaa',394,740,128,8);riga(g,'#3c463c',416,780,84,180);riga(g,'#1a1e1a',457,780,3,180);riga(g,'#22261e',437,862,42,98);
+  disco(g,'#f0eadc',445,420,98);disco(g,'#c4bcaa',445,420,84);riga(g,'#e8e2d4',340,421,210,100);arcata(g,445,378,36,420,'#2e3844');riga(g,'#f0eadc',420,340,4,80);riga(g,'#f0eadc',466,340,4,80);
+  for(const x of[165,720]){disco(g,'#c4bcaa',x,355,44);disco(g,'#f4f0e4',x,355,38);g.strokeStyle='#3a342a';g.lineWidth=3;for(let a=0;a<12;a++){const c=Math.cos(a*.524),q=Math.sin(a*.524);g.beginPath();g.moveTo(x+c*27,355+q*27);g.lineTo(x+c*35,355+q*35);g.stroke()}g.beginPath();g.moveTo(x,330);g.lineTo(x,355);g.lineTo(x+15,364);g.stroke()}});
+
+// the flank of the Anime Sante; its curving front is built in 02-3d.js and wears the drawing below (five cells by 4.75)
+const aqAnime=()=>texOf(64,128,g=>{conci(g,0,0,64,128,'#e8d8bc');g.fillStyle='#f8f2e4';for(const y of[0,56])g.fillRect(0,y,64,7);for(const x of[1,55])g.fillRect(x,7,8,121)});
+export let aqSuffragio;
+const disegnaSuffragio=()=>texOf(320,304,g=>{conci(g,0,0,320,304,'#e9dcc0');
+  const nicchia=(x,y,w,h)=>{arcata(g,x,y,w/2+5,y+h,'#f8f2e4');arcata(g,x,y+1,w/2,y+h-3,'#a8977a')};
+  for(const x of[58,262]){nicchia(x,185,26,66);nicchia(x,59,22,48);g.fillStyle='#f8f2e4';g.fillRect(x-20,262,40,30);g.fillRect(x-20,154,40,12)}
+  // the upper order: the great window in its frame
+  arcata(g,160,52,30,128,'#f8f2e4');arcata(g,160,53,23,124,'#2e3a48');g.fillStyle='#f8f2e4';g.fillRect(159,32,2,92);g.fillRect(137,70,46,2);g.fillRect(137,97,46,2);g.fillRect(122,126,76,8);
+  // the door, and above it the relief of the Virgin with the souls in Purgatory
+  g.fillStyle='#f8f2e4';g.fillRect(130,212,60,92);g.fillStyle='#4a2a14';g.fillRect(139,221,42,83);g.fillStyle='#241408';g.fillRect(159,221,2,83);
+  g.fillStyle='#f8f2e4';g.beginPath();g.ellipse(160,178,30,24,0,0,7);g.fill();g.fillStyle='#b8a88a';g.beginPath();g.ellipse(160,178,25,19,0,0,7);g.fill();
+  g.fillStyle='#f4eee0';g.beginPath();g.arc(160,166,5,0,7);g.fill();g.beginPath();g.moveTo(151,186);g.lineTo(160,171);g.lineTo(169,186);g.fill();for(const x of[144,152,168,176]){g.beginPath();g.arc(x,188,3,0,7);g.fill()}});
 
 const aqFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*24-12)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff3'])});
 
@@ -156,7 +168,7 @@ Object.assign(BEH,{aqo:'m',aqm:'i',aqf:'i',aqa:'c'});
 Object.assign(ST,{aqo:{hp:5,sp:1.8,dmg:9,z:0,hs:1.06,ws:.8},aqm:{hp:3,sp:1.7,dmg:7,z:0,hs:1.02,ws:.66},aqf:{hp:4,sp:1.5,dmg:7,z:0,hs:1.04,ws:.76},aqa:{hp:2,sp:2.4,dmg:6,z:1.3,hs:.55,ws:.8}});
 Object.assign(COLS,{aqo:[0xff20426a,0xff183050,0xff70a0c8,0xff101820],aqm:[0xff6a2a7a,0xff5a6a1a,0xff88a8e8,0xfff4f8fa],aqf:[0xff1a4ae8,0xffc86a1a,0xff88a8e8,0xfff4f8fa],aqa:[0xff14345a,0xff2a5a8a,0xff30a8d8,0xff101820],
   aqr:[0xff14348a,0xff1a5ab0,0xffa8d8e8],aqb:[0xfff4f8fa,0xff8a2a5a,0xffd8d8d8]});
-CITIES.aq={id:'aq',name:"L'Aquila",ht:{w:2.3,C:4.2,N:4.2,E:6.5,M:4.9,X:4.9},wh:{a:3,b:3,c:3,d:3,w:2.3,C:4.2,N:4.2,E:6.5,M:4.9,X:4.9},full:'wCNEMX',noShop:'wCNEMX',colCol:0xe8e0cc,day:true,fog:[218,234,250],fogD:38,sunA:.9,
+CITIES.aq={id:'aq',name:"L'Aquila",ht:{w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},wh:{a:3,b:3,c:3,d:3,w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},full:'wCNEMX',noShop:'wCNEMX',colCol:0xe8e0cc,day:true,fog:[218,234,250],fogD:38,sunA:.9,
   fogC:0xd8e8f8,fogN:16,fogF:54,bgC:0x8cc4ee,sunI:2.5,sunE:.75,sunC:0xfff0d8,hemiI:1.5,expo:.9,wet:0,lay:'aq',det:aqDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'freddo',ammoN:25,drop:.45,w:62,h:52,tr:14,
   // Borgo Rivera lies low by the river; the climb ends before piazza Duomo, the rest of the city is up on the hill
   rilievo:{verso:[1,0],da:13,a:29,alto:3.4,case:{fianchi:{a:0xecd9a8,b:0xe8c0a8,c:0xe6e0d0,d:0xd8b074,w:0xd8ccb4},zoccolo:{muro:0xd0c8b8,filo:0x9a9284}}},
@@ -193,12 +205,13 @@ CITIES.aq={id:'aq',name:"L'Aquila",ht:{w:2.3,C:4.2,N:4.2,E:6.5,M:4.9,X:4.9},wh:{
   // each great front is laid out cell by cell
   extraTex(ct){const metti=(x,y,t)=>ct.set(y*stato.MW+x,t);
     aqFronti.collemaggio.forEach((t,i)=>i!==3&&metti(56,41+i,t));aqFronti.bernardino.forEach((t,i)=>metti(57,11+i,t));
-    for(const y of[17,19])metti(28,y,aqDuomo(1));metti(34,23,aqAnime(1))},
+    aqFronti.duomo.forEach((t,i)=>metti(28,21-i,t));},
   signs:[[13,10,['BORGO','RIVERA']],[22,7,['FONTESECCO']],[31,21,['PIAZZA DUOMO']],[42,15,['QUATTRO','CANTONI']],[44,5,['I PORTICI']],[50,13,['SAN BERNARDINO']],[37,28,['CORSO','FEDERICO II']],[31,30,['VILLA','COMUNALE']],[38,43,['VIALE','COLLEMAGGIO']],[13,15,['99 CANNELLE']]],
   graf:[[19,8,['FA','FRICCHIO']],[21,21,['99 MODI','DI AVERE','FREDDO']],[47,9,['QUATRÀ','NDO VAI?']],[26,27,['ARROSTICINI','O NIENTE']],[45,22,['UNDICI MESI','DE FRIDDU']],[31,7,['FORZA','L’AQUILA']],[47,33,['A FERRAGOSTO','LA FELPA']]],
   tex(){stato.seed=199;const F=b=>[aqFacade(b,'portone'),aqFacade(b,'finestra'),aqFacade(b,'portone'),aqFacade(b,'torrone'),aqFacade(b,'caffe'),aqFacade(b,'zafferano'),aqFacade(b,'arrosticini'),aqFacade(b,'finestra')],[A,B,C,D]=AQCOL;
-    aqFronti={collemaggio:aqCollemaggio(false),bernardino:aqBernardino()};
-    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[aqFontana(),aqFontana(),aqFontana()],C:[aqDuomo(0)],N:[aqAnime(0)],E:[aqFronti.bernardino[0]],M:[aqFronti.collemaggio[0]],X:[aqFronti.collemaggio[3],aqCollemaggio(true)[3]]},
+    aqSuffragio=disegnaSuffragio();
+    aqFronti={duomo:aqCattedrale(),collemaggio:aqCollemaggio(false),bernardino:aqBernardino()};
+    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[aqFontana(),aqFontana(),aqFontana()],C:[aqDuomo()],N:[aqAnime()],E:[aqFronti.bernardino[0]],M:[aqFronti.collemaggio[0]],X:[aqFronti.collemaggio[3],aqCollemaggio(true)[3]]},
       ARCH:[aqFacade(A,'portone'),aqFacade(B,'portone'),aqFacade(C,'portone')],SHOPS:['torrone','caffe','zafferano','arrosticini'].map(k=>texOf(64,64,g=>{const c=aqFacade(C,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[aqFacade(B,'portone')],
       plaque:l=>texOf(64,128,g=>{const t=aqFacade(C,'finestra');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f6f0e2';g.fillRect(4,67,56,l[1]?19:12);g.strokeStyle='#4a3a2a';g.strokeRect(5.5,68.5,53,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?73+i*7.5:73,s.length>9?4.6:5.6,'#2a1e14','900'))}),
