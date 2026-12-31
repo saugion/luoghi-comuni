@@ -8,6 +8,7 @@ export const PERCORSO=[
   {id:'cb',nome:'Campobasso',lon:14.66,lat:41.56,lato:'sopra'},
   {id:'rm',nome:'Roma',lon:12.50,lat:41.90,lato:'sinistra'},
   {id:'fi',nome:'Firenze',lon:11.26,lat:43.77,lato:'sinistra'},
+  {id:'ur',nome:'Urbino',lon:12.64,lat:43.73,lato:'destra'},
   {id:'bo',nome:'Bologna',lon:11.34,lat:44.49,lato:'destra'},
   {id:'ge',nome:'Genova',lon:8.93,lat:44.41,lato:'sotto'},
   {id:'to',nome:'Torino',lon:7.69,lat:45.07,lato:'sinistra'},

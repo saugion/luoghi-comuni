@@ -1,0 +1,7 @@
+smooth(50)
+_manico = tube([(-0.26,0,0.05), (0.06,0,0.19)], r=0.026) | mat("wood", color=(0.62,0.3,0.1), roughness=0.45, metallic=0, emissive=(0.08,0.03,0.0))
+_ghiera = tube([(0.05,0,0.186), (0.13,0,0.221)], r=0.036) | mat("ferrule", color=(0.85,0.86,0.9), roughness=0.25, metallic=0.9)
+_setole = sphere(0.05, segs=14, rings=8) | scale(1.9,0.85,0.85) | rot(0,-24,0) | move(0.19,0,0.247) | mat("bristle", color=(0.3,0.17,0.07), roughness=0.8, metallic=0.0)
+_colore = sphere(0.038, segs=12, rings=7) | scale(1.6,1,1) | rot(0,-24,0) | move(0.245,0,0.271) | mat("paint", color=(0.05,0.2,0.75), roughness=0.3, metallic=0, emissive=(0.0,0.05,0.3))
+_pomo = sphere(0.038, segs=12, rings=7) | move(-0.265,0,0.048) | mat("knob", color=(0.75,0.08,0.05), roughness=0.4, metallic=0, emissive=(0.15,0.0,0.0))
+body = _manico | add(_ghiera) | add(_setole) | add(_colore) | add(_pomo)
