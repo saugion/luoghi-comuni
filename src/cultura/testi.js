@@ -25,8 +25,8 @@ export const CULTURA={
   bo:{voci:[
     {titolo:'I portici',testo:'Sono circa 62 chilometri, costruiti a partire dal XII secolo; uno statuto del 1288 ne regolò la costruzione. Sono privati ma aperti a tutti, e dal 2021 sono Patrimonio dell’Umanità UNESCO.',
       fonti:[['UNESCO','https://whc.unesco.org/en/list/1650/']]},
-    {titolo:'Le torri',testo:'Restano in piedi più di 20 torri medievali. Quella degli Asinelli, alta 97 metri, è la più alta torre medievale ancora esistente.',
-      fonti:[['Bologna Welcome','https://www.bolognawelcome.com/it/blog/la-citta-dei-primati']]},
+    {titolo:'Le torri',testo:'Restano in piedi più di 20 torri medievali. Quella degli Asinelli, alta circa 97 metri e con 498 gradini, è la più alta torre medievale pendente d’Italia.',
+      fonti:[['Italia.it','https://www.italia.it/it/emilia-romagna/bologna/torre-degli-asinelli'],['Bologna Welcome','https://www.bolognawelcome.com/it/blog/la-citta-dei-primati']]},
     {titolo:'San Petronio',testo:'I lavori cominciarono nel 1390 e la facciata non è mai stata finita. Dentro c’è la meridiana disegnata da Cassini: oltre 67 metri, è considerata la più lunga del mondo.',
       fonti:[['Bologna Welcome','https://www.bolognawelcome.com/it/luoghi/chiese-e-luoghi-di-culto/basilica-di-san-petronio']]},
     {titolo:'L’Università',testo:'È considerata la più antica università d’Europa. Fino alla fine del Settecento ebbe sede nell’Archiginnasio, dove sono rimasti migliaia di stemmi dipinti: il più grande complesso araldico murale in un solo edificio.',
@@ -66,7 +66,7 @@ export const CULTURA={
       fonti:[['Italia.it','https://www.italia.it/it/lazio/roma/colosseo']]},
     {titolo:'Il Pantheon',testo:'Ricostruito da Adriano tra il 118 e il 125 d.C., ha una cupola di calcestruzzo larga più di 43 metri, quanto l’altezza dell’edificio. Dal foro in cima, quasi 9 metri, entrano la luce e la pioggia.',
       fonti:[['Turismo Roma','https://www.turismoroma.it/it/luoghi/pantheon']]},
-    {titolo:'La Fontana di Trevi',testo:'La progettò Nicola Salvi dopo un concorso del 1732. È il punto d’arrivo dell’Acqua Vergine, l’unico acquedotto antico rimasto sempre in funzione.',
+    {titolo:'La Fontana di Trevi',testo:'La progettò Nicola Salvi dopo un concorso del 1732. È il punto d’arrivo dell’Acqua Vergine, considerato l’unico acquedotto antico rimasto sempre in funzione.',
       fonti:[['Turismo Roma','https://turismoroma.it/it/luoghi/fontana-di-trevi']]},
   ],regione:{nome:'La regione: Lazio',voci:[
     {titolo:'Le ville di Tivoli',testo:'A due passi da Roma ci sono due siti UNESCO: Villa Adriana, la “città ideale” dell’imperatore Adriano, e Villa d’Este, con i suoi giardini pieni di fontane del Cinquecento.',
@@ -77,7 +77,7 @@ export const CULTURA={
       fonti:[['Italia.it','https://www.italia.it/it/sicilia/palermo/guida-storia-curiosita']]},
     {titolo:'L’itinerario arabo-normanno',testo:'Palazzo Reale e Cappella Palatina, la Zisa, la Cattedrale, chiese e il Ponte dell’Ammiraglio, con i duomi di Monreale e Cefalù: monumenti del XII secolo in cui arte occidentale, islamica e bizantina si mescolano. Sono Patrimonio UNESCO dal 2015.',
       fonti:[['UNESCO','https://whc.unesco.org/en/list/1487/']]},
-    {titolo:'Il Teatro Massimo',testo:'Progettato da Giovan Battista Filippo Basile e finito dal figlio Ernesto, aprì nel 1897 con il Falstaff di Verdi. È il più grande edificio teatrale lirico d’Italia e il terzo d’Europa.',
+    {titolo:'Il Teatro Massimo',testo:'Progettato da Giovan Battista Filippo Basile e finito dal figlio Ernesto, aprì nel 1897 con il Falstaff di Verdi. È considerato il più grande teatro lirico d’Italia e il terzo d’Europa.',
       fonti:[['Italia.it','https://www.italia.it/it/sicilia/palermo/teatro-massimo-palermo']]},
     {titolo:'La Fontana Pretoria',testo:'Era nata nel 1554 per una villa di Firenze. La comprò il Senato di Palermo e arrivò in città smontata in 644 pezzi.',
       fonti:[['Italia.it','https://www.italia.it/it/sicilia/palermo/guida-storia-curiosita']]},
@@ -119,15 +119,15 @@ export const CULTURA={
     {titolo:'Il Ponte Vecchio',testo:'Il ponte del Trecento è pieno di botteghe di orafi. Sopra ci passa il Corridoio del Vasari, che i Medici usavano per raggiungere Palazzo Pitti.',
       fonti:[['UNESCO','https://whc.unesco.org/en/list/174/'],['Italia.it','https://www.italia.it/it/toscana/firenze/cosa-fare/firenze-centro-storico']]},
   ],regione:{nome:'La regione: Toscana',voci:[
-    {titolo:'La Torre di Pisa',testo:'È il campanile di Piazza del Duomo, che i lavori cominciati nel 1064 riempirono di capolavori. Dalla sua cima fece esperimenti anche Galileo.',
-      fonti:[['UNESCO','https://whc.unesco.org/en/list/395/']]},
+    {titolo:'La Torre di Pisa',testo:'È il campanile di Piazza del Duomo, che i lavori cominciati nel 1064 riempirono di capolavori. Secondo un racconto tradizionale, dalla sua cima Galileo fece cadere dei pesi per studiarne la caduta.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/395/'],['Museo Galileo','https://brunelleschi.imss.fi.it/itineraries/place/TorrePendente.html']]},
   ]}},
   to:{voci:[
     {titolo:'Due volte capitale',testo:'Emanuele Filiberto ne fece la capitale del Ducato di Savoia nel 1563; nel 1861 diventò la prima capitale del Regno d’Italia.',
       fonti:[['Italia.it','https://www.italia.it/it/piemonte/torino/guida-storia-curiosita']]},
     {titolo:'La Mole Antonelliana',testo:'Alessandro Antonelli la progettò come sinagoga; il Comune la rilevò durante i lavori e fu completata nel 1889. Dal 2000 ospita il Museo del Cinema, e un ascensore panoramico sale a circa 85 metri.',
       fonti:[['Italia.it','https://www.italia.it/it/piemonte/torino/mole-antonelliana']]},
-    {titolo:'Il Museo Egizio',testo:'Nacque nel 1824, quando i Savoia comprarono la collezione di Bernardino Drovetti. È il più importante museo egizio fuori dall’Egitto.',
+    {titolo:'Il Museo Egizio',testo:'Nacque nel 1824, quando i Savoia comprarono la collezione di Bernardino Drovetti. È considerato il più importante museo egizio fuori dall’Egitto.',
       fonti:[['Museo Egizio','https://museoegizio.it/en/discover/story/']]},
   ],regione:{nome:'La regione: Piemonte',voci:[
     {titolo:'Langhe-Roero e Monferrato',testo:'Le colline delle vigne sono Patrimonio UNESCO dal 2014. Qui il polline di vite ritrovato risale al V secolo a.C.',
@@ -138,7 +138,7 @@ export const CULTURA={
       fonti:[['Italia.it','https://www.italia.it/it/puglia/bari/guida-storia-curiosita']]},
     {titolo:'Bari Vecchia',testo:'La città medievale sta chiusa tra il porto vecchio e quello nuovo, dominata dal Castello Normanno-Svevo. Nei vicoli le donne fanno ancora le orecchiette a mano.',
       fonti:[['Italia.it','https://www.italia.it/it/puglia/bari/guida-storia-curiosita']]},
-    {titolo:'Il Teatro Petruzzelli',testo:'Inaugurato nel 1903, è il quarto teatro d’Italia per grandezza. Distrutto da un incendio, è stato ricostruito e ha ripreso in pieno l’attività nel 2009.',
+    {titolo:'Il Teatro Petruzzelli',testo:'Inaugurato nel 1903, è considerato il quarto teatro d’Italia per grandezza. Distrutto da un incendio, è stato ricostruito e ha ripreso in pieno l’attività nel 2009.',
       fonti:[['Italia.it','https://www.italia.it/it/puglia/bari/teatro-petruzzelli']]},
   ],regione:{nome:'La regione: Puglia',voci:[
     {titolo:'I trulli di Alberobello',testo:'Case di pietra a secco, senza malta, con il tetto a cono: ne restano più di 1.600. Sono Patrimonio UNESCO dal 1996.',
@@ -151,7 +151,7 @@ export const CULTURA={
       fonti:[['Italia.it','https://www.italia.it/it/liguria/genova/guida-storia-curiosita']]},
     {titolo:'Caruggi e palazzi',testo:'Nel centro storico si cammina tra i caruggi, vicoli stretti fra muri altissimi. I palazzi voluti da mercanti e banchieri sono Patrimonio UNESCO.',
       fonti:[['Italia.it','https://www.italia.it/it/liguria/genova/guida-storia-curiosita']]},
-    {titolo:'L’Acquario',testo:'È il più grande acquario d’Italia e il secondo d’Europa.',
+    {titolo:'L’Acquario',testo:'È considerato il più grande acquario d’Italia e il secondo d’Europa.',
       fonti:[['Italia.it','https://www.italia.it/it/liguria/genova/guida-storia-curiosita']]},
   ],regione:{nome:'La regione: Liguria',voci:[
     {titolo:'Le Cinque Terre',testo:'Monterosso, Vernazza, Corniglia, Manarola e Riomaggiore: pendii ripidi trasformati in terrazze con muretti di pietra per viti e olivi. Con Portovenere e le isole sono Patrimonio UNESCO dal 1997.',
@@ -175,10 +175,10 @@ export const CULTURA={
       fonti:[['Italia.it','https://www.italia.it/it/alto-adige/bolzano/guida-storia-curiosita']]},
     {titolo:'Ötzi',testo:'L’uomo venuto dal ghiaccio, vissuto nell’età del rame, fu ritrovato nel 1991 presso il ghiacciaio del Similaun. Lo si può vedere al Museo Archeologico dell’Alto Adige.',
       fonti:[['Italia.it','https://www.italia.it/it/alto-adige/bolzano/guida-storia-curiosita']]},
-    {titolo:'Castel Roncolo',testo:'Costruito nel 1237, fu fatto affrescare dai mercanti Vintler dopo il 1385: è il “maniero illustrato”, con il più grande ciclo di pitture profane del Medioevo arrivato fino a noi.',
+    {titolo:'Castel Roncolo',testo:'Costruito nel 1237, fu fatto affrescare dai mercanti Vintler dopo il 1385: è il “maniero illustrato”, con quello che è considerato il più grande ciclo di pitture profane del Medioevo arrivato fino a noi.',
       fonti:[['Südtirolerland','https://www.suedtirolerland.it/it/cultura-e-territorio/castelli/castel-roncolo/']]},
   ],regione:{nome:'La regione: Trentino-Alto Adige',voci:[
-    {titolo:'Tre lingue',testo:'In Alto Adige sono ufficiali italiano, tedesco e ladino. Il ladino, la lingua più antica del posto, si parla soprattutto in Val Badia e Val Gardena.',
+    {titolo:'Tre lingue',testo:'In Alto Adige sono ufficiali italiano, tedesco e ladino. Il ladino, considerato la lingua originaria del posto, si parla soprattutto in Val Badia e Val Gardena.',
       fonti:[['Alto Adige Südtirol','https://www.suedtirol.info/it/questo-e-l-alto-adige/gente/lingue-dell-alto-adige']]},
   ]}},
   tr:{voci:[
@@ -197,9 +197,9 @@ export const CULTURA={
   pg:{voci:[
     {titolo:'La città etrusca',testo:'Degli Etruschi restano l’Arco Etrusco, il Pozzo Etrusco e l’Ipogeo dei Volumni, una delle loro tombe monumentali meglio conservate.',
       fonti:[['Italia.it','https://www.italia.it/it/umbria/perugia/guida-storia-curiosita']]},
-    {titolo:'La Fontana Maggiore',testo:'Fu costruita tra il 1278 e il 1280. Statuette e rilievi raccontano i lavori dei campi e le leggende sulla nascita della città.',
-      fonti:[['Italia.it','https://www.italia.it/it/umbria/perugia/fontana-maggiore']]},
-    {titolo:'Studenti e jazz',testo:'L’Università degli Studi è nata nel 1308. Dal 1973 la città ospita Umbria Jazz, il più importante festival jazz d’Italia.',
+    {titolo:'La Fontana Maggiore',testo:'La scolpirono Nicola e Giovanni Pisano tra il 1278 e il 1280. Statuette e rilievi raccontano i lavori dei campi e le leggende sulla nascita della città.',
+      fonti:[['Comune di Perugia','https://turismo.comune.perugia.it/poi/fontana-maggiore-000'],['Italia.it','https://www.italia.it/it/umbria/perugia/fontana-maggiore']]},
+    {titolo:'Studenti e jazz',testo:'L’Università degli Studi è nata nel 1308. Dal 1973 la città ospita Umbria Jazz, considerato il più importante festival jazz d’Italia.',
       fonti:[['Italia.it','https://www.italia.it/it/umbria/perugia/guida-storia-curiosita']]},
   ],regione:{nome:'La regione: Umbria',voci:[
     {titolo:'Assisi',testo:'È la città natale di San Francesco (1182-1226). La Basilica, con le pitture di Giotto e Cimabue, e gli altri luoghi francescani sono Patrimonio UNESCO dal 2000.',
@@ -237,8 +237,8 @@ export const CULTURA={
     {titolo:'La Fiera di Sant’Orso',testo:'Da secoli, alla fine di gennaio, Aosta si riempie degli artigiani valdostani. C’è anche un’edizione estiva, ai primi di agosto.',
       fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/guida-storia-curiosita']]},
   ],regione:{nome:'La regione: Valle d’Aosta',voci:[
-    {titolo:'Il Gran Paradiso',testo:'Parco nazionale dal 1922, ha come simbolo lo stambecco: il divieto di caccia nato con il parco fu decisivo per salvarlo dall’estinzione.',
-      fonti:[['Italia.it','https://www.italia.it/it/italia/cosa-fare/il-parco-nazionale-del-gran-paradiso']]},
+    {titolo:'Il Gran Paradiso',testo:'Lo stambecco, oggi suo simbolo, fu salvato dall’estinzione dalla riserva reale di caccia istituita nel 1856 da Vittorio Emanuele II. Nel 1922 la zona diventò il primo parco nazionale d’Italia.',
+      fonti:[['Parco Nazionale Gran Paradiso','https://pngp.it/en/visit-park/history']]},
     {titolo:'Il Monte Bianco',testo:'Con i suoi 4.807 metri domina la regione al confine con la Francia.',
       fonti:[['Italia.it','https://www.italia.it/it/valle-aosta/guida-storia-curiosita']]},
   ]}},
