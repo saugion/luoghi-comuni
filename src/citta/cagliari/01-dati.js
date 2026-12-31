@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick} from '../milano/01-dati.js';
@@ -61,7 +61,7 @@ export function baa(v=1,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.creat
 // run once, in the order listed in main.js
 export function avvia(){
 CAWATER=texOf(64,64,g=>{g.fillStyle='#1c7a9a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3ab0c8':'#14607e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
-CASKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f86d8');gr.addColorStop(.55,'#86c4ee');gr.addColorStop(.88,'#e4f2f6');gr.addColorStop(1,'#efe6cc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+CASKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f86d8');gr.addColorStop(.55,'#86c4ee');gr.addColorStop(.88,'#e4f2f6');gr.addColorStop(1,'#efe6cc');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=1.9/6.2832*w,sg=g.createRadialGradient(sx,40,2,sx,40,80);sg.addColorStop(0,'rgba(255,250,230,1)');sg.addColorStop(.2,'rgba(255,240,200,.6)');sg.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=sg;g.fillRect(sx-80,0,160,128);
   for(let i=0;i<8;i++){g.fillStyle=`rgba(255,255,255,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,40+rnd()*60,4+rnd()*6,0,0,7);g.fill()}
   const hz=h-8;g.fillStyle='#2f86a8';g.fillRect(0,hz-2,w,10);

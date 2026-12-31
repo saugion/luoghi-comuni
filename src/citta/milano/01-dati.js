@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, CITIES} from '../bologna-napoli/01-dati.js';
 import {talk, frase} from '../../motore/03-voci.js';
@@ -53,7 +53,7 @@ MPIAZ=texOf(64,64,g=>{g.fillStyle='#4a4a4e';g.fillRect(0,0,64,64);for(let y=0;y<
 MGAL=texOf(64,64,g=>{g.fillStyle='#e8dcc4';g.fillRect(0,0,64,64);speck(g,0,0,64,64,300,['#0001','#fff3']);g.strokeStyle='#8a2a22';g.lineWidth=2;g.strokeRect(4,4,56,56);g.fillStyle='#2a4a7a';for(const [x,y]of[[4,4],[56,4],[4,56],[56,56]]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}g.strokeStyle='#c8a050';g.lineWidth=1;g.beginPath();g.arc(32,32,14,0,7);g.stroke();g.fillStyle='#8a2a22';g.beginPath();g.moveTo(32,22);g.lineTo(42,32);g.lineTo(32,42);g.lineTo(22,32);g.fill();g.fillStyle='#e8dcc4';g.beginPath();g.moveTo(32,27);g.lineTo(37,32);g.lineTo(32,37);g.lineTo(27,32);g.fill()});
 MSIDE=texOf(64,64,g=>{g.fillStyle='#6a6662';g.fillRect(0,0,64,64);for(let y=0;y<8;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#a8a29a',(rnd()*20-10)|0);g.fillRect(x*16+(y%2)*8+1,y*8+1,14,6)}speck(g,0,0,64,64,400,['#0002','#fff1'])});
 ASPH=texOf(64,64,g=>{g.fillStyle='#3a3a3e';g.fillRect(0,0,64,64);speck(g,0,0,64,64,900,['#4c4c52','#2a2a2e','#55555a','#323236']);g.fillStyle='#0002';g.fillRect(20,10,18,3);g.fillRect(6,44,10,2)});
-MSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7e94ae');gr.addColorStop(.6,'#b8c4d0');gr.addColorStop(1,'#dde2e6');g.fillStyle=gr;g.fillRect(0,0,w,h);
+MSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#7e94ae');gr.addColorStop(.6,'#b8c4d0');gr.addColorStop(1,'#dde2e6');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.6/6.2832*w;const sg=g.createRadialGradient(sx,34,2,sx,34,70);sg.addColorStop(0,'rgba(255,250,235,.9)');sg.addColorStop(.25,'rgba(255,245,220,.5)');sg.addColorStop(1,'rgba(255,240,220,0)');g.fillStyle=sg;g.fillRect(sx-70,0,140,100);
   for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.12+rnd()*.15})`;softCloud(g,rnd()*w,20+rnd()*50,60+rnd()*90,8+rnd()*10)}
   const hz=h-6,sil='#a6aeb8',sil2='#98a2ae';g.fillStyle=sil;for(let x=0;x<w;x+=8+(rnd()*10|0)){const hh=6+rnd()*14;g.fillRect(x,hz-hh,10,hh+6)}

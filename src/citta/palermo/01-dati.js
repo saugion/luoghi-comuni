@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, WATER, CITIES} from '../bologna-napoli/01-dati.js';
 import {talk, frase} from '../../motore/03-voci.js';
@@ -75,7 +75,7 @@ PPIAZ=texOf(64,64,g=>{g.fillStyle='#8a7c64';g.fillRect(0,0,64,64);for(let y=0;y<
 PASPH=texOf(64,64,g=>{g.fillStyle='#3e3c3e';g.fillRect(0,0,64,64);speck(g,0,0,64,64,1100,['#504e52','#2a282c','#5a585c','#343236']);g.fillStyle='#2e2c30';g.fillRect(6,40,20,10);g.fillStyle='#48464a';g.fillRect(36,8,14,9);g.strokeStyle='#262428';g.lineWidth=.8;g.beginPath();g.moveTo(30,50);g.lineTo(44,46);g.lineTo(52,58);g.stroke()});
 PMKT=texOf(64,64,g=>{g.fillStyle='#5a5450';g.fillRect(0,0,64,64);for(let y=0;y<8;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#9a948c',(rnd()*26-13)|0);g.fillRect(x*16+(y%2)*8+1,y*8+1,14,6)}for(let i=0;i<10;i++){g.fillStyle=pick2(['#f0d040','#e86a1a','#3a8a2a','#c8202a']);g.fillRect(rnd()*64|0,rnd()*64|0,2,2)}g.fillStyle='#3a4a5a55';g.beginPath();g.ellipse(40,20,9,4,.3,0,7);g.fill()});
 // market cobbles, squashed lemons and a puddle
-PSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ec8');gr.addColorStop(.5,'#8cc0ea');gr.addColorStop(.86,'#f4e0b8');gr.addColorStop(1,'#f0cc98');g.fillStyle=gr;g.fillRect(0,0,w,h);
+PSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ec8');gr.addColorStop(.5,'#8cc0ea');gr.addColorStop(.86,'#f4e0b8');gr.addColorStop(1,'#f0cc98');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.4/6.2832*w;const sg=g.createRadialGradient(sx,58,2,sx,58,96);sg.addColorStop(0,'rgba(255,244,210,.95)');sg.addColorStop(.3,'rgba(255,226,170,.45)');sg.addColorStop(1,'rgba(255,214,160,0)');g.fillStyle=sg;g.fillRect(sx-96,0,192,128);
   for(let i=0;i<8;i++){g.fillStyle=`rgba(255,252,244,${.14+rnd()*.18})`;softCloud(g,rnd()*w,14+rnd()*36,50+rnd()*80,5+rnd()*7)}
   const hz=h-8;

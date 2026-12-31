@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -47,7 +47,7 @@ const toFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0
 // run once, in the order listed in main.js
 export function avvia(){
 TOWATER=texOf(64,64,g=>{g.fillStyle='#35564e';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#5a7a78':'#243e3e';g.fillRect(rnd()*64,rnd()*64,3+rnd()*10,1.2)}});
-TOSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f74c8');gr.addColorStop(.55,'#7ab4e8');gr.addColorStop(.85,'#c4e0f4');gr.addColorStop(1,'#eaf2f8');g.fillStyle=gr;g.fillRect(0,0,w,h);
+TOSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f74c8');gr.addColorStop(.55,'#7ab4e8');gr.addColorStop(.85,'#c4e0f4');gr.addColorStop(1,'#eaf2f8');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<9;i++){g.fillStyle=`rgba(255,255,255,${.3+rnd()*.4})`;g.beginPath();g.ellipse(rnd()*w,18+rnd()*34,30+rnd()*60,3+rnd()*5,0,0,7);g.fill()}
   const hz=h-6;
   // the Alps, with the Monviso, to the west

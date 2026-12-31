@@ -1,6 +1,6 @@
 import {mare} from '../../motore/31-mare.js';
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -71,7 +71,7 @@ const TRCOL=['#e8dcb8','#e0b080','#d8a8a0','#c8ccc4'];
 
 // run once, in the order listed in main.js
 export function avvia(){
-TRSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a72c4');gr.addColorStop(.6,'#8ec0ea');gr.addColorStop(1,'#e8f0f2');g.fillStyle=gr;g.fillRect(0,0,w,h);
+TRSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a72c4');gr.addColorStop(.6,'#8ec0ea');gr.addColorStop(1,'#e8f0f2');g.fillStyle=gr;g.fillRect(0,0,w,h);
   // clouds drawn out by the wind
   for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.3+rnd()*.35})`;g.beginPath();g.ellipse(rnd()*w,8+rnd()*34,34+rnd()*70,1.6+rnd()*3.4,-.06,0,7);g.fill()}
   // the Karst behind the town

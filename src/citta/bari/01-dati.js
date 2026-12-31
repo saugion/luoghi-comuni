@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -51,7 +51,7 @@ const baFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0
 // run once, in the order listed in main.js
 export function avvia(){
 BAWATER=texOf(64,64,g=>{g.fillStyle='#1a72a8';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3aa8d0':'#105a88';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
-BASKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2474d0');gr.addColorStop(.55,'#78bcee');gr.addColorStop(.9,'#e4f2f8');gr.addColorStop(1,'#f4eedc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+BASKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2474d0');gr.addColorStop(.55,'#78bcee');gr.addColorStop(.9,'#e4f2f8');gr.addColorStop(1,'#f4eedc');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<9;i++){g.fillStyle=`rgba(255,255,255,${.2+rnd()*.25})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,30+rnd()*60,4+rnd()*6,0,0,7);g.fill()}
   const hz=h-8;g.fillStyle='#1f76ae';g.fillRect(0,hz-3,w,11);g.fillStyle='#f4f4f4';for(let i=0;i<14;i++){const x=rnd()*w;g.beginPath();g.moveTo(x,hz-10);g.lineTo(x+5,hz-2);g.lineTo(x,hz-2);g.fill();g.fillRect(x-4,hz-2,11,2)}
   g.fillStyle='#e4dcc4';for(let x=420;x<700;x+=7+(rnd()*8|0))g.fillRect(x,hz-3-rnd()*9,7,11);g.fillStyle='#d8ccb0';g.fillRect(0,hz+2,w,8)});

@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, softCloud, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, blank, rectOn, WATER, CITIES} from '../bologna-napoli/01-dati.js';
 import {talk, frase} from '../../motore/03-voci.js';
@@ -84,7 +84,7 @@ VMAS=texOf(64,64,g=>{g.fillStyle='#6a6a6c';g.fillRect(0,0,64,64);for(let y=0;y<4
 VPIAZ=texOf(64,64,g=>{g.fillStyle='#6a6a6c';g.fillRect(0,0,64,64);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=hex('#8a8a8e',(rnd()*20-10)|0);g.fillRect(x*16+1,y*16+1,14,14)}speck(g,0,0,64,64,500,['#0002','#fff2']);
   g.fillStyle='#ece8dc';g.fillRect(0,0,64,3);g.fillRect(0,0,3,64);g.fillStyle='#0002';g.fillRect(3,3,61,1)});
 // the Piazza's grid of white Istrian bands
-VSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5a9ad8');gr.addColorStop(.5,'#a8cdec');gr.addColorStop(.86,'#f0e8d8');gr.addColorStop(1,'#e8dcc4');g.fillStyle=gr;g.fillRect(0,0,w,h);
+VSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5a9ad8');gr.addColorStop(.5,'#a8cdec');gr.addColorStop(.86,'#f0e8d8');gr.addColorStop(1,'#e8dcc4');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.3/6.2832*w;const sg=g.createRadialGradient(sx,58,2,sx,58,96);sg.addColorStop(0,'rgba(255,246,220,.95)');sg.addColorStop(.3,'rgba(255,232,190,.45)');sg.addColorStop(1,'rgba(255,220,180,0)');g.fillStyle=sg;g.fillRect(sx-96,0,192,128);
   for(let i=0;i<10;i++){g.fillStyle=`rgba(255,252,246,${.16+rnd()*.2})`;softCloud(g,rnd()*w,12+rnd()*40,50+rnd()*90,5+rnd()*8)}
   const hz=h-8,sil='#b8b0a8',sil2='#a8a098';

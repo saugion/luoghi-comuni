@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -54,7 +54,7 @@ const cbFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0
 
 // run once, in the order listed in main.js
 export function avvia(){
-CBSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a74bc');gr.addColorStop(.55,'#86b2dc');gr.addColorStop(.9,'#dce8ee');gr.addColorStop(1,'#e8e8dc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+CBSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a74bc');gr.addColorStop(.55,'#86b2dc');gr.addColorStop(.9,'#dce8ee');gr.addColorStop(1,'#e8e8dc');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.25+rnd()*.3})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,30+rnd()*60,5+rnd()*7,0,0,7);g.fill()}
   // the mountains all round, the Matese still with some snow
   const hz=h-6;for(const [col,amp,base]of[['#8a9ab4',30,18],['#6a8a72',18,8],['#56764a',9,2]]){g.fillStyle=col;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,hz-base-Math.abs(Math.sin(x*.009+amp))*amp-rnd()*3);g.lineTo(w,h);g.fill()}});

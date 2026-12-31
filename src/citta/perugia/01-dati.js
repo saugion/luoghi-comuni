@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -114,7 +114,7 @@ const PGCOL=[['#b4a284',false],['#c09a74',false],['#b0704c',true],['#a89c88',fal
 
 // run once, in the order listed in main.js
 export function avvia(){
-PGSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a78bc');gr.addColorStop(.6,'#9ac0e0');gr.addColorStop(1,'#eee8da');g.fillStyle=gr;g.fillRect(0,0,w,h);
+PGSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a78bc');gr.addColorStop(.6,'#9ac0e0');gr.addColorStop(1,'#eee8da');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<13;i++){g.fillStyle=`rgba(255,255,255,${.25+rnd()*.3})`;g.beginPath();g.ellipse(rnd()*w,12+rnd()*34,30+rnd()*60,4+rnd()*6,0,0,7);g.fill()}
   // the Umbrian hills, one behind the other in the haze
   const hz=h-5;for(const [col,amp,base]of[['#93a2b8',14,14],['#74907c',9,7],['#5c7a48',5,2]]){g.fillStyle=col;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=14)g.lineTo(x,hz-base-Math.sin(x*.012+amp)*amp*.6-rnd()*2.5);g.lineTo(w,h);g.fill()}});

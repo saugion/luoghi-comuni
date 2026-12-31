@@ -1,7 +1,7 @@
 import {mare} from '../../motore/31-mare.js';
 import {talk, frase} from '../../motore/03-voci.js';
 import {stato} from '../../stato.js';
-import {rnd, canvasOf, texOf, hex, speck, brickRows, txt} from '../../motore/01-opzioni.js';
+import {rnd, canvasOf, texOf, hex, speck, brickRows, txt, texLater} from '../../motore/01-opzioni.js';
 import {archTex, shopTex, towerTex, petronio, plaque, graffiti, COB, TERR, SLAB, TRACK, VAULT, SKYW, SKYH, SKY} from '../../motore/02-grafica-2d.js';
 import {hsh} from '../../motore/03b-carica-mappa.js';
 
@@ -86,7 +86,7 @@ PLEB=texOf(64,64,g=>{g.fillStyle='#3a3634';g.fillRect(0,0,64,64);for(let y=0;y<4
 MARBLE=texOf(64,64,g=>{g.fillStyle='#e8dec6';g.fillRect(0,0,64,64);speck(g,0,0,64,64,300,['#0001','#fff3']);g.fillStyle='#1a1a1e';for(const [x,y]of[[16,16],[48,48]]){g.beginPath();g.moveTo(x,y-12);g.lineTo(x+12,y);g.lineTo(x,y+12);g.lineTo(x-12,y);g.fill()}g.fillStyle='#b8361f';for(const [x,y]of[[48,16],[16,48]]){g.beginPath();g.moveTo(x,y-10);g.lineTo(x+10,y);g.lineTo(x,y+10);g.lineTo(x-10,y);g.fill()}g.fillStyle='#c8b890';g.fillRect(0,0,64,2);g.fillRect(0,0,2,64)});
 WATER=texOf(64,64,g=>{g.fillStyle='#1c64a8';g.fillRect(0,0,64,64);for(let i=0;i<46;i++){g.fillStyle=rnd()<.5?'#3a88cc':'#15508c';g.fillRect(rnd()*64|0,rnd()*64|0,6+(rnd()*10|0),1)}for(let i=0;i<14;i++){g.fillStyle='#ffffff';g.fillRect(rnd()*64|0,rnd()*64|0,2,1)}});
 GLASS=texOf(64,64,g=>{const gr=g.createLinearGradient(0,0,64,64);gr.addColorStop(0,'#e4f2fc');gr.addColorStop(1,'#9cc4e4');g.fillStyle=gr;g.fillRect(0,0,64,64);g.fillStyle='#14161c';g.fillRect(0,0,64,3);g.fillRect(0,0,3,64);for(let i=8;i<64;i+=8)g.fillRect(i,0,1,64);g.fillRect(0,32,64,2);g.fillStyle='#fff6d0';g.beginPath();g.arc(32,32,4,0,7);g.fill()});
-NSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a72d0');gr.addColorStop(.6,'#7fb8ec');gr.addColorStop(1,'#d8ecfa');g.fillStyle=gr;g.fillRect(0,0,w,h);
+NSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a72d0');gr.addColorStop(.6,'#7fb8ec');gr.addColorStop(1,'#d8ecfa');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=2.35/6.2832*w;const sg=g.createRadialGradient(sx,26,2,sx,26,60);sg.addColorStop(0,'rgba(255,252,230,1)');sg.addColorStop(.18,'rgba(255,246,200,.9)');sg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=sg;g.fillRect(sx-60,0,120,90);g.fillStyle='#fffef4';g.beginPath();g.arc(sx,26,8,0,7);g.fill();
   for(let i=0;i<16;i++){const cx=rnd()*w,cy=10+rnd()*48,n=4+(rnd()*5|0);for(let k=0;k<n;k++){const r=5+rnd()*9;g.fillStyle='#ffffffdd';g.beginPath();g.ellipse(cx+k*9-n*4,cy-rnd()*5,r*1.4,r,0,0,7);g.fill();g.fillStyle='#c8daf0aa';g.fillRect(cx+k*9-n*4-r,cy+r*.4,r*2.4,2)}}
   // Vesuvius: Monte Somma on the left, the cone on the right, bluish in the haze, with its plume

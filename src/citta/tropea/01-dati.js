@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -73,7 +73,7 @@ const sabbia=()=>texOf(64,64,g=>{g.fillStyle='#ecd6a4';g.fillRect(0,0,64,64);spe
 
 // run once, in the order listed in main.js
 export function avvia(){
-TPSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1668c8');gr.addColorStop(.65,'#7abcf0');gr.addColorStop(1,'#d8f0f4');g.fillStyle=gr;g.fillRect(0,0,w,h);
+TPSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1668c8');gr.addColorStop(.65,'#7abcf0');gr.addColorStop(1,'#d8f0f4');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<7;i++){g.fillStyle=`rgba(255,255,255,${.3+rnd()*.3})`;const x=rnd()*w,y=14+rnd()*30;for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+k*11-22,y+rnd()*3,14+rnd()*10,4+rnd()*3,0,0,7);g.fill()}}
   // far out on the water: Stromboli, with its smoke
   const hz=h-3,sx=w*.74;g.fillStyle='#5a7a9a';g.beginPath();g.moveTo(sx-60,h);g.lineTo(sx-10,hz-14);g.lineTo(sx+4,hz-13);g.lineTo(sx+62,h);g.fill();g.fillStyle='#e8ecf0aa';for(let k=0;k<6;k++){g.beginPath();g.ellipse(sx-3+k*7,hz-18-k*2.6,5+k*1.6,3+k*.8,0,0,7);g.fill()}});

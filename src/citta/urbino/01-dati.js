@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -69,7 +69,7 @@ const URCOL=['#c8906a','#bc8262','#d0a078','#b87c5c'];
 
 // run once, in the order listed in main.js
 export function avvia(){
-URSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7cc8');gr.addColorStop(.6,'#9ec6ec');gr.addColorStop(1,'#f0ece0');g.fillStyle=gr;g.fillRect(0,0,w,h);
+URSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7cc8');gr.addColorStop(.6,'#9ec6ec');gr.addColorStop(1,'#f0ece0');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<10;i++){g.fillStyle=`rgba(255,255,255,${.3+rnd()*.3})`;g.beginPath();g.ellipse(rnd()*w,10+rnd()*30,20+rnd()*40,4+rnd()*6,0,0,7);g.fill()}
   // the hills of the Montefeltro, two lines of them
   for(const [su,colore]of[[14,'#8aa2b0'],[6,'#5f7c58']]){const hz=h-4;g.fillStyle=colore;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=10)g.lineTo(x,hz-su-Math.sin(x*.017+su)*6-rnd()*2);g.lineTo(w,h);g.fill()}});

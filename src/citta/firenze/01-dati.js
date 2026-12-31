@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {talk, frase} from '../../motore/03-voci.js';
@@ -66,7 +66,7 @@ const fiFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0
 // run once, in the order listed in main.js
 export function avvia(){
 FIWATER=texOf(64,64,g=>{g.fillStyle='#5a7a4a';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#86a468':'#465f3c';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
-FISKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.55,'#a8c8e4');gr.addColorStop(.86,'#f6e2c0');gr.addColorStop(1,'#eccc9c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+FISKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4a86c8');gr.addColorStop(.55,'#a8c8e4');gr.addColorStop(.86,'#f6e2c0');gr.addColorStop(1,'#eccc9c');g.fillStyle=gr;g.fillRect(0,0,w,h);
   const sx=1.9/6.2832*w,sg=g.createRadialGradient(sx,60,2,sx,60,90);sg.addColorStop(0,'rgba(255,244,214,1)');sg.addColorStop(.2,'rgba(255,224,170,.6)');sg.addColorStop(1,'rgba(255,210,150,0)');g.fillStyle=sg;g.fillRect(sx-90,0,180,140);
   const hz=h-8;for(const [col,base,amp]of[['#9aa4b4',14,14],['#7a8a62',6,10]]){g.fillStyle=col;g.beginPath();g.moveTo(0,hz+2);for(let x=0;x<=w;x+=32)g.lineTo(x,hz-base-rnd()*amp);g.lineTo(w,hz+2);g.fill()}
   for(let i=0;i<70;i++){const x=rnd()*w;g.fillStyle='#2e4a30';g.beginPath();g.ellipse(x,hz-8,1.8,7+rnd()*4,0,0,7);g.fill()}

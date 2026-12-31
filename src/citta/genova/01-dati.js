@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -78,7 +78,7 @@ function geColline(g,w,hz){
 // run once, in the order listed in main.js
 export function avvia(){
 GEWATER=texOf(64,64,g=>{g.fillStyle='#1c5a86';g.fillRect(0,0,64,64);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'#3a88ae':'#124468';g.fillRect(rnd()*64,rnd()*64,3+rnd()*9,1.2)}});
-GESKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ac0');gr.addColorStop(.55,'#8ab8de');gr.addColorStop(.9,'#dde9ee');gr.addColorStop(1,'#ece8da');g.fillStyle=gr;g.fillRect(0,0,w,h);
+GESKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ac0');gr.addColorStop(.55,'#8ab8de');gr.addColorStop(.9,'#dde9ee');gr.addColorStop(1,'#ece8da');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.25+rnd()*.3})`;g.beginPath();g.ellipse(rnd()*w,14+rnd()*34,30+rnd()*60,5+rnd()*7,0,0,7);g.fill()}
   geColline(g,w,h-6)});
 Object.assign(DRAW,{

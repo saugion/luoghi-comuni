@@ -1,5 +1,5 @@
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -92,7 +92,7 @@ const MTCOL=['#d9bd8a','#e3cb9c','#cdb080','#e8d8b2'];
 
 // run once, in the order listed in main.js
 export function avvia(){
-MTSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f74c0');gr.addColorStop(.62,'#9cc4e6');gr.addColorStop(1,'#f4ead2');g.fillStyle=gr;g.fillRect(0,0,w,h);
+MTSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f74c0');gr.addColorStop(.62,'#9cc4e6');gr.addColorStop(1,'#f4ead2');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<9;i++){const x=rnd()*w,y=10+rnd()*30;g.fillStyle='rgba(255,255,255,.5)';for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+k*9+rnd()*6,y+rnd()*5,10+rnd()*9,4+rnd()*4,0,0,7);g.fill()}}
   // the bare tableland of the Murgia on the horizon
   const hz=h-3;g.fillStyle='#8a8a5a';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=16)g.lineTo(x,hz-4-Math.sin(x*.007)*2-rnd()*1.6);g.lineTo(w,h);g.fill()});

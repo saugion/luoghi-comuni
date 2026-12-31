@@ -1,7 +1,7 @@
 import {sponde} from './07-sponde.js';
 import {waterMat} from '../../motore/11-grafica.js';
 import {stato} from '../../stato.js';
-import {rnd, texOf, hex, speck, txt} from '../../motore/01-opzioni.js';
+import {rnd, texOf, hex, speck, txt, texLater} from '../../motore/01-opzioni.js';
 import {VAULT, SKYW, SKYH, DRAW, mk, SP} from '../../motore/02-grafica-2d.js';
 import {BEH, ST, CITIES} from '../bologna-napoli/01-dati.js';
 import {pick2} from '../palermo/01-dati.js';
@@ -57,7 +57,7 @@ const bzFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0
 
 // run once, in the order listed in main.js
 export function avvia(){
-BZSKY=texOf(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f6ab8');gr.addColorStop(.55,'#8ab8e4');gr.addColorStop(.9,'#e4eef4');gr.addColorStop(1,'#eef0ec');g.fillStyle=gr;g.fillRect(0,0,w,h);
+BZSKY=texLater(SKYW,SKYH,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f6ab8');gr.addColorStop(.55,'#8ab8e4');gr.addColorStop(.9,'#e4eef4');gr.addColorStop(1,'#eef0ec');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(let i=0;i<9;i++){g.fillStyle=`rgba(255,255,255,${.25+rnd()*.3})`;g.beginPath();g.ellipse(rnd()*w,12+rnd()*26,26+rnd()*50,4+rnd()*6,0,0,7);g.fill()}
   // the Dolomites in the evening pink, then the snowy woods all round
   const hz=h-6;for(const [col,cima,amp,base,passo]of[['#d8a0a0','#fff0ec',34,20,14],['#7a92a8','#f4f8fc',20,9,22],['#3a5a44',null,8,3,7]]){
