@@ -134,6 +134,9 @@ The full rules are in the headers of `src/motore/28-rilievo.js` and `29-case.js`
 - Before modelling a real monument, look at photos of it, and check which way it faces: an arch must span the lane,
   not run along it.
 - Water and far banks stay level while the street climbs.
+- A wall taller than its neighbour shows its side: give its letter a colour in `rilievo.case.fianchi`, or it is grey.
+- A face seen from below (the underside of a cornice) must point down: built the other way round it is not drawn, and
+  its front hangs in the air. Look up at the roofs from the street to check.
 - Things added after the build use `appoggia()`; fixed props merged into one mesh set `userData.fermi`.
 - On ice you can still always climb, without jumping: slower but steady.
 

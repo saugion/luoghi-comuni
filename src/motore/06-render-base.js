@@ -162,7 +162,7 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
         // cornice
         const cx=x+.5+dx*.5,cz=y+.5+dy*.5,ox=dx*.14,oz=dy*.14,rx=dy*.5,rz=-dx*.5,ec=[.5,.36,.3];
         eave.quad([cx-rx+ox,alto-.1,cz-rz+oz],[cx+rx+ox,alto-.1,cz+rz+oz],[cx+rx+ox,alto+.02,cz+rz+oz],[cx-rx+ox,alto+.02,cz-rz+oz],[[0,0],[1,0],[1,1],[0,1]],[ec,ec,ec,ec]);
-        eave.quad([cx+rx,alto-.1,cz+rz],[cx-rx,alto-.1,cz-rz],[cx-rx+ox,alto-.1,cz-rz+oz],[cx+rx+ox,alto-.1,cz+rz+oz],[[0,0],[1,0],[1,1],[0,1]],[[.3,.2,.18],[.3,.2,.18],[.3,.2,.18],[.3,.2,.18]])}
+        eave.quad([cx-rx,alto-.1,cz-rz],[cx+rx,alto-.1,cz+rz],[cx+rx+ox,alto-.1,cz+rz+oz],[cx-rx+ox,alto-.1,cz-rz+oz],[[0,0],[1,0],[1,1],[0,1]],[[.3,.2,.18],[.3,.2,.18],[.3,.2,.18],[.3,.2,.18]])}
       continue}
     for(const [dx,dy]of N4){if(stato.C.noBalu||cell(x+dx,y+dy)!=='W')continue;face(grp(BALU2(),{arch:true}),x+dx,y+dy,-dx,-dy,0,.42,.42,[1,1,1],[1,1,1])}
     // floor, finely split so the baked lamp light reads as soft pools
