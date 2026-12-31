@@ -2,6 +2,7 @@
 // lon/lat place them on the map; lato says on which side of the dot the name goes.
 export const PERCORSO=[
   {id:'pa',nome:'Palermo',lon:13.36,lat:38.12,lato:'sotto'},
+  {id:'tp',nome:'Tropea',lon:15.90,lat:38.68,lato:'destra'},
   {id:'ca',nome:'Cagliari',lon:9.12,lat:39.22,lato:'sotto'},
   {id:'na',nome:'Napoli',lon:14.27,lat:40.85,lato:'sotto'},
   {id:'ba',nome:'Bari',lon:16.87,lat:41.12,lato:'sopra'},

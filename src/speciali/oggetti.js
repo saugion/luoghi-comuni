@@ -18,6 +18,8 @@ function bestia(manto,criniera,x){
   g.position.x=x;return g}
 
 export const OGGETTI={
+  // one onion of the giant braid, with its twist of straw
+  cipolla(){const buccia=lucido(0x8a1450,.4),paglia=lucido(0xd8b060,.9);return gruppo(ovale(sph(.14,buccia),0,0,0,1,.9,1),cyl(.02,.05,.1,paglia,0,.16,0,8),storto(cyl(.025,.025,.24,paglia,.07,.1,0,6),Math.PI/2.4),glowS(0xff70b0,.3))},
   // a tangle of egg ribbons with the ragu on top
   tagliatelle(){const sfoglia=lucido(0xf2c044,.7),ragu=lucido(0xa8280e,.6),g=new THREE.Group();
     for(let n=0;n<4;n++){const punti=Array.from({length:7},(_,i)=>new THREE.Vector3(-.3+i*.1,n*.035+Math.sin(i*1.9+n)*.03,(n-1.5)*.07+Math.sin(i*1.4+n*2)*.07));

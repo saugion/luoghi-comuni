@@ -143,6 +143,15 @@ function cortesi(){
     if(!f.quieto||f.dead||(Math.hypot(f.x-P.x,f.y-P.y)>3.2&&!(f.hurt>0)))continue;
     f.quieto=false;f.awake=true;f.sp*=1.9;f.cd=.45;snd(700,.14,'sawtooth',.07,500);const q=frase(FALSI);talk(q);stato.say('«'+q+'»',1.6)}}
 
+// ---------- Tropea: too much 'nduja. Stand still and your mouth catches fire ----------
+let lingua;
+function nduja(dt){
+  const l=lingua,mosso=P.bob!==P.bobPrima;P.bobPrima=P.bob;l.detto-=dt;
+  l.fermo=mosso?Math.min(0,l.fermo+dt):l.fermo+dt;
+  if(l.fermo<.8){l.sete=0;return}
+  if(l.detto<=0){l.detto=4;noise(.3,.14,3000,800);stato.say('Brucia! Muoviti!',1.2)}
+  if((l.sete+=dt*4)>=1){l.sete-=1;P.hp-=1;updHud();if(P.hp<=0)stato.hurtP(1,P.x,P.y,0)}}
+
 export const REGOLE={
   na:{nome:'Scudetto!',testo:'Cortei di tifosi ovunque: ti trascinano via e ti fermano i colpi.',inizia:scudetto,passo:corteo,dopo:fuoriDaiTifosi},
   bo:{nome:'Abbiocco da tagliatelle',testo:'Sei pieno: ogni tanto ti si chiudono gli occhi.',inizia(){sonno={t:8,dorme:false}},passo:abbiocco},
@@ -174,7 +183,8 @@ export const REGOLE={
   // the ice is in citta/bolzano/05-ghiaccio.js and the skiers in 04-sciatori.js, which read that a challenge is on
   bz:{nome:'La gelata',testo:'Tutta la città è una lastra di ghiaccio e gli sciatori arrivano a raffica.'},
   // the gusts are in citta/trieste/04-bora.js, which reads that a challenge is on
-  tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'}};
+  tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'},
+  tp:{nome:'Troppa ’nduja',testo:'La bocca brucia: se ti fermi perdi vita.',inizia(){lingua={fermo:-4,sete:0,detto:0};velo('#e83008',.07)},passo:nduja}};
 
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','tp'];
