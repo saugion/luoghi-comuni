@@ -152,7 +152,9 @@ function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);W
         const lay=t.lay,low=t.low;if(low)groundDetail(DET,x,y,dx,dy,low,h,l);t=tall(t);
         // a picture that is not a house front (a street plaque) on a tall house: the floors above it get the windows of one that is
         let su=lay?t:null,alto=lay&&stato.C.piani?stato.C.piani(x,y):h;
-        if(!su&&stato.C.alti?.includes(ch)&&stato.C.piani(x,y)>h){const case_=stato.WT[ch].filter(c=>c.lay);if(case_.length){su=case_[hsh(x,y)%case_.length];alto=stato.C.piani(x,y)}}
+        if(!su&&stato.C.alti?.includes(ch)){const p=stato.C.piani(x,y),case_=stato.WT[ch].filter(c=>c.lay);
+          if(p<h)alto=p;                                   // on a low house it stops with it, not a floor above like a tower
+          else if(p>h&&case_.length){su=case_[hsh(x,y)%case_.length];alto=p}}
         CIME.set(y*stato.MW+x,alto);
         face(grp(t),x,y,dx,dy,0,Math.min(alto,h),3,c0,c1);
         if(su)for(let k=h;k<alto;k++)face(grp(tall(su)),x,y,dx,dy,k,k+1,3,c1,c1,0,0,1,k-2);   // one more floor: the same row of windows again
