@@ -53,7 +53,9 @@ export const SCHEDE=[
   {id:'tp',nome:'Tropea',obiettivo:'Trova <em>7 trecce di cipolla rossa</em>, poi sali a Santa Maria dell\'Isola.',occhio:'u camiuzzu, il cammello di fuoco: levati di mezzo.',
     vite:[['tfi','Fileja, granita'],['tnd','Pane, ’nduja e cipolla (tutta la vita)']],colpi:[['cip','Cipolle rosse']]},
   {id:'mt',nome:'Matera',obiettivo:'Trova <em>7 cucù</em>, poi entra a Santa Maria de Idris.',occhio:'il ciak: quando si gira, fermo e senza sparare.',
-    vite:[['pnm','Pane di Matera'],['crp','Crapiata (tutta la vita)']],colpi:[['pcr','Peperoni cruschi']]}];
+    vite:[['pnm','Pane di Matera'],['crp','Crapiata (tutta la vita)']],colpi:[['pcr','Peperoni cruschi']]},
+  {id:'ao',nome:'Aosta',obiettivo:'Trova <em>7 galletti</em> di legno, poi entra in Cattedrale.',occhio:'i San Bernardo affettuosi: saltali o scansati, non si sparano.',
+    vite:[['ypo','Polenta concia'],['yzu','Zuppa alla valpellinentze (tutta la vita)']],colpi:[['ytg','Tegole di Aosta']]}];
 
 export const nomeCitta=id=>SCHEDE.find(c=>c.id===id)?.nome??'Italia';
 

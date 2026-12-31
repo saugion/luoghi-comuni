@@ -30,7 +30,8 @@ export const SPECIALI={
   pg:{nome:'Il Grifo e il Leone',tipo:'carica',cosa:'grifoleone',colori:[0xff52483a,0xff4a9ab0,0xffffffff]},
   ur:{nome:'Il nasone del Duca',tipo:'starnuto',testa:'duca',cosa:'folata',colore:0xf4f0d8,colori:[0xffffffff,0xffd8f0f8,0xffa8e0c0],effetto:'vola'},
   tp:{nome:'La treccia di Tropea',tipo:'treccia',cosa:'cipolla',colori:[0xff50148a,0xff9060c8,0xffffe0a0]},
-  mt:{nome:'L’assalto al Carro della Bruna',tipo:'onda',cosa:'popolano',colore:0xe8c060,colori:[0xff30b8f0,0xffffffff,0xff2030c8,0xffc88a2a],effetto:'assalto'}};
+  mt:{nome:'L’assalto al Carro della Bruna',tipo:'onda',cosa:'popolano',colore:0xe8c060,colori:[0xff30b8f0,0xffffffff,0xff2030c8,0xffc88a2a],effetto:'assalto'},
+  ao:{nome:'Colata di fonduta',tipo:'onda',cosa:'crostino',colore:0xf0c030,colori:[0xff30c8f8,0xff80e8ff,0xff1898e0]}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};

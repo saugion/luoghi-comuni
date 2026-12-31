@@ -13,6 +13,7 @@ import {strada, strettoia, tifoso, bucato, allagamento} from './arredi.js';
 import {velo} from './velo.js';
 import {quota} from '../motore/28-rilievo.js';
 import {CORI_UR} from '../citta/urbino/sfida.js';
+import {fiera} from '../citta/aosta/06-fiera.js';
 
 // ================= the challenges, one for each city: its own trouble, on top of the normal game =================
 // inizia(caso) dresses the city once it is built; caso() is the same for everybody on the same day.
@@ -214,5 +215,8 @@ export const REGOLE={
 // the takes are in citta/matera/04-ciak.js, which reads that a challenge is on
 REGOLE.mt={nome:'Il regista perfezionista',testo:'Un ciak dopo l’altro: fermo, zitto, e guai a muoversi.'};
 
+// ---------- Aosta: the Sant'Orso fair. Wooden stalls close some of the streets, never the same ones ----------
+REGOLE.ao={nome:'La Fiera di Sant’Orso',testo:'Banchi di legno ovunque: ogni giorno chiudono strade diverse. Cerca un altro giro.',inizia:fiera};
+
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur','tp','mt'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur','tp','mt','ao'];
