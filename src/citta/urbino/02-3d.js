@@ -50,6 +50,60 @@ export const GRIDA={uft:['Fate largo, parte la corriera!','Ho il frigo vuoto!','
 const grido=(k,quando=1)=>{if(Math.random()>quando)return;const q=frase(GRIDA[k]);talk(q);if(stato.msgT<=0)stato.say('«'+q+'»',1.8)};
 
 // ---- the landmarks
+// the cathedral: the white front of Camillo Morigia on the east side (x 35, z 40..45), with its five statues; behind it
+// the brick drum and the dark ribbed dome with its tall lantern, and the bell tower
+function duomo3d(put,tetto,{mattone,pietra,piombo,nero,marmo,bronzo,tegola}){
+  const legno=std(0x4a2c18,.7),ombra=std(0x8a8476,.8),x=35,c=42.5;
+  // a box of the front: from the wall out by `f`, `w` wide at `z`, from y0 to y1
+  const pz=(m,f,w,z,y0,y1)=>put(box(f,y1-y0,w,m,x+f/2,(y0+y1)/2,z));
+  const timpano=(z,w,h,y,f)=>{const g=new THREE.Shape();g.moveTo(-w/2,0);g.lineTo(w/2,0);g.lineTo(0,h);g.lineTo(-w/2,0);
+    const o=new THREE.Mesh(new THREE.ExtrudeGeometry(g,{depth:f,bevelEnabled:false}),marmo);o.geometry.rotateY(Math.PI/2);o.position.set(x,y,z);put(o);
+    for(const d of[-1,1]){const l=Math.hypot(w/2,h),b=box(f+.06,.09,l+.06,pietra,x+f/2+.03,y+h/2+.03,z+d*w/4);b.rotation.x=d*Math.atan2(h,w/2);put(b)}
+    pz(pietra,f+.08,w+.14,z,y-.05,y+.05)};
+  // the wall of the front, the steps and the tall base
+  pz(marmo,.06,5,c,-1.2,4.1);
+  for(let i=0;i<4;i++)pz(pietra,.55-i*.13,5.1,c,-1.2,.07+i*.05);
+  // six giant pilasters with base and composite capital, standing well out of the wall
+  for(const d of[-2.32,-1.93,-.86,.86,1.93,2.32]){const z=c+d;pz(pietra,.24,.38,z,.2,.55);pz(marmo,.17,.27,z,.55,3.12);
+    for(const k of[-.07,0,.07])pz(ombra,.175,.014,z+k,.7,3);
+    pz(pietra,.2,.3,z,3.12,3.2);pz(marmo,.23,.33,z,3.2,3.36);pz(pietra,.27,.4,z,3.36,3.46)}
+  // entablature: architrave, frieze and a cornice that casts its shadow
+  pz(marmo,.24,5.06,c,3.46,3.62);pz(pietra,.2,5.04,c,3.62,3.86);pz(marmo,.34,5.2,c,3.86,3.96);pz(marmo,.42,5.3,c,3.96,4.06);
+  for(let k=-2.5;k<=2.51;k+=.2)pz(pietra,.32,.08,c+k,3.79,3.86);
+  // three portals: stone frame, panelled wooden doors, their own pediments, a window or a niche above
+  for(const [d,w,h,fin]of[[0,.82,1.6,true],[-1.4,.52,1.2,false],[1.4,.52,1.2,false]]){const z=c+d;
+    pz(legno,.09,w,z,.2,h);pz(nero,.1,.02,z,.2,h);
+    for(const lato of[-w/4,w/4])for(let y=.3;y<h-.2;y+=.36)pz(std(0x5e3a22,.7),.11,w/2-.12,z+lato,y,y+.26);
+    for(const s of[-1,1])pz(pietra,.15,.11,z+s*(w/2+.055),.2,h);
+    pz(pietra,.17,w+.26,z,h,h+.14);timpano(z,w+.34,.26,h+.2,.16);
+    const y0=h+.68,y1=y0+(fin?.72:.55),la=fin?.54:.36;
+    pz(pietra,.11,la+.18,z,y0-.09,y1+.07);pz(fin?std(0x34465a,.25,.4):ombra,.13,la,z,y0,y1);pz(marmo,.18,la+.28,z,y0-.14,y0-.08);
+    if(fin){pz(pietra,.14,.03,z,y0,y1);pz(pietra,.14,la,z,y0+.34,y0+.37)}else{pz(marmo,.17,.1,z,y0+.04,y0+.3);put(sph(.075,marmo,x+.15,y0+.37,z))}}
+  // the pediment over the whole front
+  timpano(c,5.2,1.3,4.1,.3);
+  // the five statues: Faith, Hope and Charity on the pediment, Saint Augustine and Saint John Chrysostom at the ends
+  for(const [d,y,chi]of[[-2.35,4.14,'vescovo'],[-1,5.06,'fede'],[0,5.46,'speranza'],[1,5.06,'carita'],[2.35,4.14,'vescovo']]){const z=c+d,px=x+.2;
+    put(box(.3,.22,.3,pietra,px,y+.11,z));const b=y+.22;
+    put(cyl(.09,.17,.56,marmo,px,b+.28,z,10));put(box(.16,.2,.3,marmo,px,b+.62,z));put(sph(.1,marmo,px,b+.83,z));
+    for(const s of[-1,1]){const a=box(.07,.3,.07,marmo,px+.02,b+.55,z+s*.19);a.rotation.x=-s*.3;put(a)}
+    if(chi==='vescovo'){put(cyl(0,.09,.18,marmo,px,b+.99,z,4));put(box(.03,.95,.03,bronzo,px+.08,b+.5,z+.24));const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.016,6,12,Math.PI*1.5),bronzo);r.rotation.y=Math.PI/2;r.position.set(px+.08,b+1.02,z+.17);put(r)}
+    else if(chi==='fede'){put(box(.04,1.05,.04,bronzo,px+.1,b+.55,z+.25));put(box(.04,.04,.34,bronzo,px+.1,b+.88,z+.25))}
+    else if(chi==='speranza'){put(box(.04,.6,.04,bronzo,px+.12,b+.3,z-.25));put(box(.04,.04,.22,bronzo,px+.12,b+.52,z-.25));const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.022,6,12,Math.PI),bronzo);r.rotation.set(0,Math.PI/2,Math.PI,'YXZ');r.position.set(px+.12,b+.15,z-.25);put(r)}
+    else{put(cyl(.05,.09,.32,marmo,px+.08,b+.18,z+.22,8));put(sph(.065,marmo,px+.08,b+.4,z+.22))}}
+  // the roof behind
+  tetto(tegola,6.6,1.1,5,31.6,4,c);
+  // drum of brick with its arched windows, the dark ribbed dome and the lantern, as seen from Borgo Mercatale
+  const X=30.5,N=8;put(cyl(1.7,1.7,1.7,mattone,X,5.05,c,16));put(cyl(1.88,1.88,.16,pietra,X,5.96,c,16));
+  for(let i=0;i<N;i++){const a=i*Math.PI*2/N,g=new THREE.Group();
+    for(const [m,w,h,r]of[[pietra,.56,.8,1.69],[nero,.36,.66,1.72]]){const f=box(.06,h,w,m,r,0,0),arco=cyl(w/2,w/2,.06,m,r,h/2,0,14);arco.rotation.z=Math.PI/2;g.add(f,arco)}
+    g.position.set(X,5.05,c);g.rotation.y=a;g.updateMatrixWorld(true);for(const o of[...g.children]){o.applyMatrix4(g.matrixWorld);put(o)}
+    const costa=new THREE.Mesh(new THREE.TorusGeometry(1.66,.055,6,14,Math.PI/2),pietra);costa.position.set(X,6.02,c);costa.rotation.y=a+Math.PI/8;costa.scale.y=1.12;put(costa)}
+  const cup=new THREE.Mesh(new THREE.SphereGeometry(1.65,24,10,0,Math.PI*2,0,Math.PI/2),piombo);cup.position.set(X,6.02,c);cup.scale.y=1.12;put(cup);
+  put(cyl(.42,.46,.14,pietra,X,7.9,c,12));put(cyl(.3,.3,.66,mattone,X,8.3,c,8));for(let i=0;i<8;i++){const a=i*.785;put(box(.08,.42,.08,nero,X+Math.cos(a)*.29,8.3,c+Math.sin(a)*.29))}
+  put(cyl(.4,.4,.08,pietra,X,8.67,c,12));put(cyl(.06,.36,.42,piombo,X,8.92,c,12));put(sph(.1,nero,X,9.2,c));put(box(.03,.36,.03,nero,X,9.45,c));put(box(.03,.03,.16,nero,X,9.52,c));
+  put(box(1.3,8.2,1.3,mattone,29,4.1,40.6));for(const y of[5.4,7.1,8.2])put(box(1.46,.13,1.46,pietra,29,y,40.6));
+  for(const d of[-.66,.66]){put(box(.04,.7,.4,nero,29+d,7.65,40.6));put(box(.4,.7,.04,nero,29,7.65,40.6+d))}
+  put(cyl(.55,.55,.5,mattone,29,8.5,40.6,8));const cu=new THREE.Mesh(new THREE.SphereGeometry(.6,14,8,0,Math.PI*2,0,Math.PI/2),piombo);cu.position.set(29,8.75,40.6);put(cu);put(box(.04,.7,.04,nero,29,9.6,40.6))}
 let FX=null;
 
 export function buildUrbino3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
@@ -60,21 +114,24 @@ export function buildUrbino3d(){const list=[],put=m=>{m.updateMatrix();list.push
   // ---- the Palazzo Ducale: its roof, and on the west front the two little towers with the three loggias between them
   {tetto(tegola,9,1.1,12,30.5,4.4,55);
     for(const z of[53.2,56.8]){put(cyl(.62,.66,8.4,mattone,26,4.2,z,20));for(const y of[4.6,6.4,8.1])put(cyl(.72,.72,.14,pietra,26,y,z,20));
+      for(let i=0;i<16;i++){const a=i*.393;put(box(.11,.36,.11,pietra,26+Math.cos(a)*.66,8.12,z+Math.sin(a)*.66))}put(cyl(.8,.74,.14,pietra,26,8.36,z,20));
       put(cyl(.56,.56,1.1,mattone,26,8.9,z,16));put(cyl(.66,.66,.12,pietra,26,9.45,z,16));put(cyl(.02,.56,1.8,scuro,26,10.4,z,16));put(sph(.1,piombo,26,11.35,z));put(box(.03,.4,.03,nero,26,11.6,z));
-      for(const y of[5.5,7.2,8.9])put(box(.05,.5,.22,nero,25.36,y,z))}
-    for(const y of[3.1,4.9,6.7]){put(box(.5,.14,2.5,pietra,25.85,y,55));put(box(.08,.32,2.4,pietra,25.62,y+.22,55));for(const z of[53.95,54.65,55.35,56.05])put(box(.12,1.4,.12,pietra,25.7,y+.85,z));
-      for(const z of[54.3,55,55.7]){put(box(.06,1.1,.55,nero,26.02,y+.65,z));const a=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,8,16,Math.PI),pietra);a.rotation.y=Math.PI/2;a.position.set(25.72,y+1.2,z);put(a)}}
-    put(box(.5,4.2,3,mattone,26.15,6.4,55));}
-  // ---- the cathedral: the pediment with its statues, the dome with the lantern and the bell tower
-  {tetto(tegola,6,1.3,5,31.5,4,42.5);tetto(pietra,.5,1.5,5.2,34.8,4,42.5);
-    // on the front the three theological virtues, with Saint Augustine and Saint John Chrysostom at the two ends
-    for(const z of[40.2,41.3,42.5,43.7,44.8]){const y=4.1+1.5*Math.max(0,1-Math.abs(z-42.5)/2.6);put(cyl(.07,.13,.55,marmo,35,y+.3,z,8));put(sph(.1,marmo,35,y+.66,z))}
-    put(cyl(1.7,1.7,1.6,mattone,30.5,5,42.5,8));put(cyl(1.85,1.85,.16,pietra,30.5,5.85,42.5,8));
-    const cup=new THREE.Mesh(new THREE.SphereGeometry(1.65,20,10,0,Math.PI*2,0,Math.PI/2),piombo);cup.position.set(30.5,5.9,42.5);cup.scale.y=1.15;put(cup);
-    put(cyl(.28,.28,.7,pietra,30.5,8.1,42.5,10));put(cyl(.02,.36,.45,piombo,30.5,8.65,42.5,10));put(sph(.09,nero,30.5,8.95,42.5));
-    put(box(1.3,8.2,1.3,mattone,29,4.1,40.6));for(const y of[5.4,7.1,8.2])put(box(1.46,.13,1.46,pietra,29,y,40.6));
-    for(const d of[-.66,.66]){put(box(.04,.7,.4,nero,29+d,7.65,40.6));put(box(.4,.7,.04,nero,29,7.65,40.6+d))}
-    put(cyl(.55,.55,.5,mattone,29,8.5,40.6,8));const c=new THREE.Mesh(new THREE.SphereGeometry(.6,14,8,0,Math.PI*2,0,Math.PI/2),piombo);c.position.set(29,8.75,40.6);put(c);put(box(.04,.7,.04,nero,29,9.6,40.6));}
+      for(const y of[3.2,4.2,5.4,6.6,7.6]){put(box(.05,.4,.34,pietra,25.37,y,z));put(box(.06,.28,.22,nero,25.36,y,z))}}
+    // as on the photograph: a narrow stack of loggias in white stone in the middle, framed windows at its two sides
+    put(box(.5,4.2,3,mattone,26.15,6.4,55));
+    for(const y of[3.1,4.9,6.7]){put(box(.1,1.62,1.2,pietra,25.87,y+.81,55));put(box(.06,1.05,.72,nero,25.82,y+.62,55));
+      const a=new THREE.Mesh(new THREE.TorusGeometry(.36,.07,8,16,Math.PI),marmo);a.rotation.y=Math.PI/2;a.position.set(25.76,y+1.14,55);put(a);
+      const lunetta=new THREE.Mesh(new THREE.CircleGeometry(.36,16,0,Math.PI),nero);lunetta.rotation.y=-Math.PI/2;lunetta.position.set(25.8,y+1.14,55);put(lunetta);
+      for(const z of[54.54,55.46])put(box(.14,1.14,.1,marmo,25.75,y+.57,z));
+      if(y>4){put(box(.42,.1,1.25,marmo,25.66,y+.04,55));put(box(.06,.06,1.2,marmo,25.48,y+.42,55));for(let z=54.5;z<55.55;z+=.17)put(box(.05,.36,.05,marmo,25.48,y+.24,z))}
+      for(const z of[54.05,55.95]){put(box(.06,.74,.42,marmo,25.87,y+.8,z));put(box(.07,.56,.28,nero,25.86,y+.78,z));put(box(.14,.07,.52,pietra,25.84,y+1.21,z))}}
+    const g=new THREE.Shape();g.moveTo(-.66,0);g.lineTo(.66,0);g.lineTo(0,.36);g.lineTo(-.66,0);
+    const t=new THREE.Mesh(new THREE.ExtrudeGeometry(g,{depth:.14,bevelEnabled:false}),marmo);t.geometry.rotateY(Math.PI/2);t.position.set(25.76,8.36,55);put(t);
+    put(cyl(.05,.08,.26,marmo,25.83,8.82,55,8));put(sph(.08,marmo,25.83,9.02,55));
+    // the brick front of the palace goes on at both sides, with its small windows under the eaves
+    for(const [z,d]of[[50.9,3.4],[59,3.2]]){put(box(.2,1.3,d,mattone,26,4.95,z));put(box(.34,.12,d+.1,tegola,25.95,5.66,z));
+      for(let k=-d/2+.45;k<d/2-.2;k+=.8){put(box(.06,.42,.3,marmo,25.89,5.1,z+k));put(box(.07,.32,.2,nero,25.88,5.1,z+k))}}}
+  duomo3d(put,tetto,{mattone,pietra,piombo,nero,marmo,bronzo,tegola});
   // ---- Porta Valbona: the brick gate over Via Mazzini with the stone plaque above its round arch
   {const L=1.5,l=.95,su=1.15,alto=3,s=new THREE.Shape();s.moveTo(-L,0);s.lineTo(-l,0);s.lineTo(-l,su);s.absarc(0,su,l,Math.PI,0,true);s.lineTo(l,0);s.lineTo(L,0);s.lineTo(L,alto);s.lineTo(-L,alto);s.lineTo(-L,0);
     const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});g.translate(0,0,-.25);const o=new THREE.Mesh(g,mattone);o.position.set(13.5,0,50.05);put(o);

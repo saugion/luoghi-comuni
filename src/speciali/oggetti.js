@@ -37,11 +37,11 @@ export const OGGETTI={
   orecchietta(){const pasta=lucido(0xf4d488),g=gruppo(ovale(sph(.14,pasta),0,0,0,1,.45,1),new THREE.Mesh(new THREE.TorusGeometry(.13,.028,8,18),lucido(0xfce4a8)),sph(.04,lucido(0x3a8a24),.02,.07,0),glowS(0xffd870,.4));g.children[1].rotation.x=Math.PI/2;return g},
   arancina(){return gruppo(sph(.11,lucido(0xd8821c,.9)),sph(.05,lucido(0xd8821c,.9),0,.09,0),glowS(0xffa030,.45))},
   // the head of Federico da Montefeltro: the broken nose, the red cap and the black hair of the portrait by Piero
-  duca(){const pelle=lucido(0xd8a074,.7),rosso=lucido(0xc01a14,.7),nero=lucido(0x241a14,.8),bianco=lucido(0xf4f0e4,.4),g=new THREE.Group();
+  duca(){const pelle=lucido(0xd8a074,.7),naso=lucido(0xc4704c,.65),rosso=lucido(0xc01a14,.7),nero=lucido(0x241a14,.8),bianco=lucido(0xf4f0e4,.4),g=new THREE.Group();
     g.add(ovale(sph(.34,pelle),0,0,0,1,1.12,.92),ovale(sph(.2,pelle),.09,-.2,0,1.1,.85,1),
       ovale(sph(.34,nero),-.17,-.02,0,.66,1,1.05),cyl(.3,.34,.3,rosso,-.02,.4,0,22),cyl(.36,.36,.05,rosso,-.02,.27,0,22),
-      storto(box(.14,.16,.1,pelle,.39,.09,0),.55),storto(box(.14,.2,.11,pelle,.45,-.07,0),-.28),
-      box(.1,.035,.09,nero,.31,-.21,0),ovale(sph(.05,nero),.27,-.29,0,.7,.5,1.6),ovale(sph(.34,rosso),-.03,-.52,0,1,.55,1.25));
+      storto(box(.2,.2,.13,naso,.4,.11,0),.6),storto(box(.22,.27,.15,naso,.52,-.07,0),-.3),ovale(sph(.09,naso),.55,-.17,0,1.1,.9,.9),
+      box(.1,.035,.09,nero,.32,-.25,0),ovale(sph(.05,nero),.27,-.33,0,.7,.5,1.6),ovale(sph(.34,rosso),-.03,-.52,0,1,.55,1.25));
     for(const z of[-.13,.13])g.add(ovale(sph(.05,bianco),.29,.07,z,.6,.55,1),sph(.022,nero,.325,.07,z),box(.06,.025,.12,nero,.3,.14,z));
     return bake(g)},
   // one of the bells of Agnone, hanging from its wooden yoke
