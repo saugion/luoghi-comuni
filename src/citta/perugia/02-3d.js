@@ -8,6 +8,7 @@ import {WORLD, LBL, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../
 import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
+import {pgFacciataPriori} from './01-dati.js';
 import {avviaSassi, muoviSassi, disegnaSassi} from './04-sassaiola.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -72,7 +73,7 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(box(4.1,.56,1.14,travertino,27,3.98,z));put(box(4.2,.14,1.45,scuro,27,3.66,z));put(box(4.2,.14,1.4,scuro,27,4.32,z));
     const su=arcata(travertino,1.45,.95,4.45,5.6,.9,4.35);su.position.set(27,0,z);put(su);
     for(const d of[-1.25,1.25])for(const s of[-1,1])put(box(.22,1.2,.08,scuro,27+d,5,z+s*.48));put(box(3.3,.16,1.1,concio,27,5.68,z));
-    const iscr=tela('AUGUSTA PERUSIA',2.8,.3,'#c8bc9c','#3a2c1c',10);iscr.position.set(27,4.46,z-.66);iscr.rotation.y=Math.PI;WORLD.add(iscr);
+    for(const [testo,y,h,dz]of[['COLONIA VIBIA',4.55,.28,.66],['AUGUSTA PERUSIA',3.68,.2,.74]]){const s=tela(testo,2.6,h,'#c8bc9c','#3a2c1c',h>.25?11:8);s.position.set(27,y,z-dz);s.rotation.y=Math.PI;WORLD.add(s)}
     // the loggia
     for(let i=0;i<4;i++)put(cyl(.09,.1,1.1,bianco,29.5+i*.67,5.69,z-.7,12));
     put(box(2.5,.16,.3,bianco,30.5,6.32,z-.7));put(box(2.5,.12,.34,bianco,30.5,5.16,z-.72));put(box(2.7,.14,2,tegola,30.5,6.5,z));put(box(2.5,1.2,.2,mattone,30.5,5.74,z+.5));
@@ -102,26 +103,43 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
   {for(let x=12.2;x<20;x+=.55)for(const z of[42.12,53.88])put(box(.32,.36,.22,travertino,x,4.2,z));
     for(let z=42.6;z<54;z+=.55)for(const x of[12.12,19.88])put(box(.22,.36,.32,travertino,x,4.2,z));
     put(box(2,3,2,std(0xcabca4,.95),14,5.3,44));put(box(2.2,.16,2.2,travertino,14,6.86,44));for(const a of[-.8,0,.8])for(const s of[-1,1]){put(box(.3,.34,.2,travertino,14+a,7.1,44+s));put(box(.2,.34,.3,travertino,14+s,7.1,44+a))}
-    put(box(3.2,.1,.42,travertino,16.5,2.62,41.86));
-    for(const [dx,leone]of[[-.95,false],[.95,true]]){const x=16.5+dx,z=41.72,m=leone?luce(0xb89a50,.45,.3):vivo,prima=list.length;
+    const tex=new THREE.CanvasTexture(pgFacciataPriori().c);tex.colorSpace=THREE.SRGBColorSpace;
+    const fronte=new THREE.Mesh(new THREE.PlaneGeometry(8,4),new THREE.MeshLambertMaterial({map:tex,emissive:0x1c1a16}));fronte.position.set(16,2,41.985);fronte.rotation.y=Math.PI;WORLD.add(fronte);
+    // the round flight of steps up to the portal
+    for(let i=0;i<5;i++){const r=1.1-i*.13,g=new THREE.CylinderGeometry(r,r,.11,24,1,false,Math.PI/2,Math.PI),o=new THREE.Mesh(g,i%2?bianco:travertino);o.position.set(17.73,.055+i*.11,41.98);put(o)}
+    put(box(1.5,.57,.12,travertino,17.73,.285,41.93));
+    // the loggia on the right: three round arches under a terrace with its parapet
+    {const porta=(x,l)=>{const o=arcata(travertino,.475,l,.62,1.14,.3);o.position.set(x,0,41.83);put(o);put(box(l*2,l+.62,.02,std(0x4a3a2a,1),x,(l+.62)/2,41.975))};
+      for(const x of[14.6,13.6,12.6])porta(x,.36);put(box(3,.13,.5,bianco,13.6,1.2,41.76));for(let x=12.15;x<15.1;x+=.2)put(box(.07,.2,.07,travertino,x,1.36,41.55));put(box(3,.06,.1,travertino,13.6,1.48,41.55))}
+    // the griffin and the lion, both of green bronze, high above the portal
+    for(const [x,leone]of[[18.44,false],[17.08,true]]){const z=41.72,m=vivo,prima=list.length;
       put(box(.3,.22,.34,travertino,x,2.56,41.88));const corpo=sph(.17,m,x,2.9,z);corpo.scale.set(.9,1.15,1.1);put(corpo);put(sph(.11,m,x,3.14,z-.14));
-      for(const s of[-.07,.07]){put(cyl(.028,.034,.24,m,x+s,2.8,z-.17,8))}
-      if(leone){put(sph(.14,std(0x6a5a32,.7,.3),x,3.13,z-.09))}
+      for(const s of[-.07,.07])put(cyl(.028,.034,.24,m,x+s,2.8,z-.17,8));
+      if(leone)put(sph(.14,bronzo,x,3.13,z-.09));
       else{const becco=cyl(.004,.045,.13,m,x,3.13,z-.28,8);becco.rotation.x=-Math.PI/2;put(becco);for(const s of[-1,1]){const a=box(.04,.42,.22,m,x+s*.19,3.14,z+.02);a.rotation.z=-s*.55;put(a)}}
-      for(let i=0;i<6;i++)put(sph(.025,ferro,x+(i-2.5)*.09,2.36-Math.sin(i/5*Math.PI)*.16,41.9))
-      // drawn half as big again, round its corbel
-      const cresci=new THREE.Matrix4().makeTranslation(x,2.6,41.9).scale(new THREE.Vector3(1.6,1.6,1.3)).multiply(new THREE.Matrix4().makeTranslation(-x,-2.6,-41.9));
+      // drawn larger, round its corbel, which stands at the height of the photograph's
+      const cresci=new THREE.Matrix4().makeTranslation(x,1.9,41.9).scale(new THREE.Vector3(1.25,1.25,1.1)).multiply(new THREE.Matrix4().makeTranslation(-x,-2.56,-41.9));
       for(let i=prima;i<list.length;i++)list[i][1].premultiply(cresci)}}
   // ---- Piazza Italia: the cornice of the Palazzo della Provincia
   put(box(14.2,.18,.45,bianco,23,3.66,65));put(box(14.2,.16,4.2,tegola,23,3.82,67));
-  // ---- Porta Marzia, walled into the bastion on Via Marzia: pilasters, the three figures, the two horses' heads
-  {const x=35.02,z=71.5;
-    for(const d of[-.62,.62]){put(box(.12,1.9,.18,travertino,x,.95,z+d));put(box(.164,.13,.26,scuro,x,1.955,z+d));const t=sph(.1,scuro,x+.08,2.08,z+d);t.scale.set(1.4,.9,.8);put(t)}
-    for(let i=0;i<=12;i++){const a=Math.PI*i/12,c=box(.14,.2,.13,i%2?scuro:travertino,x+(i%2)*.012,1.3+Math.sin(a)*.5,z+Math.cos(a)*.5);c.rotation.x=Math.PI/2-a;put(c)}
-    put(box(.18,.16,1.6,travertino,x,2.12,z));put(box(.12,.56,1.5,travertino,x,2.48,z));for(const d of[-.55,-.18,.18,.55])put(box(.156,.5,.08,scuro,x,2.48,z+d));
-    for(const d of[-.36,0,.36]){put(cyl(.06,.1,.3,concio,x+.1,2.4,z+d,8));put(sph(.07,concio,x+.1,2.62,z+d))}
-    put(box(.2,.14,1.72,travertino,x,2.84,z));
-    const s=tela('PORTA MARZIA',1.5,.22,'#d8ccb0','#3a2c1c',13);s.position.set(x+.11,2.86,z);s.rotation.y=Math.PI/2;WORLD.add(s)}
+  // ---- Porta Marzia, as it was walled high into the bastion: the great blind arch between two tall pilasters and,
+  // above, the little loggia with five figures behind its lattice parapet; the small door stays below
+  {const x=35.03,z=71.5,pietra=std(0xc4b8a0,.95),ombra=std(0x6a5e50,1),muro=std(0x9e745c,.95);
+    put(box(.04,.75,2,muro,35,2.95,z));put(box(.14,.1,2.1,pietra,x+.04,3.36,z));
+    put(box(.16,.09,2.3,pietra,x+.04,1.28,z));
+    for(let i=0;i<=16;i++){const a=Math.PI*i/16,c=box(.12,.17,.15,i%2?pietra:travertino,x+(i%2)*.01,1.34+Math.sin(a)*.66,z+Math.cos(a)*.66);c.rotation.x=Math.PI/2-a;put(c)}
+    put(box(.06,.28,.18,pietra,x,1.55,z));
+    for(const d of[-.86,.86]){put(box(.12,1.06,.14,travertino,x+.02,1.85,z+d));put(box(.14,.08,.19,pietra,x+.02,2.4,z+d))}
+    for(const d of[-.55,0,.55])put(box(.08,.15,.13,ombra,x+.01,d?1.98:2.14,z+d));
+    put(box(.18,.09,1.92,travertino,x+.05,2.45,z));put(box(.02,.56,1.82,ombra,x,2.77,z));put(box(.18,.1,1.92,travertino,x+.05,3.11,z));
+    for(let i=0;i<6;i++){const zz=z-.85+i*.34;put(box(.09,.56,.07,travertino,x+.08,2.77,zz));if(i<5){const c=zz+.17;put(cyl(.05,.085,.2,pietra,x+.05,2.82,c,8));put(sph(.06,pietra,x+.05,2.98,c));
+      put(box(.03,.03,.3,travertino,x+.1,2.69,c));for(const k of[-1,1]){const l=box(.02,.02,.31,travertino,x+.09,2.59,c);l.rotation.x=k*.55;put(l)}}}
+    const s=tela('AUGUSTA PERUSIA',1.1,.13,'#c4b8a0','#3a2c1c',11);s.position.set(x+.11,2.45,z);s.rotation.y=Math.PI/2;WORLD.add(s)}
+  // ---- inside the Rocca, as in the photograph: round arches in the brickwork and the old cannons hung on the walls
+  {const buio=std(0x2a1a12,1),canna=std(0x3a2a22,.5,.6),z=72.97;
+    for(const x of[16.5,22.5,28]){put(box(1,.55,.04,buio,x,.275,z));const lunetta=new THREE.Mesh(new THREE.CircleGeometry(.5,20,0,Math.PI),buio);lunetta.position.set(x,.55,z-.021);lunetta.rotation.y=Math.PI;put(lunetta);
+      for(let i=0;i<=10;i++){const a=Math.PI*i/10,c=box(.13,.19,.08,concio,x+Math.cos(a)*.57,.55+Math.sin(a)*.57,z-.02);c.rotation.z=a-Math.PI/2;put(c)}}
+    for(const x of[19.5,25.3])for(const d of[-.45,0,.45]){put(cyl(.055,.085,.72,canna,x+d,.68,z-.07,10));put(sph(.055,canna,x+d,1.05,z-.07));put(box(.24,.05,.05,canna,x+d,.62,z-.04))}}
   for(const m of mergeByMat(list))WORLD.add(m);
   sotto();
   // ---- the open gate: glow, arrow and sign

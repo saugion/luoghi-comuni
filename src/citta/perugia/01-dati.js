@@ -56,6 +56,22 @@ const trifora=(g,x,y)=>{g.fillStyle='#f0e6d4';g.beginPath();g.moveTo(x-3,y+28);g
   g.fillStyle='#242830';for(let i=0;i<3;i++){const a=x+i*8.6;g.fillRect(a,y+6,6.6,20);g.beginPath();g.moveTo(a,y+6);g.quadraticCurveTo(a+3.3,y-3,a+6.6,y+6);g.fill()}g.fillStyle='#c89888';g.fillRect(x-3,y+28,30,3)};
 const pgPriori=porta=>pgStone('#cabca4',g=>{trifora(g,20,18);g.fillStyle='#b87868';g.fillRect(0,56,64,3);trifora(g,20,70);g.fillStyle='#b87868';g.fillRect(0,108,64,3);
   if(porta){g.fillStyle='#f0e6d4';g.fillRect(8,64,48,64);g.beginPath();g.arc(32,66,24,Math.PI,0);g.fill();g.strokeStyle='#b87868';g.lineWidth=3;for(const r of[22,17]){g.beginPath();g.arc(32,70,r,Math.PI,0);g.stroke()}g.fillStyle='#3a2414';g.beginPath();g.arc(32,72,14,Math.PI,0);g.fill();g.fillRect(18,72,28,56);g.fillStyle='#160c06';g.fillRect(31,60,2,68)}},7,12);
+// The front of the Palazzo dei Priori on the square, drawn after a photograph, 64 units a metre of the map: merlons'
+// corbel band, the row of three-light windows, the portal left of centre and the windows beside it. Steps, loggia,
+// griffin and lion are built in front of it
+export const pgFacciataPriori=()=>texOf(512,256,g=>{const pietra='#c4baa6',chiaro='#ded4c0',scuro='#8a7c68',vetro='#242830';
+  concio(g,0,0,512,256,pietra,8,18);speck(g,0,0,512,256,3000,['#0002','#fff2']);
+  g.fillStyle=chiaro;g.fillRect(0,6,512,6);for(let x=2;x<512;x+=17){g.fillStyle=scuro;g.beginPath();g.arc(x+7,22,7,Math.PI,0);g.fill();g.fillStyle=pietra;g.beginPath();g.arc(x+7,23,4.6,Math.PI,0);g.fill()}
+  const arco=(x,y,l,a,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-l/2,y+a);g.lineTo(x-l/2,y+l/2);g.arc(x,y+l/2,l/2,Math.PI,0);g.lineTo(x+l/2,y+a);g.fill()};
+  for(const x of[303,461]){arco(x,29,19,29,chiaro);arco(x,32,13,26,vetro)}
+  for(const x of[71,147,223,345,423]){g.fillStyle=chiaro;g.beginPath();g.moveTo(x-25,88);g.lineTo(x-25,66);g.lineTo(x,46);g.lineTo(x+25,66);g.lineTo(x+25,88);g.fill();
+    for(const d of[-13,0,13])arco(x+d,66,10,22,vetro);g.fillStyle=vetro;g.beginPath();g.arc(x,61,6,0,7);g.fill();g.fillStyle=chiaro;g.fillRect(x-25,88,50,4)}
+  g.fillStyle=chiaro;g.fillRect(0,92,512,4);g.fillStyle=scuro;g.fillRect(0,96,512,1.5);g.fillStyle=chiaro;g.fillRect(0,153,512,4);g.fillStyle=scuro;g.fillRect(0,157,512,1.5);
+  for(const x of[65,226]){g.fillStyle=chiaro;g.fillRect(x-21,162,42,34);for(const d of[-11,0,11])arco(x+d,165,9,28,vetro)}
+  arco(431,139,34,58,chiaro);arco(431,144,24,52,vetro);g.fillStyle=chiaro;g.fillRect(430,144,2,52);
+  const porta=145;g.fillStyle=chiaro;g.beginPath();g.moveTo(porta-52,226);g.lineTo(porta-52,166);g.quadraticCurveTo(porta-34,132,porta,122);g.quadraticCurveTo(porta+34,132,porta+52,166);g.lineTo(porta+52,226);g.fill();
+  [[88,scuro],[80,chiaro],[72,'#a89880'],[64,chiaro]].forEach(([l,c],i)=>arco(porta,132+i*4,l,94-i*4,c));arco(porta,148,56,78,'#4a2e18');g.fillStyle='#160c06';g.fillRect(porta-1,154,2,72);g.fillRect(porta-9,194,18,32);
+  for(const x of[345,402]){g.fillStyle='#3a2414';g.fillRect(x,161,24,26)}});
 // the unfinished side of the cathedral: pink and white marble lozenges below, bare stone above
 const pgDuomo=tondo=>pgStone('#b8a284',g=>{g.fillStyle='#efe6da';g.fillRect(0,66,64,62);for(let y=66;y<128;y+=16)for(let x=((y-66)/16%2)*-8;x<72;x+=16){g.fillStyle='#c88a80';g.beginPath();g.moveTo(x,y+8);g.lineTo(x+8,y);g.lineTo(x+16,y+8);g.lineTo(x+8,y+16);g.fill();g.fillStyle='#efe6da';g.fillRect(x+6,y+6,4,4)}g.fillStyle='#8a7460';g.fillRect(0,63,64,4);
   g.fillStyle='#e8dcc4';if(tondo){g.beginPath();g.arc(32,30,17,0,7);g.fill();g.fillStyle='#2a3448';g.beginPath();g.arc(32,30,13,0,7);g.fill();g.strokeStyle='#e8dcc4';g.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(32,30);g.lineTo(32+Math.cos(a)*13,30+Math.sin(a)*13);g.stroke()}}
@@ -68,9 +84,10 @@ const pgPalazzo=k=>texOf(64,128,g=>{g.fillStyle='#e0d0b4';g.fillRect(0,0,64,128)
   for(const y of[12,50]){g.fillStyle='#f4ecdc';g.fillRect(19,y,26,24);g.fillStyle='#2a3038';g.fillRect(23,y+3,18,21);g.fillStyle='#f4ecdc';g.fillRect(31,y+3,2,21)}
   concio(g,0,85,64,43,'#c4b498',9,20);g.fillStyle='#2a2420';g.beginPath();g.arc(32,104,k?16:11,Math.PI,0);g.fill();g.fillRect(k?16:21,104,k?32:22,k?24:14)});
 // the brick bastions of the Rocca
-const pgRocca=()=>pgStone('#a86a48',g=>{g.fillStyle=TRAVERTINO;g.fillRect(0,112,64,4)},5,12);
-// Porta Marzia: the Etruscan gate walled into the bastion; closed, or open on the light inside the Rocca
-const pgMarzia=open=>pgStone('#a86a48',g=>{concio(g,6,44,52,84,'#c8bc9c',9,13);g.fillStyle='#e0d4b4';g.beginPath();g.arc(32,86,22,Math.PI,0);g.fill();g.fillRect(10,86,44,42);
+const pgRocca=()=>pgStone('#9e745c',g=>{g.fillStyle=TRAVERTINO;g.fillRect(0,112,64,4)},5,12);
+// The little door in the bastion under Porta Marzia, closed, or open on the light inside the Rocca; the Etruscan
+// gate itself is built above it
+const pgMarzia=open=>pgStone('#9e745c',g=>{g.fillStyle='#b89478';g.beginPath();g.arc(32,92,21,Math.PI,0);g.fill();g.fillRect(11,92,42,36);
   g.fillStyle=open?'#ffb850':'#3a2410';g.beginPath();g.arc(32,88,16,Math.PI,0);g.fill();g.fillRect(16,88,32,40);
   if(open){g.fillStyle='#ffe8b0';g.fillRect(25,88,14,40)}else{g.fillStyle='#140c06';for(let x=17;x<48;x+=5)g.fillRect(x,74,1.2,54);g.fillRect(16,100,32,1.6);g.fillRect(16,116,32,1.6)}},5,12);
 
@@ -119,8 +136,9 @@ CITIES.pg={id:'pg',name:'Perugia',ht:{w:3.2,C:4.2,P:4,H:4,V:3.6,R:2.6,X:2.6},wh:
     // ---- Via Ulisse Rocchi climbs from the arch round to Piazza Danti
     rect(25,14,27,21,'.');rect(26,21,28,24,'.');rect(28,24,30,29,'.');rect(28,30,33,35,'q');
     // ---- the cathedral shows its long side to Piazza IV Novembre; the Loggia di Braccio at its left end
-    rect(17,28,26,33,'C');rect(16,34,29,41,'q');rect(27,28,27,33,'C');rect(17,34,19,34,'p');
+    rect(17,28,26,33,'C');rect(16,34,29,41,'q');rect(12,39,15,41,'q');rect(27,28,27,33,'C');rect(17,34,19,34,'p');
     rect(21,36,23,38,'Z');                                                                  // the Fontana Maggiore
+    rect(17,41,18,41,'Z');                                                                  // the steps of the Palazzo dei Priori
     // ---- the aqueduct walkway: two cells wide above the roofs, from the square at the Arco up into Via Appia
     rect(10,8,15,10,'.');rect(10,11,11,13,'.');
     rect(7,14,9,23,'W');rect(12,14,14,23,'W');rect(10,14,11,23,'=');
@@ -139,6 +157,8 @@ CITIES.pg={id:'pg',name:'Perugia',ht:{w:3.2,C:4.2,P:4,H:4,V:3.6,R:2.6,X:2.6},wh:
     rect(31,69,33,74,'R');rect(12,73,33,74,'R');
     // ---- Via Marzia along the outside of the Rocca, with Porta Marzia in its wall
     rect(35,64,37,75,'.');rect(34,66,34,75,'R');set(34,71,'X');rect(29,73,30,75,'R');
+    // inside the Rocca there are only its brick walls: no house fronts and no shops
+    for(let y=66;y<=75;y++)for(let x=11;x<=31;x++)if(['#','w','V'].includes(m[y][x])&&[-1,0,1].some(dy=>[-1,0,1].some(dx=>m[y+dy]?.[x+dx]==='p')))m[y][x]='R';
     return skin(m,4311,'a','b','c','d')},
   signs:[[25,62,['PIAZZA ITALIA']],[24,54,['CORSO VANNUCCI']],[19,41,['PALAZZO','DEI PRIORI']],[30,30,['PIAZZA DANTI']],[24,8,['ARCO ETRUSCO']],[12,8,['VIA','DELL’ACQUEDOTTO']],[34,64,['VIA MARZIA']],[31,68,['ROCCA PAOLINA']],[9,47,['VIA DEI PRIORI']]],
   graf:[[4,40,['IL PANE','È SCIAPO']],[4,55,['PAPA, IL SALE','TIENITELO']],[24,18,['TERNANO','TORNA A CASA']],[13,44,['1540','NO AL SALE']],[31,47,['JAZZ O','NIENTE']],[9,27,['SCALE MOBILI','O MORTE']],[24,48,['UN BACIO','E PASSA']],[18,57,['FORZA','GRIFO']]],
