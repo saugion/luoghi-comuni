@@ -65,7 +65,7 @@ Più nemici stendi uno dietro l'altro, più punti fai e più in fretta si riempi
 
 ## L'album di figurine
 
-60 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
+72 figurine, quattro per città, salvate nel browser. Le comuni si ottengono stendendo 5 volte quel personaggio, la rara liberando la città, la leggendaria liberandola in Difficile. Le rare si possono regalare a un amico con un link.
 
 ## Come si gioca
 
