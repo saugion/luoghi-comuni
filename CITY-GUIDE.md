@@ -75,6 +75,8 @@ Rules for a new or changed street:
 - Climbing plants only on whole three-cell houses (`f.intera`), or they stick out into the sky at corners.
 - A tall house whose ground picture is a plaque or graffiti continues with windows above it, never a blank wall.
 - Walls are double sided: you must never see through the back of a house.
+- A wall in `full` shows one picture from the ground to its top: draw it 64 px per cell **both ways**
+  (`64 x 64*ht`), or doors and windows are stretched tall and thin. Compare every door with a person (1.2 cells).
 - Small details do not impress. What reads is light, building heights, paving, a landmark, climbers. Draw plants
   as textures, not as tiny boxes. Washing is thin cloth.
 

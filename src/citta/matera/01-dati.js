@@ -48,37 +48,42 @@ function mtFacade(base,lower){const t=texOf(64,128,g=>{mtUpper(g,base);tufo(g,0,
   else{porta(pick2(['#5a3418','#4a5232','#6a2c18']),18);g.fillStyle='#0004';for(let x=20;x<46;x+=6)g.fillRect(x,82,1,46);g.fillStyle='#1c140c';g.fillRect(31,88,2,40);g.fillStyle='#d8a830';g.fillRect(27,108,3,3)}
   g.fillStyle=hex(base,-35);g.fillRect(0,123,64,5)});t.lay='mt';return t}
 
+// walls in `full` show one picture from the ground to their top: 64 px a cell both ways (see CITY-GUIDE), and
+// everything is measured up from the ground, where a person is 77 px tall
+const muro=(alto,disegna)=>texOf(64,Math.round(64*alto),(g,w,h)=>disegna(g,h));
+
 // calcarenite in its uneven layers, pitted with holes
-const mtRoccia=(tone,extra)=>texOf(64,128,g=>{g.fillStyle=hex(tone,0);g.fillRect(0,0,64,128);
-  for(let y=0;y<128;y+=6+(rnd()*9|0)){g.fillStyle=hex(tone,(rnd()*40-20)|0);g.fillRect(0,y,64,4+rnd()*7);
+const mtRoccia=(tone,alto,extra)=>muro(alto,(g,h)=>{g.fillStyle=hex(tone,0);g.fillRect(0,0,64,h);
+  for(let y=0;y<h;y+=6+(rnd()*9|0)){g.fillStyle=hex(tone,(rnd()*40-20)|0);g.fillRect(0,y,64,4+rnd()*7);
     g.fillStyle='#3a2a1a30';for(let x=0;x<64;x+=8)g.fillRect(x,y+(rnd()*3|0),8,1.5)}
-  g.fillStyle='#4a361e88';for(let i=0;i<14;i++){g.beginPath();g.ellipse(rnd()*64,rnd()*128,1+rnd()*3.5,.8+rnd()*2,0,0,7);g.fill()}
-  speck(g,0,0,64,128,1100,['#3a2a1a44','#fff2c033','#4a5a2a33']);if(extra)extra(g)});
+  g.fillStyle='#4a361e88';for(let i=0;i<h/9;i++){g.beginPath();g.ellipse(rnd()*64,rnd()*h,1+rnd()*3.5,.8+rnd()*2,0,0,7);g.fill()}
+  speck(g,0,0,64,h,h*8,['#3a2a1a44','#fff2c033','#4a5a2a33']);if(extra)extra(g,h)});
 
 // the cathedral flank on the square, after its photos: the windows of the nave above a cornice, the blind arches
 // hanging on thin pilasters (0), and the two portals (1)
-const mtDuomo=k=>texOf(64,128,g=>{tufo(g,0,0,64,128,'#d9c295');
-  arcata(g,32,16,9,36,'#efe2c0');arcata(g,32,18,6,34,'#2a3a50');g.fillStyle='#efe2c0';g.fillRect(31.3,13,1.4,21);
-  g.fillRect(0,0,64,4);g.fillRect(0,42,64,5);g.fillRect(0,123,64,5);
-  g.strokeStyle='#efe2c0';g.lineWidth=2.6;for(const x of[8,24,40,56]){g.beginPath();g.arc(x,58,8,Math.PI,0);g.stroke();g.fillRect(x-9.5,57,3,4)}
-  for(const x of[0,64])g.fillRect(x-1.5,58,3,66);
-  if(k){arcata(g,32,88,19,128,'#efe2c0');arcata(g,32,88,15,128,'#c8ae80');arcata(g,32,91,11,128,'#3a2414');g.fillStyle='#1c100a';g.fillRect(31,82,2,46)}});
+const mtDuomo=k=>muro(4.6,(g,h)=>{tufo(g,0,0,64,h,'#d9c295');
+  arcata(g,32,34,11,70,'#efe2c0');arcata(g,32,36,8,67,'#2a3a50');g.fillStyle='#efe2c0';g.fillRect(31.2,29,1.6,38);
+  g.fillRect(0,0,64,6);g.fillRect(0,96,64,7);g.fillRect(0,h-6,64,6);
+  g.strokeStyle='#efe2c0';g.lineWidth=3;for(const x of[8,24,40,56]){g.beginPath();g.arc(x,116,8,Math.PI,0);g.stroke();g.fillRect(x-9.5,115,3,5)}
+  for(const x of[0,64])g.fillRect(x-1.5,116,3,h-116);
+  if(k){arcata(g,32,h-70,21,h,'#efe2c0');arcata(g,32,h-70,17,h,'#c8ae80');arcata(g,32,h-66,12,h,'#3a2414');g.fillStyle='#1c100a';g.fillRect(31,h-78,2,78)}});
 
 // the Palazzo del Sedile: a great arch between niches with their statues
-const mtSedile=k=>texOf(64,128,g=>{tufo(g,0,0,64,128,'#e2cfa4');g.fillStyle='#f4ead0';for(const y of[0,44,62])g.fillRect(0,y,64,4);
-  if(k){arcata(g,32,88,25,128,'#f4ead0');arcata(g,32,88,20,128,'#2a1a10');g.fillStyle='#e8c060';g.fillRect(28,92,8,8)}
-  else for(const x of[16,48]){arcata(g,x,82,10,116,'#f4ead0');arcata(g,x,83,7,113,'#6a5838');g.fillStyle='#d8ccb0';g.fillRect(x-3,90,6,23);g.beginPath();g.arc(x,87,3.5,0,7);g.fill()}
-  for(const x of[16,48]){arcata(g,x,20,8,40,'#f4ead0');g.fillStyle='#d8ccb0';g.fillRect(x-2.5,22,5,18);g.beginPath();g.arc(x,19,3,0,7);g.fill()}});
+const mtSedile=k=>muro(3.8,(g,h)=>{tufo(g,0,0,64,h,'#e2cfa4');g.fillStyle='#f4ead0';for(const y of[0,92,116])g.fillRect(0,y,64,5);
+  const statua=(x,testa,piede)=>{g.fillStyle='#d8ccb0';g.fillRect(x-3.5,testa+4,7,piede-testa-4);g.beginPath();g.arc(x,testa,4,0,7);g.fill()};
+  if(k){arcata(g,32,h-86,28,h,'#f4ead0');arcata(g,32,h-86,23,h,'#2a1a10');g.fillStyle='#e8c060';g.fillRect(28,h-78,8,9)}
+  else for(const x of[16,48]){arcata(g,x,h-72,11,h-14,'#f4ead0');arcata(g,x,h-71,8,h-17,'#6a5838');statua(x,h-64,h-18)}
+  for(const x of[16,48]){arcata(g,x,42,10,80,'#f4ead0');arcata(g,x,43,7,77,'#6a5838');statua(x,48,76)}});
 
 // the baroque fronts of the squares (San Francesco, San Domenico, San Pietro Caveoso)
-const mtChiesa=k=>texOf(64,128,g=>{tufo(g,0,0,64,128,'#ddc596');g.fillStyle='#f2e6c8';for(const x of[2,54])g.fillRect(x,8,8,120);for(const y of[6,58])g.fillRect(0,y,64,6);
-  if(k){arcata(g,32,96,16,128,'#f2e6c8');g.fillStyle='#3a2414';g.fillRect(21,96,22,32);arcata(g,32,96,11,100,'#3a2414');g.fillStyle='#22303e';g.beginPath();g.arc(32,34,11,0,7);g.fill();g.strokeStyle='#f2e6c8';g.lineWidth=3;g.stroke()}
-  else{arcata(g,32,86,9,112,'#f2e6c8');g.fillStyle='#22303e';g.fillRect(27,86,10,22);arcata(g,32,30,8,48,'#8a744c')}});
+const mtChiesa=k=>muro(3.6,(g,h)=>{tufo(g,0,0,64,h,'#ddc596');g.fillStyle='#f2e6c8';for(const x of[2,54])g.fillRect(x,8,8,h-8);for(const y of[6,104])g.fillRect(0,y,64,7);
+  if(k){arcata(g,32,h-76,20,h,'#f2e6c8');g.fillStyle='#3a2414';arcata(g,32,h-74,14,h,'#3a2414');g.fillStyle='#22303e';g.beginPath();g.arc(32,60,14,0,7);g.fill();g.strokeStyle='#f2e6c8';g.lineWidth=3.5;g.stroke()}
+  else{arcata(g,32,h-72,11,h-24,'#f2e6c8');g.fillStyle='#22303e';g.fillRect(26,h-72,12,42);arcata(g,32,50,10,84,'#8a744c')}});
 
-// the front of Santa Maria de Idris, cut out of the rock; the door is the way out
-const mtIdris=aperta=>mtRoccia('#b89a6c',g=>{g.save();g.beginPath();g.moveTo(6,128);g.lineTo(6,58);g.lineTo(32,38);g.lineTo(58,58);g.lineTo(58,128);g.clip();tufo(g,6,38,52,90,'#e4d4ac');g.restore();
-  arcata(g,32,88,17,128,'#f4ead0');arcata(g,32,88,13,128,aperta?'#ffc060':'#3a2410');
-  if(aperta){g.fillStyle='#fff0c0';g.fillRect(27,88,10,40);g.fillStyle='#3a2410';g.fillRect(19,88,5,40);g.fillRect(40,88,5,40)}else{g.fillStyle='#1a1008';for(let x=22;x<44;x+=5)g.fillRect(x,82,1,46);g.fillStyle='#c8a860';g.fillRect(35,108,3,3)}});
+// the front of Santa Maria de Idris, built of tufa blocks into the rock; the door is the way out
+const mtIdris=aperta=>mtRoccia('#b89a6c',3.2,(g,h)=>{g.save();g.beginPath();g.moveTo(5,h);g.lineTo(5,h-118);g.lineTo(32,h-146);g.lineTo(59,h-118);g.lineTo(59,h);g.clip();tufo(g,5,h-146,54,146,'#e4d4ac');g.restore();
+  arcata(g,32,h-68,20,h,'#f4ead0');arcata(g,32,h-68,15,h,aperta?'#ffc060':'#3a2410');
+  if(aperta){g.fillStyle='#fff0c0';g.fillRect(26,h-68,12,68);g.fillStyle='#3a2410';g.fillRect(17,h-68,6,68);g.fillRect(41,h-68,6,68)}else{g.fillStyle='#1a1008';for(let x=21;x<45;x+=5)g.fillRect(x,h-76,1,76);g.fillStyle='#c8a860';g.fillRect(36,h-30,3,4)}});
 
 // the big pale slabs of the streets, and the darker paving of the squares
 const mtFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*26-13)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,700,['#0002','#fff3'])});
@@ -153,7 +158,7 @@ CITIES.mt={id:'mt',name:'Matera',ht:{w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},balconi:1,wh
   signs:[[6,9,['PIAZZA','VITTORIO VENETO']],[16,19,['VIA DEL CORSO']],[32,13,['SEDILE']],[37,10,['CIVITA']],[43,10,['CATTEDRALE']],[18,10,['SASSO','BARISANO']],[32,28,['SASSO','CAVEOSO']],[38,34,['SANTA MARIA','DE IDRIS']],[23,23,['SAN FRANCESCO']]],
   graf:[[13,4,['CIAK!','SI GIRA']],[20,14,['BOND','GO HOME']],[27,36,['AFFITTASI','GROTTA VISTA','GROTTA']],[33,23,['QUI HANNO','GIRATO','TUTTO']],[44,27,['COMPARSE','CERCASI']],[12,17,['CRUSCHI','O NIENTE']],[31,32,['VIVA LA','BRUNA']],[20,7,['NON È','UN PRESEPE']]],
   tex(){stato.seed=163;const F=b=>[mtFacade(b,'portone'),mtFacade(b,'grotta'),mtFacade(b,'finestra'),mtFacade(b,'portone'),mtFacade(b,'pane'),mtFacade(b,'cucu'),mtFacade(b,'osteria'),mtFacade(b,'grotta')],[A,B,C,D]=MTCOL;
-    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[mtRoccia('#b89a6c'),mtRoccia('#a88c60'),mtRoccia('#c2a676')],C:[mtDuomo(0)],M:[mtSedile(0)],N:[mtChiesa(0)],X:[mtIdris(false),mtIdris(true)]},
+    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[mtRoccia('#b89a6c',3.2),mtRoccia('#a88c60',3.2),mtRoccia('#c2a676',3.2)],C:[mtDuomo(0)],M:[mtSedile(0)],N:[mtChiesa(0)],X:[mtIdris(false),mtIdris(true)]},
       ARCH:[mtFacade(A,'portone'),mtFacade(B,'portone'),mtFacade(C,'portone')],SHOPS:['pane','cucu','osteria','portone'].map(k=>texOf(64,64,g=>{const c=mtFacade(D,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[mtFacade(B,'portone')],
       plaque:l=>texOf(64,128,g=>{const t=mtFacade(A,'finestra');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4ead0';g.fillRect(4,67,56,l[1]?19:12);g.strokeStyle='#6a4a22';g.strokeRect(5.5,68.5,53,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?73+i*7.5:73,s.length>9?4.6:5.6,'#3a2410','900'))}),

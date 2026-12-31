@@ -49,47 +49,58 @@ function pgArch(base,mattoni){const t=texOf(64,128,g=>{pgUpper(g,base,mattoni);g
   g.fillStyle='#8a4a30';g.beginPath();g.ellipse(32,92,28,23,0,Math.PI,0);g.fill();g.fillRect(4,92,3,36);g.fillRect(57,92,3,36);
   g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(32,92,25,20,0,Math.PI,0);g.lineTo(57,128);g.lineTo(7,128);g.fill();g.globalCompositeOperation='source-over'});t.lay='pg';return t}
 
-const pgStone=(tono,extra,alto=8,lungo=16)=>texOf(64,128,g=>{concio(g,0,0,64,128,tono,alto,lungo);speck(g,0,0,64,128,800,['#0002','#fff2']);if(extra)extra(g)});
+// a wall drawn from the ground to its top has 64 units a metre of the map both ways, so that doors and round windows
+// keep their shape however tall it is
+const pgStone=(tono,extra,alto=8,lungo=16,h=128)=>texOf(64,h,g=>{concio(g,0,0,64,h,tono,alto,lungo);speck(g,0,0,64,h,h*6,['#0002','#fff2']);if(extra)extra(g)});
 
-// the pointed trifora of the Palazzo dei Priori
-const trifora=(g,x,y)=>{g.fillStyle='#f0e6d4';g.beginPath();g.moveTo(x-3,y+28);g.lineTo(x-3,y+4);g.quadraticCurveTo(x+3,y-10,x+12,y-12);g.quadraticCurveTo(x+21,y-10,x+27,y+4);g.lineTo(x+27,y+28);g.fill();
-  g.fillStyle='#242830';for(let i=0;i<3;i++){const a=x+i*8.6;g.fillRect(a,y+6,6.6,20);g.beginPath();g.moveTo(a,y+6);g.quadraticCurveTo(a+3.3,y-3,a+6.6,y+6);g.fill()}g.fillStyle='#c89888';g.fillRect(x-3,y+28,30,3)};
-const pgPriori=porta=>pgStone('#cabca4',g=>{trifora(g,20,18);g.fillStyle='#b87868';g.fillRect(0,56,64,3);trifora(g,20,70);g.fillStyle='#b87868';g.fillRect(0,108,64,3);
-  if(porta){g.fillStyle='#f0e6d4';g.fillRect(8,64,48,64);g.beginPath();g.arc(32,66,24,Math.PI,0);g.fill();g.strokeStyle='#b87868';g.lineWidth=3;for(const r of[22,17]){g.beginPath();g.arc(32,70,r,Math.PI,0);g.stroke()}g.fillStyle='#3a2414';g.beginPath();g.arc(32,72,14,Math.PI,0);g.fill();g.fillRect(18,72,28,56);g.fillStyle='#160c06';g.fillRect(31,60,2,68)}},7,12);
-// The front of the Palazzo dei Priori on the square, drawn after a photograph, 64 units a metre of the map: merlons'
-// corbel band, the row of three-light windows, the portal left of centre and the windows beside it. Steps, loggia,
-// griffin and lion are built in front of it
-export const pgFacciataPriori=()=>texOf(512,256,g=>{const pietra='#c4baa6',chiaro='#ded4c0',scuro='#8a7c68',vetro='#242830';
-  concio(g,0,0,512,256,pietra,8,18);speck(g,0,0,512,256,3000,['#0002','#fff2']);
-  g.fillStyle=chiaro;g.fillRect(0,6,512,6);for(let x=2;x<512;x+=17){g.fillStyle=scuro;g.beginPath();g.arc(x+7,22,7,Math.PI,0);g.fill();g.fillStyle=pietra;g.beginPath();g.arc(x+7,23,4.6,Math.PI,0);g.fill()}
-  const arco=(x,y,l,a,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-l/2,y+a);g.lineTo(x-l/2,y+l/2);g.arc(x,y+l/2,l/2,Math.PI,0);g.lineTo(x+l/2,y+a);g.fill()};
-  for(const x of[303,461]){arco(x,29,19,29,chiaro);arco(x,32,13,26,vetro)}
-  for(const x of[71,147,223,345,423]){g.fillStyle=chiaro;g.beginPath();g.moveTo(x-25,88);g.lineTo(x-25,66);g.lineTo(x,46);g.lineTo(x+25,66);g.lineTo(x+25,88);g.fill();
-    for(const d of[-13,0,13])arco(x+d,66,10,22,vetro);g.fillStyle=vetro;g.beginPath();g.arc(x,61,6,0,7);g.fill();g.fillStyle=chiaro;g.fillRect(x-25,88,50,4)}
-  g.fillStyle=chiaro;g.fillRect(0,92,512,4);g.fillStyle=scuro;g.fillRect(0,96,512,1.5);g.fillStyle=chiaro;g.fillRect(0,153,512,4);g.fillStyle=scuro;g.fillRect(0,157,512,1.5);
-  for(const x of[65,226]){g.fillStyle=chiaro;g.fillRect(x-21,162,42,34);for(const d of[-11,0,11])arco(x+d,165,9,28,vetro)}
-  arco(431,139,34,58,chiaro);arco(431,144,24,52,vetro);g.fillStyle=chiaro;g.fillRect(430,144,2,52);
-  const porta=145;g.fillStyle=chiaro;g.beginPath();g.moveTo(porta-52,226);g.lineTo(porta-52,166);g.quadraticCurveTo(porta-34,132,porta,122);g.quadraticCurveTo(porta+34,132,porta+52,166);g.lineTo(porta+52,226);g.fill();
-  [[88,scuro],[80,chiaro],[72,'#a89880'],[64,chiaro]].forEach(([l,c],i)=>arco(porta,132+i*4,l,94-i*4,c));arco(porta,148,56,78,'#4a2e18');g.fillStyle='#160c06';g.fillRect(porta-1,154,2,72);g.fillRect(porta-9,194,18,32);
-  for(const x of[345,402]){g.fillStyle='#3a2414';g.fillRect(x,161,24,26)}});
-// the unfinished side of the cathedral: pink and white marble lozenges below, bare stone above
-const pgDuomo=tondo=>pgStone('#b8a284',g=>{g.fillStyle='#efe6da';g.fillRect(0,66,64,62);for(let y=66;y<128;y+=16)for(let x=((y-66)/16%2)*-8;x<72;x+=16){g.fillStyle='#c88a80';g.beginPath();g.moveTo(x,y+8);g.lineTo(x+8,y);g.lineTo(x+16,y+8);g.lineTo(x+8,y+16);g.fill();g.fillStyle='#efe6da';g.fillRect(x+6,y+6,4,4)}g.fillStyle='#8a7460';g.fillRect(0,63,64,4);
-  g.fillStyle='#e8dcc4';if(tondo){g.beginPath();g.arc(32,30,17,0,7);g.fill();g.fillStyle='#2a3448';g.beginPath();g.arc(32,30,13,0,7);g.fill();g.strokeStyle='#e8dcc4';g.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(32,30);g.lineTo(32+Math.cos(a)*13,30+Math.sin(a)*13);g.stroke()}}
-  else{g.fillRect(25,14,14,34);g.beginPath();g.arc(32,14,7,Math.PI,0);g.fill();g.fillStyle='#2a2420';g.fillRect(28,15,8,31);g.beginPath();g.arc(32,15,4,Math.PI,0);g.fill()}});
-// Palazzo Gallenga: warm brick with white frames, as on the Università per Stranieri
-const pgGallenga=porta=>texOf(64,128,g=>{concio(g,0,0,64,128,'#b8684a',4,10);for(const y of[0,42,84]){g.fillStyle='#f0e8d8';g.fillRect(0,y,64,4)}g.fillStyle='#f0e8d8';g.fillRect(0,0,6,128);
-  for(const y of[12,54]){g.fillStyle='#f4ecdc';g.fillRect(20,y,26,28);g.beginPath();g.moveTo(17,y);g.lineTo(33,y-9);g.lineTo(49,y);g.fill();g.fillStyle='#2a3038';g.fillRect(24,y+4,18,22);g.fillStyle='#f4ecdc';g.fillRect(32,y+4,2,22);g.fillRect(24,y+14,18,2)}
-  g.fillStyle='#f4ecdc';if(porta){g.fillRect(14,94,36,34);g.beginPath();g.arc(32,96,18,Math.PI,0);g.fill();g.fillStyle='#3a2414';g.beginPath();g.arc(32,98,13,Math.PI,0);g.fill();g.fillRect(19,98,26,30);g.fillStyle='#f4ecdc';g.fillRect(6,86,52,8);txt(g,'UNIVERSITÀ',32,90.5,5.6,'#3a1a10','900')}else{g.fillRect(20,94,26,28);g.fillStyle='#2a3038';g.fillRect(24,98,18,22)}});
-const pgPalazzo=k=>texOf(64,128,g=>{g.fillStyle='#e0d0b4';g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0001','#fff3']);for(const y of[0,40,80]){g.fillStyle='#f4ecdc';g.fillRect(0,y,64,5)}
-  for(const y of[12,50]){g.fillStyle='#f4ecdc';g.fillRect(19,y,26,24);g.fillStyle='#2a3038';g.fillRect(23,y+3,18,21);g.fillStyle='#f4ecdc';g.fillRect(31,y+3,2,21)}
-  concio(g,0,85,64,43,'#c4b498',9,20);g.fillStyle='#2a2420';g.beginPath();g.arc(32,104,k?16:11,Math.PI,0);g.fill();g.fillRect(k?16:21,104,k?32:22,k?24:14)});
+// ---------- the Palazzo dei Priori, measured on a photograph of its front ----------
+// Drawings are in the pixels of that photograph (1100 wide): the front goes from x 230 to 830 and from the merlons at
+// y 155 to the ground at y 650; 75 pixels make a metre of the map
+export const PRIORI_ALTO=6.4;
+const PIETRA='#c4baa6',CHIARO='#ded4c0',SCURO='#8a7c68',VETRO='#242830',LEGNO='#4a2e18';
+// a pointed arch over straight jambs: centre, apex, spring of the curve, foot and width
+const ogiva=(g,x,apice,imposta,piede,l,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-l/2,piede);g.lineTo(x-l/2,imposta);g.quadraticCurveTo(x-l/2,apice+(imposta-apice)*.35,x,apice);g.quadraticCurveTo(x+l/2,apice+(imposta-apice)*.35,x+l/2,imposta);g.lineTo(x+l/2,piede);g.fill()};
+// three lights under a gable: tall ones on the top floor, plain ones below
+const trifora=(g,x)=>{g.fillStyle=CHIARO;g.beginPath();g.moveTo(x-30,322);g.lineTo(x-30,270);g.lineTo(x,242);g.lineTo(x+30,270);g.lineTo(x+30,322);g.fill();
+  for(const d of[-15,0,15])ogiva(g,x+d,274,283,318,11,VETRO);g.fillStyle=VETRO;g.beginPath();g.arc(x,264,7,0,7);g.fill()};
+const triforetta=(g,x)=>{g.fillStyle=CHIARO;g.fillRect(x-25,461,50,62);for(const d of[-15,0,15])ogiva(g,x+d,466,475,519,12,VETRO)};
+const fasce=(g,x0,w)=>{for(const y of[321,448]){g.fillStyle=CHIARO;g.fillRect(x0,y,w,5);g.fillStyle=SCURO;g.fillRect(x0,y+5,w,2)}
+  g.fillStyle=CHIARO;g.fillRect(x0,163,w,8);for(let x=x0+2;x<x0+w;x+=20){g.fillStyle=SCURO;g.beginPath();g.arc(x+8,184,8,Math.PI,0);g.fill();g.fillStyle=PIETRA;g.beginPath();g.arc(x+8,185,5.4,Math.PI,0);g.fill()}};
+const foto=(g,w,h,x0,largo)=>{concio(g,0,0,w,h,PIETRA,8,18);speck(g,0,0,w,h,w*h/44,['#0002','#fff2']);g.scale(w/largo,h/495);g.translate(-x0,-155)};
+export const pgFacciataPriori=()=>texOf(512,Math.round(64*PRIORI_ALTO),(g,w,h)=>{foto(g,w,h,230,600);fasce(g,230,600);
+  for(const x of[585,770]){ogiva(g,x,206,222,252,32,CHIARO);ogiva(g,x,211,224,249,23,VETRO)}
+  for(const x of[313,402,491,634,725])trifora(g,x);
+  for(const x of[305,493])triforetta(g,x);
+  ogiva(g,735,410,446,492,62,CHIARO);ogiva(g,735,428,446,482,32,VETRO);
+  g.fillStyle=VETRO;for(const [x,y,l,a]of[[597,420,9,19],[592,458,16,18],[627,463,30,31],[804,466,22,26]])g.fillRect(x,y,l,a);
+  // the portal: orders of stone one inside the other, and the wooden door with its wicket
+  ogiva(g,401,418,490,581,122,SCURO);[[114,CHIARO],[100,'#a89880'],[90,CHIARO],[78,SCURO]].forEach(([l,c],i)=>ogiva(g,401,426+i*7,494,581,l,c));
+  ogiva(g,401,457,494,581,67,LEGNO);g.fillStyle='#160c06';g.fillRect(400,460,2,66);g.fillRect(389,526,25,55)});
+// the sides, a cell at a time: the same floors, and here and there a door of the same measures as a man's
+const pgPriori=porta=>texOf(64,Math.round(64*PRIORI_ALTO),(g,w,h)=>{foto(g,w,h,0,75);fasce(g,0,80);trifora(g,37.5);triforetta(g,37.5);
+  if(porta){ogiva(g,37.5,509,552,650,66,CHIARO);ogiva(g,37.5,520,556,650,52,LEGNO);g.fillStyle='#160c06';g.fillRect(36.5,524,2,126)}});
+
+// the unfinished side of the cathedral: pink and white marble lozenges below, bare stone above, tall pointed windows
+// and round ones by turns
+const pgDuomo=tondo=>pgStone('#b8a284',g=>{g.fillStyle='#efe6da';g.fillRect(0,141,64,128);for(let y=141;y<269;y+=16)for(let x=((y-141)/16%2)*-8;x<72;x+=16){g.fillStyle='#c88a80';g.beginPath();g.moveTo(x,y+8);g.lineTo(x+8,y);g.lineTo(x+16,y+8);g.lineTo(x+8,y+16);g.fill();g.fillStyle='#efe6da';g.fillRect(x+6,y+6,4,4)}g.fillStyle='#8a7460';g.fillRect(0,137,64,5);
+  g.fillStyle='#e8dcc4';if(tondo){g.beginPath();g.arc(32,70,20,0,7);g.fill();g.fillStyle='#2a3448';g.beginPath();g.arc(32,70,15,0,7);g.fill();g.strokeStyle='#e8dcc4';g.lineWidth=2;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(32,70);g.lineTo(32+Math.cos(a)*15,70+Math.sin(a)*15);g.stroke()}}
+  else{ogiva(g,32,30,50,112,24,'#e8dcc4');ogiva(g,32,38,52,108,14,'#2a2420')}},8,16,269);
+// Palazzo Gallenga: warm brick with white frames, three floors, as on the Università per Stranieri
+const pgGallenga=porta=>texOf(64,256,g=>{concio(g,0,0,64,256,'#b8684a',4,10);g.fillStyle='#f0e8d8';for(const y of[0,82,166])g.fillRect(0,y,64,5);g.fillRect(0,0,6,256);
+  const finestra=(y,a)=>{g.fillStyle='#f4ecdc';g.fillRect(17,y,30,a+6);g.beginPath();g.moveTo(14,y);g.lineTo(32,y-10);g.lineTo(50,y);g.fill();g.fillStyle='#2a3038';g.fillRect(21,y+4,22,a);g.fillStyle='#f4ecdc';g.fillRect(31,y+4,2,a);g.fillRect(21,y+a*.4,22,2)};
+  finestra(24,40);finestra(106,44);
+  if(porta){g.fillStyle='#f4ecdc';g.beginPath();g.arc(32,196,28,Math.PI,0);g.fill();g.fillRect(4,196,56,60);g.fillStyle='#3a2414';g.beginPath();g.arc(32,196,22,Math.PI,0);g.fill();g.fillRect(10,196,44,60);g.fillStyle='#160c06';g.fillRect(31,176,2,80);g.fillStyle='#f4ecdc';g.fillRect(6,156,52,9);txt(g,'UNIVERSITÀ',32,161,5.6,'#3a1a10','900')}
+  else finestra(186,46)});
+const pgPalazzo=k=>texOf(64,230,g=>{g.fillStyle='#e0d0b4';g.fillRect(0,0,64,230);speck(g,0,0,64,230,1300,['#0001','#fff3']);g.fillStyle='#f4ecdc';for(const y of[0,66,136])g.fillRect(0,y,64,5);
+  for(const y of[18,86]){g.fillStyle='#f4ecdc';g.fillRect(17,y,30,40);g.fillStyle='#2a3038';g.fillRect(21,y+4,22,36);g.fillStyle='#f4ecdc';g.fillRect(31,y+4,2,36)}
+  concio(g,0,141,64,89,'#c4b498',11,22);const r=k?23:17;g.fillStyle='#2a2420';g.beginPath();g.arc(32,172,r,Math.PI,0);g.fill();g.fillRect(32-r,172,r*2,58)});
 // the brick bastions of the Rocca
-const pgRocca=()=>pgStone('#9e745c',g=>{g.fillStyle=TRAVERTINO;g.fillRect(0,112,64,4)},5,12);
+const pgRocca=()=>pgStone('#9e745c',g=>{g.fillStyle=TRAVERTINO;g.fillRect(0,156,64,5)},5,12,166);
 // The little door in the bastion under Porta Marzia, closed, or open on the light inside the Rocca; the Etruscan
 // gate itself is built above it
-const pgMarzia=open=>pgStone('#9e745c',g=>{g.fillStyle='#b89478';g.beginPath();g.arc(32,92,21,Math.PI,0);g.fill();g.fillRect(11,92,42,36);
-  g.fillStyle=open?'#ffb850':'#3a2410';g.beginPath();g.arc(32,88,16,Math.PI,0);g.fill();g.fillRect(16,88,32,40);
-  if(open){g.fillStyle='#ffe8b0';g.fillRect(25,88,14,40)}else{g.fillStyle='#140c06';for(let x=17;x<48;x+=5)g.fillRect(x,74,1.2,54);g.fillRect(16,100,32,1.6);g.fillRect(16,116,32,1.6)}},5,12);
+const pgMarzia=open=>pgStone('#9e745c',g=>{const porta=(l,c)=>{g.fillStyle=c;g.beginPath();g.arc(32,118,l/2,Math.PI,0);g.fill();g.fillRect(32-l/2,118,l,48)};
+  porta(44,'#b89478');porta(36,open?'#ffb850':'#3a2410');
+  if(open){g.fillStyle='#ffe8b0';g.fillRect(24,118,16,48)}else{g.fillStyle='#140c06';g.fillRect(31,100,2,66);for(const y of[128,148])g.fillRect(14,y,36,1.6)}},5,12,166);
 
 const pgFloor=(tone,line,cells)=>texOf(64,64,g=>{g.fillStyle=line;g.fillRect(0,0,64,64);const s=64/cells;for(let y=0;y<cells;y++)for(let x=-1;x<cells;x++){g.fillStyle=hex(tone,(rnd()*24-12)|0);g.fillRect(x*s+(y%2)*s/2+.6,y*s+.6,s-1.2,s-1.2)}speck(g,0,0,64,64,600,['#0002','#fff3'])});
 
@@ -124,10 +135,10 @@ Object.assign(ST,{ptr:{hp:4,sp:2.1,dmg:8,z:0,hs:1.05,ws:.68},pjz:{hp:3,sp:1.5,dm
 BEH.pdc='i';
 Object.assign(COLS,{ptr:[0xff1818b0,0xff307a1a,0xff88a8e8,0xff3c3026],pjz:[0xff5a1a3a,0xff40c0f0,0xff181414,0xff3a5a8a],ptu:[0xff10c0e8,0xfff4f8fa,0xff0c2a5a,0xff88a8e8],pdc:[0xff0c2a5a,0xff60c8f0,0xffd8d0c8,0xff404040],
   bac:[0xffd8ccc8,0xff9a3a1a,0xffffffff],cio:[0xff08224a,0xff1a4a8a,0xff60c8f0],not:[0xff9a2a6a,0xffff80c0,0xffffffff]});
-CITIES.pg={id:'pg',name:'Perugia',ht:{w:3.2,C:4.2,P:4,H:4,V:3.6,R:2.6,X:2.6},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:3.2,C:4.2,P:4,H:4,V:3.6,R:2.6,X:2.6},full:'wCPHVRX',noShop:'wCPHVRX',colCol:0xd8ccb0,day:true,fog:[222,224,230],fogD:34,sunA:.9,
+CITIES.pg={id:'pg',name:'Perugia',ht:{w:3.2,C:4.2,P:PRIORI_ALTO,H:4,V:3.6,R:2.6,X:2.6},wh:{a:3.2,b:3.2,c:3.2,d:3.2,w:3.2,C:4.2,P:PRIORI_ALTO,H:4,V:3.6,R:2.6,X:2.6},full:'wCPHVRX',noShop:'wCPHVRX',colCol:0xd8ccb0,day:true,fog:[222,224,230],fogD:34,sunA:.9,
   fogC:0xdcdee4,fogN:14,fogF:50,bgC:0x9ac0e0,sunI:2.5,sunE:.72,hemiI:1.45,expo:.9,wet:0,lay:'pg',det:pgDet,balconi:0,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'sassi',ammoN:25,drop:.45,w:44,h:78,tr:14,
   // the old town sits on its ridge: the ground climbs from the Arco Etrusco to the square, and drops again to Via Marzia
-  rilievo:{verso:[0,1],da:13,a:34,alto:2.4,riva:{verso:[0,-1],da:-77,a:-56},case:{piani:[[17,28,27,34],[12,42,20,54],[16,65,30,69]],fianchi:{a:0xb4a284,b:0xc09a74,c:0xb0704c,d:0xa89c88,w:0x948468,R:0xa86a48,volta:0x7a4026}}},
+  rilievo:{verso:[0,1],da:13,a:34,alto:2.4,riva:{verso:[0,-1],da:-77,a:-56},case:{piani:[[17,28,27,34],[12,42,20,54],[16,65,30,69],[34,70,36,73]],fianchi:{a:0xb4a284,b:0xc09a74,c:0xb0704c,d:0xa89c88,w:0x948468,R:0xa86a48,volta:0x7a4026}}},
   build(){const {m,set,rect}=pen();
     // ---- Piazza Fortebraccio, with Palazzo Gallenga behind it
     rect(16,4,33,10,'q');rect(17,1,32,3,'H');
