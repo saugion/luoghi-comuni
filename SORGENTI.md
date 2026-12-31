@@ -18,6 +18,7 @@ Checks on the built cities: `sh strumenti/controlli.sh` (see `strumenti/controll
 - `src/arcade/`: Arcade mode (map, route, the journey saved in the browser).
 - `src/menu/`: start screen, city cards, the map of Italy, privacy note, sharing.
 - `src/sfida/`: the daily challenge.
+- `src/cultura/`: "Conosci la città", the serious card of a city. To add a city, add its entry in `testi.js`.
 - `src/app/`: installing the game and playing offline (with `sw.js`).
 - `supabase/`: tables and functions of the leaderboards.
 - `src/citta/<name>/`: data, 3D graphics and plan of each city.
