@@ -8,10 +8,11 @@ import {GUIDATORI} from '../citta/roma/sfida.js';
 import {CORI} from '../citta/napoli/sfida.js';
 import {FALSI} from '../citta/torino/sfida.js';
 import {ABBIOCCO} from '../citta/bologna/sfida.js';
+import {eurochocolate, passoEuro, dopoEuro} from '../citta/perugia/sfida.js';
 import {strada, strettoia, tifoso, bucato, allagamento} from './arredi.js';
 import {velo} from './velo.js';
 
-// ================= the eleven challenges, one for each city: its own trouble, on top of the normal game =================
+// ================= the challenges, one for each city: its own trouble, on top of the normal game =================
 // inizia(caso) dresses the city once it is built; caso() is the same for everybody on the same day.
 // passo(dt) runs every frame before the game moves, dopo(dt) after it.
 
@@ -174,7 +175,8 @@ export const REGOLE={
   // the ice is in citta/bolzano/05-ghiaccio.js and the skiers in 04-sciatori.js, which read that a challenge is on
   bz:{nome:'La gelata',testo:'Tutta la città è una lastra di ghiaccio e gli sciatori arrivano a raffica.'},
   // the gusts are in citta/trieste/04-bora.js, which reads that a challenge is on
-  tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'}};
+  tr:{nome:'Bora scura',testo:'Soffia quasi senza pause, e volano tavolini, bidoni e ombrelli.'},
+  pg:{nome:'Eurochocolate',testo:'Stand e folla nelle vie, e cioccolato fuso per terra: saltalo o ti incolli.',inizia:caso=>eurochocolate(caso,mescola,lontane),passo:passoEuro,dopo:dopoEuro}};
 
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg'];

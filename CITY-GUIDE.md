@@ -38,6 +38,7 @@ The plan is a grid of cells, drawn in `build()` with `pen()` from `src/citta/pia
 
 Rules for a new or changed street:
 
+- `A`, `B`, `G` and `W` mean something to the engine: a wall given one of these letters is not drawn.
 - A `street()` drawn after a `Z` rectangle cuts into the monument and the player walks inside it. After any change,
   check every `Z` footprint.
 - Keep a street on both flanks of a big monument where the real town has one.

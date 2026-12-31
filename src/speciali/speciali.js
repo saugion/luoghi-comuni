@@ -26,7 +26,8 @@ export const SPECIALI={
   ge:{nome:'Ondata di pesto',tipo:'onda',cosa:'basilico',colore:0x4aa81c,colori:[0xff1a9a3a,0xff4ad08a,0xff147a20],effetto:'verde'},
   cb:{nome:'Le campane di Agnone',tipo:'campane',cosa:'campana',colori:[0xff40c0f0,0xff80e8ff,0xffffffff]},
   bz:{nome:'La banda tirolese',tipo:'banda',cosa:'musicista',colori:[0xff20d8ff,0xffffffff,0xff2020d0]},
-  tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true}};
+  tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true},
+  pg:{nome:'Il Grifo e il Leone',tipo:'carica',cosa:'grifoleone',colori:[0xff52483a,0xff4a9ab0,0xffffffff]}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};

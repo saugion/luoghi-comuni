@@ -36,7 +36,7 @@ begin
   select id into chi from public.giocatori where code_hash = public.impronta(p_codice);
   if chi is null then raise exception 'CODICE_ERRATO'; end if;
   molt := case p_livello when 'Facile' then 1 when 'Medio' then 1.5 when 'Difficile' then 2 end;
-  if molt is null or jsonb_typeof(p_tappe) is distinct from 'array' or jsonb_array_length(p_tappe) not between 1 and 14
+  if molt is null or jsonb_typeof(p_tappe) is distinct from 'array' or jsonb_array_length(p_tappe) not between 1 and 15
   then raise exception 'PARTITA_NON_VALIDA'; end if;
   select count(*),
          count(*) filter (where t.secondi between 30 and 36000 and t.nemici between 0 and 200 and t.salute between 1 and 100

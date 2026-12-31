@@ -5,8 +5,9 @@ import {PERCORSO} from '../arcade/percorso.js';
 
 // ================= free play: every city at once on the map of Italy; a tap opens its card, with Gioca and a close button =================
 // where the name of each city sits, in the units of the map outline: spread out so that a finger can hit one at a time
-const NOMI={pa:[204,390],ca:[74,350],na:[196,276],ba:[322,276],cb:[300,200],rm:[126,210],fi:[202,150],bo:[198,104],
-  ge:[58,142],to:[0,68],mi:[88,28],ve:[234,60],bz:[186,6],tr:[326,114]};
+const NOMI={pa:[204,390],ca:[74,350],na:[196,276],ba:[322,276],cb:[306,205],rm:[126,210],fi:[202,150],bo:[198,104],
+  ge:[58,142],to:[0,68],mi:[88,28],ve:[234,60],bz:[186,6],tr:[326,114],
+  pg:[320,160]};
 const QUADRO={x:-34,y:-12,w:420,h:450};
 const percento=(v,da,lungo)=>`${((v-da)/lungo*100).toFixed(2)}%`;
 let scelta,scheda;

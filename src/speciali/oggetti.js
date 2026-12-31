@@ -54,6 +54,13 @@ export const OGGETTI={
     for(const x of[-.62,-.31,0,.31,.62])for(const z of[-.275,.275])g.add(box(.04,.28,.02,crema,x,.59,z));
     for(const x of[-.4,.4])for(const z of[-.24,.24]){const r=cyl(.1,.1,.06,ferro,x,.1,z,14);r.rotation.x=Math.PI/2;g.add(r)}
     return g},
+  // the two bronze beasts of the Palazzo dei Priori, side by side: the griffin with beak and wings, the lion with its mane
+  grifoleone(){const bronzo=lucido(0x3a5248,.45,.65),oro=lucido(0xa8883a,.4,.7),occhio=new THREE.MeshBasicMaterial({color:0xffc020}),g=gruppo(glowS(0xc8a040,1.1));
+    for(const [z,leone]of[[-.34,false],[.34,true]]){const m=leone?oro:bronzo,b=bestia(leone?0xa8883a:0x3a5248,0x2a2418,0);b.position.z=z;
+      g.add(b,ovale(sph(.14,m),.55,.82,z,1.1,1.15,1),sph(.024,occhio,.68,.87,z-.06),sph(.024,occhio,.68,.87,z+.06));
+      if(leone)g.add(ovale(sph(.19,lucido(0x6a4a22,.7,.3)),.46,.8,z,.8,1.15,1.1));
+      else{const becco=cyl(.004,.06,.18,oro,.74,.8,z,10);becco.rotation.z=-Math.PI/2;g.add(becco);for(const s of[-1,1]){const ala=box(.34,.46,.03,m,.05,.98,z+s*.16);ala.rotation.set(s*.55,0,.5);g.add(ala)}}}
+    return g},
   toro(){const manto=lucido(0x3a3440,.55,.4),corno=lucido(0xf4ecd8),toro=bestia(0x3a3440,0x17141c,0);
     toro.scale.set(1.35,1.25,1.5);
     const g=gruppo(toro,ovale(sph(.17,manto),.2,.66,0,1.1,1.1,1.2),ovale(sph(.13,manto),.6,.88,0,1.2,1,1.1),glowS(0xc8a040,.9));
