@@ -67,7 +67,9 @@ export function buildMatera3d(){const list=[],put=m=>{m.updateMatrix();list.push
     put(box(.5,.8,1.2,chiaro,x,4.2,16.5));const q=orologio();q.position.set(x-.27,4.3,16.5);q.rotation.y=-Math.PI/2;WORLD.add(q)}
   // ---- San Francesco and San Domenico: baroque gables over their fronts
   {put(tetto(chiaro,.6,.9,3,23.7,3.6,27));put(tetto(chiaro,.6,.9,3,23.7,3.6,27));const t=tetto(chiaro,.6,.9,4,6,3.6,1.7);t.rotation.y=Math.PI/2;put(t);
-    put(box(.6,1.4,.9,tufo,44.5,4.3,35.6));put(guglia(chiaro,.5,.7,44.5,5,35.6))}
+    put(box(.6,1.4,.9,tufo,44.5,4.3,35.6));put(guglia(chiaro,.5,.7,44.5,5,35.6));
+    // San Pietro Caveoso stands above the houses at its sides: dressed stone and a coping up there, like its bell gable
+    for(const [z,fuori]of[[35,-1],[39,1]]){put(box(2,2.1,.04,tufo,45,2.55,z+fuori*.02));put(box(2,.14,.1,chiaro,45,3.53,z+fuori*.05))}}
   // ---- Santa Maria de Idris: the spur of the Monterrone rising behind its front, the bell gable and the iron cross
   {for(const [x,y,z,r,sx,sy,sz]of[[37.9,3.1,42,1.1,1.1,1.1,.8],[40.5,3.7,42.2,1.5,1.3,1.1,.9],[43,3,42,1.1,1,1.1,.8],[39.2,4.2,42.6,1,1,1.4,.8],[41.9,4.5,42.6,.9,1,1.5,.8],[36.9,1.2,42.4,1.2,1,1.4,1],[44,1.2,42.4,1.1,1,1.4,1]])put(masso(roccia,r,x,y,z,sx,sy,sz,x));
     for(let i=0;i<14;i++)put(masso(verde,.16+(i%3)*.05,37.4+i*.47,3.3+Math.sin(i*2.3)*.5+(i>4&&i<10?1.6:0),41.2+(i%2)*.4,1.2,.7,1,i));
