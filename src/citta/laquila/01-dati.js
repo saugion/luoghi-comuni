@@ -176,7 +176,7 @@ Object.assign(COLS,{aqo:[0xff20426a,0xff183050,0xff70a0c8,0xff101820],aqm:[0xff6
 CITIES.aq={id:'aq',name:"L'Aquila",ht:{w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},wh:{a:3,b:3,c:3,d:3,w:2.3,C:6.45,N:4.75,E:6.5,M:4.9,X:4.9},full:'wCNEMX',noShop:'wCNEMX',colCol:0xe8e0cc,day:true,fog:[218,234,250],fogD:38,sunA:.9,
   fogC:0xd8e8f8,fogN:16,fogF:54,bgC:0x8cc4ee,sunI:2.5,sunE:.75,sunC:0xfff0d8,hemiI:1.5,expo:.9,wet:0,lay:'aq',portici:PORTICI,det:aqDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'freddo',ammoN:25,drop:.45,w:62,h:52,tr:14,
   // Borgo Rivera lies low by the river; the climb ends before piazza Duomo, the rest of the city is up on the hill
-  rilievo:{verso:[1,0],da:13,a:29,alto:3.4,case:{fianchi:{a:0xecd9a8,b:0xe8c0a8,c:0xe6e0d0,d:0xd8b074,w:0xd8ccb4},zoccolo:{muro:0xd0c8b8,filo:0x9a9284}}},
+  rilievo:{verso:[1,0],da:13,a:29,alto:3.4,case:{fianchi:{C:0xe6e0d0,N:0xe6e0d0,E:0xe6e0d0,M:0xe6e0d0,X:0xe6e0d0,a:0xecd9a8,b:0xe8c0a8,c:0xe6e0d0,d:0xd8b074,w:0xd8ccb4},zoccolo:{muro:0xd0c8b8,filo:0x9a9284}}},
   build(){const {m,set,rect,street,portico}=pen();
     // ---- Borgo Rivera: the square of the 99 Cannelle, walled on three sides
     rect(2,7,12,16,'w');rect(3,8,11,15,'q');rect(12,9,12,14,'q');

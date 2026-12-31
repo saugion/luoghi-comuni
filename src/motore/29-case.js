@@ -50,12 +50,14 @@ function cercaPiede(x,y){const r=piano(x+.5,y+.5);if(r)return scelte().inMezzo?[
 const SOTTO=.15;
 const PILA=10/64;     // how much of each end of an arch picture is the pillar: the rest is the opening
 function basi(){const tinta={muro:0x9a989c,pilastro:stato.C.colCol||0xd8d4cc,filo:0x6a6870,...scelte().zoccolo},pos=[],nor=[],col=[],piedi=[],k=new THREE.Color();
+  const lungo=(a,b,l)=>{const d=Math.hypot(b.x-a.x,b.z-a.z)||1;return[(b.x-a.x)/d*l,(b.z-a.z)/d*l]};
   // the top stays with the house, the bottom follows the street; a darker ledge marks the level line
   const quadro=(a,b,n,p,y,sotto,su,sporge,c)=>{if((b.x-a.x)*n.z<(b.z-a.z)*n.x)[a,b]=[b,a];
-    const u=[a.x+n.x*sporge,a.z+n.z*sporge],v=[b.x+n.x*sporge,b.z+n.z*sporge];k.set(c);
+    // it runs past both ends by as much as it stands out: at a corner the two sides meet, with no slit to the sky
+    const [tx,tz]=lungo(a,b,sporge),u=[a.x+n.x*sporge-tx,a.z+n.z*sporge-tz],v=[b.x+n.x*sporge+tx,b.z+n.z*sporge+tz];k.set(c);
     for(const [[x,z],alto]of[[u,0],[v,0],[v,1],[u,0],[v,1],[u,1]]){pos.push(x,alto?y[1]:y[0],z);nor.push(n.x,0,n.z);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],alto?su:sotto)}};
   // the top of the ledge: without it, looking down you see into the house between the ledge and the wall
-  const tappo=(a,b,n,p,y,sporge,c)=>{k.set(c);for(const [q,d]of[[a,0],[b,0],[b,1],[a,0],[b,1],[a,1]]){pos.push(q.x+n.x*sporge*d,y,q.z+n.z*sporge*d);nor.push(0,1,0);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],1)}};
+  const tappo=(a,b,n,p,y,sporge,c)=>{k.set(c);const [tx,tz]=lungo(a,b,sporge);for(const [q,d]of[[a,0],[b,0],[b,1],[a,0],[b,1],[a,1]]){const s=q===a?-d:d;pos.push(q.x+n.x*sporge*d+tx*s,y,q.z+n.z*sporge*d+tz*s);nor.push(0,1,0);col.push(k.r,k.g,k.b);piedi.push(p[0],p[1],1)}};
   // the stone goes a little under the road, which curves where the stone's own bottom edge runs straight
   const lato=(a,b,n,p,pietra)=>{quadro(a,b,n,p,[-SOTTO,0],0,1,.008,pietra);quadro(a,b,n,p,[-.035,.012],1,1,.018,tinta.filo);tappo(a,b,n,p,.012,.018,tinta.filo)};
   return{ // the bottom edge a-b of a wall of the house at p, facing n
@@ -129,9 +131,10 @@ function fianchi(){const tinte={other:0xb8b0a0,volta:0x8a5a30,...scelte().fianch
   for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){const c=cell(x,y);if(!casa(x,y)||c==='Z')continue;
     // a house with no face on any street was never built: a strip on it would hang in the air
     if(c!=='p'&&!stato.CIME.has(y*stato.MW+x))continue;const h=quota(...piede(x,y));
-    for(const [dx,dy]of LATI){const n=cell(x+dx,y+dy);if(!casa(x+dx,y+dy))continue;const salto=h-quota(...piede(x+dx,y+dy));if(salto<.02)continue;
-      if(c==='p')striscia(x,y,dx,dy,volta-salto,volta,n==='p'?tinte.volta:tinte[n]??tinte.other);
-      else if(n!=='p'){const mio=alt(c,x,y);striscia(x,y,dx,dy,Math.max(0,Math.min(mio,alt(n,x+dx,y+dy))-salto),mio,tinte[c]??tinte.other)}}}
+    for(const [dx,dy]of LATI){const n=cell(x+dx,y+dy);if(!casa(x+dx,y+dy))continue;const salto=h-quota(...piede(x+dx,y+dy));
+      if(c==='p'){if(salto>=.02)striscia(x,y,dx,dy,volta-salto,volta,n==='p'?tinte.volta:tinte[n]??tinte.other)}
+      // a house or a church taller than its neighbour has a side to show even where the street is level
+      else if(n!=='p'){const mio=alt(c,x,y),giu=Math.max(0,Math.min(mio,alt(n,x+dx,y+dy)-salto));if(mio-giu>.02)striscia(x,y,dx,dy,giu,mio,tinte[c]??tinte.other)}}}
   const g=new THREE.BufferGeometry();for(const [n,a]of[['position',pos],['normal',nor],['color',col],['aPiede',piedi]])g.setAttribute(n,new THREE.Float32BufferAttribute(a,3));
   return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))}
 

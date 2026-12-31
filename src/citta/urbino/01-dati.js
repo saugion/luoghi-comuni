@@ -98,7 +98,7 @@ CITIES.ur={id:'ur',name:'Urbino',ht:{a:2.6,b:2.6,c:2.6,d:2.6,w:2.4,M:4.4,N:4,X:4
   // Borgo Mercatale is the low corner; the street climbs north-west to Piazzale Roma and south-east to the cathedral
   rilievo:{verso:[-.6,-.8],da:-48,a:-10,alto:2.6,fianco:{verso:[.6,.8],da:40,a:58},riva:{verso:[.8,-.6],da:-18,a:-6},
     // the cathedral and Porta Valbona are each one level piece, like the palace
-    case:{piani:[[28,40,35,45],[12,49,15,51]],fianchi:{a:0xc8906a,b:0xbc8262,c:0xd0a078,d:0xb87c5c,w:0xb47e60,M:0xc08a66}}},
+    case:{piani:[[28,40,35,45],[12,49,15,51]],fianchi:{N:0xc08a66,X:0xc08a66,a:0xc8906a,b:0xbc8262,c:0xd0a078,d:0xb87c5c,w:0xb47e60,M:0xc08a66}}},
   build(){const {m,set,rect,street,portico}=pen();
     // ---- Borgo Mercatale, the gardens under the palace and Porta Valbona
     rect(20,53,25,60,'w');rect(8,50,19,59,'q');

@@ -100,7 +100,7 @@ CITIES.tp={id:'tp',name:'Tropea',ht:{w:3,C:3.8,M:2.6,X:2.6,R:2.4,r:.9,P:.45},wh:
   fogC:0xcce8f4,fogN:15,fogF:52,bgC:0x7abcf0,sunI:2.5,hemiI:1.5,expo:.9,wet:0,lay:'tp',det:tpDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'camiuzzu',ammoN:25,drop:.45,w:56,h:62,tr:14,
   bassi:[[29,18,40,19]],     // the parapet of the balcony: you see the sea over it
   // the ground climbs from the beach: the town stands above it to the south, the sanctuary above it to the north
-  rilievo:{verso:[0,1],da:10,a:20,alto:3,fianco:{verso:[0,-1],da:-9,a:-3},case:{fianchi:{a:0xecd08a,b:0xe8b878,c:0xf0e0b8,d:0xd89a70,w:0xc8a46c,R:0xc2aa82,r:0xc2aa82,M:0xe8dab8,X:0xe8dab8},zoccolo:{muro:0xb49c74}}},
+  rilievo:{verso:[0,1],da:10,a:20,alto:3,fianco:{verso:[0,-1],da:-9,a:-3},case:{fianchi:{C:0xe8dab8,a:0xecd08a,b:0xe8b878,c:0xf0e0b8,d:0xd89a70,w:0xc8a46c,R:0xc2aa82,r:0xc2aa82,M:0xe8dab8,X:0xe8dab8},zoccolo:{muro:0xb49c74}}},
   build(){const {m,set,rect,street}=pen();
     rect(0,0,55,17,'W');                                                                         // the Tyrrhenian
     rect(6,10,52,17,'=');rect(12,8,33,9,'=');                                                   // the beach

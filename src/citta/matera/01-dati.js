@@ -118,7 +118,7 @@ Object.assign(COLS,{mts:[0xff2a60e8,0xffc87a1a,0xfff4f8fa,0xff88a8e8],mco:[0xff7
 CITIES.mt={id:'mt',name:'Matera',ht:{w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},balconi:1,wh:{a:2,b:2,c:2,d:2,w:3.2,C:4.6,M:3.8,N:3.6,X:3.2},full:'wCMNX',noShop:'wCMNX',colCol:0xdcc89a,day:true,fog:[240,230,208],fogD:38,sunA:2.1,
   fogC:0xe6dcc4,fogN:15,fogF:52,bgC:0x9cc4e6,sunI:2.45,sunE:.8,sunC:0xffe4b8,hemiI:1.45,expo:.88,wet:0,lay:'mt',det:mtDet,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'ciak',ammoN:25,drop:.45,w:60,h:44,tr:14,
   // the Civita and the cathedral stand high in the north; the Caveoso is down below. Only the street slopes
-  rilievo:{verso:[0,-1],da:-30,a:-9,alto:3.4,case:{fianchi:{a:0xd9bd8a,b:0xe3cb9c,c:0xcdb080,d:0xe8d8b2,w:0xb89a6c},zoccolo:{muro:0xb4a078,filo:0x8a764e}}},
+  rilievo:{verso:[0,-1],da:-30,a:-9,alto:3.4,case:{fianchi:{C:0xd9c295,M:0xe2cfa4,N:0xddc596,X:0xd9c295,a:0xd9bd8a,b:0xe3cb9c,c:0xcdb080,d:0xe8d8b2,w:0xb89a6c},zoccolo:{muro:0xb4a078,filo:0x8a764e}}},
   build(){const {m,set,rect,street}=pen();
     // ---- Piazza Vittorio Veneto, with San Domenico at its head
     rect(2,2,11,8,'q');rect(3,0,8,1,'N');
