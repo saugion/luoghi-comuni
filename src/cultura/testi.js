@@ -82,4 +82,63 @@ export const CULTURA={
     {titolo:'L’Etna',testo:'È uno dei vulcani più attivi del mondo, con almeno 2.700 anni di eruzioni documentate. Dal 2013 è Patrimonio UNESCO.',
       fonti:[['UNESCO','https://whc.unesco.org/en/list/1427/']]},
   ]}},
+  ve:{voci:[
+    {titolo:'Nata sull’acqua',testo:'La tradizione la fa nascere il 25 marzo del 421. Sorge su 118 isolette unite da oltre 400 ponti, e con la sua laguna è Patrimonio UNESCO dal 1987.',
+      fonti:[['Italia.it','https://www.italia.it/it/veneto/venezia/guida-storia-curiosita'],['UNESCO','https://whc.unesco.org/en/list/394/']]},
+    {titolo:'Il Leone di San Marco',testo:'Il leone alato è il simbolo della Serenissima: la Repubblica marinara lo portò in più di quindici porti, dove si vede ancora.',
+      fonti:[['Italia.it','https://www.italia.it/it/veneto/venezia/guida-storia-curiosita']]},
+    {titolo:'Il Ponte di Rialto',testo:'Il ponte di pietra, della fine del Cinquecento, prese il posto di un più antico ponte di legno che portava al mercato di Rialto.',
+      fonti:[['Italia.it','https://www.italia.it/it/veneto/venezia/guida-storia-curiosita']]},
+    {titolo:'Il Ponte dei Sospiri',testo:'A due passi da Piazza San Marco, collega il Palazzo Ducale alle antiche prigioni.',
+      fonti:[['Italia.it','https://www.italia.it/it/veneto/venezia/guida-storia-curiosita']]},
+  ],regione:{nome:'La regione: Veneto',voci:[
+    {titolo:'Le Dolomiti',testo:'Il Veneto le condivide con le regioni vicine: hanno 18 cime oltre i 3.000 metri e sono Patrimonio UNESCO dal 2009.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/1237/']]},
+  ]}},
+  ca:{voci:[
+    {titolo:'Il Bastione di Saint Remy',testo:'Fu costruito tra il 1899 e il 1902 sugli antichi bastioni spagnoli, e porta il nome del primo viceré piemontese. Dalle sue terrazze si vedono il porto e il Poetto.',
+      fonti:[['Italia.it','https://www.italia.it/it/sardegna/cagliari/bastione-saint-remy']]},
+    {titolo:'I quartieri storici',testo:'Castello, Marina, Stampace e Villanova: la Marina ha ancora il disegno che le diedero i Pisani nel Duecento.',
+      fonti:[['Italia.it','https://www.italia.it/it/sardegna/cagliari/cosa-fare/itinerario-a-cagliari-tra-i-suoi-quartieri']]},
+    {titolo:'I fenicotteri',testo:'Nel parco di Molentargius, tra le vecchie saline, vive una colonia di fenicotteri che qui chiamano “sa genti arrubia”, la gente rossa. Hanno nidificato per la prima volta nel 1993.',
+      fonti:[['Italia.it','https://www.italia.it/it/sardegna/cagliari/cosa-fare/itinerario-a-cagliari-tra-i-suoi-quartieri']]},
+    {titolo:'Il Poetto',testo:'La spiaggia della città: circa 8 chilometri, dalla Sella del Diavolo fino a Quartu Sant’Elena.',
+      fonti:[['Italia.it','https://www.italia.it/it/sardegna/cagliari/cosa-fare/itinerario-a-cagliari-tra-i-suoi-quartieri']]},
+  ],regione:{nome:'La regione: Sardegna',voci:[
+    {titolo:'I nuraghi',testo:'Sono torri di pietra dell’età del Bronzo. A Su Nuraxi di Barumini, Patrimonio UNESCO dal 1997, quella centrale superava i 18 metri.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/833/']]},
+  ]}},
+  fi:{voci:[
+    {titolo:'La culla del Rinascimento',testo:'I Romani fondarono Florentia nel 59 a.C. Con i Medici, tra Quattrocento e Cinquecento, divenne il simbolo del Rinascimento: il centro storico è Patrimonio UNESCO dal 1982.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/174/']]},
+    {titolo:'La Cupola',testo:'Brunelleschi la costruì tra il 1420 e il 1436 senza centine, cioè senza un’armatura che la reggesse durante i lavori, inventando anche le macchine per sollevare i pesi.',
+      fonti:[['Museo Galileo','https://brunelleschi.imss.fi.it/itineraries/place/TheDomeOfSantaMariaFiore.html']]},
+    {titolo:'Il Ponte Vecchio',testo:'Il ponte del Trecento è pieno di botteghe di orafi. Sopra ci passa il Corridoio del Vasari, che i Medici usavano per raggiungere Palazzo Pitti.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/174/'],['Italia.it','https://www.italia.it/it/toscana/firenze/cosa-fare/firenze-centro-storico']]},
+  ],regione:{nome:'La regione: Toscana',voci:[
+    {titolo:'La Torre di Pisa',testo:'È il campanile di Piazza del Duomo, che i lavori cominciati nel 1064 riempirono di capolavori. Dalla sua cima fece esperimenti anche Galileo.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/395/']]},
+  ]}},
+  to:{voci:[
+    {titolo:'Due volte capitale',testo:'Emanuele Filiberto ne fece la capitale del Ducato di Savoia nel 1563; nel 1861 diventò la prima capitale del Regno d’Italia.',
+      fonti:[['Italia.it','https://www.italia.it/it/piemonte/torino/guida-storia-curiosita']]},
+    {titolo:'La Mole Antonelliana',testo:'Alessandro Antonelli la progettò come sinagoga; il Comune la rilevò durante i lavori e fu completata nel 1889. Dal 2000 ospita il Museo del Cinema, e un ascensore panoramico sale a circa 85 metri.',
+      fonti:[['Italia.it','https://www.italia.it/it/piemonte/torino/mole-antonelliana']]},
+    {titolo:'Il Museo Egizio',testo:'Nacque nel 1824, quando i Savoia comprarono la collezione di Bernardino Drovetti. È il più importante museo egizio fuori dall’Egitto.',
+      fonti:[['Museo Egizio','https://museoegizio.it/en/discover/story/']]},
+  ],regione:{nome:'La regione: Piemonte',voci:[
+    {titolo:'Langhe-Roero e Monferrato',testo:'Le colline delle vigne sono Patrimonio UNESCO dal 2014. Qui il polline di vite ritrovato risale al V secolo a.C.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/1390/']]},
+  ]}},
+  ba:{voci:[
+    {titolo:'San Nicola',testo:'Nel 1087 arrivarono a Bari le reliquie di San Nicola di Myra, il santo che la leggenda lega a Babbo Natale. La sua basilica è un punto d’incontro fra Oriente e Occidente.',
+      fonti:[['Italia.it','https://www.italia.it/it/puglia/bari/guida-storia-curiosita']]},
+    {titolo:'Bari Vecchia',testo:'La città medievale sta chiusa tra il porto vecchio e quello nuovo, dominata dal Castello Normanno-Svevo. Nei vicoli le donne fanno ancora le orecchiette a mano.',
+      fonti:[['Italia.it','https://www.italia.it/it/puglia/bari/guida-storia-curiosita']]},
+    {titolo:'Il Teatro Petruzzelli',testo:'Inaugurato nel 1903, è il quarto teatro d’Italia per grandezza. Distrutto da un incendio, è stato ricostruito e ha ripreso in pieno l’attività nel 2009.',
+      fonti:[['Italia.it','https://www.italia.it/it/puglia/bari/teatro-petruzzelli']]},
+  ],regione:{nome:'La regione: Puglia',voci:[
+    {titolo:'I trulli di Alberobello',testo:'Case di pietra a secco, senza malta, con il tetto a cono: ne restano più di 1.600. Sono Patrimonio UNESCO dal 1996.',
+      fonti:[['UNESCO','https://whc.unesco.org/en/list/787/']]},
+  ]}},
 };
