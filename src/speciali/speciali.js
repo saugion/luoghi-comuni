@@ -29,7 +29,8 @@ export const SPECIALI={
   tr:{nome:'Il tram di Opicina senza freni',tipo:'carica',cosa:'tram',colori:[0xffd8a830,0xffffffff,0xffc87a2a],campanella:true},
   pg:{nome:'Il Grifo e il Leone',tipo:'carica',cosa:'grifoleone',colori:[0xff52483a,0xff4a9ab0,0xffffffff]},
   ur:{nome:'Il nasone del Duca',tipo:'starnuto',testa:'duca',cosa:'folata',colore:0xf4f0d8,colori:[0xffffffff,0xffd8f0f8,0xffa8e0c0],effetto:'vola'},
-  tp:{nome:'La treccia di Tropea',tipo:'treccia',cosa:'cipolla',colori:[0xff50148a,0xff9060c8,0xffffe0a0]}};
+  tp:{nome:'La treccia di Tropea',tipo:'treccia',cosa:'cipolla',colori:[0xff50148a,0xff9060c8,0xffffe0a0]},
+  mt:{nome:'L’assalto al Carro della Bruna',tipo:'onda',cosa:'popolano',colore:0xe8c060,colori:[0xff30b8f0,0xffffffff,0xff2030c8,0xffc88a2a],effetto:'assalto'}};
 
 let attivo=null,bottone,velo,pad=false,chiesto=false;
 const stampi={};
@@ -131,20 +132,24 @@ const MODI={
     const nubi=s.effetto==='soffoca'?Array.from({length:60},(_,i)=>{const m=metti(new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT(),color:i%2?0x8a8270:0x5c5a50,transparent:true,depthWrite:false}))),taglia=1+Math.random()*1.4;m.userData.usaEGetta=true;
       return{m,taglia,a:i%3?P.a+(Math.random()-.5)*1.4:Math.random()*6.28,d:.25+Math.random()*.75,z:.25+Math.random()*.8}}):[];
     // water, sauce and pesto stay on the street behind the front, then go; rings every few cells follow the slopes
-    const lago=s.effetto==='vola'||s.effetto==='soffoca'?null:usaEGetta(new THREE.RingGeometry(.01,1,64,24),s.colore,.4,THREE.DoubleSide);
+    const assalto=s.effetto==='assalto',lago=s.effetto==='vola'||s.effetto==='soffoca'||assalto?null:usaEGetta(new THREE.RingGeometry(.01,1,64,24),s.colore,.4,THREE.DoubleSide);
     if(lago)lago.rotation.x=-Math.PI/2;
     // what rides the crest of the wave: most of it where the player is looking
     const cresta=s.cosa?Array.from({length:44},(_,i)=>({m:nuovo(s.cosa),a:i<30?P.a+(i/29-.5)*1.4:P.a+.7+(i-29.5)/14*(6.28-1.4)})):[];
     const x=P.x,y=P.y,attesi=L.map(f=>({f,d:Math.hypot(f.x-x,f.y-y),t:0,preso:false})),arrivo=Math.max(meta,...attesi.map(a=>a.d))+1,v=Math.max(6,arrivo/2.2),fine=arrivo/v;
+    // the papier-mâché cart of the Bruna stands in the street, shakes and is torn to pieces by the crowd
+    let carro=null;if(assalto){const q=fin(P.a,Math.min(3.5,meta));carro={...q,m:nuovo('carro')};carro.m.position.set(q.x,0,q.y);carro.m.rotation.y=Math.PI-P.a}
     let t=0,suono=0;
     noise(2,.3,s.effetto==='vola'?2600:900,90);
     return dt=>{t+=dt;const r=.6+t*v,fade=spegni(t,fine),alto=(s.effetto==='vola'?1.1:.5)*(.8+.2*Math.sin(t*18))*(1+r/22);
       velo.style.opacity=fade*(s.effetto==='vola'||s.effetto==='soffoca'?.45:.16);if(s.effetto==='vola')velo.style.backgroundPositionX=`${t*1400}px`;
       anello(x,y,r,alto,fade);
+      if(carro){carro.m.rotation.z=Math.sin(t*38)*.07*Math.min(1,t*2);
+        if(t>.8){togli(carro.m);boom(true);addTrauma(.6);for(let i=0;i<5;i++)burst(carro.x,carro.y,.3+i*.3,26,s.colori,3.2,1.2,4);carro=null}}
       if(lago){lago.visible=fade>0;lago.position.set(x,.04,y);lago.scale.set(r,r,1);lago.material.opacity=(s.effetto==='affoga'?.55:.35)*fade}
       if(fade>0)for(let i=0;i<14;i++){const a=i<7?Math.random()*6.28:P.a+(Math.random()-.5)*1.3;burst(x+Math.cos(a)*r,y+Math.sin(a)*r,alto*Math.random(),1,s.colori,1,.35,3)}
       for(const n of nubi){const nr=r*n.d;n.m.position.set(x+Math.cos(n.a+Math.sin(t*2)*.1)*nr,n.z,y+Math.sin(n.a+Math.sin(t*2)*.1)*nr);n.m.scale.setScalar(n.taglia*(1+nr/14));n.m.material.opacity=.75*fade}
-      cresta.forEach(({m,a},i)=>{m.position.set(x+Math.cos(a)*r,alto*(.8+.35*Math.sin(t*9+i*2)),y+Math.sin(a)*r);m.rotation.set(Math.sin(t*7+i)*.4,Math.PI/2-a,Math.sin(t*5+i*3)*.4);m.scale.setScalar(Math.max(.01,fade*(1+r/12)))})
+      cresta.forEach(({m,a},i)=>{m.position.set(x+Math.cos(a)*r,assalto?Math.abs(Math.sin(t*13+i))*.12:alto*(.8+.35*Math.sin(t*9+i*2)),y+Math.sin(a)*r);m.rotation.set(Math.sin(t*7+i)*.4,Math.PI/2-a,Math.sin(t*5+i*3)*.4);m.scale.setScalar(Math.max(.01,fade*(1+r/12)))})
       if((suono-=dt)<=0){suono=.3;noise(.3,.14,1500,200)}
       let resta=false;
       for(const a of attesi){const f=a.f;if(f.dead)continue;resta=true;if(!a.preso){if(r<a.d)continue;a.preso=true;f.hid=false;f.awake=false;

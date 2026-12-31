@@ -91,7 +91,12 @@ export const CITTA=[
     f('tedesco','Il tedesco ustionato','Calzini, sandali e il colore di un peperoncino.','tps'),
     f('venditore','Il venditore di cipolle vere','Vengono da Tropea. Di passaggio.','tpv'),
     f('bagnante','Il bagnante delle sei','L’asciugamano è lì da giugno.','tpb'),
-    f('treccia','La treccia di cipolle','Dolce, rossa e appesa ovunque.'))];
+    f('treccia','La treccia di cipolle','Dolce, rossa e appesa ovunque.')),
+  citta('mt','Matera',
+    f('trolley','Il turista col trolley','Cercava l’ascensore. Lo sta ancora cercando.','mts'),
+    f('comparsa','La comparsa','Venti film, mai una battuta, sempre in sandali.','mco'),
+    f('agente','L’agente segreto','Il nome è Eustachio. Sant’Eustachio.'),
+    f('cucu','Il cucù d’oro','Fischia una volta sola: quando ha voglia lui.'))];
 
 export const FIGURE=CITTA.flatMap(c=>c.figure.map(x=>Object.assign(x,{citta:c.id,luogo:c.nome})));
 FIGURE.forEach((x,i)=>x.numero=i+1);

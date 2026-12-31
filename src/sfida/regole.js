@@ -211,5 +211,8 @@ export const REGOLE={
   ur:{nome:'Giovedì universitario',testo:'È sera, le vie sono piene di fuorisede e tu sei brillo: la mira ondeggia e in salita sbandi.',inizia:giovedi,passo:brindisi},
   tp:{nome:'Troppa ’nduja',testo:'La bocca brucia: se ti fermi perdi vita.',inizia(){lingua={fermo:-4,sete:0,detto:0};velo('#e83008',.07)},passo:nduja}};
 
+// the takes are in citta/matera/04-ciak.js, which reads that a challenge is on
+REGOLE.mt={nome:'Il regista perfezionista',testo:'Un ciak dopo l’altro: fermo, zitto, e guai a muoversi.'};
+
 // the order the cities come round in: one a day
-export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur','tp'];
+export const GIRO=['bo','ve','to','na','ge','rm','fi','mi','ba','pa','ca','cb','bz','tr','pg','ur','tp','mt'];

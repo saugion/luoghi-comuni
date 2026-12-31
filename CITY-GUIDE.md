@@ -135,6 +135,7 @@ goes with the other `*-strada.js` imports). Order matters.
 | Where | What |
 |---|---|
 | `src/citta/<name>/` | data and plan, `CGLB.<id>` (the models it loads), `SCRITTE`, `INK`, `SKYF`, `ENVG`, street style |
+| `src/citta/<name>/` | a `COLS` entry for every foe, the shot and the bolt, a `WAKE` sound for every foe: a missing one stops the game mid-play, and `carica` does not see it |
 | `src/motore/13-casualita.js` | `FULL`, if the full-health pickup is not `sp` |
 | `src/motore/21-cartolina.js` | the line on the postcard and, if needed, `VEDUTE` |
 | `src/speciali/speciali.js` | the special weapon |

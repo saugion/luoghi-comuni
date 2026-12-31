@@ -51,7 +51,9 @@ export const SCHEDE=[
   {id:'ur',nome:'Urbino',obiettivo:'Ritrova i <em>7 pennelli di Raffaello</em>, poi entra a Palazzo Ducale.',occhio:'i fili degli aquiloni, da saltare. E le salite.',
     vite:[['crs','Crescia, vincisgrassi, vino di visciole'],['pas','Passatelli in brodo (tutta la vita)']],colpi:[['cas','Casciotta d’Urbino']]},
   {id:'tp',nome:'Tropea',obiettivo:'Trova <em>7 trecce di cipolla rossa</em>, poi sali a Santa Maria dell\'Isola.',occhio:'u camiuzzu, il cammello di fuoco: levati di mezzo.',
-    vite:[['tfi','Fileja, granita'],['tnd','Pane, ’nduja e cipolla (tutta la vita)']],colpi:[['cip','Cipolle rosse']]}];
+    vite:[['tfi','Fileja, granita'],['tnd','Pane, ’nduja e cipolla (tutta la vita)']],colpi:[['cip','Cipolle rosse']]},
+  {id:'mt',nome:'Matera',obiettivo:'Trova <em>7 cucù</em>, poi entra a Santa Maria de Idris.',occhio:'il ciak: quando si gira, fermo e senza sparare.',
+    vite:[['pnm','Pane di Matera'],['crp','Crapiata (tutta la vita)']],colpi:[['pcr','Peperoni cruschi']]}];
 
 export const nomeCitta=id=>SCHEDE.find(c=>c.id===id)?.nome??'Italia';
 

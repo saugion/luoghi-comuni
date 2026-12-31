@@ -50,6 +50,16 @@ export const OGGETTI={
   campana(){const bronzo=lucido(0xd09a30,.3,.85),legno=lucido(0x6a4218,.8);
     return gruppo(cyl(.2,.36,.46,bronzo,0,-.26,0,20),sph(.2,bronzo,0,-.04,0),cyl(.39,.39,.06,bronzo,0,-.49,0,22),sph(.08,lucido(0x3a3028,.5,.6),0,-.56,0),box(.62,.1,.14,legno,0,.2,0),cyl(.03,.03,.1,bronzo,0,.14,0,8),glowS(0xffd860,.9))},
   // a player of the village band, tuba and all: the sculpted figure, brought down to the size of the others
+  // one of the crowd of the 2nd of July, both arms up to grab a piece of the cart
+  popolano(){const g=new THREE.Group(),maglia=lucido([0xf4f0e8,0xc81a20,0x1a5ab0,0xe8a818][Math.floor(Math.random()*4)],.8),pelle=lucido(0xd8986a),scuro=lucido(0x2a2a34,.9);
+    for(const z of[-.06,.06])g.add(cyl(.045,.04,.3,scuro,0,.15,z,8));g.add(cyl(.09,.11,.3,maglia,0,.45,0,10),sph(.085,pelle,0,.7,0),ovale(sph(.088,scuro),-.01,.73,0,1,.7,1));
+    for(const z of[-.14,.14]){const b=cyl(.028,.028,.3,pelle,.06,.68,z,8);b.rotation.set(z*1.6,0,-.45);g.add(b)}return g},
+  // the triumphal cart of the Madonna della Bruna, already without its statue: white and gold papier-mâché tiers
+  carro(){const g=new THREE.Group(),bianco=lucido(0xf6f0de,.6),oro=lucido(0xe0a82a,.35,.6),rosa=lucido(0xd87a8a,.7),celeste=lucido(0x6aa8d8,.7),legno=lucido(0x6a4218,.85);
+    g.add(box(1.4,.2,.78,legno,0,.26,0),box(1.3,.34,.74,bianco,0,.52,0),box(1.34,.05,.8,oro,0,.7,0),box(.9,.34,.56,celeste,-.12,.88,0),box(.95,.05,.62,oro,-.12,1.07,0),box(.46,.42,.36,bianco,-.24,1.3,0),cyl(.02,.26,.28,oro,-.24,1.65,0,8),sph(.06,oro,-.24,1.82,0));
+    for(const x of[-.55,0,.55])for(const z of[-.38,.38]){g.add(sph(.075,rosa,x,.54,z),sph(.04,oro,x,.64,z));const r=cyl(.17,.17,.07,legno,x*.8,.17,z*1.1,14);r.rotation.x=Math.PI/2;g.add(r)}
+    for(const [x,z]of[[.62,-.3],[.62,.3],[.28,-.2],[.28,.2],[-.6,-.26],[-.6,.26]])g.add(cyl(.02,.08,.22,bianco,x,x<-.5?1.2:x>.5?.84:1.2,z,10),sph(.045,lucido(0xe8b890),x,x>.5?.98:1.34,z),ovale(sph(.06,oro),x-.04,x>.5?.9:1.26,z,.4,1,1.5));
+    return g},
   musicista(){const m=glbStatic('tubista');return gruppo(ovale(m.g,0,0,0,.62,.62,.62),glowS(0xffd860,.8))},
   // a traffic warden in summer uniform: white helmet and gloves, a red paddle in the raised hand
   vigile(){const blu=lucido(0x1a2a5a,.8),bianco=lucido(0xf4f4f0,.5),pelle=lucido(0xd8986a),g=new THREE.Group();

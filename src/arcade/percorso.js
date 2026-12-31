@@ -5,6 +5,7 @@ export const PERCORSO=[
   {id:'tp',nome:'Tropea',lon:15.90,lat:38.68,lato:'destra'},
   {id:'ca',nome:'Cagliari',lon:9.12,lat:39.22,lato:'sotto'},
   {id:'na',nome:'Napoli',lon:14.27,lat:40.85,lato:'sotto'},
+  {id:'mt',nome:'Matera',lon:16.61,lat:40.67,lato:'sotto'},
   {id:'ba',nome:'Bari',lon:16.87,lat:41.12,lato:'sopra'},
   {id:'cb',nome:'Campobasso',lon:14.66,lat:41.56,lato:'sopra'},
   {id:'rm',nome:'Roma',lon:12.50,lat:41.90,lato:'sinistra'},
