@@ -8,7 +8,7 @@ import {WORLD, LBL, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../
 import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
-import {pgFacciataPriori} from './01-dati.js';
+import {pgFacciataPriori, PRIORI_ALTO} from './01-dati.js';
 import {avviaSassi, muoviSassi, disegnaSassi} from './04-sassaiola.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -100,31 +100,41 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(cyl(.09,.14,.3,bianco,x,1.45,z,10));put(cyl(.34,.14,.16,bronzo,x,1.66,z,20));
     for(let i=0;i<3;i++){const a=i*2.094,px=x+Math.cos(a)*.1,pz=z+Math.sin(a)*.1;put(cyl(.035,.07,.34,bronzo,px,1.9,pz,8));put(sph(.047,bronzo,px,2.11,pz))}put(cyl(.06,.04,.09,bronzo,x,2.2,z,10))}
   // ---- Palazzo dei Priori: merlons, the tower, and over the portal the griffin and the lion with their chains
-  {for(let x=12.2;x<20;x+=.55)for(const z of[42.12,53.88])put(box(.32,.36,.22,travertino,x,4.2,z));
-    for(let z=42.6;z<54;z+=.55)for(const x of[12.12,19.88])put(box(.22,.36,.32,travertino,x,4.2,z));
-    put(box(2,3,2,std(0xcabca4,.95),14,5.3,44));put(box(2.2,.16,2.2,travertino,14,6.86,44));for(const a of[-.8,0,.8])for(const s of[-1,1]){put(box(.3,.34,.2,travertino,14+a,7.1,44+s));put(box(.2,.34,.3,travertino,14+s,7.1,44+a))}
+  {for(let x=12.2;x<20;x+=.57)for(const z of[42.12,53.88])put(box(.32,.4,.22,travertino,x,PRIORI_ALTO+.2,z));
+    for(let z=42.6;z<54;z+=.57)for(const x of[12.12,19.88])put(box(.22,.4,.32,travertino,x,PRIORI_ALTO+.2,z));
+    put(box(2,2.4,2,std(0xcabca4,.95),14,PRIORI_ALTO+1.2,44));put(box(2.2,.16,2.2,travertino,14,PRIORI_ALTO+2.46,44));for(const a of[-.8,0,.8])for(const s of[-1,1]){put(box(.3,.34,.2,travertino,14+a,PRIORI_ALTO+2.7,44+s));put(box(.2,.34,.3,travertino,14+s,PRIORI_ALTO+2.7,44+a))}
     const tex=new THREE.CanvasTexture(pgFacciataPriori().c);tex.colorSpace=THREE.SRGBColorSpace;
-    const fronte=new THREE.Mesh(new THREE.PlaneGeometry(8,4),new THREE.MeshLambertMaterial({map:tex,emissive:0x1c1a16}));fronte.position.set(16,2,41.985);fronte.rotation.y=Math.PI;WORLD.add(fronte);
+    const fronte=new THREE.Mesh(new THREE.PlaneGeometry(8,PRIORI_ALTO),new THREE.MeshLambertMaterial({map:tex,emissive:0x1c1a16}));fronte.position.set(16,PRIORI_ALTO/2,41.985);fronte.rotation.y=Math.PI;WORLD.add(fronte);
+    // what stands in front of it is measured on the same photograph: a point of it, in metres of the map
+    const fx=px=>20-(px-230)/75,fy=py=>(650-py)/75,soglia=fy(581),portale=fx(401);
     // the round flight of steps up to the portal
-    for(let i=0;i<5;i++){const r=1.1-i*.13,g=new THREE.CylinderGeometry(r,r,.11,24,1,false,Math.PI/2,Math.PI),o=new THREE.Mesh(g,i%2?bianco:travertino);o.position.set(17.73,.055+i*.11,41.98);put(o)}
-    put(box(1.5,.57,.12,travertino,17.73,.285,41.93));
-    // the loggia on the right: three round arches under a terrace with its parapet
-    {const porta=(x,l)=>{const o=arcata(travertino,.475,l,.62,1.14,.3);o.position.set(x,0,41.83);put(o);put(box(l*2,l+.62,.02,std(0x4a3a2a,1),x,(l+.62)/2,41.975))};
-      for(const x of[14.6,13.6,12.6])porta(x,.36);put(box(3,.13,.5,bianco,13.6,1.2,41.76));for(let x=12.15;x<15.1;x+=.2)put(box(.07,.2,.07,travertino,x,1.36,41.55));put(box(3,.06,.1,travertino,13.6,1.48,41.55))}
+    for(let i=0;i<7;i++){const r=1.25-i*.11,g=new THREE.CylinderGeometry(r,r,soglia/7,24,1,false,Math.PI/2,Math.PI),o=new THREE.Mesh(g,i%2?bianco:travertino);o.position.set(portale,soglia*(i+.5)/7,41.98);put(o)}
+    put(box(1.3,soglia,.1,travertino,portale,soglia/2,41.94));
+    // the terrace beside them with its parapet, and on the other side the stair that climbs to the loggia, with the
+    // little door under it
+    put(box(fx(230)-fx(330),soglia,.3,travertino,(fx(230)+fx(330))/2,soglia/2,41.85));put(box(fx(230)-fx(330),.24,.08,rosa,(fx(230)+fx(330))/2,soglia+.12,41.72));
+    {const sagoma=new THREE.Shape(),p=[[470,650],[470,562],[500,562],[598,492],[598,650]];p.forEach(([px,py],i)=>sagoma[i?'lineTo':'moveTo'](fx(px),fy(py)));
+      const o=new THREE.Mesh(new THREE.ExtrudeGeometry(sagoma,{depth:.3,bevelEnabled:false}),travertino);o.position.z=41.7;put(o);
+      put(box(.44,.62,.04,std(0x4a2e18,.9),fx(546),.31,41.68))}
+    // the loggia: three round arches under a terrace with its parapet
+    {const da=fx(600),passo=(da-12)/3,imposta=1.08,sotto=fy(512),su=fy(496);
+      for(let i=0;i<3;i++){const o=arcata(travertino,passo/2,passo*.39,imposta,sotto,.3);o.position.set(12+passo*(i+.5),0,41.83);put(o)}
+      put(box(da-12.04,sotto,.02,std(0x4a3a2a,1),(da+12)/2,sotto/2,41.975));
+      put(box(da-12,su-sotto,.5,bianco,(da+12)/2,(su+sotto)/2,41.76));for(let x=12.1;x<da;x+=.2)put(box(.07,.22,.07,rosa,x,su+.11,41.55));put(box(da-12,.06,.1,travertino,(da+12)/2,su+.25,41.55))}
     // the griffin and the lion, both of green bronze, high above the portal
-    for(const [x,leone]of[[18.44,false],[17.08,true]]){const z=41.72,m=vivo,prima=list.length;
+    for(const [x,leone]of[[fx(347),false],[fx(449),true]]){const z=41.72,m=vivo,prima=list.length;
       put(box(.3,.22,.34,travertino,x,2.56,41.88));const corpo=sph(.17,m,x,2.9,z);corpo.scale.set(.9,1.15,1.1);put(corpo);put(sph(.11,m,x,3.14,z-.14));
       for(const s of[-.07,.07])put(cyl(.028,.034,.24,m,x+s,2.8,z-.17,8));
       if(leone)put(sph(.14,bronzo,x,3.13,z-.09));
       else{const becco=cyl(.004,.045,.13,m,x,3.13,z-.28,8);becco.rotation.x=-Math.PI/2;put(becco);for(const s of[-1,1]){const a=box(.04,.42,.22,m,x+s*.19,3.14,z+.02);a.rotation.z=-s*.55;put(a)}}
-      // drawn larger, round its corbel, which stands at the height of the photograph's
-      const cresci=new THREE.Matrix4().makeTranslation(x,1.9,41.9).scale(new THREE.Vector3(1.25,1.25,1.1)).multiply(new THREE.Matrix4().makeTranslation(-x,-2.56,-41.9));
+      // round its corbel, which stands at the height of the photograph's
+      const cresci=new THREE.Matrix4().makeTranslation(x,fy(400),41.9).scale(new THREE.Vector3(1.1,1.1,1)).multiply(new THREE.Matrix4().makeTranslation(-x,-2.56,-41.9));
       for(let i=prima;i<list.length;i++)list[i][1].premultiply(cresci)}}
   // ---- Piazza Italia: the cornice of the Palazzo della Provincia
   put(box(14.2,.18,.45,bianco,23,3.66,65));put(box(14.2,.16,4.2,tegola,23,3.82,67));
   // ---- Porta Marzia, as it was walled high into the bastion: the great blind arch between two tall pilasters and,
   // above, the little loggia with five figures behind its lattice parapet; the small door stays below
-  {const x=35.03,z=71.5,pietra=std(0xc4b8a0,.95),ombra=std(0x6a5e50,1),muro=std(0x9e745c,.95);
+  {const x=35.03,z=71.5,pietra=std(0xc4b8a0,.95),ombra=std(0x6a5e50,1),muro=std(0x9e745c,.95),prima=list.length;
     put(box(.04,.75,2,muro,35,2.95,z));put(box(.14,.1,2.1,pietra,x+.04,3.36,z));
     put(box(.16,.09,2.3,pietra,x+.04,1.28,z));
     for(let i=0;i<=16;i++){const a=Math.PI*i/16,c=box(.12,.17,.15,i%2?pietra:travertino,x+(i%2)*.01,1.34+Math.sin(a)*.66,z+Math.cos(a)*.66);c.rotation.x=Math.PI/2-a;put(c)}
@@ -134,7 +144,12 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     put(box(.18,.09,1.92,travertino,x+.05,2.45,z));put(box(.02,.56,1.82,ombra,x,2.77,z));put(box(.18,.1,1.92,travertino,x+.05,3.11,z));
     for(let i=0;i<6;i++){const zz=z-.85+i*.34;put(box(.09,.56,.07,travertino,x+.08,2.77,zz));if(i<5){const c=zz+.17;put(cyl(.05,.085,.2,pietra,x+.05,2.82,c,8));put(sph(.06,pietra,x+.05,2.98,c));
       put(box(.03,.03,.3,travertino,x+.1,2.69,c));for(const k of[-1,1]){const l=box(.02,.02,.31,travertino,x+.09,2.59,c);l.rotation.x=k*.55;put(l)}}}
-    const s=tela('AUGUSTA PERUSIA',1.1,.13,'#c4b8a0','#3a2c1c',11);s.position.set(x+.11,2.45,z);s.rotation.y=Math.PI/2;WORLD.add(s)}
+    const s=tela('AUGUSTA PERUSIA',1.4,.13,'#c4b8a0','#3a2c1c',9);s.position.set(x+.11,2.45,z);s.rotation.y=Math.PI/2;WORLD.add(s);
+    // the steps up to the door from the sloping street
+    for(let i=0;i<4;i++)put(box(.12,.08,.66+i*.14,travertino,x+.03+i*.11,-.04-.08*i,z));
+    // as wide against its little door as in the photograph
+    const largo=new THREE.Matrix4().makeTranslation(0,0,z).scale(new THREE.Vector3(1,1,1.4)).multiply(new THREE.Matrix4().makeTranslation(0,0,-z));
+    for(let i=prima;i<list.length;i++)list[i][1].premultiply(largo)}
   // ---- inside the Rocca, as in the photograph: round arches in the brickwork and the old cannons hung on the walls
   {const buio=std(0x2a1a12,1),canna=std(0x3a2a22,.5,.6),z=72.97;
     for(const x of[16.5,22.5,28]){put(box(1,.55,.04,buio,x,.275,z));const lunetta=new THREE.Mesh(new THREE.CircleGeometry(.5,20,0,Math.PI),buio);lunetta.position.set(x,.55,z-.021);lunetta.rotation.y=Math.PI;put(lunetta);
