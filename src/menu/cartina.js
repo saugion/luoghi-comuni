@@ -30,29 +30,28 @@ const VERSI={su:['\u25B2','a nord',0,-1],giu:['\u25BC','a sud',0,1],sx:['\u25C0'
 const PARTENZA=[140,100],CENTRO=[178,172];   // the opening glide, from the north down to the middle of Italy
 function trascinabile(){
   const f=$('finestra'),posto=f.parentElement,nomi=[...$('cartina').querySelectorAll('[data-apri]')];
-  const suggerimento=document.createElement('p');suggerimento.id='suggerimento';suggerimento.innerHTML=`<i aria-hidden="true">\u261D\uFE0F</i>Trascina: ${PERCORSO.length} citt\u00E0 da scoprire`;suggerimento.style.margin=0;
+  const barra=document.createElement('div');barra.id='frecce';
   const frecce=Object.entries(VERSI).map(([verso,[,,dx,dy]])=>{const b=document.createElement('button');b.type='button';b.className='oltre';b.dataset.verso=verso;
-    b.addEventListener('click',()=>{mossa();f.scrollBy({left:dx*f.clientWidth*.7,top:dy*f.clientHeight*.7,behavior:'smooth'})});return b});
-  posto.append(suggerimento,...frecce);
+    b.addEventListener('click',()=>{ferma();f.scrollBy({left:dx*f.clientWidth*.7,top:dy*f.clientHeight*.7,behavior:'smooth'})});return b});
+  barra.append(...[2,0,1,3].map(i=>frecce[i]));posto.append(barra);   // west, north, south, east: under the window, never over a name
 
   const guarda=([x,y])=>{const c=$('cartina');f.scrollTo(c.offsetLeft+(x-QUADRO.x)*SCALA-f.clientWidth/2,c.offsetTop+(y-QUADRO.y)*SCALA-f.clientHeight/2)};
   const conta=()=>{if(!f.clientWidth)return;const v=f.getBoundingClientRect(),n={su:0,giu:0,sx:0,dx:0};
     for(const b of nomi){const r=b.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
       const fx=x<v.left?x-v.left:x>v.right?x-v.right:0,fy=y<v.top?y-v.top:y>v.bottom?y-v.bottom:0;
       if(fx||fy)n[Math.abs(fx)>Math.abs(fy)?fx<0?'sx':'dx':fy<0?'su':'giu']++}
-    for(const b of frecce){const k=b.dataset.verso,[segno,dove]=VERSI[k];b.hidden=!n[k];b.textContent=`${segno} ${n[k]}`;b.setAttribute('aria-label',`Altre citt\u00E0 ${dove}: ${n[k]}`)}};
+    for(const b of frecce){const k=b.dataset.verso,[segno,dove]=VERSI[k];b.disabled=!n[k];b.textContent=`${segno} ${n[k]}`;b.setAttribute('aria-label',`Altre citt\u00E0 ${dove}: ${n[k]}`)}};
 
   // the player's place on the map is kept while the menu is hidden
   let qui=null,giro=0;
   f.addEventListener('scroll',()=>{if(f.clientWidth)qui=[f.scrollLeft,f.scrollTop];conta()},{passive:true});
   const ferma=()=>{cancelAnimationFrame(giro);giro=0};
-  const mossa=()=>{ferma();suggerimento.hidden=true};
   new ResizeObserver(()=>{if(!f.clientWidth)return;if(qui)f.scrollTo(...qui);else guarda(PARTENZA);conta()}).observe(f);
 
   let dito=null,trascinato=false;
   f.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;ferma();trascinato=false;dito={id:e.pointerId,x:e.clientX,y:e.clientY,sx:f.scrollLeft,sy:f.scrollTop,t:e.timeStamp,px:e.clientX,py:e.clientY,vx:0,vy:0}});
   f.addEventListener('pointermove',e=>{if(e.pointerId!==dito?.id)return;
-    if(!trascinato){if(Math.hypot(e.clientX-dito.x,e.clientY-dito.y)<8)return;trascinato=true;mossa();f.setPointerCapture(e.pointerId);f.classList.add('presa')}
+    if(!trascinato){if(Math.hypot(e.clientX-dito.x,e.clientY-dito.y)<8)return;trascinato=true;f.setPointerCapture(e.pointerId);f.classList.add('presa')}
     const dt=Math.max(1,e.timeStamp-dito.t);dito.vx=(dito.px-e.clientX)/dt;dito.vy=(dito.py-e.clientY)/dt;Object.assign(dito,{t:e.timeStamp,px:e.clientX,py:e.clientY});
     f.scrollTo(dito.sx+dito.x-e.clientX,dito.sy+dito.y-e.clientY)});
   const lascia=e=>{if(e.pointerId!==dito?.id)return;const d=dito;dito=null;f.classList.remove('presa');
@@ -63,7 +62,7 @@ function trascinabile(){
     giro=requestAnimationFrame(scivola)};
   f.addEventListener('pointerup',lascia);f.addEventListener('pointercancel',lascia);
   f.addEventListener('click',e=>{if(trascinato){e.stopPropagation();e.preventDefault();trascinato=false}},true);   // a drag is not a tap on a city
-  f.addEventListener('wheel',mossa,{passive:true});
+  f.addEventListener('wheel',ferma,{passive:true});
 
   // once the loading screen is gone, the map glides by itself: it shows there is more of it
   const invito=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return guarda(CENTRO);
@@ -76,7 +75,7 @@ function trascinabile(){
 // run once, in the order listed in main.js
 export function avvia(){
 const css=document.createElement('style');css.textContent=`#start .mappa{flex:1;position:relative;width:calc(100% + 16px);min-height:300px;border:2px solid #e3a43c99;border-radius:14px;overflow:hidden;background:#0f2633}
-#finestra{position:absolute;inset:0;overflow:hidden;cursor:grab}
+#finestra{position:absolute;inset:0 0 42px;overflow:hidden;cursor:grab}
 #finestra.presa{cursor:grabbing}
 #cartina{position:relative;width:${QUADRO.w*SCALA}px;height:${QUADRO.h*SCALA}px;margin:auto}
 #cartina svg{display:block;width:100%;height:100%}
@@ -86,14 +85,9 @@ const css=document.createElement('style');css.textContent=`#start .mappa{flex:1;
 #cartina button{-webkit-tap-highlight-color:transparent;position:absolute;transform:translate(-50%,-50%);min-height:36px;padding:4px 11px;font:800 14px/1.2 Rubik,system-ui,sans-serif;white-space:nowrap;border-width:2px;border-radius:18px;box-shadow:0 3px 0 #0008}
 #cartina button::after{content:"";position:absolute;inset:-5px}
 #cartina button:active{transform:translate(-50%,calc(-50% + 2px));box-shadow:0 1px 0 #0008}
-#start .mappa .oltre{position:absolute;min-height:36px;padding:2px 10px;font:800 13px Rubik,system-ui,sans-serif;background:#170c12e6;border:2px solid #ffd23a;border-radius:18px;color:#ffd23a;box-shadow:0 2px 8px #000a}
-#start .mappa .oltre[hidden],#suggerimento[hidden]{display:none}
-.oltre[data-verso=su]{top:6px;left:50%;translate:-50% 0}.oltre[data-verso=giu]{bottom:6px;left:50%;translate:-50% 0}
-.oltre[data-verso=sx]{left:6px;top:50%;translate:0 -50%}.oltre[data-verso=dx]{right:6px;top:50%;translate:0 -50%}
-#suggerimento{position:absolute;left:50%;bottom:50px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:8px 16px;white-space:nowrap;pointer-events:none;font:800 14px Rubik,system-ui,sans-serif;background:#fbeedd;color:#170c12;border-radius:22px;box-shadow:0 4px 14px #000b}
-#suggerimento i{font-style:normal;font-size:22px;animation:trascina 1.4s ease-in-out infinite}
-@keyframes trascina{0%,100%{transform:translate(-6px,3px)}50%{transform:translate(8px,-3px)}}
-@media(prefers-reduced-motion:reduce){#suggerimento i{animation:none}}
+#frecce{position:absolute;inset:auto 0 0;height:42px;display:flex;justify-content:center;align-items:center;gap:8px;background:#170c12;border-top:2px solid #e3a43c66}
+#start .mappa .oltre{min-width:64px;min-height:34px;padding:2px 10px;font:800 13px Rubik,system-ui,sans-serif;background:none;border:2px solid #ffd23a;border-radius:18px;color:#ffd23a;box-shadow:none}
+#start .mappa .oltre:disabled{opacity:.3;cursor:default}
 #scheda{width:min(100%,560px);height:100%;max-width:100%;max-height:100%;margin:auto;padding:0 12px;border:0;background:#170c12;color:var(--ink)}
 #scheda[open]{display:flex;flex-direction:column}
 #scheda::backdrop{background:#170c12ee}
