@@ -120,7 +120,12 @@ function NRM(t){let tx=NRMC.get(t.c);if(tx)return tx;const w=t.c.width,h=t.c.hei
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=(xx,yy)=>L[((yy+h)%h)*w+(xx+w)%w],nx=(a(x-1,y)-a(x+1,y))*S,ny=(a(x,y+1)-a(x,y-1))*S,l=Math.hypot(nx,ny,1),i=(y*w+x)*4;q[i]=(nx/l*.5+.5)*255;q[i+1]=(ny/l*.5+.5)*255;q[i+2]=(1/l*.5+.5)*255;q[i+3]=255}
   g.putImageData(o,0,0);tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;NRMC.set(t.c,tx);return tx}
 
-function buildWorld(){if(WORLD){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geometry)o.geometry.dispose()})}WORLD=new THREE.Group();SCN.add(WORLD);WORLDC=stato.C.id;
+// The city left behind gives all its memory back, or a phone runs out after a few of them: its monuments, which the
+// city modules keep by name, are cut loose (each would hold the whole old street), and so are the pictures made from it.
+function lascia(){SCN.remove(WORLD);WORLD.traverse(o=>{if(o.geometry)o.geometry.dispose()});const tutti=[];WORLD.traverse(o=>tutti.push(o));for(const o of tutti)o.clear();
+  for(const fatte of[TEXC,GLOWC,NRMC,C3,SKYC]){for(const t of fatte.values())t?.dispose?.();fatte.clear()}}
+
+function buildWorld(){if(WORLD)lascia();WORLD=new THREE.Group();SCN.add(WORLD);WORLDC=stato.C.id;
   const day=stato.DAY;HEMI.color.set(day?(stato.C.hemiC||0xe6ecf4):0x8c7ad0);HEMI.groundColor.set(day?0xa08a68:0x3a2216);HEMI.intensity=stato.C.hemiI||(day?1.55:1.25);MOON.color.set(day?(stato.C.sunC||0xfff0d8):0xc0c8ff);MOON.intensity=day?(stato.C.sunI||3.3):1.5;
   if(day)MOON.position.set(16+stato.SUX*30,stato.SUH,14+stato.SUY*30);else MOON.position.set(34,30,-4);SCN.background.set(day?(stato.C.bgC||0x86b8ea):0x0b0a24);SCN.fog.color.set(day?(stato.C.fogC||0xc8daee):0x2c1832);SCN.fog.near=day?(stato.C.fogN||12):5;SCN.fog.far=stato.C.fogF||(day?55:27);
   RND.toneMappingExposure=stato.C.expo||(day?1.02:1.25);PLIGHT.intensity=day?0:1.6;SKYM.material.map=stato.skyTex(stato.C.sky);SKYM.material.needsUpdate=true;SCN.environment=envFor(day);SCN.environmentIntensity=day?.9:.55;if(stato.WATER3){SCN.remove(stato.WATER3);stato.WATER3=null}
