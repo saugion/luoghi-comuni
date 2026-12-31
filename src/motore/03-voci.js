@@ -26,6 +26,9 @@ export function riproduci(k,{gain=1.6,duck=true}={}){const clip=stato.VCLIP&&sta
     if(duck&&DUCK){const t=AC.currentTime;DUCK.gain.cancelScheduledValues(t);DUCK.gain.setTargetAtTime(.35,t,.05);DUCK.gain.setTargetAtTime(1,t+buf.duration,.3)}};
   if(VBUF[k])go(VBUF[k]);else{const p=AC.decodeAudioData(b64ab(clip),go,()=>{});if(p&&p.catch)p.catch(()=>{})}}
 
+// decoded lines are bulky: they go with their city, and are decoded again if it is played again
+export function scordaVoci(){VBUF={}}
+
 // run once, in the order listed in main.js
 export function avvia(){
 // voices: recorded clips for every spoken line, downloaded city by city (see 14-caricamento.js)

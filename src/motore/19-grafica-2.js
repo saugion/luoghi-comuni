@@ -40,16 +40,17 @@ function skyRepaint(src,id){const W=1024,H=256,F=SKYF[id],CY=CITIES[id],c=canvas
   const hz=g.createLinearGradient(0,300,0,512),hc=F.stars?'255,120,70':'255,246,230';hz.addColorStop(0,`rgba(${hc},0)`);hz.addColorStop(1,`rgba(${hc},${F.stars?.16:.2})`);g.fillStyle=hz;g.fillRect(0,300,2048,212);return c}
 
 // ---- ambient light per city: brighter towards the sun, cooler away from it, warm bounce from the paving. It is baked once, so relief in the shade costs nothing
-const CENV={};
+// one at a time: the last city's is freed with it
+let CENV=null,CENVC='';
 
 export const ENVG={ba:'#d8ccb0',fi:'#c4ac8c',bo:'#4a2c3c',na:'#a59a88',mi:'#a8a6a4',rm:'#c0a684',pa:'#c4ae88',ve:'#b8ac9a',ca:'#cdbd9c'};
 
-function cityEnv(){if(CENV[stato.C.id])return CENV[stato.C.id];const W=512,H=256,day=stato.DAY,c=canvasOf(W,H,()=>{}),g=c.getContext('2d'),sk=stato.C.sky.c,d=MOON.position.clone().sub(MOON.target.position).normalize(),su=(Math.atan2(d.z,d.x)/6.28319+.5)*W,sv=(.5-Math.asin(d.y)/3.14159)*H;
+function cityEnv(){if(CENVC===stato.C.id)return CENV.texture;CENV?.dispose();CENVC=stato.C.id;const W=512,H=256,day=stato.DAY,c=canvasOf(W,H,()=>{}),g=c.getContext('2d'),sk=stato.C.sky.c,d=MOON.position.clone().sub(MOON.target.position).normalize(),su=(Math.atan2(d.z,d.x)/6.28319+.5)*W,sv=(.5-Math.asin(d.y)/3.14159)*H;
   g.drawImage(sk,0,0,sk.width,sk.height*.8,0,0,W,H*.51);const gd=g.createLinearGradient(0,H*.5,0,H);gd.addColorStop(0,ENVG[stato.C.id]||'#b0a488');gd.addColorStop(1,day?'#5e5244':'#160c12');g.fillStyle=gd;g.fillRect(0,H*.505,W,H);
   g.globalCompositeOperation='multiply';for(const o of[-W,0,W]){const sh=g.createLinearGradient(su+o-W/2,0,su+o+W/2,0),k=day?'#8e9cb8':'#7a6a90';sh.addColorStop(0,k);sh.addColorStop(.3,day?'#c8d0dc':'#b0a0b0');sh.addColorStop(.5,'#ffffff');sh.addColorStop(.7,day?'#c8d0dc':'#b0a0b0');sh.addColorStop(1,k);g.fillStyle=sh;g.fillRect(su+o-W/2,0,W,H)}
   g.globalCompositeOperation='lighter';for(const o of[-W,0,W]){const r=day?74:40,s=g.createRadialGradient(su+o,sv,2,su+o,sv,r);s.addColorStop(0,day?'rgba(255,248,226,1)':'rgba(150,160,220,.8)');s.addColorStop(.25,day?'rgba(255,238,200,.55)':'rgba(90,90,150,.3)');s.addColorStop(1,'rgba(255,230,190,0)');g.fillStyle=s;g.fillRect(su+o-r,sv-r,2*r,2*r)}
   if(!day)for(let i=0;i<14;i++){const x=i*37%W,s=g.createRadialGradient(x,118,1,x,118,16);s.addColorStop(0,'#ffd090');s.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=s;g.fillRect(x-16,100,32,36)}
-  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(RND);CENV[stato.C.id]=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return CENV[stato.C.id]}
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(RND);CENV=pm.fromEquirectangular(t);pm.dispose();t.dispose();return CENV.texture}
 
 // ---- monuments, bridges and stairs: stone with courses, stains and dirt instead of one flat colour
 function stoneMat(m){if(m.userData.stone)return;m.userData.stone=1;const bk=m.customProgramCacheKey&&m.customProgramCacheKey()==='bk',b0=m.onBeforeCompile;m.customProgramCacheKey=()=>(bk?'bk':'st')+'S';m.onBeforeCompile=s=>{if(bk)b0(s);s.uniforms.uNz={value:noiseT()};
