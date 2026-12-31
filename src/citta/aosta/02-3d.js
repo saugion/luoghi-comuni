@@ -10,6 +10,7 @@ import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
 import {avviaCani, muoviCani, chiudiCani} from './04-sanbernardo.js';
 import {frontoneDuomo, frontoneOrso} from './07-facciate.js';
+import {intorno} from './08-intorno.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
 const luce=(c,r=.55,k=.22)=>std(c,r,0,glow(c,k));
@@ -51,6 +52,11 @@ function muro(mat,x1,spessore,z0,z1,alto,archi){const s=new THREE.Shape();s.move
   const g=new THREE.ExtrudeGeometry(s,{depth:spessore,bevelEnabled:false,curveSegments:14}),m=new THREE.Mesh(g,mat);m.rotation.y=-Math.PI/2;m.position.x=x1;
   // the shape is drawn along z: turned a quarter, its x runs along +z and its depth towards -x
   return m}
+// irregular stone: rounded pebbles and blocks of many greys in pale mortar (the extrusion maps it cell by cell)
+function pietrame(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#a8a294';g.fillRect(0,0,128,128);
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let y=0;y<128;y+=13)for(let x=(y%2)*5;x<128;){const w=8+r()*14,v=138+r()*46|0;g.fillStyle=`rgb(${v},${v-4},${v-12})`;g.beginPath();g.roundRect(x+1,y+1+r()*3,w-2,9+r()*3,3+r()*3);g.fill();x+=w}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.55,.55);return t}
 // the front of the theatre: a thin wall in the plane z, with rows of openings you see the sky through
 function facciata(mat,x0,x1,z,spessore,alto,file){const s=new THREE.Shape();s.moveTo(x0,0);s.lineTo(x1,0);s.lineTo(x1,alto);s.lineTo(x0,alto);s.lineTo(x0,0);
   for(const [xs,y,largo,h]of file)for(const x of xs){const b=new THREE.Path(),r=largo/2;b.moveTo(x-r,y);b.lineTo(x+r,y);b.lineTo(x+r,y+h-r);b.absarc(x,y+h-r,r,0,Math.PI,false);b.lineTo(x-r,y);s.holes.push(b)}
@@ -80,12 +86,13 @@ export function buildAosta3d(){const list=[],put=m=>{m.updateMatrix();list.push(
     put(box(2.35,.14,8.2,chiaro,53,4.52,27));put(box(2.2,.46,8.02,grigia,53,4.82,27));
     for(let z=23.2;z<30.9;z+=.55)for(const x of[51.86,54.14])for(const d of[-.07,0,.07])put(box(.05,.34,.045,chiaro,x,4.82,z+d));
     put(box(2.5,.14,8.5,chiaro,53,5.12,27));put(box(2.75,.16,8.75,grigia,53,5.27,27));put(box(2.4,.08,8.4,ardesia,53,5.39,27));
-    for(const [z,h]of[[24.4,.95],[27,1.25],[29.6,.95]]){put(box(.04,h,.04,ferro,53,5.4+h/2,z));put(box(.02,.26,.42,legno,53,5.28+h,z+.23))}
+    for(const [z,h]of[[24.4,.95],[27,1.25],[29.6,.95]]){put(box(.05,h,.05,ferro,54.1,5.4+h/2,z));put(box(.03,.3,.46,legno,54.1,5.26+h,z+.25))}
     put(box(.07,.07,2.8,ferro,53,2.3,27));put(box(.05,1.05,.07,ferro,53,2.83,27));put(box(.05,.07,.56,ferro,53,3.1,27));
     const cristo=std(0x4a443c,.7);put(box(.07,.4,.09,cristo,53,2.92,27));put(box(.07,.06,.48,cristo,53,3.09,27));put(sph(.065,cristo,53,3.2,27))}
   // ---- the Porta Praetoria: two walls of pale rough stone, three ways through, the court between them,
   // the ribbed upper storey in ruin and the medieval house built on one end
-  {const conci=std(0xa29c90,.97),lume=std(0xbab4a8,.95);
+  {const conci=std(0xffffff,.97),lume=std(0xbab4a8,.95);
+    conci.map=pietrame();
     for(const x1 of[32,38]){put(muro(conci,x1,1,22,32,3.7,[[24.5,.48,1.15],[27,1.2,1.75],[29.5,.48,1.15]]));
       for(const x of[x1-1.04,x1+.04])for(const [c,r,y]of[[24.5,.55,1.15],[27,1.3,1.75],[29.5,.55,1.15]])for(const d of[0,.16]){const a=new THREE.Mesh(new THREE.TorusGeometry(r+d,.07,5,22,Math.PI),d?conci:lume);a.position.set(x,y,c);a.rotation.y=Math.PI/2;put(a)}
       put(box(1.18,.16,10.1,lume,x1-.5,3.74,27));
@@ -123,6 +130,7 @@ export function buildAosta3d(){const list=[],put=m=>{m.updateMatrix();list.push(
     campanile(put,40,11,1.9,8.6,{pietra,cornice:chiara,buio,guglie:scura,ferro})}
   // ---- a little snow on the grass of the excavations
   for(const [x,z,w,d]of[[25.5,10,1.6,1],[36.5,9.6,2,1.2],[31,8.9,2.6,.5],[24.6,14.6,.8,1.4]]){put(box(w,.012,d,erba,x,.008,z));put(box(w*.6,.016,d*.55,neve,x+w*.1,.012,z-d*.1))}
+  intorno(put);
   for(const m of mergeByMat(list))WORLD.add(m);
   // ---- the open door of the cathedral: glow, arrow and sign
   const F=new THREE.Group(),halo=glowS(0xffa030,2.2);halo.position.set(8.6,1,6.5);const ar=new THREE.Group(),gm=new THREE.MeshBasicMaterial({color:0x2fd27a}),cono=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,4),gm);cono.rotation.x=Math.PI;ar.add(cono,box(.15,.4,.15,gm,0,.4,0));ar.position.set(8.3,2,6.5);

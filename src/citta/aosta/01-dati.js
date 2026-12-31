@@ -98,7 +98,7 @@ CITIES.ao={id:'ao',name:'Aosta',ht:{w:3,C:3.4,N:4.2,S:3.6,X:4.2},balconi:1,wh:{a
   fogC:0xd4e2f0,fogN:15,fogF:52,bgC:0x8fbce8,sunI:2.3,sunE:.8,sunC:0xfff0dc,hemiI:1.55,expo:.88,wet:0,lay:'ao',det:aoDet,noBalu:true,covSun:()=>.3,facades:'abcd',ammoN:25,drop:.45,w:62,h:42,tr:14,
   build(){const {m,set,rect,street}=pen();
     // ---- the square of the Arch of Augustus, and Via Sant'Anselmo going west
-    rect(48,22,59,31,'q');rect(38,26,47,27);
+    rect(44,19,59,34,'q');rect(38,26,43,27);
     // ---- the Porta Praetoria: the court between its two walls
     rect(31,22,37,31,'q');
     // ---- Via Porta Pretoria, and the Roman theatre behind the gate, to the north
@@ -112,6 +112,10 @@ CITIES.ao={id:'ao',name:'Aosta',ht:{w:3,C:3.4,N:4.2,S:3.6,X:4.2},balconi:1,wh:{a
     rect(2,26,8,27);rect(3,14,4,25);rect(9,23,9,27,'q');
     // ---- the southern lanes, down to Via Festaz
     rect(4,36,55,37);for(const [x,y]of[[4,28],[15,26],[34,32],[44,28],[54,32]])rect(x,y,x+1,35);
+    // ---- the park round the Arch, the Roman walls before the theatre, the pits of the Porta Praetoria
+    rect(46,15,59,18,'Z');rect(60,19,60,34,'Z');
+    for(const [x,y,x1]of[[25,19,26],[33,19,34],[36,20,37]])rect(x,y,x1,y,'Z');
+    for(const y of[22,30])rect(32,y,36,y+1,'Z');
     // ---- the monuments
     for(const [y0,y1]of[[23,25],[28,30]])rect(52,y0,53,y1,'Z');                                      // the Arch of Augustus
     for(const x of[31,37])for(const [y0,y1]of[[22,23],[25,25],[28,28],[30,31]])rect(x,y0,x,y1,'Z');   // the Porta Praetoria: three ways through each wall
