@@ -8,7 +8,8 @@ import {WORLD, LBL, box, cyl, sph, mergeByMat, bake, MODELS, PROPS} from '../../
 import {std} from '../../motore/07-nemici-3d.js';
 import {fromGLB, glowS} from '../venezia/02-3d.js';
 import {CGLB} from '../../motore/14-caricamento.js';
-import {pgFacciataPriori, PRIORI_ALTO} from './01-dati.js';
+import {pgFacciataPriori, pgPiedeRocca, PRIORI_ALTO} from './01-dati.js';
+import {piede} from '../../motore/29-case.js';
 import {avviaSassi, muoviSassi, disegnaSassi} from './04-sassaiola.js';
 
 const glow=(c,k=.35)=>({emissive:c,emissiveIntensity:k});
@@ -146,7 +147,7 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
       put(box(.03,.03,.3,travertino,x+.1,2.69,c));for(const k of[-1,1]){const l=box(.02,.02,.31,travertino,x+.09,2.59,c);l.rotation.x=k*.55;put(l)}}}
     const s=tela('AUGUSTA PERUSIA',1.4,.13,'#c4b8a0','#3a2c1c',9);s.position.set(x+.11,2.45,z);s.rotation.y=Math.PI/2;WORLD.add(s);
     // the steps up to the door from the sloping street
-    for(let i=0;i<4;i++)put(box(.12,.08,.66+i*.14,travertino,x+.03+i*.11,-.04-.08*i,z));
+    for(let i=0;i<4;i++)put(box(.12,.075,.6+i*.06,i%2?concio:travertino,x+.03+i*.11,-.04-.08*i,z));
     // as wide against its little door as in the photograph
     const largo=new THREE.Matrix4().makeTranslation(0,0,z).scale(new THREE.Vector3(1,1,1.4)).multiply(new THREE.Matrix4().makeTranslation(0,0,-z));
     for(let i=prima;i<list.length;i++)list[i][1].premultiply(largo)}
@@ -155,6 +156,11 @@ export function buildPerugia3d(){const list=[],put=m=>{m.updateMatrix();list.pus
     for(const x of[16.5,22.5,28]){put(box(1,.55,.04,buio,x,.275,z));const lunetta=new THREE.Mesh(new THREE.CircleGeometry(.5,20,0,Math.PI),buio);lunetta.position.set(x,.55,z-.021);lunetta.rotation.y=Math.PI;put(lunetta);
       for(let i=0;i<=10;i++){const a=Math.PI*i/10,c=box(.13,.19,.08,concio,x+Math.cos(a)*.57,.55+Math.sin(a)*.57,z-.02);c.rotation.z=a-Math.PI/2;put(c)}}
     for(const x of[19.5,25.3])for(const d of[-.45,0,.45]){put(cyl(.055,.085,.72,canna,x+d,.68,z-.07,10));put(sph(.055,canna,x+d,1.05,z-.07));put(box(.24,.05,.05,canna,x+d,.62,z-.04))}}
+  // the foot of the bastion on Via Marzia, in its own bricks: each cell stands with its house
+  {const tex=new THREE.CanvasTexture(pgPiedeRocca().c);tex.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshLambertMaterial({map:tex});
+    for(let z=66;z<=74;z++){const g=new THREE.PlaneGeometry(1,.5);g.rotateY(Math.PI/2);g.translate(35.036,-.25,z+.5);
+      const [px,pz]=piede(34,z),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([px,pz,1],i*3);g.setAttribute('aPiede',new THREE.BufferAttribute(a,3));
+      const o=new THREE.Mesh(g,m);o.frustumCulled=false;WORLD.add(o)}}
   for(const m of mergeByMat(list))WORLD.add(m);
   sotto();
   // ---- the open gate: glow, arrow and sign
