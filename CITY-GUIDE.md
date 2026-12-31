@@ -70,6 +70,10 @@ Rules for a new or changed street:
 
 ## 4. Walls and façades
 
+- A covered way (`p` cells) with no `vaultH` needs `portici: 1.5` and open arches from `arcoPortico()`: at the default
+  height of 1 heads go into the ceiling, and a house front used as `ARCH` is a door you walk through.
+- The plan only draws walls along streets. Anything set on top of a tall block (merlons, a roof) or a block taller than
+  its neighbours needs its own walls, and so does a rock with water beside it, down to the water.
 - No two faces of different colour may lie on the same plane: they flicker while walking. House bodies are drawn by
   `corpo()` in `src/citta/arredo.js`, which keeps its sides off the front.
 - Climbing plants only on whole three-cell houses (`f.intera`), or they stick out into the sky at corners.

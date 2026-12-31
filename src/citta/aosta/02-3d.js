@@ -110,7 +110,7 @@ export function buildAosta3d(){const list=[],put=m=>{m.updateMatrix();list.push(
     // the seats of the cavea, the few lowest steps, beyond the front to the north
     for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(2+i*.55,.12,4,28,Math.PI),i%2?chiara:pietra);r.rotation.x=-Math.PI/2;r.position.set(31.5,.02+i*.035,12);put(r)}}
   // ---- the town hall: the pediment in the middle and the two flags
-  {const t=tetto(bianco,.4,.9,4.4,15.5,3.4,16.85);put(t);put(box(11.1,.14,.16,bianco,15.5,3.42,17));
+  {const t=tetto(bianco,.4,.9,4.4,15.5,3.4,16.85);t.rotation.y=Math.PI/2;put(t);   // the gable faces the squareput(box(11.1,.14,.16,bianco,15.5,3.42,17));
     for(const [x,cols]of[[14.6,[0x1a8a4a,0xf4f4f0,0xc81a20]],[16.4,[0x14141a,0xc81a20]]]){put(box(.03,.03,.7,ferro,x,2.45,17.35));cols.forEach((c,i)=>put(box(.03,.42,.56/cols.length,std(c,.8),x,2.22,17.15+(i+.5)*.56/cols.length)))}}
   // ---- the cathedral: the white porch on the west (07-facciate.js paints it), the roof of the nave, the two towers
   {WORLD.add(frontoneDuomo());
