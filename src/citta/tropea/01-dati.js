@@ -48,18 +48,15 @@ function tpFacade(base,lower){const t=texOf(64,128,g=>{tpUpper(g,base);
   g.fillStyle='#8a745c';g.fillRect(0,123,64,5)});t.lay='tp';return t}
 
 // the cliff: rough blocks of tufa with shaded hollows, tufts of caper and prickly pear
-const rupe=(tone,verde)=>texOf(64,128,g=>{g.fillStyle=hex(tone,-20);g.fillRect(0,0,64,128);
-  for(let i=0;i<90;i++){const x=rnd()*64,y=rnd()*128,rx=5+rnd()*11,ry=3+rnd()*7,masso=(dy,colore)=>{g.fillStyle=colore;for(const ox of[-64,0,64]){g.beginPath();g.ellipse(x+ox,y+dy,rx,ry,(i%5-2)*.12,0,7);g.fill()}};
-    masso(2.5,hex(tone,-58));masso(0,hex(tone,(rnd()*52-24)|0));masso(-ry*.35,'#fff1')}
-  speck(g,0,0,64,128,1400,['#0003','#fff3','#6a3a1033']);
-  for(let i=0;i<verde;i++){const x=6+rnd()*52,y=8+rnd()*108;for(let k=0;k<22;k++){g.fillStyle=pick2(['#3a6a24','#5a8a30','#2a4a1a','#7a9a40']);g.beginPath();g.ellipse(x+rnd()*14-7,y+rnd()*9-4,2.6,1.8,rnd()*3,0,7);g.fill()}}});
+const rupe=(tone,verde)=>texOf(64,128,g=>{g.fillStyle=tone;g.fillRect(0,0,64,128);
+  // layers of pale sandstone, hollowed by the sea wind
+  for(let y=0;y<128;y+=5+(rnd()*9|0)){g.fillStyle=rnd()<.5?hex(tone,-30):hex(tone,22);for(let x=0;x<64;x+=8)g.fillRect(x,y+(rnd()*4|0),8,1+(rnd()*3|0))}
+  for(let i=0;i<14;i++){const x=rnd()*64,y=rnd()*128,rx=2+rnd()*5;g.fillStyle='#6a4a2a55';g.beginPath();g.ellipse(x,y,rx,rx*.55,0,0,7);g.fill();g.fillStyle='#fff3';g.fillRect(x-rx,y+rx*.55,rx*2,1.5)}
+  speck(g,0,0,64,128,1400,['#0002','#fff3','#6a3a1022']);
+  for(let i=0;i<verde;i++){const x=6+rnd()*52,y=8+rnd()*108;for(let k=0;k<26;k++){g.fillStyle=pick2(['#4a6a34','#6a8a44','#33502a','#8a9a58']);g.beginPath();g.ellipse(x+rnd()*18-9,y+rnd()*10-5,2.6,1.8,rnd()*3,0,7);g.fill()}}});
 
-// Santa Maria dell'Isola: a pale front with its arched door and round window
-const santuario=porta=>texOf(64,128,g=>{g.fillStyle='#efe6d4';g.fillRect(0,0,64,128);speck(g,0,0,64,128,700,['#0001','#fff4']);g.fillStyle='#d8c8a4';g.fillRect(0,40,64,5);g.fillRect(0,0,64,4);
-  g.fillStyle='#d8c8a4';g.beginPath();g.arc(32,62,9,0,7);g.fill();g.fillStyle='#2a3448';g.beginPath();g.arc(32,62,6,0,7);g.fill();
-  if(porta!==undefined){g.fillStyle='#c8b088';g.fillRect(12,88,40,40);g.beginPath();g.arc(32,90,20,Math.PI,0);g.fill();g.fillStyle=porta?'#ffc060':'#4a2a14';g.fillRect(17,92,30,36);g.beginPath();g.arc(32,92,15,Math.PI,0);g.fill();
-    if(porta){g.fillStyle='#fff0c0';g.fillRect(25,94,14,34)}else{g.fillStyle='#8a6a2a';for(let y=92;y<124;y+=10)for(const x of[19,34]){g.fillRect(x,y,11,7)}g.fillStyle='#4a2a14';g.fillRect(31,80,2,48)}}
-  else{g.fillStyle='#2a3448';g.fillRect(27,92,10,20);g.beginPath();g.arc(32,92,5,Math.PI,0);g.fill()}});
+// Santa Maria dell'Isola: walls striped in cream and tan (its front is drawn whole in 02-3d.js)
+const santuario=()=>texOf(64,128,g=>{g.fillStyle='#efe2c4';g.fillRect(0,0,64,128);g.fillStyle='#d2b484';for(let y=6;y<128;y+=12)g.fillRect(0,y,64,5);speck(g,0,0,64,128,700,['#0001','#fff4'])});
 
 // the cathedral: blocks of yellow tufa banded with dark lava stone, and the rose window
 const duomo=rosone=>texOf(64,128,g=>{g.fillStyle='#8a6a40';g.fillRect(0,0,64,128);for(let y=0;y<128;y+=8)for(let x=((y/8)%2)*-8;x<64;x+=16){g.fillStyle=hex(y%32===24?'#5a504a':'#d0a860',(rnd()*26-13)|0);g.fillRect(x+.5,y+.5,15,7)}speck(g,0,0,64,128,900,['#0002','#fff2']);
@@ -101,7 +98,7 @@ CITIES.tp={id:'tp',name:'Tropea',ht:{w:3,C:3.8,M:2.6,X:2.6,R:2.4,r:.9,P:.45},wh:
   fogC:0xcce8f4,fogN:15,fogF:52,bgC:0x7abcf0,sunI:2.5,hemiI:1.5,expo:.9,wet:0,lay:'tp',det:tpDet,balconi:1,noBalu:true,covSun:()=>.3,facades:'abcd',hazard:'camiuzzu',ammoN:25,drop:.45,w:56,h:62,tr:14,
   bassi:[[29,18,40,19]],     // the parapet of the balcony: you see the sea over it
   // the ground climbs from the beach: the town stands above it to the south, the sanctuary above it to the north
-  rilievo:{verso:[0,1],da:10,a:20,alto:3,fianco:{verso:[0,-1],da:-9,a:-3},case:{fianchi:{a:0xecd08a,b:0xe8b878,c:0xf0e0b8,d:0xd89a70,w:0xc8a46c,R:0xb89060,r:0xb89060},zoccolo:{muro:0xa88a64}}},
+  rilievo:{verso:[0,1],da:10,a:20,alto:3,fianco:{verso:[0,-1],da:-9,a:-3},case:{fianchi:{a:0xecd08a,b:0xe8b878,c:0xf0e0b8,d:0xd89a70,w:0xc8a46c,R:0xc2aa82,r:0xc2aa82,M:0xe8dab8,X:0xe8dab8},zoccolo:{muro:0xb49c74}}},
   build(){const {m,set,rect,street}=pen();
     rect(0,0,55,17,'W');                                                                         // the Tyrrhenian
     rect(6,10,52,17,'=');rect(12,8,33,9,'=');                                                   // the beach
@@ -124,7 +121,7 @@ CITIES.tp={id:'tp',name:'Tropea',ht:{w:3,C:3.8,M:2.6,X:2.6,R:2.4,r:.9,P:.45},wh:
   signs:[[33,42,['CORSO','VITT. EMANUELE']],[30,36,['PIAZZA ERCOLE']],[45,37,['LARGO DUOMO']],[45,31,['LARGO GALLUPPI']],[28,23,['AFFACCIO','SUL MARE']],[11,25,['PORTA VATICANA']],[41,52,['PIAZZA V. VENETO']],[26,30,['VIA VIANEO']]],
   graf:[[33,26,['LA CIPOLLA','È DOLCE']],[36,32,['AGOSTO','TUTTO L’ANNO']],[23,34,['NDUJA O','NIENTE']],[40,36,['PARCHEGGIO','PIENO']],[28,44,['A MILANO','NON C’È']],[48,35,['OCCUPATO','DALLE 6']],[18,37,['DOMANI,','CON CALMA']],[35,48,['AFFITTASI','CON VISTA']],[22,44,['MARE','CHIUSO']]],
   tex(){stato.seed=233;const F=b=>[tpFacade(b,'cipolle'),tpFacade(b,'gelati'),tpFacade(b,'portone'),tpFacade(b,'nduja'),tpFacade(b,'chiuso'),tpFacade(b,'portone')],[A,B,C,D]=TPCOL;
-    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[tpFacade(C,'portone')],C:[duomo(false),duomo(true),duomo(false),duomo(false)],M:[santuario()],X:[santuario(false),santuario(true)],R:[rupe('#bc9464',3),rupe('#c8a474',2),rupe('#b08858',5)],r:[rupe('#c4a070',6),rupe('#b89868',9)],P:[basso()]},
+    return{WT:{a:F(A),b:F(B),c:F(C),d:F(D),w:[tpFacade(C,'portone')],C:[duomo(false),duomo(true),duomo(false),duomo(false)],M:[santuario()],X:[santuario(),santuario()],R:[rupe('#c8b088',3),rupe('#d2bc94',2),rupe('#bca47c',5)],r:[rupe('#ccb48c',6),rupe('#c2aa82',9)],P:[basso()]},
       ARCH:[tpFacade(A,'portone'),tpFacade(B,'portone'),tpFacade(C,'portone')],SHOPS:['cipolle','gelati','nduja','portone'].map(k=>texOf(64,64,g=>{const c=tpFacade(D,k).c;g.drawImage(c,0,c.height/2,c.width,c.height/2,0,0,64,64)})),
       water:[tpFacade(B,'portone')],
       plaque:l=>texOf(64,128,g=>{const t=tpFacade(C,'portone');g.drawImage(t.c,0,0,64,128);g.fillStyle='#f4ecd8';g.fillRect(4,69,56,l[1]?19:12);g.strokeStyle='#7a1244';g.strokeRect(5.5,70.5,53,l[1]?16:9);l.forEach((s,i)=>s&&txt(g,s,32,l[1]?75+i*7.5:75,s.length>9?4.6:5.6,'#3a1a14','900'))}),

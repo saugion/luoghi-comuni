@@ -48,27 +48,56 @@ const grido=(k,quando=1)=>{if(Math.random()>quando)return;const q=frase(GRIDA[k]
 
 let FX=null;
 
+// the whole front of the sanctuary, as it looks from the stairs: porch, blind arches, windows, stripes
+function facciata(){const c=document.createElement('canvas');c.width=448;c.height=168;const g=c.getContext('2d');
+  g.fillStyle='#f0e4c8';g.fillRect(0,0,448,168);
+  g.fillStyle='#d2b484';for(const [x,w]of[[0,30],[88,22],[182,22],[244,22],[338,22],[418,30]])for(let y=24;y<168;y+=10)g.fillRect(x,y,w,5);
+  for(let y=90;y<168;y+=10)g.fillRect(0,y,448,4);
+  g.fillStyle='#e0cca4';g.fillRect(0,18,448,5);g.fillRect(0,78,448,7);
+  const arco=(x,y,r,fondo,colore)=>{g.fillStyle=colore;g.fillRect(x-r,y,r*2,fondo-y);g.beginPath();g.arc(x,y,r,Math.PI,0);g.fill()};
+  for(const x of[92,158,224,290,356]){arco(x,48,13,70,'#c4a474');arco(x,48,9,68,'#5a6a7a');g.fillStyle='#e8dcc0';g.fillRect(x-1,42,2,26);g.fillRect(x-9,54,18,2)}
+  for(const [x,r]of[[158,27],[224,32],[290,27]]){arco(x,124,r+6,168,'#d8bc8c');arco(x,124,r,168,'#6a4228');arco(x,130,r-7,168,'#3a2414')}
+  for(const x of[84,364]){arco(x,122,32,168,'#d8bc8c');arco(x,122,27,168,'#f0e4c8');g.fillStyle='#4a5260';g.fillRect(x-7,134,14,16)}
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:tex,roughness:.85})}
+
 // a gabled roof, ridge along x
 function tetto(m,w,h,d,x,y,z){const s=new THREE.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.lineTo(-d/2,0);
   const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(Math.PI/2);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o}
 
 export function buildTropea3d(){const list=[],put=m=>{m.updateMatrix();list.push([m,m.matrix.clone()]);return m};
   const bianco=std(0xf4ecda,.8),tufo=std(0xc89c60,.85),coppo=std(0xa8502e,.75),nero=std(0x2a2420,.9),bronzo=std(0x3a4a40,.45,.6),verde=std(0x3a6a24,.95),chiaro=std(0x6a9a38,.95),fico=std(0xd8402a,.6),schiuma=std(0xf8fcff,.6,0,glow(0x88aabb,.3));
-  // ---- Santa Maria dell'Isola: the bell tower in the middle of the front, the little dome, the pinnacles with their balls
-  {const cx=24.5,z=3;put(tetto(coppo,6.6,.7,2.2,cx,2.6,1.3));
-    put(box(1.5,1.5,.7,bianco,cx,3.35,z-.45));put(box(1.7,.14,.9,tufo,cx,4.17,z-.45));for(const d of[-.34,.34]){put(box(.34,.62,.04,nero,cx+d,3.45,z-.08));put(sph(.12,bronzo,cx+d,3.5,z-.08))}
-    put(sph(.55,bianco,cx,4.24,z-.45));put(box(.05,.5,.05,nero,cx,4.95,z-.45));put(box(.28,.05,.05,nero,cx,5.05,z-.45));
-    put(box(7,.18,.18,tufo,cx,2.66,z-.06));for(const x of[21.2,22.6,26.4,27.8]){const p=cyl(.02,.16,.6,bianco,x,3.05,z-.15,4);p.rotation.y=Math.PI/4;put(p);put(sph(.1,bianco,x,3.42,z-.15))}}
+  // ---- Santa Maria dell'Isola: the striped front with its three-arched porch, the bell gable and the pinnacles
+  {const cx=24.5,z=3;put(tetto(coppo,2.4,.45,1.2,cx+1.8,2.6,1));
+    const fronte=new THREE.Mesh(new THREE.PlaneGeometry(7,2.6),facciata());fronte.position.set(cx,1.3,z+.012);put(fronte);
+    put(box(1.3,1,.3,bianco,cx,3.1,z-.2));for(const h of[2.85,3.1,3.35])put(box(1.32,.09,.32,tufo,cx,h,z-.2));
+    for(const d of[-.27,.27]){put(box(.26,.42,.02,nero,cx+d,3.08,z-.04));const arco=cyl(.13,.13,.02,nero,cx+d,3.29,z-.04,12);arco.rotation.x=Math.PI/2;put(arco);put(sph(.08,bronzo,cx+d,3.12,z-.02))}
+    put(tetto(bianco,.3,.35,1.3,cx,3.6,z-.2).rotateY(Math.PI/2));put(box(.04,.3,.04,nero,cx,4.35,z-.2));put(box(.18,.04,.04,nero,cx,4.41,z-.2));
+    const guglia=(x,y,h)=>{put(cyl(.015,.09,h,bianco,x,y+h/2,z-.15,6));put(sph(.05,bianco,x,y+h+.02,z-.15))};
+    for(const d of[-.6,-.34,.34,.6])guglia(cx+d,3.6,.34);guglia(cx,3.9,.3);
+    put(box(7.04,.12,.14,bianco,cx,2.62,z-.03));for(const x of[21.1,21.45,22.55,23.2,25.8,26.45,27.55,27.9])guglia(x,2.66,.42)}
   // ---- the cathedral: tiled roof and its square tower at the corner
   {put(tetto(coppo,6,1.3,6,46,3.8,47));put(box(1.5,2.4,1.5,tufo,49.2,5,44.8));put(box(1.7,.14,1.7,bianco,49.2,6.25,44.8));put(tetto(coppo,1.6,.6,1.6,49.2,6.3,44.8));
     for(const d of[-.3,.3]){put(box(.26,.6,.04,nero,49.2+d,5.5,44.03));put(box(.04,.6,.26,nero,48.43,5.5,44.8+d))}}
   // ---- on the rock and along the top of the cliff: boulders, caper bushes and prickly pears
-  const sasso=std(0xb89468,.95),terra=std(0x8a7a48,.95),alte={r:.9,R:2.4};
+  const sasso=std(0xc6ae84,.95),ombra=std(0xae966e,.95),terra=std(0x7a8450,.95),alte={r:.9,R:2.4};
   for(let y=0;y<stato.MH;y++)for(let x=0;x<stato.MW;x++){const su=alte[stato.map[y][x]];if(!su)continue;const h=(x*13+y*29)%10;
     put(box(1,.05,1,su<1?sasso:terra,x+.5,su,y+.5));if((x*7+y*3)%4===0)continue;
     const masso=sph(.3+(h%4)*.07,sasso,x+.3+(h%5)*.1,su-.08,y+.3+((h*3)%5)*.1);masso.scale.y=.55;put(masso);
     for(let i=0;i<2;i++){const b=sph(.2+(h%3)*.05,i?chiaro:verde,x+.25+((h+i*3)%7)*.08,su+.06,y+.25+((h+i*5)%6)*.1);b.scale.y=.6;put(b)}
     if(h<3)for(const [dx,dy,a]of[[0,.25,0],[.16,.46,.5],[-.14,.5,-.4]]){const pala=sph(.15,chiaro,x+.5+dx,su+dy,y+.5);pala.scale.set(.75,1,.22);pala.rotation.z=a;put(pala);put(sph(.035,fico,x+.5+dx*1.5,su+dy+.15,y+.5))}}
+  // ---- the faces of the rock are not flat: spurs of stone jut from them, down to the sand, with tufts clinging on
+  {let n=0;const caso=()=>{const v=Math.sin(++n*91.7)*43758.5;return v-Math.floor(v)},scoglio=new THREE.DodecahedronGeometry(1,0);
+    for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){const su=alte[stato.map[y][x]];if(!su)continue;
+      for(const [dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){// (or where the next stretch of rock stands lower, leaving a step bare)
+        const sotto=quota(x+.5+dx*.6,y+.5+dy*.6);if('rRMP'.includes(stato.map[y+dy][x+dx])&&quota(x+.5,y+.5)-quota(x+.5+dx,y+.5+dy)<.15)continue;
+        for(let i=0,q=su<1?3:5;i<q;i++){const lungo=caso()-.5,m=new THREE.Mesh(scoglio,caso()<.5?sasso:ombra);
+          m.position.set(x+.5+dx*.47+(dy?lungo:0),caso()*(su+sotto)-sotto,y+.5+dy*.47+(dx?lungo:0));
+          m.scale.set(dx?.13:.18+caso()*.22,.14+caso()*.26,dy?.13:.18+caso()*.22);m.rotation.set(caso()*.7,caso()*3,caso()*.7);put(m);
+          if(caso()<.3){const c=sph(.1+caso()*.08,caso()<.5?chiaro:verde,m.position.x+dx*.1,m.position.y+.12,m.position.z+dy*.1);c.scale.y=.6;put(c)}}}}}
+  // ---- the old storerooms dug into the foot of the Island
+  for(const x of[20.2,27.6,29.7]){put(box(.5,.5,.06,nero,x,.25,9.14));const arco=cyl(.25,.25,.06,nero,x,.5,9.14,14);arco.rotation.x=Math.PI/2;put(arco);put(box(.66,.08,.1,bianco,x,.8,9.14))}
+  // ---- the iron railing on the parapet of the balcony
+  {const ferro=std(0x1c1c20,.5,.6);for(let x=29.1;x<41;x+=.2)put(box(.025,.3,.025,ferro,x,.6,18.85));put(box(12,.035,.05,ferro,35,.76,18.85))}
   // ---- the stairs: a stone lip for every step, across the two flights
   for(const [x,z0,z1]of[[15,12,23],[24,6,10]])for(let z=z0;z<z1;z+=.45)put(box(2,.045,.09,tufo,x,.012,z));
   // ---- foam where the sand meets the sea
@@ -78,7 +107,7 @@ export function buildTropea3d(){const list=[],put=m=>{m.updateMatrix();list.push
   // ---- where the rock stands in the water, stone goes on down to it: told it stands out at sea, it never rises
   {const piede=[];for(let y=1;y<stato.MH-1;y++)for(let x=1;x<stato.MW-1;x++){if(!'rM'.includes(stato.map[y][x]))continue;
     for(const [dx,dy]of[[1,0],[-1,0],[0,-1]])if(stato.map[y+dy][x+dx]==='W'){const h=quota(x+.5+dx*.5,y+.5+dy*.5);if(h<.05)continue;
-      const b=box(dx?.06:1,h+.15,dy?.06:1,std(0x9a7a52,.95),x+.5+dx*.49,(h-.15)/2,y+.5+dy*.49);b.updateMatrix();piede.push([b,b.matrix.clone()])}}
+      const b=box(dx?.06:1,h+.15,dy?.06:1,std(0xbea67e,.95),x+.5+dx*.49,(h-.15)/2,y+.5+dy*.49);b.updateMatrix();piede.push([b,b.matrix.clone()])}}
     for(const m of mergeByMat(piede)){const n=m.geometry.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([0,-10,1],i*3);m.geometry.setAttribute('aPiede',new THREE.BufferAttribute(a,3));WORLD.add(m)}}
   // ---- the Tyrrhenian: north, west and east of the beach. It lies level, outside the houses
   const acqua=mare(0x12b0bc,0x0a5a98,[.3,-1]),onde=[];
