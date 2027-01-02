@@ -6,8 +6,10 @@ import {hits} from './12-collisioni.js';
 
 // ================= extras and street enemies are solid: nobody gets walked through =================
 const ER=.46;
+// street enemies take the room of their figure (f.raggio, set when it is built)
+const room=e=>e.raggio||ER;
 
-function bodies(){const L=stato.NPCS.filter(n=>!(n.run>0));if(stato.C.id==='ve')L.push(...stato.VTOUR.filter(t=>!(t.run>0)));for(const f of foes)if(!(f.ghost>0)&&!f.dead&&!f.hid&&f.z<.6&&ground(f.k)&&BEH[f.k]!=='v')L.push(f);return L}
+function bodies(){const L=stato.NPCS.filter(n=>!(n.run>0));if(stato.C.id==='ve')L.push(...stato.VTOUR.filter(t=>!(t.run>0)));for(const f of foes)if(!(f.ghost>0)&&!f.dead&&!f.hid&&f.z<(ground(f.k)?.6:.9)&&BEH[f.k]!=='v')L.push(f);return L}
 
 const standable=(x,y)=>veWalk(x,y)&&hits(x,y,.1)===0;
 
@@ -28,7 +30,7 @@ function runOff(e,x,y,u,dt){const v=2.6*dt,a=Math.atan2(y-P.y,x-P.x);
 // run once, in the order listed in main.js
 export function avvia(){
 {const tm=stato.tryMove;stato.tryMove=function(o,dx,dy,r,fly){if(o!==P||stato.state!=='play')return tm(o,dx,dy,r,fly);
-  const L=bodies(),hit=(x,y)=>L.find(e=>{const d=Math.hypot(e.x-x,e.y-y);return d<ER&&d<Math.hypot(e.x-P.x,e.y-P.y)-1e-6});
+  const L=bodies(),hit=(x,y)=>L.find(e=>{const d=Math.hypot(e.x-x,e.y-y);return d<room(e)&&d<Math.hypot(e.x-P.x,e.y-P.y)-1e-6});
   let moved=false;const go=(mx,my)=>{const e=hit(P.x+mx,P.y+my);if(!e){if(tm(P,mx,my,r,fly))moved=true;return}
     P.jamT=.35;   // somebody is in the way: see the update below
     // a tourist or the guide gives way a little when pushed, so a crowd can never wall you into a calle
@@ -53,7 +55,7 @@ export function avvia(){
       if(e.run<=0&&e.lead){e.grp.path=[];e.grp.wait=2.5;e.grp.trail=[]}continue}
     // after scattering, a tourist rejoins the guide along the calli, never through a wall or over water
     if(e.grp&&!e.lead&&!veWalk(e.x,e.y)&&veWalk(x,y)){e.x=x;e.y=y;const q=vePath(x,y,e.grp.lead.x,e.grp.lead.y);if(q&&q.length){const ex=q[0][0]-x,ey=q[0][1]-y,l=Math.hypot(ex,ey)||1,v=Math.min(l,1.2*dt);e.x+=ex/l*v;e.y+=ey/l*v}}
-    if(e.ghost>0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>=ER)continue;
+    if(e.ghost>0)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>=room(e))continue;
     if(e.grp){const k=d>1e-3?ER/d:0,nx=P.x+dx*k,ny=P.y+dy*k;if(k&&standable(nx,ny)){e.x=nx;e.y=ny}else if(d<Math.hypot(x-P.x,y-P.y)){e.x=x;e.y=y}}
     else if(d<Math.hypot(x-P.x,y-P.y)-1e-6){e.x=x;e.y=y;if(e.x0!==undefined){e.u=u;e.dir*=-1;e.pause=.4}}}}}
 }

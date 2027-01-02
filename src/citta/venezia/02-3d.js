@@ -1,3 +1,4 @@
+import {caduta} from '../../motore/33-parabole.js';
 import {flotta} from '../../motore/31-mare.js';
 import {spacchetta,decoderPronto} from '../../motore/03c-modelli.js';
 import * as THREE from '../../../three/three.module.min.js';
@@ -249,14 +250,18 @@ export function GLOWT(){if(GLT)return GLT;const c=document.createElement('canvas
 export const glowS=(col,s)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT(),color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.scale.set(s,s,1);return sp};
 
 function buildEnts(){if(stato.ENTS){SCN.remove(stato.ENTS);stato.ENTS.traverse(o=>{if(o.isMesh&&o.userData.own)[].concat(o.material).forEach(x=>x.dispose())})}stato.ENTS=new THREE.Group();SCN.add(stato.ENTS);
-  for(const f of foes){const m=MODELS[f.k]?MODELS[f.k]():MODELS.m();const mats=[];m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.own=true;if(Array.isArray(o.material))o.material=o.material.map(x=>x.clone());else o.material=o.material.clone();(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(x.emissive)mats.push([x,x.emissive.clone(),x.emissiveIntensity])})}});
+  for(const f of foes){const m=MODELS[f.k]?MODELS[f.k]():MODELS.m();const mats=[];
+    // how near it may come to your eyes: its own half width and a little air, or you would look inside it
+    {const s=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());f.raggio=Math.max(.65,Math.min(1.25,Math.max(s.x,s.z)/2+.45))}m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.own=true;if(Array.isArray(o.material))o.material=o.material.map(x=>x.clone());else o.material=o.material.clone();(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(x.emissive)mats.push([x,x.emissive.clone(),x.emissiveIntensity])})}});
     if(BEH[f.k]==='d'){const gs=glowS(0xff3020,.5);gs.visible=false;m.add(gs);m.userData.tg=gs}m.userData.mats=mats;f.m=m;stato.ENTS.add(m)}
   for(const it of items)stato.mkItem3(it);
   const pl=[],multi=[];for(const o of obs){const f=PROPS[o.k];if(!f)continue;const m=f(o);m.position.set(o.x,o.z||0,o.y);m.updateMatrixWorld(true);m.traverse(q=>{if(q.isMesh){if(Array.isArray(q.material))multi.push(q);else pl.push([q,q.matrixWorld.clone()])}})}
   for(const q of multi){const w=q.matrixWorld.clone();q.parent.remove(q);w.decompose(q.position,q.quaternion,q.scale);q.castShadow=true;stato.ENTS.add(q)}for(const m of mergeByMat(pl)){m.userData.fermi=true;stato.ENTS.add(m)}
-  if(!stato.TRAM3)stato.TRAM3=buildTram();stato.ENTS.userData.shots=[];stato.ENTS.userData.bolts=[];stato.RK=[];stato.MK=[]}
+  if(!stato.TRAM3)stato.TRAM3=buildTram();stato.ENTS.userData.shots=[];stato.ENTS.userData.bolts=[];stato.RK=[];stato.MK=[];stato.CR=[]}
 
 function pool(arr,n,mk){while(arr.length<n){const m=mk();stato.ENTS.add(m);arr.push(m)}for(let i=0;i<arr.length;i++)arr[i].visible=i<n;return arr}
+
+const anello=()=>{const m=new THREE.Mesh(geo('caduta',()=>new THREE.RingGeometry(.54,.68,40)),new THREE.MeshBasicMaterial({color:0xff3a1a,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;return m};
 
 const mkShot=()=>{const g=new THREE.Group();g.add(new THREE.Mesh(geo('shot',()=>new THREE.TorusGeometry(.07,.04,10,20,Math.PI*1.72)),new THREE.MeshLambertMaterial({color:0xe8a12a,emissive:0xa05a10,emissiveIntensity:.8})),sph(.03,new THREE.MeshLambertMaterial({color:0xe8766a,emissive:0x501010})));g.add(glowS(0xffb050,.35));return g};
 
@@ -290,6 +295,8 @@ function render3d(now){if(!RND)return;const t=now/1000;
     for(const it of items){it.m.visible=!it.got;if(!it.got){if(it.k==='q'&&stato.C.col.live)stato.C.col.live(it,t);else if(it.k==='q'){it.m.position.set(it.x,.12+Math.sin(t*2.4+it.x)*.06,it.y);it.m.children[0].rotation.y=t*1.6+it.y;it.m.children[1].material.opacity=.7+.3*Math.sin(t*5+it.x)}else{it.m.position.set(it.x,.06+Math.sin(t*2.4+it.x)*.04,it.y);it.m.rotation.y=t*1.2+it.y}}}
     const S=pool(stato.ENTS.userData.shots,stato.shots.length,stato.C.mkShot||(stato.C.shot==='bur'?mkBuShot:stato.C.shot==='pz'?mkPizzaShot:stato.C.shot==='ct'?mkCotoShot:stato.C.shot==='gu'?mkGuaShot:stato.C.shot==='ar'?mkArShot:stato.C.shot==='ci'?mkCiShot:stato.C.shot==='mur'?mkMurShot:stato.C.shot==='cnt'?mkCntShot:mkShot));stato.shots.forEach((s,i)=>{S[i].position.set(s.x,s.z,s.y);S[i].rotation.set(t*9,t*7,0)});
     const B=pool(stato.ENTS.userData.bolts,stato.bolts.length,stato.C.mkBolt||(stato.C.bolt==='mtr'?mkMatt:stato.C.bolt==='bt'?mkBotto:stato.C.bolt==='bn'?mkBanco:stato.C.bolt==='pl'?mkPallini:stato.C.bolt==='mg'?mkMurano:stato.C.bolt==='sa'?mkSandBall:stato.C.bolt==='mn'?mkFiBolt:mkBolt));stato.bolts.forEach((b,i)=>{B[i].position.set(b.x,b.z,b.y);B[i].rotation.y=t*3});
+    // a red ring where each lobbed shot is going to fall
+    const giu=stato.bolts.filter(b=>b.peso),CR=pool(stato.CR,giu.length,anello);giu.forEach((b,i)=>{const [x,y]=caduta(b);CR[i].position.set(x,.02+GH(x,y),y)});
     // lapilli: glowing rocks with a red ring where each will land
     const vr=stato.C.hazard==='vesuvio'?VES.rocks:[],live=vr.filter(r=>r.delay<=0),ring=vr.filter(r=>cell(r.tx,r.ty)!=='p'&&cell(r.tx,r.ty)!=='W');
     const RK2=pool(stato.RK,live.length,()=>{const g=new THREE.Group();g.add(sph(.13,new THREE.MeshBasicMaterial({color:0xff8a2a})),glowS(0xff6a1a,1.1));return g});live.forEach((r,i)=>{RK2[i].position.set(r.x,r.z,r.y);RK2[i].rotation.y=t*5});

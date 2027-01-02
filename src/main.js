@@ -107,6 +107,7 @@ import * as cnd from './menu/condividi.js';
 import * as m50 from './motore/21-cartolina.js';
 import * as m51 from './motore/22-piatti.js';
 import * as m52 from './motore/23-salto.js';
+import * as st from './motore/34-scatto.js';
 import * as m53 from './motore/24-classifica.js';
 import * as m54 from './motore/25-combo.js';
 import * as m55 from './speciali/speciali.js';
@@ -123,7 +124,7 @@ import * as giu from './app/scarica.js';
 import * as cul from './cultura/conosci.js';
 
 // the order matters: each part builds on the ones above it
-const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,g1,g2,c1,c2,z1,z2,t1,t2,u1,u2,ur1,ur2,p1,p2,q1,q2,y1,y2,aq1,aq2,m43,m51,m44,m45,m46,m47,bs,rs,fs,ns,ms,vs,ps,bas,cas,tos,ges,cbs,bzs,trs,pgs,urs,tps,mts,aos,aqs,bm,m48,m49,g3,c3,z3,t3,u3,ur3,p3,q3,y3,aq3,me,mc,pv,ini,cnd,m50,m52,m53,m54,m55,ar,sf,fg,m56,m57,ri,cs,app,inst,giu,cul];
+const parts=[m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15,m16,m17,m18,m19,m20,m21,m22,m23,m24,m25,m26,m27,m28,m29,m30,m31,m32,m33,m34,m35,m36,m37,m38,m39,m40,m41,m42,g1,g2,c1,c2,z1,z2,t1,t2,u1,u2,ur1,ur2,p1,p2,q1,q2,y1,y2,aq1,aq2,m43,m51,m44,m45,m46,m47,bs,rs,fs,ns,ms,vs,ps,bas,cas,tos,ges,cbs,bzs,trs,pgs,urs,tps,mts,aos,aqs,bm,m48,m49,g3,c3,z3,t3,u3,ur3,p3,q3,y3,aq3,me,mc,pv,ini,cnd,m50,m52,st,m53,m54,m55,ar,sf,fg,m56,m57,ri,cs,app,inst,giu,cul];
 {
   for(const p of parts)p.prepara?.();
   for(const p of parts)p.avvia?.();

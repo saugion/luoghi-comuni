@@ -206,7 +206,7 @@ addEventListener('touchstart',e=>{document.body.classList.add('touch');if(stato.
   const down=id=>[...e.touches].some(t=>t.identifier===id);if(look&&!down(look.id))look=null;if(stato.stick&&!down(stato.stick.id)){stato.stick=null;stickEl.style.display=knobEl.style.display='none'}
   // only the lower left corner is the joystick: a finger anywhere else turns the view without moving
   for(const t of e.changedTouches){if(t.target===fireEl)continue;
-  if(t.clientX<innerWidth/2&&t.clientY>innerHeight/2&&!stato.stick){stato.stick={id:t.identifier,x0:t.clientX,y0:t.clientY,dx:0,dy:0};stickEl.style.display=knobEl.style.display='block';stickEl.style.left=knobEl.style.left=t.clientX+'px';stickEl.style.top=knobEl.style.top=t.clientY+'px'}
+  if(t.clientX<innerWidth/2&&t.clientY>innerHeight/2&&!stato.stick){stato.stick={id:t.identifier,t0:performance.now(),x0:t.clientX,y0:t.clientY,dx:0,dy:0};stickEl.style.display=knobEl.style.display='block';stickEl.style.left=knobEl.style.left=t.clientX+'px';stickEl.style.top=knobEl.style.top=t.clientY+'px'}
   else if(!look)look={id:t.identifier,x:t.clientX,y:t.clientY}}e.preventDefault()},{passive:false});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(stato.stick&&t.identifier===stato.stick.id){let dx=t.clientX-stato.stick.x0,dy=t.clientY-stato.stick.y0;const m=Math.hypot(dx,dy),R=55;if(m>R){dx*=R/m;dy*=R/m}stato.stick.dx=dx/R;stato.stick.dy=dy/R;knobEl.style.left=stato.stick.x0+dx+'px';knobEl.style.top=stato.stick.y0+dy+'px'}
   else if(look&&t.identifier===look.id){const dx=t.clientX-look.x,dy=look.y-t.clientY;stato.mouseDX+=dx*2.2;look.x=t.clientX;look.y=t.clientY;

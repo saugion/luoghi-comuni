@@ -1,3 +1,4 @@
+import {lancia} from '../../motore/33-parabole.js';
 import {mare, flotta} from '../../motore/31-mare.js';
 import * as THREE from '../../../three/three.module.min.js';
 import {stato} from '../../stato.js';
@@ -188,7 +189,7 @@ CITIES.ge.onUpdate=function(dt){
     if(f.k==='fo'){if(P.calm>0){if(f.bx===undefined){f.bx=f.x;f.by=f.y}f.x=f.bx;f.y=f.by;f.cd=Math.max(f.cd,.6)}else f.bx=undefined}
     // the old lady empties her bucket on your head; the porticoes keep you dry
     if(f.k==='ve'){f.cd=9;if(!f.awake)continue;const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy);
-      if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=5,z=1.3,b={x:f.x,y:f.y,z,vx:dx/d*v,vy:dy/d*v,vz:(.5-z)/d*v,sx:f.x,sy:f.y,kind:'w'};stato.bolts.push(b);GEST.water.push(b);f.tc=3+Math.random()*1.5;noise(.3,.12,1800,300)}}
+      if(f.wind>0){f.wind-=dt;if(f.wind<=0){const b=lancia(f.x,f.y,1.3,P.x,P.y,{kind:'w'});stato.bolts.push(b);GEST.water.push(b);f.tc=3+Math.random()*1.5;noise(.3,.12,1800,300)}}
       else{f.tc-=dt;if(f.tc<=0&&f.see&&d<9){f.wind=.7;const q=frase(GESAY.ve);talk(q,'ve');if(stato.msgT<=0)stato.say('«'+q+'»',1.6)}}}}
   for(const b of stato.bolts)if(!b.kind)b.kind=GEST.n++%2?'s':'c';
   GEST.water=GEST.water.filter(b=>{if(stato.bolts.includes(b))return true;burst(b.x,b.y,Math.max(.1,b.z),26,[0xffe8b060,0xffffd8a0,0xfffff0d8],2.2,.6);noise(.35,.16,1400,200);return false});

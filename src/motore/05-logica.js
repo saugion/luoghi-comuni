@@ -1,3 +1,5 @@
+import {SOGLIA} from './34-scatto.js';
+import {lancia, sullAnello} from './33-parabole.js';
 import {secondi} from './21-cartolina.js';
 import {stato} from '../stato.js';
 import {$, W, F} from './00-base.js';
@@ -46,7 +48,7 @@ export function killFoe(f,why){if(!why)stato.onKill?.();f.dead=true;if(rnd()<(P.
 function update(dt){
   const c=cam();let fwd=0,str=0,turn=0;
   if(K.KeyW||K.ArrowUp)fwd+=1;if(K.KeyS||K.ArrowDown)fwd-=1;if(K.KeyA)str-=1;if(K.KeyD)str+=1;if(K.ArrowLeft||K.KeyQ)turn-=1;if(K.ArrowRight||K.KeyE)turn+=1;
-  if(stato.stick){let sx=stato.stick.dx,sy=stato.stick.dy;const m=Math.hypot(sx,sy),dz=.14;if(m<dz){sx=sy=0}else{const k=(m-dz)/(1-dz)/m;sx*=k;sy*=k}fwd-=sy;turn+=Math.sign(sx)*Math.abs(sx)**1.6*1.1}
+  if(stato.stick){let sx=stato.stick.dx,sy=stato.stick.dy;const m=Math.hypot(sx,sy),dz=.14;if(m<dz){sx=sy=0}else{const k=(m-dz)/(1-dz)/m;sx*=k;sy*=k}fwd-=sy;if(performance.now()-stato.stick.t0>SOGLIA)turn+=Math.sign(sx)*Math.abs(sx)**1.6*1.1}
   const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
   if(gp){const dzv=(x,y)=>{const m=Math.hypot(x,y);if(m<.18)return[0,0];const k=Math.min(1,(m-.18)/.82)/m;return[x*k,y*k]};const [lx,ly]=dzv(gp.axes[0]||0,gp.axes[1]||0),[rx]=dzv(gp.axes[2]||0,gp.axes[3]||0);
     fwd-=ly;str+=lx;turn+=Math.sign(rx)*Math.abs(rx)**1.5*1.3;const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;stato.gpFire=b(7)||b(0)||b(5);if(b(9)&&!stato.gpPause){stato.gpPause=true;pause(true)}else if(!b(9))stato.gpPause=false}
@@ -63,6 +65,8 @@ function update(dt){
   P.cd-=dt;P.flash-=dt;P.tramCd-=dt;if((stato.fireHeld||stato.fireTap||stato.gpFire||K.Space||K.ControlLeft)&&P.cd<=0){stato.shoot();stato.fireTap=false}P.kick=Math.max(0,(P.kick||0)-dt*5.5);
   for(const it of items){if(!it.got&&Math.hypot(it.x-P.x,it.y-P.y)<.6){if(stato.C.pickUp&&stato.C.pickUp(it))continue;if(it.k==='q'){it.got=true;stato.coll++;addTrauma(.12);[660,880,1100,1320].forEach((f,i)=>snd(f,.14,'triangle',.12,0,i*.07));burst(it.x,it.y,.4,40,[0xffffe060,0xffffffff,0xff60e0ff],3,.8);if(stato.coll>=need&&!stato.doorOpen){stato.doorOpen=true;stato.say(stato.C.txt.opened,3.5);bell()}else stato.say(stato.C.col.got(need-stato.coll)+(rnd()<.6?' · «'+frase(stato.C.col.lines)+'»':''),2.2);updHud();continue}if(it.k!=='a'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+(it.k==='sp'||stato.C.id==='fi'&&it.k==='r'?100:LV.vita||30));stato.say(it.k==='sp'?stato.C.txt.full:(stato.C.txt.hpPickK?stato.C.txt.hpPickK[it.k]||stato.C.txt.hpPick:it.k==='r'?stato.C.txt.hpPick2:stato.C.txt.hpPick).replace('+30','+'+(LV.vita||30)),1.4)}else{P.ammo+=stato.C.ammoN||25;stato.say(stato.C.txt.ammoPick,1.4)}it.got=true;snd(880,.1,'triangle',.12,400);snd(1320,.12,'triangle',.08,0,.08);addTrauma(.05);updHud()}}
   buildFlow();let fight=0;
+  // a blow reaches as far as the figure lets its owner come
+  const reach=(f,base)=>Math.max(base,(f.raggio||0)+.15);
   for(const f of foes){
     if(f.dead){if(f.z>0){f.vz-=9*dt;f.z=Math.max(0,f.z+f.vz*dt)}continue}
     f.hurt-=dt;f.cd-=dt;f.ph+=dt*8;
@@ -73,10 +77,10 @@ function update(dt){
     const fly=!ground(f.k),B=BEH[f.k];let mode='path';
     if(B==='d'){f.z=1.6+Math.sin(f.ph*.4)*.08;
       if(see){mode=d>5.5?'path':d<2.8?'away':'hold'}
-      if(f.wind>0){f.wind-=dt;if(pc){f.wind=0;f.cd=.6}else if(f.wind<=0){const bz=f.z,v=5.5;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.5-bz)/d*v,sx:f.x,sy:f.y,by:f.k});f.cd=(OPT.easy?3:2)+rnd()*1.2;snd(220,.25,'sawtooth',.06,-120)}}
+      if(f.wind>0){f.wind-=dt;if(pc){f.wind=0;f.cd=.6}else if(f.wind<=0){stato.bolts.push(lancia(f.x,f.y,f.z,P.x,P.y,{by:f.k}));f.cd=(OPT.easy?3:2)+rnd()*1.2;snd(220,.25,'sawtooth',.06,-120)}}
       else if(!pc&&see&&f.cd<=0&&d<12){f.wind=.5;snd(500,.45,'square',.035,900)}}   // telegraph: eye glows and a rising beep before each shot
     else if(B==='c'){const dive=!pc&&d<2.6;if(dive&&!f.diving)snd(1700,.25,'sawtooth',.05,-1100);f.diving=dive;f.z+=((dive?.35:1.3)-f.z)*Math.min(1,dt*3);if(pc&&d<2.4)mode='hold';
-      if(!pc&&d<.8&&f.z<.8&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.25);f.cd=OPT.easy?1.5:.9;snd(1500,.08,'square',.06,-900)}}
+      if(!pc&&d<reach(f,.8)&&f.z<.9&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.25);f.cd=OPT.easy?1.5:.9;snd(1500,.08,'square',.06,-900)}}
     else if(B==='i'){if(see){mode=d>6?'path':d<3?'away':'hold'}
       if(f.wind>0){f.wind-=dt;if(f.wind<=0){const v=6,bz=.75;stato.bolts.push({x:f.x,y:f.y,z:bz,vx:dx/d*v,vy:dy/d*v,vz:(.45-bz)/d*v,sx:f.x,sy:f.y,g:1,by:f.k});f.cd=(OPT.easy?3.2:2.2)+rnd()*1.2;snd(900,.12,'triangle',.06,-300);if(rnd()<.6){const q=frase(stato.C.brag);talk(q,'i');if(stato.msgT<=0)stato.say('«'+q+'»',2.2)}}}
       else if(see&&f.cd<=0&&d<10){f.wind=.45;snd(1400,.08,'sine',.05);snd(1700,.08,'sine',.05,0,.1)}}
@@ -84,21 +88,21 @@ function update(dt){
       mode=(f.stun>0||f.chg>0||f.wind>0||(see&&d<2.6))?'hold':'path';
       if(f.stun>0)f.stun-=dt;
       else if(f.chg>0){f.chg-=dt;const v=(OPT.easy?5.4:6.6)*dt;if(!stato.tryMove(f,f.cx*v,f.cy*v,.25,false)){f.chg=0;f.stun=1.1;f.cd=1.5;noise(.25,.22,500,80);snd(90,.2,'sine',.15,-30);burst(f.x+f.cx*.3,f.y+f.cy*.3,.3,10,[0xff8a9aa8,0xff5a6a7a],1.5,.4);if(d<6)addTrauma(.12)}
-        else if(d<.75&&f.cd<=0&&!(P.jz>.1)){f.chg=0;f.cd=1.8;stato.hurtP(f.dmg,f.x,f.y,.55);for(let i=0;i<8;i++)stato.tryMove(P,f.cx*.1,f.cy*.1,.22,false);snd(120,.2,'square',.1,-60);stato.say(frase(stato.C.boarHit||['Travolto da un cinghiale!']),1.8)}}
+        else if(d<reach(f,.75)&&f.cd<=0&&!(P.jz>.1)){f.chg=0;f.cd=1.8;stato.hurtP(f.dmg,f.x,f.y,.55);for(let i=0;i<8;i++)stato.tryMove(P,f.cx*.1,f.cy*.1,.22,false);snd(120,.2,'square',.1,-60);stato.say(frase(stato.C.boarHit||['Travolto da un cinghiale!']),1.8)}}
       else if(f.wind>0){f.wind-=dt;if(f.wind<=0){f.chg=1.3;f.cx=dx/d;f.cy=dy/d;stato.grunt(1.2)}}
       else if(see&&f.cd<=0&&d<8&&d>1){f.wind=OPT.easy?.8:.6;stato.grunt(.7);noise(.5,.06,300,100)}
-      else if(d<.8&&f.cd<=0){stato.hurtP(f.dmg*.5,f.x,f.y,.3);f.cd=1.3}}
+      else if(d<reach(f,.8)&&f.cd<=0){stato.hurtP(f.dmg*.5,f.x,f.y,.3);f.cd=1.3}}
     else if(B==='v'){mode='hold';const R=f.path;if(R){const ex=R[2]-R[0],ey=R[3]-R[1],L=Math.hypot(ex,ey),ux=ex/L,uy=ey/L,dr=f.mdir;if(f.hk>0)f.hk-=dt;
         if(f.pz>0){f.pz-=dt;f.mv=0}else{const ax=((P.x-f.x)*ux+(P.y-f.y)*uy)*dr,lat=Math.abs(-(P.x-f.x)*uy+(P.y-f.y)*ux),rage=ax>0&&ax<6&&lat<.8,tv=(rage?5.4:3.1)*(OPT.easy?.8:1);
           f.mv+=(tv-f.mv)*Math.min(1,dt*1.6);f.mu+=dr*f.mv*dt/L;if(rage&&f.hk<=0&&ax<4.5){f.hk=3;vespaHorn();const q=frase(stato.C.mline);talk(q,'mt');if(stato.msgT<=0)stato.say('«'+q+'»',1.6)}
           if(f.mu>=1||f.mu<=0){f.mu=Math.max(0,Math.min(1,f.mu));f.mdir=-dr;f.pz=.7;noise(.35,.1,2400,600);snd(180,.3,'sawtooth',.04,120)}}
         f.x=R[0]+ex*f.mu;f.y=R[1]+ey*f.mu;
         if(d<.62&&f.cd<=0&&f.mv>1){f.cd=1.3;stato.hurtP(f.dmg,f.x,f.y,.5);const sg=Math.sign(-(P.x-f.x)*uy+(P.y-f.y)*ux)||1;for(let i=0;i<8;i++)stato.tryMove(P,-uy*sg*.08,ux*sg*.08,.22,false);vespaHorn();noise(.25,.2,1500,200);stato.say(frase(stato.C.motoHit),1.9)}}}
-    else if(B==='w'){if(f.flee>0){f.flee-=dt;mode='away'}else if(d<.8&&f.cd<=0){const n=Math.min(P.ammo,8);P.ammo-=n;stato.hurtP(f.dmg,f.x,f.y,.2);f.cd=2.5;f.flee=1.6;snd(1800,.08,'sine',.09);snd(1500,.14,'sine',.08,0,.1);stato.say(stato.C.steal(n),1.8)}}
-    else if(d<.8&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.3);f.cd=OPT.easy?1.5:.9;if(f.k==='s'){snd(420,.1,'square',.07);snd(525,.1,'square',.06)}else snd(140,.15,'square',.1,-60)}
+    else if(B==='w'){if(f.flee>0){f.flee-=dt;mode='away'}else if(d<reach(f,.8)&&f.cd<=0){const n=Math.min(P.ammo,8);P.ammo-=n;stato.hurtP(f.dmg,f.x,f.y,.2);f.cd=2.5;f.flee=1.6;snd(1800,.08,'sine',.09);snd(1500,.14,'sine',.08,0,.1);stato.say(stato.C.steal(n),1.8)}}
+    else if(d<reach(f,.8)&&f.cd<=0){stato.hurtP(f.dmg,f.x,f.y,.3);f.cd=OPT.easy?1.5:.9;if(f.k==='s'){snd(420,.1,'square',.07);snd(525,.1,'square',.06)}else snd(140,.15,'square',.1,-60)}
     if(d>.6&&mode!=='hold'){let tx,ty;if(mode==='away'){tx=f.x-dx;ty=f.y-dy}else if(see&&d<3&&!(fly&&pc)){tx=P.x;ty=P.y}else{const st=flowStep(f,fly);if(st){tx=st[0];ty=st[1]}else{tx=P.x;ty=P.y}}
       const mx2=tx-f.x,my2=ty-f.y,ml2=Math.hypot(mx2,my2)||1,s2=f.sp*(OPT.easy?.82:1)*dt/ml2;if(!stato.tryMove(f,mx2*s2,my2*s2,.25,fly)){const a=f.ph;stato.tryMove(f,Math.cos(a)*f.sp*dt,Math.sin(a)*f.sp*dt,.25,fly)}}
-    for(const g of foes){if(g===f||g.dead)continue;const ex=f.x-g.x,ey=f.y-g.y,e=Math.hypot(ex,ey);if(e<.45&&e>0)stato.tryMove(f,ex/e*.02,ey/e*.02,.25,fly)}
+    for(const g of foes){if(g===f||g.dead)continue;const ex=f.x-g.x,ey=f.y-g.y,e=Math.hypot(ex,ey);if(e<((f.raggio||.55)+(g.raggio||.55))*.45&&e>0)stato.tryMove(f,ex/e*.02,ey/e*.02,.25,fly)}
   }
   for(const s of stato.shots){for(let i=0;i<3&&!s.dead;i++){s.x+=s.vx*dt/3;s.y+=s.vy*dt/3;s.z+=s.vz*dt/3;
       const ch=cell(s.x,s.y);if((isSolid(ch)&&!(ch==='W'&&s.z>(stato.C.wz||.45)))||(ch==='p'&&s.z>(stato.C.vaultH?.(s.x|0,s.y|0)??stato.C.portici??1))||s.z<0){s.dead=true;burst(s.x-s.vx*.01,s.y-s.vy*.01,Math.max(.05,s.z),8,COLS[stato.C.shot],1.5,.4);snd(300,.05,'triangle',.04);break}
@@ -106,9 +110,10 @@ function update(dt){
           if(f.hp<=0)killFoe(f);else snd(700,.06,'square',.07);break}}}
     s.f+=dt*14;s.life-=dt;if(s.life<0)s.dead=true}
   stato.shots=stato.shots.filter(s=>!s.dead);
-  for(const b of stato.bolts){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;const ch=cell(b.x,b.y);
+  for(const b of stato.bolts){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.peso)b.vz-=b.peso*dt;b.z+=b.vz*dt;const ch=cell(b.x,b.y);
     if((isSolid(ch)&&!(ch==='W'&&b.z>(stato.C.wz||.45)))||(ch==='p'&&b.z<1.05&&!b.g)||b.z<0){b.dead=true;burst(b.x,b.y,ch==='p'?1:Math.max(0,b.z),12,COLS[stato.C.bolt],1.8,.5);noise(.25,.18,ch==='p'?900:1400,100);if(ch==='p')snd(180,.12,'square',.05);continue}
-    if(Math.hypot(b.x-P.x,b.y-P.y)<.4&&Math.abs(b.z-.5)<.5){b.dead=true;burst(b.x,b.y,b.z,14,COLS[stato.C.bolt],1.8,.5);boom(false);stato.hurtP(8,b.sx,b.sy,.45)}}
+    // a lob only catches you if you are still where it is falling (the ring) when it comes down
+    if(Math.hypot(b.x-P.x,b.y-P.y)<.4&&(b.peso?b.z<1&&sullAnello(b,P.x,P.y):Math.abs(b.z-.5)<.5)){b.dead=true;burst(b.x,b.y,b.z,14,COLS[stato.C.bolt],1.8,.5);boom(false);stato.hurtP(8,b.sx,b.sy,.45)}}
   stato.bolts=stato.bolts.filter(b=>!b.dead);
   // the Red Line tram
   if(stato.C.hazard==='tram'||stato.C.tramRow){const TR=stato.C.tramRow||stato.C.tr,nearTrack=Math.abs(P.y-(TR+.5))<5;
